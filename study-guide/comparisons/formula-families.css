@@ -293,14 +293,62 @@
 .family-overview__group[data-tone="rose"] { --family-accent: #a34d69; --family-fill: #fdf3f6; --family-edge: #efd3dc; }
 .family-overview__group[data-tone="lilac"] { --family-accent: #7054a0; --family-fill: #f7f3fc; --family-edge: #e4d8f2; }
 
-.family-overview__group .family-overview__changes {
-  margin: 11px 0 0;
-  padding-top: 9px;
+.family-overview__header .family-overview__legend {
+  margin: 8px 0 0;
+  color: #385367;
+  font-weight: 400;
+}
+
+.family-overview__group h3 {
+  margin: 11px 0 5px;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.family-overview__group .family-overview__actions,
+.family-overview__group .family-overview__ingredients ul {
+  padding: 0;
+  list-style: none;
+}
+
+.family-overview__actions > li,
+.family-overview__ingredients li {
+  padding-block: 7px;
   border-top: 1px solid var(--family-edge);
 }
 
-.family-overview__changes strong {
+.family-overview__action,
+.family-overview__relationship {
   display: block;
-  margin-bottom: 2px;
-  color: var(--navy);
+  color: #385367;
 }
+
+.family-overview__relationship {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.family-overview__ingredients {
+  margin-top: 10px;
+  border-top: 1px solid var(--family-edge);
+}
+
+.family-overview__ingredients > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--navy);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.family-overview__ingredients dl { margin: 4px 0 0; }
+
+.family-overview__ingredients dl > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.family-overview__ingredients dt { font-weight: 600; }
+.family-overview__ingredients dd { margin: 0; }

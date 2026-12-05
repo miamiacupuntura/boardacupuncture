@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appendixC, categories, metadata, relatedComparisons, studyFocus } from './formula_family_metadata.mjs';
 import { quickReview } from './formula_family_quick_review.mjs';
+import { formulaCards } from './formula_family_card_content.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const cssVersion = '20261026-2';
@@ -729,7 +730,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-3';
+const familyIndexVersion = '20261205-4';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -810,6 +811,52 @@ function indexCard(family, language) {
 </article>`;
 }
 
+const ingredientLabels = {
+  base: ['Ingredients', 'Ingredientes'],
+  keeps: ['Keeps', 'Conserva'],
+  removes: ['Leaves out', 'Salen'],
+  adds: ['Adds', 'Entran'],
+  increases: ['Increases', 'Aumenta'],
+  combines: ['Combines', 'Combina'],
+  key: ['Key ingredients', 'Ingredientes clave'],
+};
+
+function familyRelationship(card, es) {
+  switch (card.kind) {
+    case 'base': return es ? 'Fórmula madre' : 'Base formula';
+    case 'child': return es ? `Hija de ${card.parent}` : `Direct branch of ${card.parent}`;
+    case 'grandchild': return es ? `Nieta · parte de ${card.parent}` : `Second branch · from ${card.parent}`;
+    case 'reference': return es ? 'Fórmula de referencia' : 'Reference formula';
+    case 'combination': return es ? 'Combina dos bases' : 'Combines two bases';
+    case 'related':
+      if (!card.parent) return es ? 'Fórmula comparada' : 'Related formula';
+      return es ? `Comparada con ${card.parent}` : `Compared with ${card.parent}`;
+    default: throw new Error(`Unknown formula relationship: ${card.kind}`);
+  }
+}
+
+function reviewFormula(name, es, supplemental) {
+  const card = formulaCards[name];
+  if (!card) throw new Error(`Missing card content: ${name}`);
+  if (appendixC.has(name) === supplemental) throw new Error(`Unexpected Appendix C status: ${name}`);
+  return {name, card, supplemental, relationship: familyRelationship(card, es)};
+}
+
+function actionLine(formula, es) {
+  const supplemental = formula.supplemental ? ` <small class="family-overview__supplemental">${es ? 'Fuera del Apéndice C' : 'Outside Appendix C'}</small>` : '';
+  return `<li><strong>${esc(formula.name)}</strong>${supplemental}<span class="family-overview__action">${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
+}
+
+function ingredientLine(formula, es) {
+  const list = new Intl.ListFormat(es ? 'es' : 'en');
+  const index = es ? 1 : 0;
+  const changes = Object.entries(formula.card.ingredients).map(([key, names]) => {
+    const ingredients = names.map(name => name === 'Fu Zi preparado' && !es ? 'prepared Fu Zi' : name);
+    return `<div><dt>${ingredientLabels[key][index]}</dt><dd>${esc(list.format(ingredients))}</dd></div>`;
+  }).join('');
+  return `<li><strong>${esc(formula.name)}</strong><span class="family-overview__relationship">${esc(formula.relationship)}</span><dl>${changes}</dl></li>`;
+}
+
 function reviewPage(language) {
   const es = language === 'es';
   const index = es ? 1 : 0;
@@ -819,19 +866,24 @@ function reviewPage(language) {
   const groups = quickReview.map(group => {
     const name = Array.isArray(group.title) ? group.title[index] : group.title;
     const heading = es ? `Familia de ${name}` : `${name} Family`;
-    const formulas = group.formulas.map(formula => {
-      if (!appendixC.has(formula)) throw new Error(`Review formula missing from Appendix C: ${formula}`);
-      return `<li>${esc(formula)}</li>`;
-    }).join('');
-    const supplemental = (group.supplemental ?? []).map(formula => {
-      if (appendixC.has(formula)) throw new Error(`An Appendix C formula cannot be supplementary: ${formula}`);
-      return `<li>${esc(formula)} <small>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</small></li>`;
-    }).join('');
-    return `<li class="family-overview__group" data-tone="${group.tone}"><h2>${esc(heading)}</h2><p>${esc(group.description[index])}</p><ul>${formulas}${supplemental}</ul><p class="family-overview__changes"><strong>${es ? 'Cómo cambia' : 'How the formulas differ'}</strong> ${esc(group.changes[index])}</p></li>`;
+    const formulas = [
+      ...group.formulas.map(name => reviewFormula(name, es, false)),
+      ...(group.supplemental ?? []).map(name => reviewFormula(name, es, true)),
+    ];
+    return `<li class="family-overview__group" data-tone="${group.tone}">
+  <h2>${esc(heading)}</h2>
+  <p>${esc(group.description[index])}</p>
+  <h3>${es ? 'Por acción' : 'By action'}</h3>
+  <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
+  <details class="family-overview__ingredients">
+    <summary>${es ? 'Por ingredientes' : 'By ingredients'}</summary>
+    <ul>${formulas.map(item => ingredientLine(item, es)).join('')}</ul>
+  </details>
+</li>`;
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1></header><ol class="family-overview__list">${groups}</ol></main>
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><p class="family-overview__legend">${es ? 'La madre es la base. Las hijas de una misma base son hermanas. La nieta es una variante de una hija.' : 'Direct branches share a base formula. A second branch builds on one of those variants.'}</p></header><ol class="family-overview__list">${groups}</ol></main>
 </body></html>`;
 }
 
