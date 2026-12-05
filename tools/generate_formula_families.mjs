@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-8';
+const familyIndexVersion = '20261205-9';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -764,7 +764,7 @@ function symptomGroups(formulas, es) {
   const cues = formulas.map(({name, card}) => {
     const present = card.symptoms[index].map(esc).join(' <span class="family-equation__addition">+</span> ');
     const absent = card.absent
-      ? ` <span class="family-equation__subtraction">− ${esc(card.absent[index])}</span>`
+      ? ` <span class="family-equation__subtraction">${es ? 'sin' : 'without'} ${esc(card.absent[index])}</span>`
       : '';
     return {
       formula: `<strong class="family-equation__continuity">${esc(name)}</strong>`,
@@ -773,14 +773,15 @@ function symptomGroups(formulas, es) {
   });
   const forward = cues.map(({formula, symptoms}) => `<li>${formula} → ${symptoms}</li>`).join('');
   const reverse = cues.map(({formula, symptoms}) => `<li>${symptoms} → ${formula}</li>`).join('');
-  return `<section class="family-equation-group" data-symptom-order="formula-first">
-      <h4>${es ? 'Fórmula → síntomas' : 'Formula → symptoms'}</h4>
-      <ul>${forward}</ul>
-    </section>
-    <section class="family-equation-group" data-symptom-order="symptoms-first">
-      <h4>${es ? 'Síntomas → fórmula' : 'Symptoms → formula'}</h4>
-      <ul>${reverse}</ul>
-    </section>`;
+  return reviewLines(forward, reverse, 'symptom', 'symptoms', es);
+}
+
+function reviewLines(forward, reverse, topic, reverseOrder, es) {
+  return `<ul data-${topic}-order="formula-first">${forward}</ul>
+    <details class="family-overview__reverse">
+      <summary>${es ? 'Ver fórmula al final' : 'Show formula last'}</summary>
+      <ul data-${topic}-order="${reverseOrder}-first">${reverse}</ul>
+    </details>`;
 }
 
 function ingredientEquation(formula, es) {
@@ -788,8 +789,16 @@ function ingredientEquation(formula, es) {
   const {base, keeps, key, combines, adds, removes, doubles} = card.ingredients;
   const localName = ingredient => ingredient === 'Fu Zi preparado' && !es ? 'prepared Fu Zi' : ingredient;
   const result = `<strong class="family-equation__continuity">${esc(name)}</strong>`;
-  const steps = (items, sign, kind) => (items ?? []).map(ingredient =>
-    ` <span class="family-equation__step family-equation__${kind}">${sign} ${esc(localName(ingredient))}</span>`).join('');
+  const additions = (items, kind) => (items ?? []).map(ingredient =>
+    ` <span class="family-equation__step family-equation__${kind}">+ ${esc(localName(ingredient))}</span>`).join('');
+  const exclusions = (items, kind) => {
+    if (!items?.length) return '';
+    const names = items.map(localName);
+    const joined = es && names.length > 1
+      ? names.slice(0, -1).join(', ') + ' ni ' + names.at(-1)
+      : new Intl.ListFormat(es ? 'es' : 'en', {type: 'disjunction'}).format(names);
+    return ` <span class="family-equation__${kind}">${es ? 'sin' : 'without'} ${esc(joined)}</span>`;
+  };
 
   if (base) {
     return {result, expression: esc(base.map(localName).join(' + '))};
@@ -812,10 +821,10 @@ function ingredientEquation(formula, es) {
     const modified = doubles?.length
       ? ` <span class="family-equation__addition">${esc(adjustment(doubles).trim())}</span>`
       : '';
-    const history = steps(inherited.removes, '−', 'continuity') + steps(inherited.adds, '+', 'continuity');
-    const changes = steps(removes, '−', 'subtraction') + steps(adds, '+', 'addition');
+    const history = exclusions(inherited.removes, 'continuity') + additions(inherited.adds, 'continuity');
+    const changes = exclusions(removes, 'subtraction') + additions(adds, 'addition');
     const note = card.kind === 'related'
-      ? `<small class="family-overview__equation-note">${es ? 'Comparación de composición' : 'Composition comparison'}</small>`
+      ? ` <small class="family-overview__equation-note">· ${es ? 'Comparación' : 'Comparison'}</small>`
       : '';
     return {result, expression: source + history + modified + changes, note};
   }
@@ -831,14 +840,7 @@ function ingredientGroups(formulas, es) {
     `<li class="family-overview__equation">${result}${partial ? ' · ' : ' = '}${expression}${note ?? ''}</li>`).join('');
   const ingredientsFirst = equations.map(({result, expression, note, partial}) =>
     `<li class="family-overview__equation">${expression}${partial ? ' → ' : ' = '}${result}${note ?? ''}</li>`).join('');
-  return `<section class="family-equation-group" data-ingredient-order="formula-first">
-      <h4>${es ? 'Fórmula = ingredientes' : 'Formula = ingredients'}</h4>
-      <ul>${formulaFirst}</ul>
-    </section>
-    <section class="family-equation-group" data-ingredient-order="ingredients-first">
-      <h4>${es ? 'Ingredientes = fórmula' : 'Ingredients = formula'}</h4>
-      <ul>${ingredientsFirst}</ul>
-    </section>`;
+  return reviewLines(formulaFirst, ingredientsFirst, 'ingredient', 'ingredients', es);
 }
 
 function reviewPage(language) {
@@ -856,20 +858,19 @@ function reviewPage(language) {
   <p>${esc(group.description[index])}</p>
   <h3>${es ? 'Por acción' : 'By action'}</h3>
   <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
-  <details class="family-overview__symptoms">
-    <summary>${es ? 'Por síntomas' : 'By symptoms'}</summary>${formulas.some(({card}) => card.absent) ? `
-    <p class="family-equation-legend"><span class="family-equation__subtraction">− ${es ? 'Signo ausente' : 'Absent sign'}</span></p>` : ''}
-    ${symptomGroups(formulas, es)}
-  </details>
   <details class="family-overview__ingredients">
     <summary>${es ? 'Por ingredientes' : 'By ingredients'}</summary>
     ${ingredientGroups(formulas, es)}
+  </details>
+  <details class="family-overview__symptoms">
+    <summary>${es ? 'Por síntomas' : 'By symptoms'}</summary>
+    ${symptomGroups(formulas, es)}
   </details>
 </li>`;
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">− ${es ? 'Sale' : 'Removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">${es ? 'Sin · sale' : 'Without · removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
 </body></html>`;
 }
 

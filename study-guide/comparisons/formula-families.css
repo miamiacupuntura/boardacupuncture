@@ -319,10 +319,7 @@
   font-weight: 700;
 }
 
-.family-overview__equation-note {
-  display: block;
-  font-size: 0.84em;
-}
+.family-overview__equation-note { font-size: 0.84em; }
 
 .family-overview__equation-label,
 .family-overview__equation-note {
@@ -356,12 +353,7 @@
 
 .family-equation__step { white-space: nowrap; }
 
-.family-equation-group + .family-equation-group {
-  margin-top: 15px;
-}
-
-.family-equation-group h4 {
-  margin: 0 0 5px;
-  color: var(--navy);
+.family-overview__group .family-overview__reverse > summary {
+  color: #385367;
   font-size: 0.9em;
 }
