@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-10';
+const familyIndexVersion = '20261205-11';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -827,12 +827,25 @@ function ingredientGroups(formulas, es) {
   return `<ul data-ingredient-order="base-first">${baseFirst}</ul>`;
 }
 
+function familyIndexHeader(language, view, alternate) {
+  const es = language === 'es';
+  const suffix = es ? '-es' : '';
+  const isCatalog = view === 'catalog';
+  return `<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar">
+  <a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a>
+  <nav class="family-view-nav" aria-label="${es ? 'Familias de fórmulas' : 'Formula families'}">
+    <a class="comparison-back" href="families${suffix}.html"${isCatalog ? '' : ' aria-current="page"'}>${es ? 'Repaso de familias' : 'Formula Families Review'}</a>
+    <a class="comparison-back" href="family-catalog${suffix}.html"${isCatalog ? ' aria-current="page"' : ' id="family-catalog" data-family-catalog-link'}>${es ? 'Catálogo de familias' : 'Family Catalog'}</a>
+  </nav>
+  <span class="family-topbar__actions"><a class="comparison-back" href="${alternate}"${isCatalog ? ' data-filter-language' : ''}>${es ? 'English' : 'Español'}</a>${audioReturn(language)}</span>
+</div></header>`;
+}
+
 function reviewPage(language) {
   const es = language === 'es';
   const index = es ? 1 : 0;
   const title = es ? 'Repaso de familias' : 'Formula Families Review';
   const alternate = es ? 'families.html' : 'families-es.html';
-  const catalog = es ? 'family-catalog-es.html' : 'family-catalog.html';
   const groups = quickReview.map(group => {
     const name = Array.isArray(group.title) ? group.title[index] : group.title;
     const heading = es ? `Familia de ${name}` : `${name} Family`;
@@ -849,8 +862,8 @@ function reviewPage(language) {
 </li>`;
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">${es ? 'Sin · sale' : 'Without · removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
+${familyIndexHeader(language, 'review', alternate)}
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><p class="family-overview__intro">${es ? 'Repasa ingredientes, acciones y síntomas en 15 grupos.' : 'Review ingredients, actions, and symptoms across 15 study groups.'}</p><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">${es ? 'Sin · sale' : 'Without · removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
 </body></html>`;
 }
 
@@ -889,9 +902,9 @@ function catalogPage(language) {
   ].map(([id, label, total]) => `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(label)} <span>(${total})</span></button>`).join('');
   const related = relatedComparisons.map(([slug, label]) => `<li><a href="${slug}${suffix}.html">${esc(label)}</a></li>`).join('');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="families${suffix}.html">${es ? '← Volver al repaso' : '← Back to review'}</a>${audioReturn(language)}</span></div></header>
+${familyIndexHeader(language, 'catalog', alternate)}
 <main class="comparison-shell families-index">
-<section id="family-catalog" class="comparison-hero families-hero"><h1>${title}</h1></section>
+<section id="family-catalog" class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Busca entre 22 fichas de familias con ejemplos de examen.' : 'Search 22 family cards with exam examples.'}</p></section>
 <section class="families-controls" aria-label="${es ? 'Buscador y filtros de familias' : 'Family search and filters'}" data-comparison-filter-mode="categories">
   <label for="family-search">${es ? 'Buscar por familia, fórmula o categoría' : 'Search by family, formula, or category'}</label>
   <input id="family-search" class="comparison-search" type="search" placeholder="${es ? 'Ej. Ba Zhen Tang o Calor' : 'e.g. Ba Zhen Tang or Clear Heat'}" data-comparison-search>

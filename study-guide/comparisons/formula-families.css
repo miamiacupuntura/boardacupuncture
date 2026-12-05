@@ -1,5 +1,6 @@
 .family-topbar,
-.family-topbar__actions {
+.family-topbar__actions,
+.family-view-nav {
   flex-wrap: wrap;
 }
 
@@ -7,9 +8,16 @@
   padding-block: 10px;
 }
 
-.family-topbar__actions {
+.family-topbar__actions,
+.family-view-nav {
   display: flex;
   gap: 8px;
+}
+
+.family-view-nav [aria-current="page"] {
+  border-color: #075e57;
+  background: #075e57;
+  color: #fff;
 }
 
 .family-reader-audio {
@@ -226,6 +234,12 @@
   color: var(--navy);
   font-size: clamp(26px, 4.2vw, 39px);
   line-height: 1.15;
+}
+
+.family-overview__header .family-overview__intro {
+  margin: 8px 0;
+  color: var(--navy);
+  font-weight: 400;
 }
 
 .family-overview__list {
