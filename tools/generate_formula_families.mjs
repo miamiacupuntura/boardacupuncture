@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-9';
+const familyIndexVersion = '20261205-10';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -777,11 +777,12 @@ function symptomGroups(formulas, es) {
 }
 
 function reviewLines(forward, reverse, topic, reverseOrder, es) {
-  return `<ul data-${topic}-order="formula-first">${forward}</ul>
+  const order = topic === 'ingredient' ? 'base-first' : 'formula-first';
+  return `<ul data-${topic}-order="${order}">${forward}</ul>${reverse ? `
     <details class="family-overview__reverse">
       <summary>${es ? 'Ver fórmula al final' : 'Show formula last'}</summary>
       <ul data-${topic}-order="${reverseOrder}-first">${reverse}</ul>
-    </details>`;
+    </details>` : ''}`;
 }
 
 function ingredientEquation(formula, es) {
@@ -801,7 +802,7 @@ function ingredientEquation(formula, es) {
   };
 
   if (base) {
-    return {result, expression: esc(base.map(localName).join(' + '))};
+    return {result, expression: esc(base.map(localName).join(' + ')), composition: true};
   }
 
   if (combines) {
@@ -836,11 +837,15 @@ function ingredientEquation(formula, es) {
 
 function ingredientGroups(formulas, es) {
   const equations = formulas.map(formula => ingredientEquation(formula, es));
-  const formulaFirst = equations.map(({result, expression, note, partial}) =>
-    `<li class="family-overview__equation">${result}${partial ? ' · ' : ' = '}${expression}${note ?? ''}</li>`).join('');
-  const ingredientsFirst = equations.map(({result, expression, note, partial}) =>
-    `<li class="family-overview__equation">${expression}${partial ? ' → ' : ' = '}${result}${note ?? ''}</li>`).join('');
-  return reviewLines(formulaFirst, ingredientsFirst, 'ingredient', 'ingredients', es);
+  const baseFirst = equations.map(({result, expression, note, partial, composition}) => {
+    const line = composition || partial
+      ? `${result}${partial ? ' · ' : ' = '}${expression}`
+      : `${expression} = ${result}`;
+    return `<li class="family-overview__equation">${line}${note ?? ''}</li>`;
+  }).join('');
+  const ingredientsFirst = equations.filter(({composition}) => composition)
+    .map(({result, expression}) => `<li class="family-overview__equation">${expression} = ${result}</li>`).join('');
+  return reviewLines(baseFirst, ingredientsFirst, 'ingredient', 'ingredients', es);
 }
 
 function reviewPage(language) {
