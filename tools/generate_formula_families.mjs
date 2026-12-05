@@ -755,24 +755,15 @@ function reviewFormula(name) {
   return {name, card};
 }
 
-function actionLine(formula, es) {
-  return `<li><strong>${esc(formula.name)}</strong> <span class="family-overview__action">· ${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
-}
-
-function symptomGroups(formulas, es) {
+function actionLine({name, card}, es) {
   const index = es ? 1 : 0;
-  const cues = formulas.map(({name, card}) => {
-    const present = card.symptoms[index].map(esc).join(' <span class="family-equation__addition">+</span> ');
-    const absent = card.absent
-      ? ` <span class="family-equation__subtraction">${es ? 'sin' : 'without'} ${esc(card.absent[index])}</span>`
-      : '';
-    return {
-      formula: `<strong class="family-equation__continuity">${esc(name)}</strong>`,
-      symptoms: present + absent,
-    };
-  });
-  const lines = cues.map(({formula, symptoms}) => `<li>${formula} → ${symptoms}</li>`).join('');
-  return `<ul data-symptom-order="formula-first">${lines}</ul>`;
+  const symptoms = card.symptoms[index].map((symptom, position) =>
+    esc(position === 0 ? symptom[0].toLocaleUpperCase(es ? 'es' : 'en') + symptom.slice(1) : symptom)
+  ).join(' <span class="family-equation__addition">+</span> ');
+  const absent = card.absent
+    ? ` <span class="family-equation__subtraction">${es ? 'sin' : 'without'} ${esc(card.absent[index])}</span>`
+    : '';
+  return `<li><strong>${esc(name)}</strong> <span class="family-overview__action">· ${esc(card.action[index])}</span> ${symptoms}${absent}.</li>`;
 }
 
 function ingredientEquation(formula, es) {
@@ -849,16 +840,12 @@ function reviewPage(language) {
     return `<li class="family-overview__group" data-tone="${group.tone}">
   <h2>${esc(heading)}</h2>
   <p>${esc(group.description[index])}</p>
-  <h3>${es ? 'Por acción' : 'By action'}</h3>
-  <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
   <details class="family-overview__ingredients">
     <summary>${es ? 'Por ingredientes' : 'By ingredients'}</summary>
     ${ingredientGroups(formulas, es)}
   </details>
-  <details class="family-overview__symptoms">
-    <summary>${es ? 'Por síntomas' : 'By symptoms'}</summary>
-    ${symptomGroups(formulas, es)}
-  </details>
+  <h3>${es ? 'Acción y síntomas' : 'Action and symptoms'}</h3>
+  <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
 </li>`;
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
