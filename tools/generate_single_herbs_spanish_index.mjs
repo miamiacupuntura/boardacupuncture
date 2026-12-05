@@ -1,3 +1,4 @@
+import { studyGuideReturn } from './study_guide_navigation.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,7 +65,7 @@ const page = `<!doctype html>
   <header class="comparison-topbar">
     <div class="comparison-shell comparison-topbar__inner">
       <a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a>
-      <span style="display:flex;flex-wrap:wrap;gap:8px"><a class="comparison-back" href="index.html">English</a><a class="comparison-back" href="/my/">← Dashboard</a></span>
+      <span style="display:flex;flex-wrap:wrap;gap:8px"><a class="comparison-back" href="index.html">English</a>${studyGuideReturn(true)}</span>
     </div>
   </header>
   <main class="comparison-shell">

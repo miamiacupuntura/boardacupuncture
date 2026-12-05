@@ -18,7 +18,7 @@
 
   const el = id => document.getElementById(id);
   const ui = {
-    groupLink: el('reader-group-link'), brand: el('reader-brand'), language: el('reader-language'), dashboard: el('reader-dashboard'),
+    groupLink: el('reader-group-link'), brand: el('reader-brand'), language: el('reader-language'), studyGuide: el('reader-study-guide'),
     familyAudio: el('reader-family-audio'),
     progress: el('reader-progress'),
     previous: el('reader-previous'), next: el('reader-next'), index: el('reader-index'), loading: el('reader-loading'), error: el('reader-error'),
@@ -31,7 +31,7 @@
     ui.brand.textContent = es ? 'Lectura Continua' : 'Continuous Reading';
     ui.language.textContent = es ? 'English' : 'Español';
     ui.language.href = `continuous-reader.html?group=${encodeURIComponent(group)}&lang=${es ? 'en' : 'es'}&chapter=${current + 1}`;
-    ui.dashboard.textContent = es ? '← Dashboard' : '← Back to Dashboard';
+    ui.studyGuide.textContent = es ? '← Volver a la guía de estudio' : '← Back to Study Guide';
     ui.previous.textContent = ui.bottomPrevious.textContent = es ? '← Anterior' : '← Previous';
     ui.next.textContent = ui.bottomNext.textContent = es ? 'Siguiente →' : 'Next →';
     ui.index.textContent = ui.bottomIndex.textContent = es ? 'Todos los capítulos' : 'All chapters';
