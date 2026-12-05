@@ -32,17 +32,20 @@ export const quickReview = [
   },
   {
     base: 'Xiao Chai Hu Tang',
-    links: ['xiao-chai-hu-tang-family'],
-    purpose: ['What accompanies the alternating chills and fever?', '¿Qué acompaña a la alternancia de escalofríos y fiebre?'],
+    links: ['xiao-chai-hu-tang-family', 'xiao-yao-san-family'],
+    purpose: ['Alternating chills and fever, or constrained Liver Qi?', '¿Escalofríos y fiebre alternantes o Qi de Hígado estancado?'],
     rules: [
-      ["Alternation with body aches points to Chai Hu Gui Zhi Tang.", "Alternancia con dolor corporal orienta hacia Chai Hu Gui Zhi Tang."],
-      ["Alternation with constipation and marked fullness points to Da Chai Hu Tang.", "Alternancia con estreñimiento y plenitud marcada orienta hacia Da Chai Hu Tang."],
+      ['Alternating chills and fever point to Xiao Chai Hu Tang. With marked fullness and constipation, review Da Chai Hu Tang.', 'Escalofríos y fiebre alternantes orientan hacia Xiao Chai Hu Tang. Con plenitud marcada y estreñimiento, repasa Da Chai Hu Tang.'],
+      ['Cold hands and feet with constrained Qi point to Si Ni San. Fatigue and irregular periods point to Xiao Yao San; added Heat points to Jia Wei Xiao Yao San.', 'Manos y pies fríos por estancamiento de Qi orientan hacia Si Ni San. Cansancio y menstruación irregular orientan hacia Xiao Yao San. Si se suma Calor, repasa Jia Wei Xiao Yao San.'],
     ],
     formulas: [
       ['Xiao Chai Hu Tang', 'Shaoyang pattern with alternating chills and fever.', 'Patrón de Shaoyang con escalofríos y fiebre alternantes.'],
-      ['Da Chai Hu Tang', 'The same alternation with marked fullness and constipation.', 'La misma alternancia con plenitud marcada y estreñimiento.'],
-      ['Chai Hu Gui Zhi Tang', 'The same alternation with body aches and other Exterior signs.', 'La misma alternancia con dolor corporal y otros signos de Exterior.'],
-      ['Chai Hu Jia Long Gu Mu Li Tang', 'Signs of Shaoyang with marked agitation, fright or palpitations.', 'Signos de Shaoyang con agitación marcada, sobresaltos o palpitaciones.'],
+      ['Da Chai Hu Tang', 'Shaoyang with Interior excess, marked fullness and constipation.', 'Shaoyang con exceso Interior, plenitud marcada y estreñimiento.'],
+    ],
+    comparison: [
+      ['Si Ni San', 'Constrained Qi with cold hands and feet.', 'Estancamiento de Qi con manos y pies fríos.'],
+      ['Xiao Yao San', 'Liver Qi stagnation with deficiency, fatigue or irregular periods.', 'Estancamiento de Qi de Hígado con deficiencia, cansancio o menstruación irregular.'],
+      ['Jia Wei Xiao Yao San', 'The Xiao Yao San pattern with Heat, such as flushing.', 'Patrón de Xiao Yao San con Calor, como rubor.'],
     ],
   },
   {
@@ -89,6 +92,9 @@ export const quickReview = [
       ['Liu Wei Di Huang Wan', 'Kidney Yin deficiency with lower back weakness and tinnitus.', 'Deficiencia de Yin de Riñón con debilidad lumbar y tinnitus.'],
       ['Zhi Bai Di Huang Wan', 'The same base pattern with stronger signs of deficiency Heat.', 'El mismo cuadro con signos más marcados de Calor por deficiencia.'],
       ['Qi Ju Di Huang Wan', 'The same base pattern with dry eyes or blurred vision.', 'El mismo cuadro con ojos secos o visión borrosa.'],
+    ],
+    supplemental: [
+      ['Mai Wei Di Huang Wan', 'A Lung and Kidney Yin variant. Remember dry cough and a dry throat.', 'Variante para el Yin de Pulmón y Riñón. Recuerda la tos seca y la garganta seca.'],
     ],
   },
   {
@@ -164,7 +170,7 @@ export const quickReview = [
     ],
   },
   {
-    title: ['Insomnia and deficiency', 'Insomnio por deficiencia'],
+    title: ['Suan Zao Ren Tang and insomnia', 'Suan Zao Ren Tang e insomnio'],
     links: ['suan-zao-ren-tang-vs-tian-wang-bu-xin-dan-vs-gan-mai-da-zao-tang'],
     purpose: ['Liver Blood deficiency or Heart and Kidney Yin deficiency?', '¿Deficiencia de Sangre de Hígado o de Yin de Corazón y Riñón?'],
     rules: [
@@ -178,7 +184,7 @@ export const quickReview = [
   },
   {
     base: 'Xue Fu Zhu Yu Tang',
-    title: ['Blood stasis by location', 'Estasis de Sangre según la localización'],
+    title: ['Xue Fu Zhu Yu Tang and Blood stasis', 'Xue Fu Zhu Yu Tang y estasis de Sangre'],
     links: ['zhu-yu-tang-family'],
     purpose: ['Where is the fixed pain, and does warmth relieve it?', '¿Dónde está el dolor fijo y mejora con el calor?'],
     rules: [

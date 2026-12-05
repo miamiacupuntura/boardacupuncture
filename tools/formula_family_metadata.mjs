@@ -184,6 +184,7 @@ export const appendixC = new Set([
   'Shi Quan Da Bu Tang',
   'Si Jun Zi Tang',
   'Si Miao Wan',
+  'Si Ni San',
   'Si Ni Tang',
   'Si Shen Wan',
   'Si Wu Tang',

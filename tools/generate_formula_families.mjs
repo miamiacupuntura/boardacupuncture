@@ -813,17 +813,23 @@ function quickReviewSection(es) {
   const suffix = es ? '-es' : '';
   const groups = quickReview.map(group => {
     const title = group.title?.[es ? 1 : 0] ?? (es ? `Familia de ${group.base}` : `${group.base} Family`);
-    const rows = group.formulas.map(([name, en, spanish]) => {
-      if (!appendixC.has(name)) throw new Error(`Quick review formula missing from Appendix C: ${name}`);
+    const rows = (formulas, official = true) => formulas.map(([name, en, spanish]) => {
+      if (appendixC.has(name) !== official) throw new Error(`Unexpected Appendix C status in quick review: ${name}`);
       return `<div><dt>${esc(name)}${group.base === name ? ` <small>${es ? 'Base' : 'Base formula'}</small>` : ''}</dt><dd>${esc(es ? spanish : en)}</dd></div>`;
     }).join('');
+    const comparison = group.comparison
+      ? `<h3 class="family-quick__related-title">${es ? 'Fórmulas del Apéndice C para comparar' : 'Appendix C formulas to compare'}</h3><dl>${rows(group.comparison)}</dl>`
+      : '';
+    const supplemental = group.supplemental
+      ? `<details class="family-quick__supplemental"><summary>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</summary><dl>${rows(group.supplemental, false)}</dl></details>`
+      : '';
     const rules = group.rules.map(pair => `<li>${esc(pair[es ? 1 : 0])}</li>`).join('');
     const links = group.links.map(slug => {
       const family = families.find(entry => entry.slug === slug);
       const label = family ? familyTitle(family, es ? 'es' : 'en') : es ? 'Comparación completa' : 'Full comparison';
       return `<a href="${slug}${suffix}.html">${esc(label)} →</a>`;
     }).join('');
-    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><dl>${rows}</dl><section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section><div class="family-quick__links">${links}</div></details>`;
+    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><dl>${rows(group.formulas)}</dl>${comparison}<section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section>${supplemental}<div class="family-quick__links">${links}</div></details>`;
   }).join('\n');
   return `<section class="family-quick" aria-labelledby="family-quick-title"><h2 id="family-quick-title">${es ? 'Repaso rápido' : 'Quick review'}</h2>${groups}</section>`;
 }
