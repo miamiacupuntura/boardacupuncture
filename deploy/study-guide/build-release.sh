@@ -37,9 +37,13 @@ for required in \
     guideline-herbs-by-origin.html \
     guideline-herbs-by-origin-es.html \
     guideline-herbs-by-origin.css \
-    guideline-herbs-by-origin.js; do
+    guideline-herbs-by-origin.js \
+    chief-herbs-property.html \
+    chief-herbs-property-es.html \
+    chief-herbs-formula-map.html \
+    chief-herbs-formula-map-es.html; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
-        echo "Guideline Medicinals by Origin artifact is missing: ${required}" >&2
+        echo "Herbology Study Guide artifact is missing: ${required}" >&2
         exit 1
     fi
 done

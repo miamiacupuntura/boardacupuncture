@@ -1,0 +1,569 @@
+[
+  {
+    "number": 1,
+    "name": "Ma Huang Tang",
+    "kings": "Ma Huang",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Induce sweating, release the Exterior, disseminate Lung Qi and calm wheezing.",
+    "actionEs": "Induce sudoración, libera el Exterior, difunde el Qi de Pulmón y calma las sibilancias."
+  },
+  {
+    "number": 2,
+    "name": "Gui Zhi Tang",
+    "kings": "Gui Zhi",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Releases the muscle layer, regulates Ying/Wei and harmonizes the exterior.",
+    "actionEs": "Libera capa muscular, regula Yin y Wei y armoniza exterior."
+  },
+  {
+    "number": 3,
+    "name": "Ge Gen Tang",
+    "kings": "Ge Gen",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Releases the exterior, induces sweating, relaxes the muscle layer and raises clear Yang.",
+    "actionEs": "Libera exterior, induce sudor, relaja capa muscular y eleva Yang claro."
+  },
+  {
+    "number": 4,
+    "name": "Sang Ju Yin",
+    "kings": "Sang Ye, Ju Hua",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Disperses Wind-Heat, clears the Lung and stops cough.",
+    "actionEs": "Dispersa Viento-Calor, aclara Pulmón y detiene tos."
+  },
+  {
+    "number": 5,
+    "name": "Yin Qiao San",
+    "kings": "Jin Yin Hua, Lian Qiao",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Disperses Wind-Heat, clears Heat/Toxin and benefits the throat.",
+    "actionEs": "Dispersa Viento-Calor, aclara Calor/Tóxico y beneficia garganta."
+  },
+  {
+    "number": 6,
+    "name": "Chai Ge Jie Ji Tang",
+    "kings": "Chai Hu, Ge Gen",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Release the muscle layer and clear Interior Heat.",
+    "actionEs": "Libera la capa muscular y aclara Calor interior."
+  },
+  {
+    "number": 7,
+    "name": "Ren Shen Bai Du San",
+    "kings": "Qiang Huo, Du Huo",
+    "category": "Release the Exterior",
+    "categoryEs": "Liberar el Exterior",
+    "action": "Disperses Wind-Cold-Damp, releases the exterior, regulates Qi and supports upright Qi.",
+    "actionEs": "Dispersa Viento-Frío-Humedad, libera exterior, regula Qi y apoya Qi correcto."
+  },
+  {
+    "number": 8,
+    "name": "Bai Hu Tang",
+    "kings": "Shi Gao",
+    "category": "Clear Heat",
+    "categoryEs": "Aclarar Calor",
+    "action": "Clear Qi-level Heat, drain Stomach Fire, generate fluids and relieve thirst.",
+    "actionEs": "Aclara Calor del nivel Qi, drena Fuego de Estómago, genera líquidos y alivia la sed."
+  },
+  {
+    "number": 9,
+    "name": "Huang Lian Jie Du Tang",
+    "kings": "Huang Lian",
+    "category": "Clear Heat",
+    "categoryEs": "Aclarar Calor",
+    "action": "Drain Fire and relieve toxicity.",
+    "actionEs": "Drena Fuego y alivia toxicidad."
+  },
+  {
+    "number": 10,
+    "name": "Ma Xing Shi Gan Tang",
+    "kings": "Ma Huang, Shi Gao",
+    "category": "Clear Heat",
+    "categoryEs": "Aclarar Calor",
+    "action": "Clears Lung Heat, disseminates Lung Qi and stops cough and wheezing.",
+    "actionEs": "Aclara Calor de Pulmón, difunde Qi pulmonar y detiene tos/sibilancia."
+  },
+  {
+    "number": 11,
+    "name": "Long Dan Xie Gan Tang",
+    "kings": "Long Dan Cao",
+    "category": "Clear Heat",
+    "categoryEs": "Aclarar Calor",
+    "action": "Drains Liver Fire, clears Damp-Heat and protects Yin and Blood.",
+    "actionEs": "Drena Fuego de Hígado, aclara Humedad-Calor y protege Yin y Sangre."
+  },
+  {
+    "number": 12,
+    "name": "Qing Hao Bie Jia Tang",
+    "kings": "Qing Hao, Bie Jia",
+    "category": "Clear Heat",
+    "categoryEs": "Aclarar Calor",
+    "action": "Nourish Yin and vent hidden Heat.",
+    "actionEs": "Nutre Yin y libera Calor oculto."
+  },
+  {
+    "number": 13,
+    "name": "Da Cheng Qi Tang",
+    "kings": "Da Huang",
+    "category": "Purge",
+    "categoryEs": "Purgar",
+    "action": "Vigorously purge Heat accumulation.",
+    "actionEs": "Purga vigorosamente la acumulación de Calor."
+  },
+  {
+    "number": 14,
+    "name": "Xiao Cheng Qi Tang",
+    "kings": "Da Huang",
+    "category": "Purge",
+    "categoryEs": "Purgar",
+    "action": "Moderately purge clumped Heat.",
+    "actionEs": "Purga moderadamente el Calor aglomerado."
+  },
+  {
+    "number": 15,
+    "name": "Tiao Wei Cheng Qi Tang",
+    "kings": "Da Huang",
+    "category": "Purge",
+    "categoryEs": "Purgar",
+    "action": "Mildly purge clumped Heat and soften dryness.",
+    "actionEs": "Purga suavemente el Calor aglomerado y ablanda la sequedad."
+  },
+  {
+    "number": 16,
+    "name": "Xiao Chai Hu Tang",
+    "kings": "Chai Hu",
+    "category": "Harmonize",
+    "categoryEs": "Armonizar",
+    "action": "Harmonizes Shaoyang, vents the pathogen, clears Heat and supports upright Qi.",
+    "actionEs": "Armoniza Shaoyang, libera patógeno, aclara Calor y apoya Qi correcto."
+  },
+  {
+    "number": 17,
+    "name": "Si Ni San",
+    "kings": "Chai Hu",
+    "category": "Harmonize",
+    "categoryEs": "Armonizar",
+    "action": "Disperses constrained Qi, harmonizes Liver/Spleen and restores circulation to the limbs.",
+    "actionEs": "Dispersa Qi constreñido, armoniza Hígado/Bazo y restaura circulación a miembros."
+  },
+  {
+    "number": 18,
+    "name": "Xiao Yao San",
+    "kings": "Chai Hu",
+    "category": "Harmonize",
+    "categoryEs": "Armonizar",
+    "action": "Spreads Liver Qi, nourishes Blood and strengthens the Spleen.",
+    "actionEs": "Dispersa Qi de Hígado, nutre Sangre y fortalece Bazo."
+  },
+  {
+    "number": 19,
+    "name": "Ban Xia Xie Xin Tang",
+    "kings": "Ban Xia",
+    "category": "Harmonize",
+    "categoryEs": "Armonizar",
+    "action": "Harmonize the Stomach, descend rebellious Qi, disperse clumping and eliminate focal distention.",
+    "actionEs": "Armoniza Estómago, desciende Qi rebelde, dispersa aglomeración y elimina distensión focal."
+  },
+  {
+    "number": 20,
+    "name": "Ping Wei San",
+    "kings": "Cang Zhu",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Dries Dampness, strengthens the Spleen, moves Qi and harmonizes the Stomach.",
+    "actionEs": "Seca Humedad, fortalece Bazo, mueve Qi y armoniza Estómago."
+  },
+  {
+    "number": 21,
+    "name": "Huo Xiang Zheng Qi San",
+    "kings": "Huo Xiang",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Release the Exterior, transform Dampness, regulate Qi and harmonize the Middle.",
+    "actionEs": "Libera el Exterior, transforma Humedad, regula Qi y armoniza el Centro."
+  },
+  {
+    "number": 22,
+    "name": "Ba Zheng San",
+    "kings": "Mu Tong",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Clears Heat, drains Dampness and promotes urination.",
+    "actionEs": "Aclara Calor, drena Humedad y promueve micción."
+  },
+  {
+    "number": 23,
+    "name": "Wu Ling San",
+    "kings": "Ze Xie",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Promotes urination, drains Dampness, strengthens the Spleen and warms Yang to transform fluids.",
+    "actionEs": "Promueve orina, drena Humedad, fortalece Bazo y calienta Yang para transformar líquidos."
+  },
+  {
+    "number": 24,
+    "name": "Zhu Ling Tang",
+    "kings": "Zhu Ling",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Promote urination, clear Heat and nourish Yin.",
+    "actionEs": "Promueve micción, aclara Calor y nutre Yin."
+  },
+  {
+    "number": 25,
+    "name": "Wu Pi San",
+    "kings": "Fu Ling Pi",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Promotes urination, reduces edema, regulates Qi and strengthens fluid transformation.",
+    "actionEs": "Promueve orina, reduce edema, regula Qi y fortalece transformación de líquidos."
+  },
+  {
+    "number": 26,
+    "name": "Zhen Wu Tang",
+    "kings": "Fu Zi",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Warms Yang, promotes urination, transforms water and stabilizes the interior.",
+    "actionEs": "Calienta Yang, promueve orina, transforma agua y estabiliza interior."
+  },
+  {
+    "number": 27,
+    "name": "Du Huo Ji Sheng Tang",
+    "kings": "Du Huo",
+    "category": "Expel Dampness",
+    "categoryEs": "Eliminar Humedad",
+    "action": "Dispels Wind-Damp, relieves pain, benefits sinews and bones, and tonifies underlying deficiency.",
+    "actionEs": "Expulsa Viento-Humedad, alivia dolor, beneficia tendones/huesos y tonifica la deficiencia subyacente."
+  },
+  {
+    "number": 28,
+    "name": "Li Zhong Wan",
+    "kings": "Gan Jiang",
+    "category": "Warm the Interior",
+    "categoryEs": "Calentar el Interior",
+    "action": "Warms the Middle Burner, dispels Cold, tonifies Qi and strengthens the Spleen.",
+    "actionEs": "Calienta Calentador Medio, dispersa Frío, tonifica Qi y fortalece Bazo."
+  },
+  {
+    "number": 29,
+    "name": "Wu Zhu Yu Tang",
+    "kings": "Wu Zhu Yu",
+    "category": "Warm the Interior",
+    "categoryEs": "Calentar el Interior",
+    "action": "Warm Liver and Stomach, descend rebellious Qi and stop vomiting.",
+    "actionEs": "Calienta Hígado y Estómago, desciende Qi rebelde y detiene el vómito."
+  },
+  {
+    "number": 30,
+    "name": "Da Jian Zhong Tang",
+    "kings": "Chuan Jiao",
+    "category": "Warm the Interior",
+    "categoryEs": "Calentar el Interior",
+    "action": "Warm and tonify the Middle, descend rebellious Qi and relieve pain.",
+    "actionEs": "Calienta y tonifica el Centro, desciende Qi rebelde y alivia dolor."
+  },
+  {
+    "number": 31,
+    "name": "Si Ni Tang",
+    "kings": "Fu Zi",
+    "category": "Warm the Interior",
+    "categoryEs": "Calentar el Interior",
+    "action": "Rescues devastated Yang, warms the Middle and restores the pulse.",
+    "actionEs": "Rescata Yang devastado, calienta Centro y restaura pulso."
+  },
+  {
+    "number": 32,
+    "name": "Si Jun Zi Tang",
+    "kings": "Ren Shen",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Tonifies Qi, strengthens the Spleen and supports transformation and transportation.",
+    "actionEs": "Tonifica Qi, fortalece Bazo y apoya transformación y transporte."
+  },
+  {
+    "number": 33,
+    "name": "Bu Zhong Yi Qi Tang",
+    "kings": "Huang Qi",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Tonifies Middle Burner Qi, raises clear Yang and lifts prolapsed structures.",
+    "actionEs": "Tonifica Qi del Calentador Medio, eleva Yang claro y levanta estructuras prolapsadas."
+  },
+  {
+    "number": 34,
+    "name": "Sheng Mai San",
+    "kings": "Ren Shen",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Augment Qi, generate fluids, preserve Yin and stop excessive sweating.",
+    "actionEs": "Aumenta Qi, genera líquidos, preserva Yin y detiene sudoración excesiva."
+  },
+  {
+    "number": 35,
+    "name": "Si Wu Tang",
+    "kings": "Shu Di Huang",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Nourishes Blood and regulates its circulation.",
+    "actionEs": "Nutre Sangre y regula su circulación."
+  },
+  {
+    "number": 36,
+    "name": "Gui Pi Tang",
+    "kings": "Ren Shen, Huang Qi, Bai Zhu, Zhi Gan Cao",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Tonifies Qi, nourishes Blood, calms the Spirit and controls bleeding.",
+    "actionEs": "Tonifica Qi, nutre Sangre, calma Shen y controla sangrado."
+  },
+  {
+    "number": 37,
+    "name": "Shi Quan Da Bu Tang",
+    "kings": "Ren Shen, Shu Di Huang",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Strongly tonifies Qi and Blood and gently warms Yang.",
+    "actionEs": "Tonifica fuertemente Qi y Sangre y calienta suavemente Yang."
+  },
+  {
+    "number": 38,
+    "name": "Liu Wei Di Huang Wan",
+    "kings": "Shu Di Huang",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Enriches Kidney Yin and Essence while balancing tonification with draining herbs.",
+    "actionEs": "Enriquece Yin y Esencia renal equilibrando tonificación con hierbas drenantes."
+  },
+  {
+    "number": 39,
+    "name": "Jin Gui Shen Qi Wan",
+    "kings": "Sheng Di Huang / Shu Di Huang (según linaje)",
+    "category": "Tonify",
+    "categoryEs": "Tonificar",
+    "action": "Warms Kidney Yang from within a Yin-nourishing base and restores water metabolism.",
+    "actionEs": "Calienta Yang de Riñón desde una base que nutre Yin y restaura metabolismo de agua."
+  },
+  {
+    "number": 40,
+    "name": "Yue Ju Wan",
+    "kings": "Xiang Fu",
+    "category": "Regulate Qi",
+    "categoryEs": "Regular el Qi",
+    "action": "Moves Qi and releases multiple mutually reinforcing forms of constraint.",
+    "actionEs": "Mueve Qi y libera múltiples formas de constricción que se refuerzan."
+  },
+  {
+    "number": 41,
+    "name": "Ban Xia Hou Po Tang",
+    "kings": "Ban Xia",
+    "category": "Regulate Qi",
+    "categoryEs": "Regular el Qi",
+    "action": "Moves Qi, disperses constraint, transforms Phlegm and redirects rebellious Qi.",
+    "actionEs": "Mueve Qi, dispersa constricción, transforma Flema y redirige Qi rebelde."
+  },
+  {
+    "number": 42,
+    "name": "Su Zi Jiang Qi Tang",
+    "kings": "Su Zi",
+    "category": "Regulate Qi",
+    "categoryEs": "Regular el Qi",
+    "action": "Descend rebellious Lung Qi, calm wheezing and warm-transform Cold-Phlegm.",
+    "actionEs": "Desciende Qi rebelde de Pulmón, calma sibilancias y calienta-transforma Flema-Frío."
+  },
+  {
+    "number": 43,
+    "name": "Ding Chuan Tang",
+    "kings": "Ma Huang, Bai Guo",
+    "category": "Regulate Qi",
+    "categoryEs": "Regular el Qi",
+    "action": "Disseminates Lung Qi, clears Heat, transforms Phlegm and stops cough and wheezing.",
+    "actionEs": "Difunde Qi de Pulmón, aclara Calor, transforma Flema y detiene tos y sibilancia."
+  },
+  {
+    "number": 44,
+    "name": "Ju Pi Zhu Ru Tang",
+    "kings": "Chen Pi, Zhu Ru",
+    "category": "Regulate Qi",
+    "categoryEs": "Regular el Qi",
+    "action": "Clears deficient Heat, descends rebellious Qi, stops hiccup and supports Stomach Qi.",
+    "actionEs": "Aclara Calor deficiente, desciende Qi rebelde, detiene hipo y apoya Qi de Estómago."
+  },
+  {
+    "number": 45,
+    "name": "Tao He Cheng Qi Tang",
+    "kings": "Tao Ren, Da Huang",
+    "category": "Invigorate Blood",
+    "categoryEs": "Movilizar Sangre",
+    "action": "Drain Heat and break Blood stasis.",
+    "actionEs": "Drena Calor y rompe estasis de Sangre."
+  },
+  {
+    "number": 46,
+    "name": "Xue Fu Zhu Yu Tang",
+    "kings": "Tao Ren, Hong Hua, Chuan Xiong",
+    "category": "Invigorate Blood",
+    "categoryEs": "Movilizar Sangre",
+    "action": "Invigorates Blood, dispels stasis, moves Qi and relieves chest pain.",
+    "actionEs": "Moviliza Sangre, disipa estasis, mueve Qi y alivia dolor torácico."
+  },
+  {
+    "number": 47,
+    "name": "Wen Jing Tang",
+    "kings": "Wu Zhu Yu, Gui Zhi",
+    "category": "Invigorate Blood",
+    "categoryEs": "Movilizar Sangre",
+    "action": "Warms the channels, dispels Cold, nourishes Blood, removes stasis and regulates menses.",
+    "actionEs": "Calienta canales, dispersa Frío, nutre Sangre, elimina estasis y regula menstruación."
+  },
+  {
+    "number": 48,
+    "name": "Gui Zhi Fu Ling Wan",
+    "kings": "Gui Zhi, Fu Ling",
+    "category": "Invigorate Blood",
+    "categoryEs": "Movilizar Sangre",
+    "action": "Invigorates Blood, transforms stasis and gradually reduces fixed masses.",
+    "actionEs": "Moviliza Sangre, transforma estasis y reduce gradualmente masas fijas."
+  },
+  {
+    "number": 49,
+    "name": "Yu Ping Feng San",
+    "kings": "Huang Qi",
+    "category": "Stabilize and Bind",
+    "categoryEs": "Estabilizar y contener",
+    "action": "Tonifies Qi, strengthens the Spleen, stabilizes the exterior and stops spontaneous sweating.",
+    "actionEs": "Tonifica Qi, fortalece Bazo, estabiliza exterior y detiene sudor espontáneo."
+  },
+  {
+    "number": 50,
+    "name": "Si Shen Wan",
+    "kings": "Bu Gu Zhi",
+    "category": "Stabilize and Bind",
+    "categoryEs": "Estabilizar y contener",
+    "action": "Warms Kidney/Spleen Yang, binds the intestines and stops diarrhea.",
+    "actionEs": "Calienta Yang de Riñón/Bazo, contiene intestinos y detiene diarrea."
+  },
+  {
+    "number": 51,
+    "name": "Gu Jing Wan",
+    "kings": "Gui Ban, Bai Shao",
+    "category": "Stabilize and Bind",
+    "categoryEs": "Estabilizar y contener",
+    "action": "Nourish Yin, clear Heat, stop bleeding and stabilize the menses.",
+    "actionEs": "Nutre Yin, aclara Calor, detiene sangrado y estabiliza la menstruación."
+  },
+  {
+    "number": 52,
+    "name": "Suan Zao Ren Tang",
+    "kings": "Suan Zao Ren",
+    "category": "Calm Shen",
+    "categoryEs": "Calmar el Shen",
+    "action": "Nourishes Blood and Yin, clears irritability and calms the Spirit.",
+    "actionEs": "Nutre Sangre y Yin, aclara irritabilidad y calma Shen."
+  },
+  {
+    "number": 53,
+    "name": "Tian Wang Bu Xin Dan",
+    "kings": "Sheng Di Huang",
+    "category": "Calm Shen",
+    "categoryEs": "Calmar el Shen",
+    "action": "Enrich Yin, nourish Blood, tonify Heart and calm Shen.",
+    "actionEs": "Enriquece Yin, nutre Sangre, tonifica Corazón y calma el Shen."
+  },
+  {
+    "number": 54,
+    "name": "Gan Mai Da Zao Tang",
+    "kings": "Fu Xiao Mai",
+    "category": "Calm Shen",
+    "categoryEs": "Calmar el Shen",
+    "action": "Nourish Heart, calm Shen and harmonize the Middle.",
+    "actionEs": "Nutre Corazón, calma el Shen y armoniza el Jiao Medio."
+  },
+  {
+    "number": 55,
+    "name": "Xiao Feng San",
+    "kings": "Jing Jie, Fang Feng, Niu Bang Zi, Chan Tui",
+    "category": "Expel Wind",
+    "categoryEs": "Expulsar Viento",
+    "action": "Dispels Wind, clears Heat, drains Dampness, nourishes Blood and stops itching.",
+    "actionEs": "Expulsa Viento, aclara Calor, drena Humedad, nutre Sangre y detiene picor."
+  },
+  {
+    "number": 56,
+    "name": "Xiao Huo Luo Dan",
+    "kings": "Zhi Chuan Wu, Zhi Cao Wu",
+    "category": "Expel Wind",
+    "categoryEs": "Expulsar Viento",
+    "action": "Warm channels, transform Phlegm, invigorate Blood and open collaterals.",
+    "actionEs": "Calienta canales, transforma Flema, moviliza Sangre y abre colaterales."
+  },
+  {
+    "number": 57,
+    "name": "Tian Ma Gou Teng Yin",
+    "kings": "Tian Ma, Gou Teng, Shi Jue Ming",
+    "category": "Expel Wind",
+    "categoryEs": "Expulsar Viento",
+    "action": "Calm Liver, extinguish Wind, clear Heat, invigorate Blood and support Liver-Kidney.",
+    "actionEs": "Calma Hígado, extingue Viento, aclara Calor, moviliza Sangre y apoya Hígado-Riñón."
+  },
+  {
+    "number": 58,
+    "name": "Er Chen Tang",
+    "kings": "Ban Xia, Ju Hong",
+    "category": "Transform Phlegm",
+    "categoryEs": "Transformar Flema",
+    "action": "Dries Dampness, transforms Phlegm, regulates Qi and harmonizes the Middle Burner.",
+    "actionEs": "Seca Humedad, transforma Flema, regula Qi y armoniza Calentador Medio."
+  },
+  {
+    "number": 59,
+    "name": "Wen Dan Tang",
+    "kings": "Zhu Ru",
+    "category": "Transform Phlegm",
+    "categoryEs": "Transformar Flema",
+    "action": "Clears Heat, transforms Phlegm, regulates Qi, harmonizes Stomach and calms the Spirit.",
+    "actionEs": "Aclara Calor, transforma Flema, regula Qi, armoniza Estómago y calma Shen."
+  },
+  {
+    "number": 60,
+    "name": "Bei Mu Gua Lou San",
+    "kings": "Chuan Bei Mu",
+    "category": "Transform Phlegm",
+    "categoryEs": "Transformar Flema",
+    "action": "Moistens the Lung, clears Heat, regulates Qi and transforms dry Phlegm.",
+    "actionEs": "Humedece Pulmón, aclara Calor, regula Qi y transforma Flema-Seca."
+  },
+  {
+    "number": 61,
+    "name": "Zhi Sou San",
+    "kings": "Zi Wan, Bai Bu, Bai Qian",
+    "category": "Transform Phlegm",
+    "categoryEs": "Transformar Flema",
+    "action": "Stops cough, transforms Phlegm and gently releases residual exterior Wind.",
+    "actionEs": "Detiene tos, transforma Flema y libera suavemente Viento exterior residual."
+  },
+  {
+    "number": 62,
+    "name": "Ban Xia Bai Zhu Tian Ma Tang",
+    "kings": "Ban Xia, Tian Ma",
+    "category": "Transform Phlegm",
+    "categoryEs": "Transformar Flema",
+    "action": "Dries Dampness, transforms Phlegm, strengthens Spleen and calms internal Wind.",
+    "actionEs": "Seca Humedad, transforma Flema, fortalece Bazo y calma Viento interno."
+  },
+  {
+    "number": 63,
+    "name": "Bao He Wan",
+    "kings": "Shan Zha",
+    "category": "Reduce Food Stagnation",
+    "categoryEs": "Reducir retención de alimentos",
+    "action": "Reduces food stagnation, harmonizes the Stomach and transforms Phlegm.",
+    "actionEs": "Reduce estancamiento alimentario, armoniza Estómago y transforma Flema."
+  }
+]
