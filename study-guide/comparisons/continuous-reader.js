@@ -19,6 +19,7 @@
   const el = id => document.getElementById(id);
   const ui = {
     groupLink: el('reader-group-link'), brand: el('reader-brand'), language: el('reader-language'), dashboard: el('reader-dashboard'),
+    familyAudio: el('reader-family-audio'),
     progress: el('reader-progress'),
     previous: el('reader-previous'), next: el('reader-next'), index: el('reader-index'), loading: el('reader-loading'), error: el('reader-error'),
     chapter: el('reader-chapter'), meter: el('reader-meter'), meterFill: el('reader-meter-fill'), bottom: el('reader-bottom-controls'), bottomProgress: el('reader-bottom-progress'),
@@ -107,6 +108,16 @@
 
   async function initialize() {
     setLanguageLabels();
+    if (group === 'families' && ui.familyAudio) {
+      const audioParams = new URLSearchParams({
+        topic: 'secondary-study-guide',
+        lang: language,
+        return: '/blocks/myprogress/study-guide.php?area=herbology&view=library',
+      });
+      ui.familyAudio.href = `/blocks/myprogress/herbology-audio-review.php?${audioParams}#formula-families-variations`;
+      ui.familyAudio.textContent = es ? '← Volver al audio' : '← Back to audio';
+      ui.familyAudio.classList.remove('reader-hidden');
+    }
     ui.index.href = ui.bottomIndex.href = ui.groupLink.href = indexUrl;
     try {
       const response = await fetch(indexUrl, {cache: 'no-cache'});

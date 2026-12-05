@@ -81,16 +81,18 @@ for (const language of ['en', 'es']) {
     const original = html;
     html = html.replace(/<p data-continuous-reading[^>]*>[\s\S]*?<\/p>/g, '');
     const orderByUrl = displayOrder(html, file);
-    const cardPattern = /<a class="comparison-card__open"(?: data-chapter-url="([^"]+)")?(?: data-chapter-number="[^"]+")? href="([^"]+)">[\s\S]*?<\/a>/g;
+    const cardPattern = /<a class="comparison-card__open"(?: data-chapter-url="([^"]+)")?(?: data-chapter-number="[^"]+")? href="([^"]+)">([\s\S]*?)<\/a>/g;
     const cards = [...html.matchAll(cardPattern)];
     let processed = 0;
-    html = html.replace(cardPattern, (_match, storedUrl, currentUrl) => {
+    html = html.replace(cardPattern, (_match, storedUrl, currentUrl, currentLabel) => {
       const detailUrl = storedUrl || currentUrl;
       const chapter = orderByUrl.get(detailUrl);
       if (!chapter) throw new Error(`Display order missing for ${detailUrl} in ${file}`);
       processed += 1;
       const readerUrl = `continuous-reader.html?group=${group}&amp;lang=${language}&amp;chapter=${chapter}`;
-      const label = language === 'es' ? 'Leer y continuar →' : 'Read and continue →';
+      const label = group === 'families'
+        ? currentLabel
+        : language === 'es' ? 'Leer y continuar →' : 'Read and continue →';
       return `<a class="comparison-card__open" data-chapter-url="${detailUrl}" data-chapter-number="${chapter}" href="${readerUrl}">${label}</a>`;
     });
     writeFileSync(file, html);

@@ -7,10 +7,15 @@
   const grid = document.querySelector('[data-comparison-grid]');
   const count = document.querySelector('[data-visible-count]');
   const empty = document.querySelector('[data-comparison-empty]');
-  let activeFilter = 'all';
+  const categoryMode = Boolean(document.querySelector('[data-comparison-filter-mode="categories"]'));
+  const languageLink = categoryMode ? document.querySelector('[data-filter-language]') : null;
+  const pageParams = new URLSearchParams(window.location.search);
+  const requestedCategory = categoryMode ? pageParams.get('category') : null;
+  let activeFilter = requestedCategory && filters.some(button => button.dataset.filter === requestedCategory)
+    ? requestedCategory : 'all';
 
   if (search) {
-    search.value = new URLSearchParams(window.location.search).get('q') || '';
+    search.value = pageParams.get('q') || '';
   }
 
   function normalise(value) {
@@ -48,8 +53,12 @@
     const query = normalise(search ? search.value : '');
     let visible = 0;
     cards.forEach(card => {
-      const typeMatches = activeFilter === 'all' || card.dataset.type === activeFilter;
-      const textMatches = !query || normalise(card.dataset.search + ' ' + card.textContent).includes(query);
+      const cardFilters = categoryMode ? (card.dataset.categories || '').split(' ') : [card.dataset.type];
+      const typeMatches = activeFilter === 'all' || cardFilters.includes(activeFilter);
+      const searchable = normalise(card.dataset.search + ' ' + card.textContent);
+      const textMatches = !query || (categoryMode
+        ? query.split(' ').every(term => searchable.includes(term))
+        : searchable.includes(query));
       card.hidden = !(typeMatches && textMatches);
       if (!card.hidden) {
         visible++;
@@ -63,22 +72,47 @@
     }
   }
 
+  function updateSearchUrl() {
+    const url = new URL(window.location.href);
+    const query = search?.value.trim();
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    if (categoryMode) {
+      if (activeFilter === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', activeFilter);
+    }
+    history.replaceState(null, '', url);
+    updateLanguageLink(url);
+  }
+
+  function updateLanguageLink(url) {
+    if (!languageLink) return;
+    const alternate = new URL(languageLink.href);
+    for (const key of ['q', 'category']) {
+      const value = url.searchParams.get(key);
+      if (value) alternate.searchParams.set(key, value);
+      else alternate.searchParams.delete(key);
+    }
+    languageLink.href = alternate.href;
+  }
+
   filters.forEach(button => {
+    if (categoryMode) button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter));
     button.addEventListener('click', () => {
       activeFilter = button.dataset.filter || 'all';
       filters.forEach(candidate => {
         candidate.setAttribute('aria-pressed', candidate === button ? 'true' : 'false');
       });
+      if (categoryMode) updateSearchUrl();
       refresh();
     });
   });
   if (search) {
     search.addEventListener('input', () => {
-      const url = new URL(window.location.href);
-      search.value.trim() ? url.searchParams.set('q', search.value.trim()) : url.searchParams.delete('q');
-      history.replaceState(null, '', url);
+      updateSearchUrl();
       refresh();
     });
   }
+  if (categoryMode) updateSearchUrl();
   refresh();
 })();

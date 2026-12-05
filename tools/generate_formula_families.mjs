@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appendixC, categories, metadata, relatedComparisons, relations } from './formula_family_metadata.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const cssVersion = '20261026-2';
@@ -86,6 +87,8 @@ const families = [
         ['Si Wu Tang', 'Four-substance Blood core', 'Blood deficiency with impaired circulation', 'Pale complexion, dizziness, palpitations and menstrual irregularity.'],
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Combined Qi and Blood deficiency', 'Blood-deficiency signs plus fatigue, poor appetite and weak digestion.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Qi-Blood deficiency with Cold or weak Yang', 'The combined picture plus cold limbs, aversion to cold and deeper weakness.'],
+        ['Dang Gui Bu Xue Tang', 'Related Blood-tonifying strategy: Huang Qi + Dang Gui', 'Qi weakness limiting Blood generation', 'Blood deficiency with scant support from Qi; use its two-herb structure as a recognition clue.'],
+        ['Ren Shen Yang Rong Tang', 'Related Qi–Blood tonic with Ren Shen, Yuan Zhi, and Wu Wei Zi', 'Qi and Blood deficiency with disturbed Spirit', 'Marked weakness with palpitations or poor sleep.'],
       ],
       rule: 'Blood alone points to Si Wu; digestive fatigue adds Si Jun to make Ba Zhen; Cold adds Huang Qi and Rou Gui to make Shi Quan Da Bu.',
       memory: '<strong>Four Blood;</strong> <strong>Eight Qi + Blood;</strong> <strong>Ten Qi + Blood + warmth.</strong>',
@@ -98,6 +101,8 @@ const families = [
         ['Si Wu Tang', 'Núcleo de cuatro sustancias para Sangre', 'Deficiencia de Sangre con circulación alterada', 'Palidez, mareo, palpitaciones e irregularidad menstrual.'],
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Deficiencia combinada de Qi y Sangre', 'Signos de Sangre más fatiga, poco apetito y digestión débil.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Deficiencia Qi-Sangre con Frío o Yang débil', 'Cuadro combinado más extremidades frías, aversión al frío y debilidad profunda.'],
+        ['Dang Gui Bu Xue Tang', 'Estrategia relacionada para tonificar Sangre: Huang Qi + Dang Gui', 'Qi débil que limita la formación de Sangre', 'Deficiencia de Sangre con Qi débil; reconoce su composición de dos hierbas.'],
+        ['Ren Shen Yang Rong Tang', 'Tónico relacionado de Qi y Sangre con Ren Shen, Yuan Zhi y Wu Wei Zi', 'Deficiencia de Qi y Sangre con alteración del Shen', 'Debilidad marcada con palpitaciones o sueño deficiente.'],
       ],
       rule: 'Sangre sola señala Si Wu; fatiga digestiva añade Si Jun para formar Ba Zhen; Frío añade Huang Qi y Rou Gui para Shi Quan Da Bu.',
       memory: '<strong>Cuatro Sangre;</strong> <strong>Ocho Qi + Sangre;</strong> <strong>Diez Qi + Sangre + calor.</strong>',
@@ -111,27 +116,29 @@ const families = [
     search: 'liu wei di huang wan family zhi bai di huang wan qi ju di huang wan jin gui shen qi wan ba wei kidney liver yin yang fire eyes water',
     en: {
       root: 'Liu Wei Di Huang Wan balances three tonifying herbs with three draining/regulating herbs for Liver-Kidney Yin deficiency.',
-      architecture: 'The six-herb base stays recognizable. Additions identify the branch; Fu Zi and Rou Gui reverse the direction toward Kidney Yang and Qi transformation.',
+      architecture: 'The six-herb base stays recognizable. Additions identify the branch; The classical Shen Qi Wan uses Gui Zhi and processed Fu Zi to direct the shared base toward Yang and water transformation.',
       members: [
         ['Liu Wei Di Huang Wan', 'Six-herb three-tonify/three-drain base', 'Liver-Kidney Yin deficiency', 'Weak back, tinnitus, night sweating and a red tongue with little coating.'],
         ['Zhi Bai Di Huang Wan', 'Liu Wei + Zhi Mu + Huang Bai', 'Yin deficiency with deficient Fire', 'Stronger five-center Heat, tidal fever, irritability and night sweating.'],
         ['Qi Ju Di Huang Wan', 'Liu Wei + Gou Qi Zi + Ju Hua', 'Liver-Kidney Yin deficiency affecting the eyes', 'Dry, blurred or weak vision.'],
-        ['Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan', 'Liu Wei base + processed Fu Zi + Rou Gui', 'Kidney-Yang deficiency with impaired Qi transformation', 'Cold, edema and urinary or fluid-metabolism dysfunction.'],
+        ['Mai Wei Di Huang Wan', 'Liu Wei base + Mai Men Dong and Wu Wei Zi', 'Lung–Kidney Yin deficiency', 'Dry cough or a dry throat accompanying the Yin deficiency picture.'],
+        ['Shen Qi Wan (Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan)', 'Shared six-herb core + Gui Zhi and processed Fu Zi in the classical version', 'Kidney-Yang deficiency with impaired Qi transformation', 'Cold, edema and urinary or fluid-metabolism dysfunction.'],
       ],
-      rule: 'Base Yin, then ask: Fire, eyes or Yang/water? Ba Wei Di Huang Wan and Jin Gui Shen Qi Wan are treated here as names from the same eight-ingredient lineage.',
+      rule: 'Start with the shared core. Compare deficiency Fire, eye signs, Lung dryness, and cold with fluid retention. Check the named preparation when different versions of Shen Qi Wan are used.',
       memory: '<strong>Liu Wei = Yin;</strong> <strong>Zhi Bai = Fire;</strong> <strong>Qi Ju = eyes;</strong> <strong>Ba Wei/Jin Gui = Yang and water.</strong>',
       safety: 'Rich Yin formulas can worsen Dampness or loose stools. Kidney-Yang members contain processed Fu Zi and require professional supervision.'
     },
     es: {
       root: 'Liu Wei Di Huang Wan equilibra tres tónicos con tres drenantes/reguladores para deficiencia de Yin Hígado-Riñón.',
-      architecture: 'La base de seis hierbas permanece reconocible. Las adiciones identifican la rama; Fu Zi y Rou Gui invierten la dirección hacia Yang renal y transformación de Qi.',
+      architecture: 'La base de seis hierbas permanece reconocible. Las adiciones identifican la rama; La versión clásica de Shen Qi Wan usa Gui Zhi y Fu Zi procesado para orientar la base compartida hacia el Yang y la transformación de líquidos.',
       members: [
         ['Liu Wei Di Huang Wan', 'Base de seis: tres tonifican/tres drenan', 'Deficiencia de Yin Hígado-Riñón', 'Lumbar débil, tinnitus, sudor nocturno y lengua roja con poca capa.'],
         ['Zhi Bai Di Huang Wan', 'Liu Wei + Zhi Mu + Huang Bai', 'Deficiencia Yin con Fuego vacío', 'Calor de cinco centros, fiebre vespertina, irritabilidad y sudor nocturno más fuertes.'],
         ['Qi Ju Di Huang Wan', 'Liu Wei + Gou Qi Zi + Ju Hua', 'Deficiencia Yin Hígado-Riñón que afecta ojos', 'Visión seca, borrosa o débil.'],
-        ['Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan', 'Base Liu Wei + Fu Zi procesado + Rou Gui', 'Deficiencia Yang renal con transformación de Qi alterada', 'Frío, edema y disfunción urinaria o de líquidos.'],
+        ['Mai Wei Di Huang Wan', 'Base Liu Wei + Mai Men Dong y Wu Wei Zi', 'Deficiencia de Yin de Pulmón y Riñón', 'Tos seca o garganta seca acompañando al cuadro de deficiencia de Yin.'],
+        ['Shen Qi Wan (Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan)', 'Base compartida de seis hierbas + Gui Zhi y Fu Zi procesado en la versión clásica', 'Deficiencia Yang renal con transformación de Qi alterada', 'Frío, edema y disfunción urinaria o de líquidos.'],
       ],
-      rule: 'Base Yin; después pregunta: ¿Fuego, ojos o Yang/agua? Ba Wei Di Huang Wan y Jin Gui Shen Qi Wan se tratan como nombres del mismo linaje de ocho ingredientes.',
+      rule: 'Parte del núcleo compartido. Compara Fuego por deficiencia, signos oculares, sequedad de Pulmón y Frío con retención de líquidos. Comprueba la preparación concreta cuando se usen distintas versiones de Shen Qi Wan.',
       memory: '<strong>Liu Wei = Yin;</strong> <strong>Zhi Bai = Fuego;</strong> <strong>Qi Ju = ojos;</strong> <strong>Ba Wei/Jin Gui = Yang y agua.</strong>',
       safety: 'Fórmulas Yin ricas pueden agravar Humedad o heces sueltas. Miembros Yang renal contienen Fu Zi procesado y requieren supervisión.'
     }
@@ -212,6 +219,8 @@ const families = [
         ['Gui Zhi Tang', 'Five-herb harmonizing base', 'Exterior Wind-Cold deficiency', 'Spontaneous sweating, aversion to wind, floating-moderate pulse.'],
         ['Gui Zhi Jia Ge Gen Tang', 'Gui Zhi Tang + Ge Gen', 'Exterior deficiency with channel constraint', 'Sweating plus pronounced stiff neck and upper back.'],
         ['Gui Zhi Jia Hou Po Xing Zi Tang', 'Gui Zhi Tang + Hou Po + Xing Ren', 'Exterior deficiency with rebellious Lung Qi', 'The Gui Zhi Tang picture plus cough or wheezing.'],
+        ['Gui Zhi Jia Fu Zi Tang', 'Gui Zhi Tang with processed Fu Zi', 'Exterior deficiency with Yang injury after sweating', 'Persistent sweating, aversion to wind, and difficulty urinating or moving the limbs after sweating.'],
+        ['Ge Gen Tang', 'Related Gui Zhi–Bai Shao framework with Ma Huang and Ge Gen', 'Exterior Wind-Cold excess with neck stiffness', 'Marked neck and upper back stiffness with absence of sweating.'],
         ['Gui Zhi Jia Long Gu Mu Li Tang', 'Gui Zhi Tang + Long Gu + Mu Li', 'Disharmony with deficiency leakage', 'Spermatorrhea, dream-disturbed sleep, palpitations or loss of essence.'],
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang with doubled Bai Shao + Yi Tang', 'Middle-Jiao deficiency Cold with spasm', 'Intermittent abdominal pain relieved by warmth and pressure.'],
         ['Huang Qi Jian Zhong Tang', 'Xiao Jian Zhong Tang + Huang Qi', 'Middle deficiency Cold with stronger Qi deficiency', 'Abdominal pain plus marked fatigue, spontaneous sweating or chronic weakness.'],
@@ -227,6 +236,8 @@ const families = [
         ['Gui Zhi Tang', 'Base armonizadora de cinco hierbas', 'Deficiencia Exterior por Viento-Frío', 'Sudor espontáneo, aversión al viento y pulso flotante-moderado.'],
         ['Gui Zhi Jia Ge Gen Tang', 'Gui Zhi Tang + Ge Gen', 'Deficiencia Exterior con constricción de canales', 'Sudor más rigidez marcada de cuello y espalda superior.'],
         ['Gui Zhi Jia Hou Po Xing Zi Tang', 'Gui Zhi Tang + Hou Po + Xing Ren', 'Deficiencia Exterior con Qi de Pulmón rebelde', 'Cuadro Gui Zhi Tang más tos o sibilancias.'],
+        ['Gui Zhi Jia Fu Zi Tang', 'Gui Zhi Tang con Fu Zi procesado', 'Deficiencia exterior con lesión de Yang tras sudar', 'Sudor persistente, aversión al viento y dificultad para orinar o mover las extremidades tras sudar.'],
+        ['Ge Gen Tang', 'Eje relacionado Gui Zhi–Bai Shao, con Ma Huang y Ge Gen', 'Exceso exterior de Viento-Frío con rigidez cervical', 'Rigidez marcada de nuca y espalda alta con ausencia de sudor.'],
         ['Gui Zhi Jia Long Gu Mu Li Tang', 'Gui Zhi Tang + Long Gu + Mu Li', 'Desarmonía con pérdidas por deficiencia', 'Espermatorrea, sueños perturbadores, palpitaciones o pérdida de esencia.'],
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang con Bai Shao duplicada + Yi Tang', 'Frío por deficiencia del Jiao Medio con espasmo', 'Dolor abdominal intermitente aliviado por calor y presión.'],
         ['Huang Qi Jian Zhong Tang', 'Xiao Jian Zhong Tang + Huang Qi', 'Frío del Centro con deficiencia de Qi más fuerte', 'Dolor abdominal más fatiga marcada, sudor espontáneo o debilidad crónica.'],
@@ -345,6 +356,7 @@ const families = [
         ['Wei Ling Tang', 'Wu Ling San + Ping Wei San', 'Water accumulation with stronger Spleen Dampness', 'Edema or diarrhea plus abdominal fullness, heaviness and greasy coat.'],
         ['Yin Chen Wu Ling San', 'Wu Ling San + Yin Chen', 'Damp jaundice with impaired water metabolism', 'Jaundice plus urinary difficulty, edema or thirst.'],
         ['Zhu Ling Tang', 'Keeps the three draining herbs; replaces Bai Zhu/Gui Zhi with Hua Shi/E Jiao', 'Water accumulation with Heat and Yin injury', 'Urinary difficulty plus thirst, irritability or urinary bleeding without Cold signs.'],
+        ['Ling Gui Zhu Gan Tang', 'Related transformation strategy: Fu Ling, Gui Zhi, Bai Zhu, and Zhi Gan Cao', 'Phlegm-fluids retained in the Middle and rising upward', 'Dizziness or palpitations with chest fullness and signs of retained thin fluids.'],
       ],
       rule: 'Gui Zhi/Bai Zhu indicate warming transformation; add Ping Wei for heavier Dampness, Yin Chen for jaundice, or choose Zhu Ling when Heat and damaged Yin prohibit warming.',
       memory: '<strong>Wu Ling = transform water;</strong> <strong>Wei Ling = Damp middle;</strong> <strong>Yin Chen = yellow;</strong> <strong>Zhu Ling = hot and dry.</strong>',
@@ -358,6 +370,7 @@ const families = [
         ['Wei Ling Tang', 'Wu Ling San + Ping Wei San', 'Acumulación de agua con Humedad de Bazo más fuerte', 'Edema o diarrea más plenitud abdominal, pesadez y capa grasosa.'],
         ['Yin Chen Wu Ling San', 'Wu Ling San + Yin Chen', 'Ictericia por Humedad con metabolismo de agua alterado', 'Ictericia más micción difícil, edema o sed.'],
         ['Zhu Ling Tang', 'Conserva tres drenantes; sustituye Bai Zhu/Gui Zhi por Hua Shi/E Jiao', 'Acumulación de agua con Calor y lesión de Yin', 'Micción difícil más sed, irritabilidad o sangrado urinario sin signos de Frío.'],
+        ['Ling Gui Zhu Gan Tang', 'Estrategia de transformación relacionada: Fu Ling, Gui Zhi, Bai Zhu y Zhi Gan Cao', 'Flema-líquidos retenidos en el Centro que ascienden', 'Mareo o palpitaciones con plenitud torácica y signos de retención de líquidos finos.'],
       ],
       rule: 'Gui Zhi/Bai Zhu indican transformación caliente; añade Ping Wei para Humedad más pesada, Yin Chen para ictericia o elige Zhu Ling cuando Calor y Yin lesionado impiden calentar.',
       memory: '<strong>Wu Ling = transforma agua;</strong> <strong>Wei Ling = Centro húmedo;</strong> <strong>Yin Chen = amarillo;</strong> <strong>Zhu Ling = caliente y seco.</strong>',
@@ -474,6 +487,7 @@ const families = [
         ['Li Zhong Wan', 'Four-herb warming Qi-tonic core', 'Middle-Jiao deficiency Cold', 'Chronic abdominal pain, vomiting or diarrhea improved by warmth, with no thirst and a deep weak pulse.'],
         ['Fu Zi Li Zhong Wan', 'Li Zhong Wan + processed Fu Zi', 'Deeper Spleen-Kidney Yang deficiency Cold', 'More severe cold limbs, profuse watery stool, exhaustion or near-collapse.'],
         ['Gui Zhi Ren Shen Tang', 'Li Zhong core + Gui Zhi', 'Interior deficiency Cold with unresolved Taiyang Exterior signs', 'Chronic diarrhea/epigastric hardness plus fever or headache from Exterior involvement.'],
+        ['Wu Zhu Yu Tang', 'Related warming formula that directs rebellious Qi downward', 'Deficiency Cold of Stomach or Liver with counterflow', 'Vomiting after eating or vertex headache with cold limbs.'],
         ['Li Zhong Hua Tan Wan', 'Extends the warm-Middle core with Phlegm-transforming support', 'Spleen deficiency Cold generating Cold-Phlegm', 'Cold digestive weakness accompanied by copious thin white sputum, cough or nausea.'],
       ],
       rule: 'Use Li Zhong for the cold deficient Middle; add Fu Zi for deeper Yang failure, Gui Zhi for concurrent Exterior involvement, and Phlegm transformation when Cold fluids rise to the Lung.',
@@ -487,6 +501,7 @@ const families = [
         ['Li Zhong Wan', 'Núcleo tónico-caliente de cuatro hierbas', 'Frío por deficiencia del Jiao Medio', 'Dolor abdominal crónico, vómito o diarrea mejorados con calor, sin sed y pulso profundo-débil.'],
         ['Fu Zi Li Zhong Wan', 'Li Zhong Wan + Fu Zi procesado', 'Frío más profundo por deficiencia Yang de Bazo-Riñón', 'Miembros más fríos, heces acuosas profusas, agotamiento o casi colapso.'],
         ['Gui Zhi Ren Shen Tang', 'Núcleo Li Zhong + Gui Zhi', 'Frío interior por deficiencia con signos Exterior Taiyang no resueltos', 'Diarrea crónica/dureza epigástrica más fiebre o cefalea por Exterior.'],
+        ['Wu Zhu Yu Tang', 'Fórmula caliente relacionada que hace descender el Qi rebelde', 'Frío por deficiencia de Estómago o Hígado con ascenso rebelde', 'Vómito después de comer o cefalea en el vértex con extremidades frías.'],
         ['Li Zhong Hua Tan Wan', 'Amplía el núcleo caliente con apoyo transformador de Flema', 'Frío por deficiencia de Bazo que genera Flema-Frío', 'Debilidad digestiva fría con esputo blanco fino abundante, tos o náusea.'],
       ],
       rule: 'Li Zhong para Centro frío deficiente; Fu Zi para falla Yang profunda, Gui Zhi para Exterior concurrente y transformación de Flema cuando líquidos fríos suben al Pulmón.',
@@ -523,7 +538,7 @@ const families = [
       ],
       rule: 'Primero elige Izquierda/Yin o Derecha/Yang; luego Yin/decocción para presentación simple o Wan/píldora para agotamiento profundo de Esencia.',
       memory: '<strong>Zuo = Yin;</strong> <strong>You = Yang;</strong> <strong>Yin = ligero;</strong> <strong>Wan = profundo.</strong>',
-      safety: 'Tónicos Yin ricos pueden agravar Humedad y digestón débil; fórmulas Yang pueden agravar Calor. You Gui Wan suele contener Fu Zi procesado y requiere supervisión profesional.'
+      safety: 'Tónicos Yin ricos pueden agravar Humedad y digestión débil; fórmulas Yang pueden agravar Calor. You Gui Wan suele contener Fu Zi procesado y requiere supervisión profesional.'
     }
   },
   {
@@ -679,7 +694,7 @@ const families = [
   {
     slug: 'dang-gui-si-ni-tang-family', title: 'Dang Gui Si Ni Tang Family',
     category: { en: 'Warm Channels · Nourish Blood', es: 'Calentar Canales · Nutrir Sangre' },
-    summary: { en: 'Distinguish Blood-deficient channel Cold from the same pattern complicated by deep internal Cold.', es: 'Distingue Frío de canales con Sangre deficiente del mismo pattern complicado por Frío interno profundo.' },
+    summary: { en: 'Distinguish Blood-deficient channel Cold from the same pattern complicated by deep internal Cold.', es: 'Distingue Frío de canales con Sangre deficiente del mismo patrón complicado por Frío interno profundo.' },
     search: 'dang gui si ni tang family dang gui si ni jia wu zhu yu sheng jiang tang blood deficiency cold channels cold hands feet abdominal pain vomiting',
     en: {
       root: 'Dang Gui Si Ni Tang warms the channels, disperses Cold and nourishes Blood when cold extremities arise from Blood deficiency and channel obstruction rather than Yang collapse.',
@@ -697,7 +712,7 @@ const families = [
       architecture: 'Dang Gui y Bai Shao nutren Sangre; Gui Zhi y Xi Xin calientan canales; Tong Cao abre circulación; Da Zao y Zhi Gan Cao apoyan interior deficiente. Wu Zhu Yu y Sheng Jiang profundizan acción caliente-descendente.',
       members: [
         ['Dang Gui Si Ni Tang', 'Base que nutre Sangre y calienta canales', 'Deficiencia de Sangre con Frío alojado en canales', 'Manos y pies persistentemente fríos, posible dolor, lengua pálida y pulso fino/casi imperceptible sin colapso sistémico.'],
-        ['Dang Gui Si Ni Jia Wu Zhu Yu Sheng Jiang Tang', 'Base + Wu Zhu Yu + Sheng Jiang', 'Pattern base con Frío interno prolongado', 'Extremidades frías más dolor abdominal, náusea/vómito, cefalea o Frío digestivo profundo.'],
+        ['Dang Gui Si Ni Jia Wu Zhu Yu Sheng Jiang Tang', 'Base + Wu Zhu Yu + Sheng Jiang', 'Patrón base con Frío interno prolongado', 'Extremidades frías más dolor abdominal, náusea/vómito, cefalea o Frío digestivo profundo.'],
       ],
       rule: 'Manos/pies fríos con signos de Sangre eligen la base; añade Wu Zhu Yu y Sheng Jiang cuando Frío interno causa rebeldía digestiva o dolor abdominal.',
       memory: '<strong>Dang Gui Si Ni calienta canales;</strong> <strong>Wu Zhu Yu-Sheng Jiang calienta también el interior.</strong>',
@@ -710,31 +725,137 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+const familyVersion = '20261205-1';
+const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
+
+function familyTitle(family, language) {
+  return language === 'es' ? 'Familia de ' + family.title.replace(/ Family$/, '') : family.title;
+}
+
+function audioReturn(language) {
+  const params = new URLSearchParams({
+    topic: 'secondary-study-guide',
+    lang: language,
+    return: '/blocks/myprogress/study-guide.php?area=herbology&view=library',
+  });
+  return `<a class="comparison-back" id="herbology-audio-reference-return" href="${esc(`${audioReviewPath}?${params}#formula-families-variations`)}" style="border-color:#aacec9;background:#edf8f6;color:#075e57">${language === 'es' ? '← Volver al audio' : '← Back to audio'}</a>`;
+}
+
+function relatedFamilyLinks(family, language) {
+  const links = metadata[family.slug].links ?? [];
+  if (!links.length) return '';
+  const es = language === 'es';
+  return `<nav class="family-connections" aria-label="${es ? 'Familias relacionadas' : 'Related families'}"><strong>${es ? 'Familias relacionadas' : 'Related families'}</strong>${links.map(slug => {
+    const related = families.find(item => item.slug === slug);
+    return `<a href="${slug}${es ? '-es' : ''}.html">${esc(familyTitle(related, language))}</a>`;
+  }).join('')}</nav>`;
+}
+
+function appendixLabel(name, es) {
+  const primaryName = name.split(' (')[0];
+  const listedName = primaryName.split(' / ').find(entry => appendixC.has(entry));
+  if (!listedName) {
+    return `<span class="family-roster family-roster--related">${es ? 'Estudio complementario' : 'Supplementary study'}</span>`;
+  }
+  const label = es ? 'Apéndice C' : 'Appendix C';
+  return `<span class="family-roster">${esc(label)}${primaryName === listedName ? '' : ` · ${esc(listedName)}`}</span>`;
+}
+
 function page(family, language) {
   const es = language === 'es';
   const data = family[language];
+  const detail = metadata[family.slug];
   const index = es ? 'families-es.html' : 'families.html';
   const alternate = `${family.slug}${es ? '' : '-es'}.html`;
-  const rows = data.members.map(member => `<tr><th scope="row">${esc(member[0])}</th><td>${esc(member[1])}</td><td>${esc(member[2])}</td><td>${esc(member[3])}</td></tr>`).join('\n');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(family.title)}"><title>${esc(family.title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner" style="flex-wrap:wrap;padding:10px 0"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Familias de Fórmulas' : 'Formula Families'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Familias' : '← Back to Families'}</a></span></div></header>
-<main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${es ? 'Familia de fórmulas' : 'Formula family'}</p><h1 class="study-note__title">${esc(family.title)}</h1>
-<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Fórmula raíz y arquitectura' : 'Root formula and architecture'}</h2><table class="study-note__focus"><tbody><tr><th scope="row">${es ? 'Raíz' : 'Root'}</th><td>${data.root}</td></tr><tr><th scope="row">${es ? 'Arquitectura' : 'Architecture'}</th><td>${data.architecture}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Miembros de la familia' : 'Family members'}</h2><table><thead><tr><th>${es ? 'Fórmula' : 'Formula'}</th><th>${es ? 'Cambio estructural' : 'Structural change'}</th><th>${es ? 'Patrón' : 'Pattern'}</th><th>${es ? 'Pista decisiva' : 'Decisive clue'}</th></tr></thead><tbody>${rows}</tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Regla de estudio' : 'Study rule'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Cómo elegir' : 'How to choose'}</th><td>${data.rule}</td></tr><tr><th>${es ? 'Memoria' : 'Memory cue'}</th><td>${data.memory}</td></tr><tr><th>${es ? 'Seguridad' : 'Safety'}</th><td>${data.safety}</td></tr></tbody></table></section>
-</article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Grupo independiente · Familias de Fórmulas' : 'Independent group · Formula Families'}</div></footer></body></html>`;
+  const badge = (detail.badge ?? relations[detail.relation])[language];
+  const title = familyTitle(family, language);
+  const rows = data.members.map(member => `<tr><th scope="row">${esc(member[0])}${appendixLabel(member[0], es)}</th><td>${esc(member[1])}</td><td>${esc(member[2])}</td><td>${esc(member[3])}</td></tr>`).join('\n');
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(title)}"><title>${esc(title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Familias de Fórmulas' : 'Formula Families'}</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Familias' : '← Back to Families'}</a>${audioReturn(language)}</span></div></header>
+<main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${esc(badge)}</p><h1 class="study-note__title">${esc(title)}</h1>
+${relatedFamilyLinks(family, language)}
+<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Base de la comparación' : 'Basis for comparison'}</h2><table class="study-note__focus"><tbody><tr><th scope="row">${es ? 'Base' : 'Core'}</th><td>${data.root}</td></tr><tr><th scope="row">${es ? 'Composición' : 'Composition'}</th><td>${data.architecture}</td></tr></tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Fórmulas del grupo' : 'Formulas in this group'}</h2><p class="family-roster-note">${es ? 'Las etiquetas indican qué nombres figuran en el Apéndice C de la guía NCBAHM 2026.' : 'Labels identify names listed in Appendix C of the 2026 NCBAHM outline.'} <a href="../guidelines/chinese-herbal-medicine${es ? '-es' : ''}.html">${es ? 'Guía de estudio del examen' : 'Exam study guide'}</a></p><table class="family-detail-table"><thead><tr><th scope="col">${es ? 'Fórmula' : 'Formula'}</th><th scope="col">${es ? 'Relación con la base' : 'Relationship to the core'}</th><th scope="col">${es ? 'Patrón' : 'Pattern'}</th><th scope="col">${es ? 'Pista decisiva' : 'Decisive clue'}</th></tr></thead><tbody>${rows}</tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Regla de estudio' : 'Study rule'}</h2><table class="study-note__focus"><tbody><tr><th scope="row">${es ? 'Cómo elegir' : 'How to choose'}</th><td>${data.rule}</td></tr><tr><th scope="row">${es ? 'Memoria' : 'Memory cue'}</th><td>${data.memory}</td></tr><tr><th scope="row">${es ? 'Seguridad' : 'Safety'}</th><td>${data.safety}</td></tr></tbody></table></section>
+</article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Familias de Fórmulas' : 'Formula Families'}</div></footer></body></html>`;
+}
+
+function indexCard(family, language) {
+  const es = language === 'es';
+  const detail = metadata[family.slug];
+  const badge = (detail.badge ?? relations[detail.relation])[language];
+  const members = family[language].members;
+  const chapter = chapterBySlug.get(family.slug);
+  const detailUrl = `${family.slug}${es ? '-es' : ''}.html`;
+  const readerUrl = `continuous-reader.html?group=families&lang=${language}&chapter=${chapter}`;
+  const searchable = [family.title, ...Object.values(family.category), ...Object.values(family.summary), family.search, badge,
+    ...detail.groups.flatMap(id => Object.values(categories[id])),
+    ...members.map(([name]) => name)].join(' ');
+  return `<article class="comparison-card family-card" data-type="families" data-categories="${detail.groups.join(' ')}" data-search="${esc(searchable)}">
+  <div class="family-card__badges"><span class="comparison-card__type">${es ? 'Familia' : 'Family'}</span><span class="family-card__relation">${esc(badge)}</span></div>
+  <h3>${esc(familyTitle(family, language))}</h3>
+  <p class="family-card__category">${esc(family.category[language])}</p>
+  <dl class="family-card__fields"><div><dt>${es ? 'Base' : 'Core'}</dt><dd>${esc(typeof detail.base === 'string' ? detail.base : detail.base[language])}</dd></div><div><dt>${es ? 'Ramas' : 'Branches'}</dt><dd>${esc(detail.shifts[language])}</dd></div></dl>
+  <a class="comparison-card__open" data-chapter-url="${detailUrl}" data-chapter-number="${chapter}" href="${esc(readerUrl)}">${es ? `Comparar ${members.length} fórmulas` : `Compare ${members.length} formulas`} <span aria-hidden="true">→</span></a>
+</article>`;
+}
+
+function studyLinks(es) {
+  const suffix = es ? '-es' : '';
+  const links = [
+    ['index', 'Single Herbs Comparisons', 'Comparaciones de hierbas'],
+    ['formulas', 'Formula Comparisons', 'Comparaciones de fórmulas'],
+    ['pathologies', 'Pathology Comparisons', 'Comparaciones por afección'],
+    ['patterns', 'Pattern Comparisons', 'Comparaciones de patrones'],
+    ['dui-yao', 'Duì Yào Pairs', 'Parejas Duì Yào'],
+    ['name-traps', 'Name Traps', 'Trampas de nombres'],
+    ['herb-families', 'Herb Families & Parts', 'Familias y partes de hierbas'],
+    ['safety', 'Safety Library', 'Biblioteca de seguridad'],
+    ['formula-name-traps', 'Formula Name Traps', 'Trampas de fórmulas'],
+    ['misleading-formula-names', 'Misleading Formula Names', 'Nombres engañosos'],
+    ['advanced-name-traps', 'Advanced Name Traps', 'Trampas avanzadas'],
+    ['supplemental-herb-families', 'Supplemental Herb Families', 'Familias adicionales'],
+    ['patterns-tips-maciocia', 'Patterns Tips Maciocia', 'Patrones según Maciocia'],
+    ['most-important-formulas', 'Most Important Formulas', 'Fórmulas esenciales'],
+  ];
+  return links.map(([path, en, esLabel]) => `<a href="${path}${suffix}.html">${esc(es ? esLabel : en)}</a>`).join('');
 }
 
 function indexPage(language) {
   const es = language === 'es';
-  const cards = families.map(family => `<article class="comparison-card" data-type="families" data-search="${esc(family.search)}"><span class="comparison-card__type">${es ? 'Familia' : 'Family'}</span><h3>${esc(family.title)}</h3><p>${esc(family.summary[language])}</p><div class="comparison-card__category"><strong>${es ? 'Categoría:' : 'Category:'}</strong><br>${esc(family.category[language])}</div><a class="comparison-card__open" href="${family.slug}${es ? '-es' : ''}.html">${es ? 'Abrir Familia →' : 'Open Family →'}</a></article>`).join('\n');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Familias fundamentales de fórmulas de medicina china.' : 'Fundamental Chinese medicine formula families.'}"><title>${es ? 'Familias de Fórmulas' : 'Formula Families'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="families${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261025-1"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span style="display:flex;gap:8px"><a class="comparison-back" href="families${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/my/">${es ? '← Dashboard' : '← Back to Dashboard'}</a></span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Grupo 5 · Linajes' : 'Group 5 · Lineages'}</p><h1>${es ? 'Familias de Fórmulas' : 'Formula Families'}</h1><p>${es ? 'Estudia cómo una fórmula raíz se transforma al añadir, retirar o sustituir unidades funcionales para responder a un patrón diferente.' : 'Study how a root formula changes when functional units are added, removed or replaced to address a different pattern.'}</p></section>
-<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}"><a href="index${es ? '-es' : ''}.html">${es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'}</a><a href="formulas${es ? '-es' : ''}.html">${es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'}</a><a href="pathologies${es ? '-es' : ''}.html">${es ? 'Patologías' : 'Pathology Comparisons'}</a><a href="patterns${es ? '-es' : ''}.html">${es ? 'Patrones' : 'Pattern Comparisons'}</a><a aria-current="page" href="families${es ? '-es' : ''}.html">${es ? 'Familias de Fórmulas' : 'Formula Families'}</a><a href="dui-yao${es ? '-es' : ''}.html">${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</a><a href="name-traps${es ? '-es' : ''}.html">${es ? 'Trampas de Nombres' : 'Name Traps'}</a><a href="herb-families${es ? '-es' : ''}.html">${es ? 'Familias y Partes' : 'Herb Families &amp; Parts'}</a><a href="safety${es ? '-es' : ''}.html">${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</a><a href="formula-name-traps${es ? '-es' : ''}.html">${es ? 'Trampas de Fórmulas' : 'Formula Name Traps'}</a><a href="misleading-formula-names${es ? '-es' : ''}.html">${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</a><a href="advanced-name-traps${es ? '-es' : ''}.html">${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</a><a href="supplemental-herb-families${es ? '-es' : ''}.html">${es ? 'Familias Adicionales' : 'Supplemental Herb Families'}</a><a href="patterns-tips-maciocia${es ? '-es' : ''}.html">Patterns Tips Maciocia</a><a href="most-important-formulas${es ? '-es' : ''}.html">${es ? 'Fórmulas Esenciales' : 'Most Important Formulas'}</a></nav>
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar' : 'Search'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar familias o fórmulas' : 'Search families or formulas'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Familias disponibles' : 'Available families'}</h2><p><span data-visible-count>${families.length}</span> ${es ? 'familias de fórmulas' : 'formula families'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'No hay familias coincidentes.' : 'No Formula Families match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Material independiente de estudio.' : 'Independent study material.'}</div></footer></body></html>`;
+  const suffix = es ? '-es' : '';
+  const alternate = es ? 'families.html' : 'families-es.html';
+  const title = es ? 'Familias de Fórmulas' : 'Formula Families';
+  const cards = families.map(family => indexCard(family, language)).join('\n');
+  const pills = [
+    ['all', es ? 'Todas' : 'All', families.length],
+    ...Object.entries(categories).map(([id, label]) => [
+      id, label[language], families.filter(family => metadata[family.slug].groups.includes(id)).length,
+    ]),
+  ].map(([id, label, total]) => `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(label)} <span>(${total})</span></button>`).join('');
+  const related = relatedComparisons.map(([slug, label]) => `<li><a href="${slug}${suffix}.html">${esc(label)}</a></li>`).join('');
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"><script defer src="comparisons.js?v=${familyVersion}"></script></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/my/">${es ? '← Panel' : '← Dashboard'}</a>${audioReturn(language)}</span></div></header>
+<main class="comparison-shell families-index">
+<section class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Compara 22 familias. Identifica la base, el cambio de ingredientes y la pista que explica cuándo elegir cada fórmula.' : 'Compare 22 families. Find the shared base, the ingredient change, and the clue that guides the choice of formula.'}</p></section>
+<section class="families-controls" aria-label="${es ? 'Buscador y filtros de familias' : 'Family search and filters'}" data-comparison-filter-mode="categories">
+  <label for="family-search">${es ? 'Buscar por familia, fórmula o categoría' : 'Search by family, formula, or category'}</label>
+  <input id="family-search" class="comparison-search" type="search" placeholder="${es ? 'Ej. Ba Zhen Tang o Calor' : 'e.g. Ba Zhen Tang or Clear Heat'}" data-comparison-search>
+  <div class="families-filters" role="group" aria-label="${es ? 'Filtrar por tema' : 'Filter by topic'}">${pills}</div>
+</section>
+<section aria-labelledby="family-results"><header class="comparison-summary"><h2 id="family-results">${es ? 'Familias disponibles' : 'Available families'}</h2><p role="status"><span data-visible-count>${families.length}</span> ${es ? 'familias visibles' : 'families visible'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'No hay familias que coincidan. Cambia el tema o la búsqueda.' : 'No families match. Try a different topic or search.'}</p></section>
+<section class="families-related"><h2>${es ? 'Comparaciones complementarias' : 'Related formula comparisons'}</h2><ul>${related}</ul></section>
+<details class="families-more"><summary>${es ? 'Otros recursos de estudio' : 'More study resources'}</summary><nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}">${studyLinks(es)}</nav></details>
+</main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Material independiente de estudio.' : 'Independent study material.'}</div></footer></body></html>`;
 }
 
+if (Object.keys(metadata).length !== families.length || families.some(family => !metadata[family.slug])) {
+  throw new Error('Expected catalog metadata for each formula family');
+}
+// The public chapter numbers are the alphabetical order used by continuous reading.
+const chapterBySlug = new Map([...families]
+  .sort((first, second) => first.title.localeCompare(second.title, 'en', {numeric: true, sensitivity: 'base'}))
+  .map((family, index) => [family.slug, index + 1]));
 for (const family of families) {
   writeFileSync(resolve(root, `${family.slug}.html`), page(family, 'en'));
   writeFileSync(resolve(root, `${family.slug}-es.html`), page(family, 'es'));
