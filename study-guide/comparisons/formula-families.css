@@ -334,18 +334,15 @@
   font-weight: 700;
 }
 
-.family-overview__ingredients dl { margin: 4px 0 0; }
-
-.family-overview__ingredients dl > div {
-  display: grid;
-  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
-  gap: 7px;
-  margin-top: 2px;
+.family-overview__equation-note {
+  display: block;
+  font-size: 0.84em;
 }
 
-.family-overview__ingredients dt { font-weight: 600; }
-.family-overview__ingredients dd { margin: 0; }
-
+.family-overview__equation-label,
+.family-overview__equation-note {
+  color: #385367;
+}
 .family-overview__actions > [data-relationship="child"] {
   padding-inline-start: 10px;
 }
@@ -353,3 +350,31 @@
 .family-overview__actions > [data-relationship="grandchild"] {
   padding-inline-start: 20px;
 }
+
+.family-equation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84em;
+}
+
+.family-equation__continuity {
+  color: #174f49;
+  color: color-mix(in srgb, var(--family-accent, #187d70) 62%, #142f3e);
+  font-weight: 650;
+}
+
+.family-equation__addition {
+  color: #166346;
+  font-weight: 650;
+}
+
+.family-equation__subtraction {
+  color: #8d3428;
+  font-weight: 650;
+}
+
+.family-equation__step { white-space: nowrap; }

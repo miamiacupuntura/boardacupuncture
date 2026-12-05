@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-5';
+const familyIndexVersion = '20261205-6';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -748,16 +748,6 @@ function indexCard(family, language) {
 </article>`;
 }
 
-const ingredientLabels = {
-  base: ['Ingredients', 'Ingredientes'],
-  keeps: ['Keeps', 'Conserva'],
-  removes: ['Leaves out', 'Salen'],
-  adds: ['Adds', 'Entran'],
-  increases: ['Increases', 'Aumenta'],
-  combines: ['Combines', 'Combina'],
-  key: ['Key ingredients', 'Ingredientes clave'],
-};
-
 function familyRelationship(card, es) {
   switch (card.kind) {
     case 'base': return es ? 'Fórmula madre' : 'Base formula';
@@ -785,13 +775,44 @@ function actionLine(formula, es) {
 }
 
 function ingredientLine(formula, es) {
-  const list = new Intl.ListFormat(es ? 'es' : 'en');
-  const index = es ? 1 : 0;
-  const changes = Object.entries(formula.card.ingredients).map(([key, names]) => {
-    const ingredients = names.map(name => name === 'Fu Zi preparado' && !es ? 'prepared Fu Zi' : name);
-    return `<div><dt>${ingredientLabels[key][index]}</dt><dd>${esc(list.format(ingredients))}</dd></div>`;
-  }).join('');
-  return `<li><strong>${esc(formula.name)}</strong><span class="family-overview__relationship">${esc(formula.relationship)}</span><dl>${changes}</dl></li>`;
+  const {name, card} = formula;
+  const {base, keeps, key, combines, adds, removes, doubles} = card.ingredients;
+  const localName = ingredient => ingredient === 'Fu Zi preparado' && !es ? 'prepared Fu Zi' : ingredient;
+  const result = `<strong class="family-equation__continuity">${esc(name)}</strong>`;
+  const steps = (items, sign, kind) => (items ?? []).map(ingredient =>
+    ` <span class="family-equation__step family-equation__${kind}">${sign} ${esc(localName(ingredient))}</span>`).join('');
+
+  if (base) {
+    return `<li class="family-overview__equation">${result} = ${esc(base.map(localName).join(' + '))}</li>`;
+  }
+
+  if (combines) {
+    const sources = `<span class="family-equation__continuity">${esc(combines.join(' + '))}</span>`;
+    return `<li class="family-overview__equation">${sources} = ${result}</li>`;
+  }
+
+  if (card.parent && (adds || removes || doubles)) {
+    const intermediate = card.kind === 'grandchild' ? formulaCards[card.parent] : null;
+    const inherited = intermediate?.ingredients ?? {};
+    const sources = inherited.combines ?? [intermediate?.parent ?? card.parent];
+    const list = new Intl.ListFormat(es ? 'es' : 'en');
+    const adjustment = doubled => doubled?.length
+      ? ` (${es ? 'con el doble de' : 'with double the amount of'} ${list.format(doubled)})`
+      : '';
+    const source = `<span class="family-equation__continuity">${esc(sources.join(' + ') + adjustment(inherited.doubles))}</span>`;
+    const modified = doubles?.length
+      ? ` <span class="family-equation__addition">${esc(adjustment(doubles).trim())}</span>`
+      : '';
+    const history = steps(inherited.removes, '−', 'continuity') + steps(inherited.adds, '+', 'continuity');
+    const changes = steps(removes, '−', 'subtraction') + steps(adds, '+', 'addition');
+    const note = card.kind === 'related'
+      ? `<small class="family-overview__equation-note">${es ? 'Comparación de composición' : 'Composition comparison'}</small>`
+      : '';
+    return `<li class="family-overview__equation">${source}${history}${modified}${changes} = ${result}${note}</li>`;
+  }
+
+  const ingredients = new Intl.ListFormat(es ? 'es' : 'en').format([...(keeps ?? []), ...(key ?? [])].map(localName));
+  return `<li class="family-overview__equation">${result} <span class="family-overview__equation-label">· ${es ? 'Ingredientes clave' : 'Key ingredients'}</span> ${esc(ingredients)}</li>`;
 }
 
 function reviewPage(language) {
@@ -817,7 +838,7 @@ function reviewPage(language) {
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><p class="family-overview__legend">${es ? 'La madre es la base. Las hijas de una misma base son hermanas. La nieta es una variante de una hija.' : 'Direct branches share a base formula. A second branch builds on one of those variants.'}</p></header><ol class="family-overview__list">${groups}</ol></main>
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><p class="family-overview__legend">${es ? 'La madre es la base. Las hijas de una misma base son hermanas. La nieta es una variante de una hija.' : 'Direct branches share a base formula. A second branch builds on one of those variants.'}</p><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">− ${es ? 'Sale' : 'Removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
 </body></html>`;
 }
 

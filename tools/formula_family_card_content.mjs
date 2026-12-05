@@ -20,7 +20,7 @@ export const formulaCards = {
     action: ["Warms the Middle Burner and relieves spasms. Cramps improve with warmth and pressure.", "Calienta el Jiao Medio y alivia los espasmos. El cólico mejora con calor y presión."],
     kind: "child",
     parent: "Gui Zhi Tang",
-    ingredients: {increases: ["Bai Shao"], adds: ["Yi Tang"]},
+    ingredients: {doubles: ["Bai Shao"], adds: ["Yi Tang"]},
   },
   "Huang Qi Jian Zhong Tang": {
     action: ["Warms the Center and strengthens Qi. The same cramps with marked fatigue or spontaneous sweating.", "Calienta el Centro y tonifica el Qi. Los mismos cólicos con fatiga marcada o sudor espontáneo."],
