@@ -9,13 +9,8 @@
 }
 
 .family-index-topbar {
+  justify-content: flex-start;
   gap: 8px;
-}
-
-@media (max-width: 640px) {
-  .family-index-topbar {
-    justify-content: flex-start;
-  }
 }
 
 .family-topbar__actions,

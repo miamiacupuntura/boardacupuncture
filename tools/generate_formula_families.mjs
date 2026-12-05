@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-12';
+const familyIndexVersion = '20261205-13';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 const studyGuidePath = '/blocks/myprogress/study-guide.php?area=herbology&view=library';
 
