@@ -1,0 +1,41 @@
+.families-by-category__nav {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 10px;
+}
+
+.families-by-category th[scope="row"] {
+  width: 25%;
+  color: var(--navy);
+}
+
+.families-by-category th[scope="row"] a {
+  color: #075e57;
+  text-underline-offset: .15em;
+}
+
+.families-by-category th[scope="row"] span {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .families-by-category tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .families-by-category thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .families-by-category tbody tr + tr { margin-top: 12px; }
+  .families-by-category th[scope="row"] { width: auto; }
+  .families-by-category td { border-top: 0; }
+}
