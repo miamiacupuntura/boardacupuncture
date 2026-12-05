@@ -378,3 +378,13 @@
 }
 
 .family-equation__step { white-space: nowrap; }
+
+.family-equation-group + .family-equation-group {
+  margin-top: 15px;
+}
+
+.family-equation-group h4 {
+  margin: 0 0 5px;
+  color: var(--navy);
+  font-size: 0.9em;
+}

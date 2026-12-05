@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-6';
+const familyIndexVersion = '20261205-7';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -774,7 +774,7 @@ function actionLine(formula, es) {
   return `<li data-relationship="${formula.card.kind}"><strong>${esc(formula.name)}</strong>${relationship}<span class="family-overview__action">${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
 }
 
-function ingredientLine(formula, es) {
+function ingredientEquation(formula, es) {
   const {name, card} = formula;
   const {base, keeps, key, combines, adds, removes, doubles} = card.ingredients;
   const localName = ingredient => ingredient === 'Fu Zi preparado' && !es ? 'prepared Fu Zi' : ingredient;
@@ -783,12 +783,12 @@ function ingredientLine(formula, es) {
     ` <span class="family-equation__step family-equation__${kind}">${sign} ${esc(localName(ingredient))}</span>`).join('');
 
   if (base) {
-    return `<li class="family-overview__equation">${result} = ${esc(base.map(localName).join(' + '))}</li>`;
+    return {result, expression: esc(base.map(localName).join(' + '))};
   }
 
   if (combines) {
     const sources = `<span class="family-equation__continuity">${esc(combines.join(' + '))}</span>`;
-    return `<li class="family-overview__equation">${sources} = ${result}</li>`;
+    return {result, expression: sources};
   }
 
   if (card.parent && (adds || removes || doubles)) {
@@ -808,11 +808,28 @@ function ingredientLine(formula, es) {
     const note = card.kind === 'related'
       ? `<small class="family-overview__equation-note">${es ? 'Comparación de composición' : 'Composition comparison'}</small>`
       : '';
-    return `<li class="family-overview__equation">${source}${history}${modified}${changes} = ${result}${note}</li>`;
+    return {result, expression: source + history + modified + changes, note};
   }
 
   const ingredients = new Intl.ListFormat(es ? 'es' : 'en').format([...(keeps ?? []), ...(key ?? [])].map(localName));
-  return `<li class="family-overview__equation">${result} <span class="family-overview__equation-label">· ${es ? 'Ingredientes clave' : 'Key ingredients'}</span> ${esc(ingredients)}</li>`;
+  const expression = `<span class="family-overview__equation-label">${es ? 'Ingredientes clave' : 'Key ingredients'}</span> ${esc(ingredients)}`;
+  return {result, expression, partial: true};
+}
+
+function ingredientGroups(formulas, es) {
+  const equations = formulas.map(formula => ingredientEquation(formula, es));
+  const formulaFirst = equations.map(({result, expression, note, partial}) =>
+    `<li class="family-overview__equation">${result}${partial ? ' · ' : ' = '}${expression}${note ?? ''}</li>`).join('');
+  const ingredientsFirst = equations.map(({result, expression, note, partial}) =>
+    `<li class="family-overview__equation">${expression}${partial ? ' → ' : ' = '}${result}${note ?? ''}</li>`).join('');
+  return `<section class="family-equation-group" data-ingredient-order="formula-first">
+      <h4>${es ? 'Fórmula = ingredientes' : 'Formula = ingredients'}</h4>
+      <ul>${formulaFirst}</ul>
+    </section>
+    <section class="family-equation-group" data-ingredient-order="ingredients-first">
+      <h4>${es ? 'Ingredientes = fórmula' : 'Ingredients = formula'}</h4>
+      <ul>${ingredientsFirst}</ul>
+    </section>`;
 }
 
 function reviewPage(language) {
@@ -832,7 +849,7 @@ function reviewPage(language) {
   <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
   <details class="family-overview__ingredients">
     <summary>${es ? 'Por ingredientes' : 'By ingredients'}</summary>
-    <ul>${formulas.map(item => ingredientLine(item, es)).join('')}</ul>
+    ${ingredientGroups(formulas, es)}
   </details>
 </li>`;
   }).join('\n');
