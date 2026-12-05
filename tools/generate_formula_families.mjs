@@ -715,7 +715,13 @@ function page(family, language) {
   const title = familyTitle(family, language);
   const focus = studyFocus[family.slug];
   const lineage = metadata[family.slug].badge?.[language];
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(title)}"><title>${esc(title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"></head><body>
+  const reviewAnchor = quickReview.find(group => group.anchor === family.slug)?.anchor;
+  // The catalog reader extracts the article as HTML, while direct audio links load this page.
+  const reviewUrl = reviewAnchor ? `families${es ? '-es' : ''}.html#${reviewAnchor}` : '';
+  const redirect = reviewUrl
+    ? `<script>location.replace(${JSON.stringify(reviewUrl)});</script><noscript><meta http-equiv="refresh" content="0;url=${esc(reviewUrl)}"></noscript>`
+    : '';
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(title)}"><title>${esc(title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}">${redirect}</head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Familias de Fórmulas' : 'Formula Families'}</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Familias' : '← Back to Families'}</a>${audioReturn(language)}</span></div></header>
 <main class="comparison-shell"><article class="study-note family-lesson">
 <h1 class="study-note__title">${esc(title)}</h1>
