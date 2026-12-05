@@ -64,7 +64,7 @@ const page = `<!doctype html>
 <body>
   <header class="comparison-topbar">
     <div class="comparison-shell comparison-topbar__inner">
-      <a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a>
+      <span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span>
       <span style="display:flex;flex-wrap:wrap;gap:8px"><a class="comparison-back" href="index.html">English</a>${studyGuideReturn(true)}</span>
     </div>
   </header>
