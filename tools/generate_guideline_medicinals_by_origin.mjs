@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const source = new URL('./data/ncbahm_2026_appendix_a_herbs.txt', import.meta.url);
 const output = new URL('../study-guide/comparisons/', import.meta.url);
+const studyGuide = '/blocks/myprogress/study-guide.php?area=herbology&view=library';
 const animal = new Set([
   'Bai Hua She', 'Bai Jiang Can', 'Bie Jia', 'Chan Tui', 'Di Long', 'E Jiao',
   'Feng Mi', 'Ge Jie', 'Gui Ban', 'Hai Piao Xiao', 'Ji Nei Jin', 'Ling Yang Jiao',
@@ -34,7 +35,8 @@ if (groups.animal.length !== 24 || groups.mineral.length !== 8 || groups.plant.l
 const esc = value => value.replace(/[&<>"]/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[char]));
 const text = {
   en: {
-    title: 'Guideline Medicinals by Origin', back: '← Back to audio', language: 'Español',
+    title: 'Guideline Medicinals by Origin', back: '← Back to audio',
+    studyGuide: '← Back to Study Guide', language: 'Español',
     source: 'NCBAHM 2026 · Appendix A · 304 medicinal substances',
     intro: 'Compare the medicinal substances in the guideline by origin.',
     filter: 'Filter by origin', count: 'entries', pharmaceutical: 'Pharmaceutical name', category: 'Bensky category',
@@ -43,7 +45,8 @@ const text = {
     headings: {animal: 'Animal-derived', mineral: 'Mineral-derived', plant: 'Plant and fungal'},
   },
   es: {
-    title: 'Sustancias medicinales de la guía por origen', back: '← Volver al audio', language: 'English',
+    title: 'Sustancias medicinales de la guía por origen', back: '← Volver al audio',
+    studyGuide: '← Volver a la guía de estudio', language: 'English',
     source: 'NCBAHM 2026 · Apéndice A · 304 sustancias medicinales',
     intro: 'Compara las sustancias medicinales de la guía según su origen.',
     filter: 'Filtrar por origen', count: 'entradas', pharmaceutical: 'Nombre farmacéutico', category: 'Categoría de Bensky',
@@ -58,7 +61,7 @@ for (const [language, copy] of Object.entries(text)) {
   const alternate = `guideline-herbs-by-origin${isSpanish ? '' : '-es'}.html`;
   const params = new URLSearchParams({
     topic: 'secondary-study-guide', lang: language,
-    return: '/blocks/myprogress/study-guide.php?area=herbology&view=library',
+    return: studyGuide,
   });
   const audio = `/blocks/myprogress/herbology-audio-review.php?${params}#guideline-medicinals-by-origin`;
   const filters = Object.entries(groups).map(([id, items]) =>
@@ -89,13 +92,16 @@ ${cards}
   <title>${copy.title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${isSpanish ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="guideline-herbs-by-origin.css?v=1">
+  <link rel="stylesheet" href="guideline-herbs-by-origin.css?v=2">
   <script defer src="guideline-herbs-by-origin.js?v=1"></script>
 </head>
 <body>
 <header class="comparison-topbar">
-  <div class="comparison-shell comparison-topbar__inner">
-    <a class="comparison-back origin-audio" id="herbology-audio-reference-return" href="${esc(audio)}">${copy.back}</a>
+  <div class="comparison-shell comparison-topbar__inner origin-topbar">
+    <div class="origin-return-links">
+      <a class="comparison-back origin-audio" id="herbology-audio-reference-return" href="${esc(audio)}">${copy.back}</a>
+      <a class="comparison-back" href="${esc(studyGuide)}">${copy.studyGuide}</a>
+    </div>
     <a class="comparison-back" data-origin-language href="${alternate}">${copy.language}</a>
   </div>
 </header>

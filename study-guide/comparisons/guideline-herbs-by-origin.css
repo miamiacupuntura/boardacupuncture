@@ -1,3 +1,15 @@
+.origin-topbar {
+  padding-block: 10px;
+}
+
+.origin-topbar,
+.origin-return-links {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.origin-return-links { display: flex; }
+
 .origin-audio {
   border-color: #aacec9;
   background: #edf8f6;
