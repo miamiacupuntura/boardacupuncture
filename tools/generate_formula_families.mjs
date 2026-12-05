@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-11';
+const familyIndexVersion = '20261205-12';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -831,13 +831,13 @@ function familyIndexHeader(language, view, alternate) {
   const es = language === 'es';
   const suffix = es ? '-es' : '';
   const isCatalog = view === 'catalog';
-  return `<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar">
-  <a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a>
+  return `<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar family-index-topbar${isCatalog ? '' : ' family-index-topbar--review'}">
+  ${audioReturn(language)}
   <nav class="family-view-nav" aria-label="${es ? 'Familias de fórmulas' : 'Formula families'}">
     <a class="comparison-back" href="families${suffix}.html"${isCatalog ? '' : ' aria-current="page"'}>${es ? 'Repaso de familias' : 'Formula Families Review'}</a>
     <a class="comparison-back" href="family-catalog${suffix}.html"${isCatalog ? ' aria-current="page"' : ' id="family-catalog" data-family-catalog-link'}>${es ? 'Catálogo de familias' : 'Family Catalog'}</a>
   </nav>
-  <span class="family-topbar__actions"><a class="comparison-back" href="${alternate}"${isCatalog ? ' data-filter-language' : ''}>${es ? 'English' : 'Español'}</a>${audioReturn(language)}</span>
+  <a class="comparison-back" href="${alternate}"${isCatalog ? ' data-filter-language' : ''}>${es ? 'English' : 'Español'}</a>
 </div></header>`;
 }
 

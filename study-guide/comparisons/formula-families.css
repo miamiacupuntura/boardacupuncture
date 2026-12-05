@@ -8,6 +8,16 @@
   padding-block: 10px;
 }
 
+.family-index-topbar {
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .family-index-topbar {
+    justify-content: flex-start;
+  }
+}
+
 .family-topbar__actions,
 .family-view-nav {
   display: flex;
@@ -208,8 +218,12 @@
   vertical-align: top;
 }
 
+.family-index-topbar--review,
 .family-overview {
   max-width: 1060px;
+}
+
+.family-overview {
   margin-block: 24px 40px;
   padding: clamp(18px, 4vw, 38px);
   border: 1px solid var(--line);
