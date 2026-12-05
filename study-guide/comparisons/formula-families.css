@@ -352,8 +352,3 @@
 }
 
 .family-equation__step { white-space: nowrap; }
-
-.family-overview__group .family-overview__reverse > summary {
-  color: #385367;
-  font-size: 0.9em;
-}

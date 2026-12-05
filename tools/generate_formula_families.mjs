@@ -771,18 +771,8 @@ function symptomGroups(formulas, es) {
       symptoms: present + absent,
     };
   });
-  const forward = cues.map(({formula, symptoms}) => `<li>${formula} → ${symptoms}</li>`).join('');
-  const reverse = cues.map(({formula, symptoms}) => `<li>${symptoms} → ${formula}</li>`).join('');
-  return reviewLines(forward, reverse, 'symptom', 'symptoms', es);
-}
-
-function reviewLines(forward, reverse, topic, reverseOrder, es) {
-  const order = topic === 'ingredient' ? 'base-first' : 'formula-first';
-  return `<ul data-${topic}-order="${order}">${forward}</ul>${reverse ? `
-    <details class="family-overview__reverse">
-      <summary>${es ? 'Ver fórmula al final' : 'Show formula last'}</summary>
-      <ul data-${topic}-order="${reverseOrder}-first">${reverse}</ul>
-    </details>` : ''}`;
+  const lines = cues.map(({formula, symptoms}) => `<li>${formula} → ${symptoms}</li>`).join('');
+  return `<ul data-symptom-order="formula-first">${lines}</ul>`;
 }
 
 function ingredientEquation(formula, es) {
@@ -843,9 +833,7 @@ function ingredientGroups(formulas, es) {
       : `${expression} = ${result}`;
     return `<li class="family-overview__equation">${line}${note ?? ''}</li>`;
   }).join('');
-  const ingredientsFirst = equations.filter(({composition}) => composition)
-    .map(({result, expression}) => `<li class="family-overview__equation">${expression} = ${result}</li>`).join('');
-  return reviewLines(baseFirst, ingredientsFirst, 'ingredient', 'ingredients', es);
+  return `<ul data-ingredient-order="base-first">${baseFirst}</ul>`;
 }
 
 function reviewPage(language) {
