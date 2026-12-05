@@ -3,6 +3,7 @@ export const quickReview = [
     base: 'Gui Zhi Tang',
     links: ['gui-zhi-tang-family'],
     purpose: ['Sweating and neck stiffness', 'Sudor y rigidez de nuca'],
+    description: ["Study how Gui Zhi Tang harmonizes Ying and Wei, and how related formulas address Exterior patterns or deficiency Cold in the Middle Burner.", "Estudia cómo Gui Zhi Tang armoniza Ying y Wei y cómo sus fórmulas relacionadas abordan patrones de Exterior o Frío por deficiencia en el Jiao Medio."],
     rules: [
       ["Sweating and aversion to wind point to Gui Zhi Tang.", "Sudor y aversión al viento orientan hacia Gui Zhi Tang."],
       ["No sweating with marked neck stiffness points to Ge Gen Tang.", "Rigidez marcada de nuca sin sudor orienta hacia Ge Gen Tang."],
@@ -19,6 +20,7 @@ export const quickReview = [
     base: 'Ma Huang Tang',
     links: ['ma-huang-tang-family'],
     purpose: ['Wind-Cold and the clues that change the formula', 'Viento-Frío y las pistas que cambian la fórmula'],
+    description: ["Start with Exterior Wind-Cold excess without sweating. Then compare cases that also show internal Heat or retained fluids in the Lung.", "Parte del Viento-Frío exterior por exceso, sin sudor. Luego compara los casos que también presentan Calor interno o retención de líquidos en el Pulmón."],
     rules: [
       ["Strong chills without sweating point to Ma Huang Tang; a watery cough shifts the comparison to Xiao Qing Long Tang.", "Escalofríos intensos sin sudor orientan hacia Ma Huang Tang. Si se añade tos con flema acuosa, repasa Xiao Qing Long Tang."],
       ["Wheezing with fever and thirst points to Ma Xing Shi Gan Tang.", "Sibilancias con fiebre y sed orientan hacia Ma Xing Shi Gan Tang."],
@@ -34,6 +36,7 @@ export const quickReview = [
     base: 'Xiao Chai Hu Tang',
     links: ['xiao-chai-hu-tang-family', 'xiao-yao-san-family'],
     purpose: ['Alternating chills and fever, or constrained Liver Qi?', '¿Escalofríos y fiebre alternantes o Qi de Hígado estancado?'],
+    description: ["Compare Shaoyang patterns with related examples of constrained Liver Qi, including cases with Heat or deficiency.", "Compara los patrones de Shaoyang con ejemplos de estancamiento de Qi de Hígado, incluidos los que presentan Calor o deficiencia."],
     rules: [
       ['Alternating chills and fever point to Xiao Chai Hu Tang. With marked fullness and constipation, review Da Chai Hu Tang.', 'Escalofríos y fiebre alternantes orientan hacia Xiao Chai Hu Tang. Con plenitud marcada y estreñimiento, repasa Da Chai Hu Tang.'],
       ['Cold hands and feet with constrained Qi point to Si Ni San. Fatigue and irregular periods point to Xiao Yao San; added Heat points to Jia Wei Xiao Yao San.', 'Manos y pies fríos por estancamiento de Qi orientan hacia Si Ni San. Cansancio y menstruación irregular orientan hacia Xiao Yao San. Si se suma Calor, repasa Jia Wei Xiao Yao San.'],
@@ -52,6 +55,7 @@ export const quickReview = [
     base: 'Si Jun Zi Tang',
     links: ['si-jun-zi-tang-family'],
     purpose: ['What changes when digestion is already weak?', '¿Qué cambia cuando la digestión ya es débil?'],
+    description: ["Start with Spleen Qi deficiency and see what changes when Dampness, Phlegm, Qi stagnation or sinking Qi is also present.", "Parte de la deficiencia de Qi de Bazo y observa qué cambia si también hay Humedad, Flema, estancamiento o hundimiento del Qi."],
     rules: [
       ["Fatigue and loose stools point to Si Jun Zi Tang; Phlegm with nausea points to Liu Jun Zi Tang.", "Cansancio y heces blandas orientan hacia Si Jun Zi Tang. Si se añade Flema con náuseas, repasa Liu Jun Zi Tang."],
       ["Persistent diarrhea with Dampness points to Shen Ling Bai Zhu San; sinking signs point to Bu Zhong Yi Qi Tang.", "Diarrea persistente con Humedad orienta hacia Shen Ling Bai Zhu San. Si destacan signos de hundimiento del Qi, repasa Bu Zhong Yi Qi Tang."],
@@ -68,6 +72,7 @@ export const quickReview = [
     base: 'Si Wu Tang',
     links: ['si-wu-tang-family'],
     purpose: ['Blood deficiency with stasis, low Qi or Cold', 'Deficiencia de Sangre con estasis, Qi bajo o Frío'],
+    description: ["Start with Blood deficiency and compare how the strategy shifts when Blood stasis, Qi deficiency or Cold is also present.", "Parte de la deficiencia de Sangre y compara qué cambia cuando también hay estasis, deficiencia de Qi o Frío."],
     rules: [
       ["Blood deficiency alone points to Si Wu Tang; fixed pain with dark clots points to Tao Hong Si Wu Tang.", "La deficiencia de Sangre orienta hacia Si Wu Tang. Si hay dolor fijo con coágulos oscuros, repasa Tao Hong Si Wu Tang."],
       ["When poor appetite and fatigue join Blood deficiency, review Ba Zhen Tang. With pronounced Cold, compare Shi Quan Da Bu Tang.", "Si a la deficiencia de Sangre se suman poco apetito y cansancio, repasa Ba Zhen Tang. Si también hay Frío marcado, compara con Shi Quan Da Bu Tang."],
@@ -84,6 +89,7 @@ export const quickReview = [
     base: 'Liu Wei Di Huang Wan',
     links: ['liu-wei-di-huang-wan-family'],
     purpose: ['Kidney Yin deficiency and what clues are added', 'Deficiencia de Yin de Riñón y las pistas que se añaden'],
+    description: ["Start with Liver and Kidney Yin deficiency and compare the formulas used to study deficiency Fire or eye symptoms.", "Parte de la deficiencia de Yin de Hígado y Riñón y compara las fórmulas para repasar el Fuego por deficiencia o los síntomas oculares."],
     rules: [
       ["Deficiency Heat points to Zhi Bai Di Huang Wan.", "Si se suma Calor por deficiencia, repasa Zhi Bai Di Huang Wan."],
       ["Dry eyes or blurred vision point to Qi Ju Di Huang Wan.", "Si predominan los ojos secos o la visión borrosa, repasa Qi Ju Di Huang Wan."],
@@ -101,6 +107,7 @@ export const quickReview = [
     title: ['Dampness and Phlegm', 'Humedad y Flema'],
     links: ['ping-wei-san-family', 'er-chen-tang-family'],
     purpose: ['Digestive fullness, Phlegm and the signs of Heat', 'Plenitud digestiva, Flema y signos de Calor'],
+    description: ["Compare digestive Dampness with Phlegm in the chest. Look for accompanying Exterior signs or Heat.", "Compara la Humedad digestiva con la Flema en el pecho. Fíjate si también hay signos de Exterior o de Calor."],
     rules: [
       ["Digestive heaviness points to Ping Wei San; chills with vomiting or diarrhea point to Huo Xiang Zheng Qi San.", "La pesadez digestiva orienta hacia Ping Wei San. Escalofríos con vómitos o diarrea orientan hacia Huo Xiang Zheng Qi San."],
       ["White sputum points to Er Chen Tang; a bitter taste with restless sleep points to Wen Dan Tang.", "La flema blanca orienta hacia Er Chen Tang. Sabor amargo con sueño intranquilo orienta hacia Wen Dan Tang."],
@@ -116,6 +123,7 @@ export const quickReview = [
     title: ['Fluid retention and urinary difficulty', 'Retención de líquidos y dificultad urinaria'],
     links: ['wu-ling-san-family', 'ba-zheng-san-vs-zhu-ling-tang'],
     purpose: ['Check for swelling, thirst or burning', 'Fíjate si hay hinchazón, sed o ardor'],
+    description: ["Compare water retention with Damp-Heat affecting urination. Swelling, thirst and burning help distinguish the patterns.", "Compara la retención de agua con la Humedad-Calor que afecta la micción. La hinchazón, la sed y el ardor ayudan a distinguir los patrones."],
     rules: [
       ["Edema and difficulty urinating point to Wu Ling San.", "Edema y dificultad para orinar orientan hacia Wu Ling San."],
       ["Thirst with Yin injury points to Zhu Ling Tang; burning with urgency points to Ba Zheng San.", "Sed con lesión del Yin orienta hacia Zhu Ling Tang. Ardor con urgencia orienta hacia Ba Zheng San."],
@@ -130,6 +138,7 @@ export const quickReview = [
     title: ['Patterns of Heat', 'Patrones de Calor'],
     links: ['bai-hu-tang-family', 'wei-qi-ying-xue-levels'],
     purpose: ['Distinguish Qi-level Heat, deeper Heat and Fire toxin', 'Distingue el Calor en Qi, el Calor más profundo y el Fuego tóxico'],
+    description: ["Compare Heat at the Qi, Ying and Blood levels with toxic Fire in the Three Burners.", "Compara el Calor en los niveles Qi, Ying y Sangre con el Fuego tóxico en los Tres Jiaos."],
     rules: [
       ["Heavy sweating and flooding pulse point to Bai Hu Tang; fever worse at night with a scarlet tongue points to Qing Ying Tang.", "Sudor abundante y pulso desbordante orientan hacia Bai Hu Tang. Fiebre nocturna con lengua escarlata orienta hacia Qing Ying Tang."],
       ["Bleeding with Blood Heat points to Xi Jiao Di Huang Wan; high fever with Fire toxin signs points to Huang Lian Jie Du Tang.", "Sangrado por Calor en la Sangre orienta hacia Xi Jiao Di Huang Wan. Fiebre alta con signos de Fuego tóxico orienta hacia Huang Lian Jie Du Tang."],
@@ -146,6 +155,7 @@ export const quickReview = [
     title: ['Cheng Qi Tang Family', 'Familia de Cheng Qi Tang'],
     links: ['cheng-qi-tang-family'],
     purpose: ['Constipation with pronounced fullness or mainly dryness?', '¿Estreñimiento con plenitud marcada o sobre todo sequedad?'],
+    description: ["Compare constipation from excess Heat with constipation in which intestinal dryness is the main clue.", "Compara el estreñimiento por Calor de exceso con aquel en que predomina la sequedad intestinal."],
     rules: [
       ["Marked abdominal fullness and firmness point to Da Cheng Qi Tang; less fullness with irritability points to Tiao Wei Cheng Qi Tang.", "Plenitud y dureza marcadas orientan hacia Da Cheng Qi Tang. Menos plenitud con irritabilidad orienta hacia Tiao Wei Cheng Qi Tang."],
       ["When dry, pellet-like stools dominate, compare Ma Zi Ren Wan.", "Si predominan las heces secas en bolitas, compara con Ma Zi Ren Wan."],
@@ -160,6 +170,7 @@ export const quickReview = [
     base: 'Li Zhong Wan',
     links: ['li-zhong-wan-family'],
     purpose: ['Digestive Cold or signs of deeper Yang deficiency?', '¿Frío digestivo o signos de deficiencia de Yang más profunda?'],
+    description: ["Study how the formulas warm the Middle Burner and what changes when signs of deeper Yang deficiency appear.", "Estudia cómo las fórmulas calientan el Jiao Medio y qué cambia cuando aparecen signos de deficiencia de Yang más profunda."],
     rules: [
       ["Digestive Cold with pain eased by warmth points to Li Zhong Wan.", "Frío digestivo con dolor que mejora con calor orienta hacia Li Zhong Wan."],
       ["The same digestive signs with much colder limbs and deeper weakness point to Fu Zi Li Zhong Wan.", "Si también hay extremidades muy frías y mayor debilidad, repasa Fu Zi Li Zhong Wan."],
@@ -173,6 +184,7 @@ export const quickReview = [
     title: ['Suan Zao Ren Tang and insomnia', 'Suan Zao Ren Tang e insomnio'],
     links: ['suan-zao-ren-tang-vs-tian-wang-bu-xin-dan-vs-gan-mai-da-zao-tang'],
     purpose: ['Liver Blood deficiency or Heart and Kidney Yin deficiency?', '¿Deficiencia de Sangre de Hígado o de Yin de Corazón y Riñón?'],
+    description: ["Compare insomnia and palpitations due to Blood deficiency or Yin deficiency with signs of deficiency Heat.", "Compara el insomnio y las palpitaciones por deficiencia de Sangre o de Yin, con signos de Calor por deficiencia."],
     rules: [
       ["Restless sleep with dizziness and Liver Blood deficiency points to Suan Zao Ren Tang.", "Sueño intranquilo con mareo y deficiencia de Sangre de Hígado orienta hacia Suan Zao Ren Tang."],
       ["Palpitations with dryness and night sweats point to Tian Wang Bu Xin Dan.", "Palpitaciones con sequedad y sudor nocturno orientan hacia Tian Wang Bu Xin Dan."],
@@ -187,6 +199,7 @@ export const quickReview = [
     title: ['Xue Fu Zhu Yu Tang and Blood stasis', 'Xue Fu Zhu Yu Tang y estasis de Sangre'],
     links: ['zhu-yu-tang-family'],
     purpose: ['Where is the fixed pain, and does warmth relieve it?', '¿Dónde está el dolor fijo y mejora con el calor?'],
+    description: ["Study how the location of fixed pain and the presence of Cold help distinguish patterns of Blood stasis.", "Estudia cómo la localización del dolor fijo y la presencia de Frío ayudan a distinguir patrones de estasis de Sangre."],
     rules: [
       ["Fixed chest pain points to Xue Fu Zhu Yu Tang.", "Dolor fijo en el pecho orienta hacia Xue Fu Zhu Yu Tang."],
       ["Fixed lower abdominal pain relieved by warmth points to Shao Fu Zhu Yu Tang.", "Dolor fijo en el abdomen bajo que mejora con calor orienta hacia Shao Fu Zhu Yu Tang."],
@@ -200,6 +213,7 @@ export const quickReview = [
     title: ['Exterior Wind-Heat', 'Viento-Calor exterior'],
     links: ['yin-qiao-san-vs-sang-ju-yin'],
     purpose: ['Which stands out more, sore throat or cough?', '¿Qué destaca más, el dolor de garganta o la tos?'],
+    description: ["Compare two Exterior Wind-Heat formulas by identifying whether sore throat or cough is the main clue.", "Compara dos fórmulas de Viento-Calor exterior según predomine el dolor de garganta o la tos."],
     rules: [
       ["Sore throat stands out in the Yin Qiao San pattern.", "El dolor de garganta destaca en el patrón de Yin Qiao San."],
       ["Cough is the main clue for Sang Ju Yin.", "La tos es la pista principal de Sang Ju Yin."],
@@ -213,6 +227,7 @@ export const quickReview = [
     title: ['Cold fluid retention', 'Retención de líquidos con Frío'],
     links: ['zhen-wu-tang-important-formula', 'wu-ling-san-family'],
     purpose: ['Dizziness with edema or dizziness with chest fullness?', '¿Mareo con edema o mareo con opresión en el pecho?'],
+    description: ["Compare Cold fluid retention with edema from Yang deficiency and with dizziness from fluids in the Middle Burner.", "Compara la retención de líquidos fríos con edema por deficiencia de Yang y con mareo por acumulación de líquidos en el Jiao Medio."],
     rules: [
       ["Edema and scant urine with Cold point to Zhen Wu Tang.", "Edema y poca orina con signos de Frío orientan hacia Zhen Wu Tang."],
       ["Dizziness with chest fullness and palpitations points to Ling Gui Zhu Gan Tang.", "Mareo con opresión en el pecho y palpitaciones orienta hacia Ling Gui Zhu Gan Tang."],

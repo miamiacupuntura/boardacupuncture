@@ -829,7 +829,7 @@ function quickReviewSection(es) {
       const label = family ? familyTitle(family, es ? 'es' : 'en') : es ? 'Comparación completa' : 'Full comparison';
       return `<a href="${slug}${suffix}.html">${esc(label)} →</a>`;
     }).join('');
-    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><dl>${rows(group.formulas)}</dl>${comparison}<section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section>${supplemental}<div class="family-quick__links">${links}</div></details>`;
+    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><p class="family-quick__description">${esc(group.description[es ? 1 : 0])}</p><dl>${rows(group.formulas)}</dl>${comparison}<section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section>${supplemental}<div class="family-quick__links">${links}</div></details>`;
   }).join('\n');
   return `<section class="family-quick" aria-labelledby="family-quick-title"><h2 id="family-quick-title">${es ? 'Repaso rápido' : 'Quick review'}</h2>${groups}</section>`;
 }
@@ -873,7 +873,7 @@ function indexPage(language) {
 <main class="comparison-shell families-index">
 <section class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Abre un grupo y fíjate en la pista que distingue cada fórmula del Apéndice C.' : 'Open a group and look for the clue that sets each Appendix C formula apart.'}</p></section>
 ${quickReviewSection(es)}
-<details class="families-more families-catalog"><summary>${es ? 'Buscar en las 22 fichas' : 'Search all 22 study cards'}</summary>
+<details class="families-more families-catalog" id="family-catalog"><summary>${es ? 'Buscar en las 22 fichas' : 'Search all 22 study cards'}</summary>
 <section class="families-controls" aria-label="${es ? 'Buscador y filtros de familias' : 'Family search and filters'}" data-comparison-filter-mode="categories">
   <label for="family-search">${es ? 'Buscar por familia, fórmula o categoría' : 'Search by family, formula, or category'}</label>
   <input id="family-search" class="comparison-search" type="search" placeholder="${es ? 'Ej. Ba Zhen Tang o Calor' : 'e.g. Ba Zhen Tang or Clear Heat'}" data-comparison-search>
