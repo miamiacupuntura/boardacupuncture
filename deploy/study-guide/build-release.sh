@@ -45,7 +45,10 @@ for required in \
     formula-category-map.html \
     formula-category-map-es.html \
     formula-category-map.css \
-    formula-category-map.js; do
+    formula-category-map.js \
+    formula-modifications.html \
+    formula-modifications-es.html \
+    formula-modifications-redirect.js; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
         echo "Herbology Study Guide artifact is missing: ${required}" >&2
         exit 1
