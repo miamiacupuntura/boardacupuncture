@@ -1,7 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appendixC, categories, metadata, relatedComparisons, relations } from './formula_family_metadata.mjs';
+import { appendixC, categories, metadata, relatedComparisons, studyFocus } from './formula_family_metadata.mjs';
+import { quickReview } from './formula_family_quick_review.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const cssVersion = '20261026-2';
@@ -85,6 +86,7 @@ const families = [
       architecture: 'Core: Shu Di Huang nourishes deeply, Bai Shao preserves and softens, Dang Gui nourishes and moves, and Chuan Xiong circulates Blood.',
       members: [
         ['Si Wu Tang', 'Four-substance Blood core', 'Blood deficiency with impaired circulation', 'Pale complexion, dizziness, palpitations and menstrual irregularity.'],
+        ['Tao Hong Si Wu Tang', 'Si Wu Tang + Tao Ren and Hong Hua', 'Blood deficiency with Blood stasis', 'Fixed menstrual pain or dark clots alongside signs of Blood deficiency.'],
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Combined Qi and Blood deficiency', 'Blood-deficiency signs plus fatigue, poor appetite and weak digestion.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Qi-Blood deficiency with Cold or weak Yang', 'The combined picture plus cold limbs, aversion to cold and deeper weakness.'],
         ['Dang Gui Bu Xue Tang', 'Related Blood-tonifying strategy: Huang Qi + Dang Gui', 'Qi weakness limiting Blood generation', 'Blood deficiency with scant support from Qi; use its two-herb structure as a recognition clue.'],
@@ -99,6 +101,7 @@ const families = [
       architecture: 'Núcleo: Shu Di Huang nutre profundamente, Bai Shao preserva y suaviza, Dang Gui nutre y mueve, y Chuan Xiong circula Sangre.',
       members: [
         ['Si Wu Tang', 'Núcleo de cuatro sustancias para Sangre', 'Deficiencia de Sangre con circulación alterada', 'Palidez, mareo, palpitaciones e irregularidad menstrual.'],
+        ['Tao Hong Si Wu Tang', 'Si Wu Tang + Tao Ren y Hong Hua', 'Deficiencia de Sangre con estasis', 'Dolor menstrual fijo o coágulos oscuros junto con signos de deficiencia de Sangre.'],
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Deficiencia combinada de Qi y Sangre', 'Signos de Sangre más fatiga, poco apetito y digestión débil.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Deficiencia Qi-Sangre con Frío o Yang débil', 'Cuadro combinado más extremidades frías, aversión al frío y debilidad profunda.'],
         ['Dang Gui Bu Xue Tang', 'Estrategia relacionada para tonificar Sangre: Huang Qi + Dang Gui', 'Qi débil que limita la formación de Sangre', 'Deficiencia de Sangre con Qi débil; reconoce su composición de dos hierbas.'],
@@ -632,7 +635,7 @@ const families = [
     }
   },
   {
-    slug: 'si-miao-san-family', title: 'Si Miao San Family',
+    slug: 'si-miao-san-family', title: 'Si Miao Wan Family',
     category: { en: 'Clear Damp-Heat from the Lower Burner', es: 'Aclarar Humedad-Calor del Jiao Inferior' },
     summary: { en: 'Build the Two-, Three- and Four-Marvel sequence by adding lower-limb guidance and Damp drainage.', es: 'Construye la secuencia de Dos, Tres y Cuatro Maravillas añadiendo guía a miembros inferiores y drenaje de Humedad.' },
     search: 'er miao san san miao wan si miao san wan two three four marvel damp heat lower burner legs knees wei syndrome cang zhu huang bai niu xi yi yi ren',
@@ -725,7 +728,7 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-const familyVersion = '20261205-1';
+const familyVersion = '20261205-2';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -751,53 +754,78 @@ function relatedFamilyLinks(family, language) {
   }).join('')}</nav>`;
 }
 
-function appendixLabel(name, es) {
-  const primaryName = name.split(' (')[0];
-  const listedName = primaryName.split(' / ').find(entry => appendixC.has(entry));
-  if (!listedName) {
-    return `<span class="family-roster family-roster--related">${es ? 'Estudio complementario' : 'Supplementary study'}</span>`;
-  }
-  const label = es ? 'Apéndice C' : 'Appendix C';
-  return `<span class="family-roster">${esc(label)}${primaryName === listedName ? '' : ` · ${esc(listedName)}`}</span>`;
+function appendixName(name) {
+  return name.split(' (')[0].split(' / ').find(entry => appendixC.has(entry));
+}
+
+function formulaTable(members, es, official = true) {
+  const rows = members.map(([name, relationship, pattern, clue]) =>
+    `<tr><th scope="row">${esc(official ? appendixName(name) : name)}</th><td>${esc(clue)}</td><td>${esc(pattern)}</td><td>${esc(relationship)}</td></tr>`).join('\n');
+  return `<table class="family-detail-table"><thead><tr><th scope="col">${es ? 'Fórmula' : 'Formula'}</th><th scope="col">${es ? 'Pista' : 'Clue'}</th><th scope="col">${es ? 'Patrón' : 'Pattern'}</th><th scope="col">${es ? 'Relación con la base' : 'Relationship to the core'}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function page(family, language) {
   const es = language === 'es';
   const data = family[language];
-  const detail = metadata[family.slug];
   const index = es ? 'families-es.html' : 'families.html';
   const alternate = `${family.slug}${es ? '' : '-es'}.html`;
-  const badge = (detail.badge ?? relations[detail.relation])[language];
   const title = familyTitle(family, language);
-  const rows = data.members.map(member => `<tr><th scope="row">${esc(member[0])}${appendixLabel(member[0], es)}</th><td>${esc(member[1])}</td><td>${esc(member[2])}</td><td>${esc(member[3])}</td></tr>`).join('\n');
+  const focus = studyFocus[family.slug];
+  const lineage = metadata[family.slug].badge?.[language];
+  const official = data.members.filter(([name]) => appendixName(name));
+  const supplemental = data.members.filter(([name]) => !appendixName(name));
   return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(title)}"><title>${esc(title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Familias de Fórmulas' : 'Formula Families'}</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Familias' : '← Back to Families'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${esc(badge)}</p><h1 class="study-note__title">${esc(title)}</h1>
-${relatedFamilyLinks(family, language)}
-<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Base de la comparación' : 'Basis for comparison'}</h2><table class="study-note__focus"><tbody><tr><th scope="row">${es ? 'Base' : 'Core'}</th><td>${data.root}</td></tr><tr><th scope="row">${es ? 'Composición' : 'Composition'}</th><td>${data.architecture}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Fórmulas del grupo' : 'Formulas in this group'}</h2><p class="family-roster-note">${es ? 'Las etiquetas indican qué nombres figuran en el Apéndice C de la guía NCBAHM 2026.' : 'Labels identify names listed in Appendix C of the 2026 NCBAHM outline.'} <a href="../guidelines/chinese-herbal-medicine${es ? '-es' : ''}.html">${es ? 'Guía de estudio del examen' : 'Exam study guide'}</a></p><table class="family-detail-table"><thead><tr><th scope="col">${es ? 'Fórmula' : 'Formula'}</th><th scope="col">${es ? 'Relación con la base' : 'Relationship to the core'}</th><th scope="col">${es ? 'Patrón' : 'Pattern'}</th><th scope="col">${es ? 'Pista decisiva' : 'Decisive clue'}</th></tr></thead><tbody>${rows}</tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Regla de estudio' : 'Study rule'}</h2><table class="study-note__focus"><tbody><tr><th scope="row">${es ? 'Cómo elegir' : 'How to choose'}</th><td>${data.rule}</td></tr><tr><th scope="row">${es ? 'Memoria' : 'Memory cue'}</th><td>${data.memory}</td></tr><tr><th scope="row">${es ? 'Seguridad' : 'Safety'}</th><td>${data.safety}</td></tr></tbody></table></section>
+<main class="comparison-shell"><article class="study-note family-lesson">
+<h1 class="study-note__title">${esc(title)}</h1>
+<p class="family-lesson__purpose">${esc(focus.purpose[language])}</p>
+<section class="family-lesson__example" aria-labelledby="family-example"><h2 id="family-example">${es ? 'Ejemplo de examen' : 'Exam example'}</h2><p>${esc(focus.example[language])}</p></section>
+<details class="family-lesson__details"><summary>${es ? `Fórmulas del Apéndice C (${official.length})` : `Appendix C formulas (${official.length})`}</summary>
+<p class="family-roster-note"><a href="../guidelines/chinese-herbal-medicine${es ? '-es' : ''}.html">${es ? 'Guía de estudio del examen NCBAHM 2026' : '2026 NCBAHM exam study guide'}</a></p>
+<div class="family-lesson__table">${formulaTable(official, es)}</div>
+${lineage ? `<p class="family-lesson__category">${esc(lineage)}</p>` : ''}
+${relatedFamilyLinks(family, language)}</details>
+${supplemental.length ? `<details class="family-lesson__details"><summary>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</summary><div class="family-lesson__table">${formulaTable(supplemental, es, false)}</div></details>` : ''}
+
 </article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Familias de Fórmulas' : 'Formula Families'}</div></footer></body></html>`;
 }
 
 function indexCard(family, language) {
   const es = language === 'es';
   const detail = metadata[family.slug];
-  const badge = (detail.badge ?? relations[detail.relation])[language];
-  const members = family[language].members;
+  const focus = studyFocus[family.slug];
+  const official = family[language].members.filter(([name]) => appendixName(name));
   const chapter = chapterBySlug.get(family.slug);
   const detailUrl = `${family.slug}${es ? '-es' : ''}.html`;
   const readerUrl = `continuous-reader.html?group=families&lang=${language}&chapter=${chapter}`;
-  const searchable = [family.title, ...Object.values(family.category), ...Object.values(family.summary), family.search, badge,
+  const searchable = [family.title, ...Object.values(family.category), ...Object.values(focus.purpose),
     ...detail.groups.flatMap(id => Object.values(categories[id])),
-    ...members.map(([name]) => name)].join(' ');
+    ...official.map(([name]) => name)].join(' ');
   return `<article class="comparison-card family-card" data-type="families" data-categories="${detail.groups.join(' ')}" data-search="${esc(searchable)}">
-  <div class="family-card__badges"><span class="comparison-card__type">${es ? 'Familia' : 'Family'}</span><span class="family-card__relation">${esc(badge)}</span></div>
+  <span class="comparison-card__type">${es ? 'Familia' : 'Family'}</span>
   <h3>${esc(familyTitle(family, language))}</h3>
-  <p class="family-card__category">${esc(family.category[language])}</p>
-  <dl class="family-card__fields"><div><dt>${es ? 'Base' : 'Core'}</dt><dd>${esc(typeof detail.base === 'string' ? detail.base : detail.base[language])}</dd></div><div><dt>${es ? 'Ramas' : 'Branches'}</dt><dd>${esc(detail.shifts[language])}</dd></div></dl>
-  <a class="comparison-card__open" data-chapter-url="${detailUrl}" data-chapter-number="${chapter}" href="${esc(readerUrl)}">${es ? `Comparar ${members.length} fórmulas` : `Compare ${members.length} formulas`} <span aria-hidden="true">→</span></a>
+  <p class="family-card__purpose">${esc(focus.purpose[language])}</p>
+  <a class="comparison-card__open" data-chapter-url="${detailUrl}" data-chapter-number="${chapter}" href="${esc(readerUrl)}">${es ? 'Ver ejemplo' : 'See example'} <span aria-hidden="true">→</span></a>
 </article>`;
+}
+
+function quickReviewSection(es) {
+  const suffix = es ? '-es' : '';
+  const groups = quickReview.map(group => {
+    const title = group.title?.[es ? 1 : 0] ?? (es ? `Familia de ${group.base}` : `${group.base} Family`);
+    const rows = group.formulas.map(([name, en, spanish]) => {
+      if (!appendixC.has(name)) throw new Error(`Quick review formula missing from Appendix C: ${name}`);
+      return `<div><dt>${esc(name)}${group.base === name ? ` <small>${es ? 'Base' : 'Base formula'}</small>` : ''}</dt><dd>${esc(es ? spanish : en)}</dd></div>`;
+    }).join('');
+    const rules = group.rules.map(pair => `<li>${esc(pair[es ? 1 : 0])}</li>`).join('');
+    const links = group.links.map(slug => {
+      const family = families.find(entry => entry.slug === slug);
+      const label = family ? familyTitle(family, es ? 'es' : 'en') : es ? 'Comparación completa' : 'Full comparison';
+      return `<a href="${slug}${suffix}.html">${esc(label)} →</a>`;
+    }).join('');
+    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><dl>${rows}</dl><section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section><div class="family-quick__links">${links}</div></details>`;
+  }).join('\n');
+  return `<section class="family-quick" aria-labelledby="family-quick-title"><h2 id="family-quick-title">${es ? 'Repaso rápido' : 'Quick review'}</h2>${groups}</section>`;
 }
 
 function studyLinks(es) {
@@ -837,19 +865,22 @@ function indexPage(language) {
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"><script defer src="comparisons.js?v=${familyVersion}"></script></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/my/">${es ? '← Panel' : '← Dashboard'}</a>${audioReturn(language)}</span></div></header>
 <main class="comparison-shell families-index">
-<section class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Compara 22 familias. Identifica la base, el cambio de ingredientes y la pista que explica cuándo elegir cada fórmula.' : 'Compare 22 families. Find the shared base, the ingredient change, and the clue that guides the choice of formula.'}</p></section>
+<section class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Abre un grupo y fíjate en la pista que distingue cada fórmula del Apéndice C.' : 'Open a group and look for the clue that sets each Appendix C formula apart.'}</p></section>
+${quickReviewSection(es)}
+<details class="families-more families-catalog"><summary>${es ? 'Buscar en las 22 fichas' : 'Search all 22 study cards'}</summary>
 <section class="families-controls" aria-label="${es ? 'Buscador y filtros de familias' : 'Family search and filters'}" data-comparison-filter-mode="categories">
   <label for="family-search">${es ? 'Buscar por familia, fórmula o categoría' : 'Search by family, formula, or category'}</label>
   <input id="family-search" class="comparison-search" type="search" placeholder="${es ? 'Ej. Ba Zhen Tang o Calor' : 'e.g. Ba Zhen Tang or Clear Heat'}" data-comparison-search>
   <div class="families-filters" role="group" aria-label="${es ? 'Filtrar por tema' : 'Filter by topic'}">${pills}</div>
 </section>
 <section aria-labelledby="family-results"><header class="comparison-summary"><h2 id="family-results">${es ? 'Familias disponibles' : 'Available families'}</h2><p role="status"><span data-visible-count>${families.length}</span> ${es ? 'familias visibles' : 'families visible'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'No hay familias que coincidan. Cambia el tema o la búsqueda.' : 'No families match. Try a different topic or search.'}</p></section>
-<section class="families-related"><h2>${es ? 'Comparaciones complementarias' : 'Related formula comparisons'}</h2><ul>${related}</ul></section>
+</details>
+<details class="families-related families-more"><summary>${es ? 'Otras comparaciones de fórmulas' : 'Other formula comparisons'}</summary><ul>${related}</ul></details>
 <details class="families-more"><summary>${es ? 'Otros recursos de estudio' : 'More study resources'}</summary><nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}">${studyLinks(es)}</nav></details>
 </main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Material independiente de estudio.' : 'Independent study material.'}</div></footer></body></html>`;
 }
 
-if (Object.keys(metadata).length !== families.length || families.some(family => !metadata[family.slug])) {
+if (Object.keys(metadata).length !== families.length || families.some(family => !metadata[family.slug] || !studyFocus[family.slug])) {
   throw new Error('Expected catalog metadata for each formula family');
 }
 // The public chapter numbers are the alphabetical order used by continuous reading.

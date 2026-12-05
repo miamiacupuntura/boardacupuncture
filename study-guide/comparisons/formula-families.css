@@ -85,59 +85,17 @@
   padding: clamp(16px, 2.1vw, 22px);
 }
 
-.family-card__badges {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.family-card .comparison-card__type { margin: 0; }
 
-.family-card__badges .comparison-card__type { margin: 0; }
-
-.family-card__relation {
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: #f0eafa;
-  color: #52377f;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.family-card h3,
-.family-card .family-card__category {
+.family-card h3 {
   margin: 0;
+  font-size: clamp(18px, 2vw, 21px);
 }
 
-.family-card h3 { font-size: clamp(18px, 2vw, 21px); }
-
-.family-card .family-card__category {
-  padding: 0 0 8px;
-  border-bottom: 1px solid var(--line);
-  color: #385367;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.family-card__fields {
-  display: grid;
-  gap: 7px;
+.family-card .family-card__purpose {
   margin: 0 0 6px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.family-card__fields > div {
-  display: grid;
-  grid-template-columns: minmax(53px, max-content) 1fr;
-  gap: 8px;
-}
-
-.family-card__fields dt { font-weight: 800; }
-
-.family-card__fields dd {
-  min-width: 0;
-  margin: 0;
   color: #385367;
+  line-height: 1.45;
 }
 
 .family-card .comparison-card__open {
@@ -157,11 +115,6 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-}
-
-.families-related h2 {
-  margin: 0;
-  font-size: 19px;
 }
 
 .families-related ul {
@@ -196,19 +149,150 @@
 
 .family-roster-note { font-size: 14px; }
 
-.family-roster {
-  display: block;
-  width: fit-content;
-  margin-top: 5px;
-  padding: 3px 7px;
-  border-radius: 5px;
-  background: #e8f5f1;
-  color: #116553;
-  font-size: 12px;
+.family-lesson__purpose {
+  margin-top: 8px;
+  color: #385367;
+}
+
+.family-lesson__example {
+  margin-block: 18px;
+  padding: 14px 16px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 6px;
+  background: #f1f8f6;
+}
+
+.family-lesson__example h2 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.family-lesson__example p { margin: 0; }
+
+.family-lesson__details {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.family-lesson__details > summary {
+  color: var(--ink);
+  cursor: pointer;
   font-weight: 700;
 }
 
-.family-roster--related {
-  background: #f8eedf;
-  color: #75400c;
+.family-lesson__details[open] > summary { margin-bottom: 12px; }
+
+.family-lesson__category { color: #385367; }
+
+.family-lesson__details .family-detail-table {
+  min-width: 0;
+  margin: 0;
+}
+
+.family-quick {
+  margin-block: 20px;
+}
+
+.family-quick h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.family-quick__group {
+  margin-block: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.family-quick__group > summary {
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.family-quick__group > summary span {
+  display: inline-block;
+  margin-inline-start: 10px;
+  color: #385367;
+}
+
+.family-quick__group[open] > summary {
+  border-bottom: 1px solid var(--line);
+  background: #f1f8f6;
+  border-radius: 9px 9px 0 0;
+}
+
+.family-quick__group dl {
+  margin: 0;
+  padding: 4px 16px;
+}
+
+.family-quick__group dl > div {
+  display: grid;
+  grid-template-columns: minmax(12rem, .7fr) minmax(0, 1.3fr);
+  gap: 4px 14px;
+  padding-block: 9px;
+}
+
+.family-quick__group dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.family-quick__group dt { font-weight: 700; }
+
+.family-quick__group dt small {
+  margin-inline-start: 4px;
+  color: #116553;
+  white-space: nowrap;
+}
+
+.family-quick__group dd { margin: 0; }
+
+.family-quick__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 10px 16px 14px;
+}
+
+.family-quick__links a { color: #116553; }
+
+.families-catalog[open] > summary { margin-bottom: 12px; }
+
+.family-lesson__table { overflow: auto; }
+
+.family-lesson__table :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+@media (max-width: 620px) {
+  .family-quick__group > summary span {
+    display: block;
+    margin: 4px 0 0 1em;
+  }
+
+  .family-quick__group dl > div { grid-template-columns: minmax(0, 1fr); }
+  .family-lesson__details .family-detail-table { min-width: 38rem; }
+}
+
+.family-quick__rules {
+  margin: 8px 16px 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #f1f8f6;
+}
+
+.family-quick__rules h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.family-quick__rules ul {
+  margin: 5px 0 0;
+  padding-inline-start: 20px;
 }

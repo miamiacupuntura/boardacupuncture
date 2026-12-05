@@ -16,6 +16,8 @@
 
   if (search) {
     search.value = pageParams.get('q') || '';
+    const catalog = search.closest('.families-catalog');
+    if (catalog && (search.value || activeFilter !== 'all')) catalog.open = true;
   }
 
   function normalise(value) {
