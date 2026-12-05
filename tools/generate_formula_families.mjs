@@ -676,6 +676,7 @@ function esc(value) {
 const familyVersion = '20261205-2';
 const familyIndexVersion = '20261205-12';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
+const studyGuidePath = '/blocks/myprogress/study-guide.php?area=herbology&view=library';
 
 function familyTitle(family, language) {
   return language === 'es' ? 'Familia de ' + family.title.replace(/ Family$/, '') : family.title;
@@ -685,7 +686,7 @@ function audioReturn(language) {
   const params = new URLSearchParams({
     topic: 'secondary-study-guide',
     lang: language,
-    return: '/blocks/myprogress/study-guide.php?area=herbology&view=library',
+    return: studyGuidePath,
   });
   return `<a class="comparison-back" id="herbology-audio-reference-return" href="${esc(`${audioReviewPath}?${params}#formula-families-variations`)}" style="border-color:#aacec9;background:#edf8f6;color:#075e57">${language === 'es' ? '← Volver al audio' : '← Back to audio'}</a>`;
 }
@@ -832,7 +833,10 @@ function familyIndexHeader(language, view, alternate) {
   const suffix = es ? '-es' : '';
   const isCatalog = view === 'catalog';
   return `<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar family-index-topbar${isCatalog ? '' : ' family-index-topbar--review'}">
-  ${audioReturn(language)}
+  <div class="family-topbar__actions">
+    ${audioReturn(language)}
+    <a class="comparison-back" href="${esc(studyGuidePath)}">${es ? '← Volver a la guía de estudio' : '← Back to Study Guide'}</a>
+  </div>
   <nav class="family-view-nav" aria-label="${es ? 'Familias de fórmulas' : 'Formula families'}">
     <a class="comparison-back" href="families${suffix}.html"${isCatalog ? '' : ' aria-current="page"'}>${es ? 'Repaso de familias' : 'Formula Families Review'}</a>
     <a class="comparison-back" href="family-catalog${suffix}.html"${isCatalog ? ' aria-current="page"' : ' id="family-catalog" data-family-catalog-link'}>${es ? 'Catálogo de familias' : 'Family Catalog'}</a>
