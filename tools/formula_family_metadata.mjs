@@ -130,15 +130,6 @@ export const studyFocus = {
   },
 };
 
-export const relatedComparisons = [
-  ['yin-qiao-san-vs-sang-ju-yin', 'Yin Qiao San / Sang Ju Yin'],
-  ['tian-ma-gou-teng-yin-vs-zhen-gan-xi-feng-tang', 'Tian Ma Gou Teng Yin / Zhen Gan Xi Feng Tang'],
-  ['suan-zao-ren-tang-vs-tian-wang-bu-xin-dan-vs-gan-mai-da-zao-tang', 'Suan Zao Ren Tang / Tian Wang Bu Xin Dan'],
-  ['ba-zheng-san-vs-zhu-ling-tang', 'Ba Zheng San / Zhu Ling Tang'],
-  ['yin-chen-hao-tang-important-formula', 'Yin Chen Hao Tang'],
-  ['xue-fu-zhu-yu-tang-vs-bu-yang-huan-wu-tang', 'Xue Fu Zhu Yu Tang / Bu Yang Huan Wu Tang'],
-];
-
 // Exact Appendix C (NCBAHM, Jan 2026) names used in the review and catalog.
 export const appendixC = new Set([
   'Ba Zhen Tang',

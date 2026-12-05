@@ -125,8 +125,6 @@
 
 .family-card .comparison-card__open:hover { background: #0b4c3e; }
 
-.families-related,
-.families-more,
 .family-connections {
   margin-block: 20px;
   padding: 14px 16px;
@@ -135,27 +133,11 @@
   background: #fff;
 }
 
-.families-related ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 6px 20px;
-  padding-inline-start: 18px;
-  margin-bottom: 0;
-}
-
-.families-related a,
 .family-connections a,
 .family-roster-note a {
   color: #116553;
   text-underline-offset: .15em;
 }
-
-.families-more > summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.families-more .comparison-collection-links { margin-bottom: 0; }
 
 .family-connections {
   display: flex;

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appendixC, categories, metadata, relatedComparisons, studyFocus } from './formula_family_metadata.mjs';
+import { appendixC, categories, metadata, studyFocus } from './formula_family_metadata.mjs';
 import { quickReview } from './formula_family_quick_review.mjs';
 import { formulaCards } from './formula_family_card_content.mjs';
 
@@ -867,27 +867,6 @@ ${familyIndexHeader(language, 'review', alternate)}
 </body></html>`;
 }
 
-function studyLinks(es) {
-  const suffix = es ? '-es' : '';
-  const links = [
-    ['index', 'Single Herbs Comparisons', 'Comparaciones de hierbas'],
-    ['formulas', 'Formula Comparisons', 'Comparaciones de fórmulas'],
-    ['pathologies', 'Pathology Comparisons', 'Comparaciones por afección'],
-    ['patterns', 'Pattern Comparisons', 'Comparaciones de patrones'],
-    ['dui-yao', 'Duì Yào Pairs', 'Parejas Duì Yào'],
-    ['name-traps', 'Name Traps', 'Trampas de nombres'],
-    ['herb-families', 'Herb Families & Parts', 'Familias y partes de hierbas'],
-    ['safety', 'Safety Library', 'Biblioteca de seguridad'],
-    ['formula-name-traps', 'Formula Name Traps', 'Trampas de fórmulas'],
-    ['misleading-formula-names', 'Misleading Formula Names', 'Nombres engañosos'],
-    ['advanced-name-traps', 'Advanced Name Traps', 'Trampas avanzadas'],
-    ['supplemental-herb-families', 'Supplemental Herb Families', 'Familias adicionales'],
-    ['patterns-tips-maciocia', 'Patterns Tips Maciocia', 'Patrones según Maciocia'],
-    ['most-important-formulas', 'Most Important Formulas', 'Fórmulas esenciales'],
-  ];
-  return links.map(([path, en, esLabel]) => `<a href="${path}${suffix}.html">${esc(es ? esLabel : en)}</a>`).join('');
-}
-
 function catalogPage(language) {
   const es = language === 'es';
   const suffix = es ? '-es' : '';
@@ -900,7 +879,6 @@ function catalogPage(language) {
       id, label[language], families.filter(family => metadata[family.slug].groups.includes(id)).length,
     ]),
   ].map(([id, label, total]) => `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(label)} <span>(${total})</span></button>`).join('');
-  const related = relatedComparisons.map(([slug, label]) => `<li><a href="${slug}${suffix}.html">${esc(label)}</a></li>`).join('');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
 ${familyIndexHeader(language, 'catalog', alternate)}
 <main class="comparison-shell families-index">
@@ -911,8 +889,6 @@ ${familyIndexHeader(language, 'catalog', alternate)}
   <div class="families-filters" role="group" aria-label="${es ? 'Filtrar por tema' : 'Filter by topic'}">${pills}</div>
 </section>
 <section aria-labelledby="family-results"><header class="comparison-summary"><h2 id="family-results">${es ? 'Familias disponibles' : 'Available families'}</h2><p role="status"><span data-visible-count>${families.length}</span> ${es ? 'familias visibles' : 'families visible'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'No hay familias que coincidan. Cambia el tema o la búsqueda.' : 'No families match. Try a different topic or search.'}</p></section>
-<details class="families-related families-more"><summary>${es ? 'Otras comparaciones de fórmulas' : 'Other formula comparisons'}</summary><ul>${related}</ul></details>
-<details class="families-more"><summary>${es ? 'Otros recursos de estudio' : 'More study resources'}</summary><nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}">${studyLinks(es)}</nav></details>
 </main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Material independiente de estudio.' : 'Independent study material.'}</div></footer></body></html>`;
 }
 
