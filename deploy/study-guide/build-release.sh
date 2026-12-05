@@ -41,7 +41,11 @@ for required in \
     chief-herbs-property.html \
     chief-herbs-property-es.html \
     chief-herbs-formula-map.html \
-    chief-herbs-formula-map-es.html; do
+    chief-herbs-formula-map-es.html \
+    formula-category-map.html \
+    formula-category-map-es.html \
+    formula-category-map.css \
+    formula-category-map.js; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
         echo "Herbology Study Guide artifact is missing: ${required}" >&2
         exit 1

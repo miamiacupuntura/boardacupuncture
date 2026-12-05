@@ -1,0 +1,309 @@
+[
+  {
+    "key": "release-exterior",
+    "en": "Release the Exterior",
+    "es": "Liberar el Exterior",
+    "formulas": [
+      "Chai Ge Jie Ji Tang",
+      "Da Qing Long Tang",
+      "Ge Gen Tang",
+      "Gui Zhi Tang",
+      "Jia Jian Wei Rui Tang",
+      "Jing Fang Bai Du San",
+      "Ma Huang Tang",
+      "Ren Shen Bai Du San",
+      "Sang Ju Yin",
+      "Sheng Ma Ge Gen Tang",
+      "Xiang Su San",
+      "Xiao Qing Long Tang",
+      "Yin Qiao San"
+    ]
+  },
+  {
+    "key": "clear-heat",
+    "en": "Clear Heat",
+    "es": "Aclarar Calor",
+    "formulas": [
+      "Bai Hu Tang",
+      "Bai Tou Weng Tang",
+      "Dang Gui Liu Huang Tang",
+      "Dao Chi San",
+      "Huang Lian Jie Du Tang",
+      "Liang Ge San",
+      "Long Dan Xie Gan Tang",
+      "Ma Xing Shi Gan Tang",
+      "Pu Ji Xiao Du Yin",
+      "Qing Gu San",
+      "Qing Hao Bie Jia Tang",
+      "Qing Wei San",
+      "Qing Wen Bai Du Yin",
+      "Qing Ying Tang",
+      "Shao Yao Tang",
+      "Xi Jiao Di Huang Wan",
+      "Xie Bai San",
+      "Xie Huang San",
+      "Xie Xin Tang",
+      "Yu Nu Jian",
+      "Zhu Ye Shi Gao Tang"
+    ]
+  },
+  {
+    "key": "purge",
+    "en": "Purge",
+    "es": "Fórmulas purgantes",
+    "formulas": [
+      "Da Cheng Qi Tang",
+      "Ji Chuan Jian",
+      "Ma Zi Ren Wan",
+      "Run Chang Wan",
+      "Tiao Wei Cheng Qi Tang",
+      "Xiao Cheng Qi Tang",
+      "Zeng Ye Cheng Qi Tang"
+    ]
+  },
+  {
+    "key": "harmonize",
+    "en": "Harmonize",
+    "es": "Armonizar",
+    "formulas": [
+      "Ban Xia Xie Xin Tang",
+      "Chai Hu Gui Zhi Tang",
+      "Jia Wei Xiao Yao San",
+      "Si Ni San",
+      "Tong Xie Yao Fang",
+      "Xiao Chai Hu Tang",
+      "Xiao Yao San",
+      "Zuo Jin Wan"
+    ]
+  },
+  {
+    "key": "expel-damp",
+    "en": "Expel Dampness",
+    "es": "Eliminar Humedad",
+    "formulas": [
+      "Ba Zheng San",
+      "Du Huo Ji Sheng Tang",
+      "Er Miao San",
+      "Fang Ji Huang Qi Tang",
+      "Gui Zhi Shao Yao Zhi Mu Tang",
+      "Huo Xiang Zheng Qi San",
+      "Juan Bi Tang",
+      "Ling Gui Zhu Gan Tang",
+      "Ping Wei San",
+      "Qiang Huo Sheng Shi Tang",
+      "San Ren Tang",
+      "Shi Pi Yin",
+      "Si Miao Wan",
+      "Wu Ling San",
+      "Wu Pi San",
+      "Yin Chen Hao Tang",
+      "Zhen Wu Tang",
+      "Zhu Ling Tang"
+    ]
+  },
+  {
+    "key": "warm-interior",
+    "en": "Warm the Interior",
+    "es": "Calentar el Interior",
+    "formulas": [
+      "Da Jian Zhong Tang",
+      "Dang Gui Si Ni Tang",
+      "Fu Zi Li Zhong Wan",
+      "Huang Qi Jian Zhong Tang",
+      "Li Zhong Wan",
+      "Shen Fu Tang",
+      "Si Ni Tang",
+      "Wu Zhu Yu Tang",
+      "Xiao Jian Zhong Tang"
+    ]
+  },
+  {
+    "key": "tonify",
+    "en": "Tonify",
+    "es": "Tonificar",
+    "formulas": [
+      "Ba Zhen Tang",
+      "Bai He Gu Jin Tang",
+      "Bu Fei Tang",
+      "Bu Zhong Yi Qi Tang",
+      "Da Bu Yin Wan",
+      "Dang Gui Bu Xue Tang",
+      "Du Qi Wan",
+      "Er Xian Tang",
+      "Er Zhi Wan",
+      "Gui Pi Tang",
+      "Liu Jun Zi Tang",
+      "Liu Wei Di Huang Wan",
+      "Qi Ju Di Huang Wan",
+      "Shao Yao Gan Cao Tang",
+      "Shen Ling Bai Zhu San",
+      "Shen Qi Wan",
+      "Sheng Mai San",
+      "Shi Quan Da Bu Tang",
+      "Si Jun Zi Tang",
+      "Si Wu Tang",
+      "Taishan Pan Shi San",
+      "Tao Hong Si Wu Tang",
+      "Xiang Sha Liu Jun Zi Tang",
+      "Yi Guan Jian",
+      "You Gui Wan",
+      "You Gui Yin",
+      "Zhi Bai Di Huang Wan",
+      "Zhi Gan Cao Tang",
+      "Zuo Gui Wan",
+      "Zuo Gui Yin"
+    ]
+  },
+  {
+    "key": "regulate-qi",
+    "en": "Regulate Qi",
+    "es": "Regular el Qi",
+    "formulas": [
+      "Ban Xia Hou Po Tang",
+      "Chai Hu Shu Gan San",
+      "Ding Chuan Tang",
+      "Gua Lou Xie Bai Ban Xia Tang",
+      "Jin Ling Zi San",
+      "Ju Pi Zhu Ru Tang",
+      "Liang Fu Wan",
+      "Nuan Gan Jian",
+      "Su Zi Jiang Qi Tang",
+      "Tian Tai Wu Yao San",
+      "Xuan Fu Dai Zhe Tang",
+      "Yue Ju Wan"
+    ]
+  },
+  {
+    "key": "invigorate-blood",
+    "en": "Invigorate Blood",
+    "es": "Movilizar Sangre",
+    "formulas": [
+      "Bu Yang Huan Wu Tang",
+      "Dan Shen Yin",
+      "Dang Gui Shao Yao San",
+      "Fu Yuan Huo Xue Tang",
+      "Ge Xia Zhu Yu Tang",
+      "Gui Zhi Fu Ling Wan",
+      "Huai Hua San",
+      "Jiao Ai Tang",
+      "Shao Fu Zhu Yu Tang",
+      "Shen Tong Zhu Yu Tang",
+      "Sheng Hua Tang",
+      "Shi Hui San",
+      "Shi Xiao San",
+      "Tao He Cheng Qi Tang",
+      "Wen Jing Tang",
+      "Xiao Ji Yin Zi",
+      "Xue Fu Zhu Yu Tang"
+    ]
+  },
+  {
+    "key": "stabilize-bind",
+    "en": "Stabilize and Bind",
+    "es": "Estabilizar y contener",
+    "formulas": [
+      "Gu Jing Wan",
+      "Gui Zhi Jia Long Gu Mu Li Tang",
+      "Jin Suo Gu Jing Wan",
+      "Mu Li San",
+      "Sang Piao Xiao San",
+      "Shou Tai Wan",
+      "Si Shen Wan",
+      "Wan Dai Tang",
+      "Yu Ping Feng San",
+      "Zhen Ren Yang Zang Tang"
+    ]
+  },
+  {
+    "key": "calm-shen",
+    "en": "Calm Shen",
+    "es": "Calmar el Shen",
+    "formulas": [
+      "Chai Hu Jia Long Gu Mu Li Tang",
+      "Ding Zhi Wan",
+      "Gan Mai Da Zao Tang",
+      "Huang Lian E Jiao Tang",
+      "Suan Zao Ren Tang",
+      "Tian Wang Bu Xin Dan"
+    ]
+  },
+  {
+    "key": "expel-wind",
+    "en": "Expel Wind",
+    "es": "Expulsar Viento",
+    "formulas": [
+      "Cang Er Zi San",
+      "Chuan Xiong Cha Tiao San",
+      "Dang Gui Yin Zi",
+      "Ling Jiao Gou Teng Yin",
+      "Qian Zheng San",
+      "Tian Ma Gou Teng Yin",
+      "Xiao Feng San",
+      "Xiao Huo Luo Dan",
+      "Zhen Gan Xi Feng Tang"
+    ]
+  },
+  {
+    "key": "transform-phlegm",
+    "en": "Transform Phlegm",
+    "es": "Transformar Flema",
+    "formulas": [
+      "Ban Xia Bai Zhu Tian Ma Tang",
+      "Bei Mu Gua Lou San",
+      "Er Chen Tang",
+      "Qing Qi Hua Tan Wan",
+      "San Zi Yang Qin Tang",
+      "Wen Dan Tang",
+      "Zhi Sou San"
+    ]
+  },
+  {
+    "key": "digestive",
+    "en": "Reduce Food Stagnation",
+    "es": "Reducir retención de alimentos",
+    "formulas": [
+      "Bao He Wan"
+    ]
+  },
+  {
+    "key": "dispel-summerheat",
+    "en": "Dispel Summerheat",
+    "es": "Eliminar Calor de Verano",
+    "formulas": [
+      "Liu Yi San"
+    ]
+  },
+  {
+    "key": "exterior-interior-excess",
+    "en": "Release Exterior–Interior Excess",
+    "es": "Liberar el exceso Exterior–Interior",
+    "formulas": [
+      "Da Chai Hu Tang",
+      "Fang Feng Tong Sheng San",
+      "Ge Gen Huang Qin Huang Lian Tang"
+    ]
+  },
+  {
+    "key": "treat-dryness",
+    "en": "Treat Dryness",
+    "es": "Tratar la Sequedad",
+    "formulas": [
+      "Mai Men Dong Tang",
+      "Qing Zao Jiu Fei Tang",
+      "Sang Xing Tang",
+      "Sha Shen Mai Men Dong Tang",
+      "Xing Su San",
+      "Zeng Ye Tang"
+    ]
+  },
+  {
+    "key": "treat-abscesses",
+    "en": "Treat Abscesses and Sores",
+    "es": "Tratar abscesos y llagas",
+    "formulas": [
+      "Da Huang Mu Dan Tang",
+      "Wu Wei Xiao Du Yin",
+      "Yang He Tang"
+    ]
+  }
+]
