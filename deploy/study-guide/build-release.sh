@@ -34,6 +34,17 @@ fi
 
 PRACTICE_DIR="${SOURCE_DIR}/comparisons"
 for required in \
+    guideline-herbs-by-origin.html \
+    guideline-herbs-by-origin-es.html \
+    guideline-herbs-by-origin.css \
+    guideline-herbs-by-origin.js; do
+    if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
+        echo "Guideline Medicinals by Origin artifact is missing: ${required}" >&2
+        exit 1
+    fi
+done
+
+for required in \
     formula-practice.html \
     formula-practice-es.html \
     formula-practice.js \
