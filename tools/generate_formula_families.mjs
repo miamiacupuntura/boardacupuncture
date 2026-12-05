@@ -91,7 +91,6 @@ const families = [
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Combined Qi and Blood deficiency', 'Blood-deficiency signs plus fatigue, poor appetite and weak digestion.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Qi-Blood deficiency with Cold or weak Yang', 'The combined picture plus cold limbs, aversion to cold and deeper weakness.'],
         ['Dang Gui Bu Xue Tang', 'Related Blood-tonifying strategy: Huang Qi + Dang Gui', 'Qi weakness limiting Blood generation', 'Blood deficiency with scant support from Qi; use its two-herb structure as a recognition clue.'],
-        ['Ren Shen Yang Rong Tang', 'Related Qi–Blood tonic with Ren Shen, Yuan Zhi, and Wu Wei Zi', 'Qi and Blood deficiency with disturbed Spirit', 'Marked weakness with palpitations or poor sleep.'],
       ],
       rule: 'Blood alone points to Si Wu; digestive fatigue adds Si Jun to make Ba Zhen; Cold adds Huang Qi and Rou Gui to make Shi Quan Da Bu.',
       memory: '<strong>Four Blood;</strong> <strong>Eight Qi + Blood;</strong> <strong>Ten Qi + Blood + warmth.</strong>',
@@ -106,7 +105,6 @@ const families = [
         ['Ba Zhen Tang', 'Si Wu Tang + Si Jun Zi Tang', 'Deficiencia combinada de Qi y Sangre', 'Signos de Sangre más fatiga, poco apetito y digestión débil.'],
         ['Shi Quan Da Bu Tang', 'Ba Zhen Tang + Huang Qi + Rou Gui', 'Deficiencia Qi-Sangre con Frío o Yang débil', 'Cuadro combinado más extremidades frías, aversión al frío y debilidad profunda.'],
         ['Dang Gui Bu Xue Tang', 'Estrategia relacionada para tonificar Sangre: Huang Qi + Dang Gui', 'Qi débil que limita la formación de Sangre', 'Deficiencia de Sangre con Qi débil; reconoce su composición de dos hierbas.'],
-        ['Ren Shen Yang Rong Tang', 'Tónico relacionado de Qi y Sangre con Ren Shen, Yuan Zhi y Wu Wei Zi', 'Deficiencia de Qi y Sangre con alteración del Shen', 'Debilidad marcada con palpitaciones o sueño deficiente.'],
       ],
       rule: 'Sangre sola señala Si Wu; fatiga digestiva añade Si Jun para formar Ba Zhen; Frío añade Huang Qi y Rou Gui para Shi Quan Da Bu.',
       memory: '<strong>Cuatro Sangre;</strong> <strong>Ocho Qi + Sangre;</strong> <strong>Diez Qi + Sangre + calor.</strong>',
@@ -125,8 +123,7 @@ const families = [
         ['Liu Wei Di Huang Wan', 'Six-herb three-tonify/three-drain base', 'Liver-Kidney Yin deficiency', 'Weak back, tinnitus, night sweating and a red tongue with little coating.'],
         ['Zhi Bai Di Huang Wan', 'Liu Wei + Zhi Mu + Huang Bai', 'Yin deficiency with deficient Fire', 'Stronger five-center Heat, tidal fever, irritability and night sweating.'],
         ['Qi Ju Di Huang Wan', 'Liu Wei + Gou Qi Zi + Ju Hua', 'Liver-Kidney Yin deficiency affecting the eyes', 'Dry, blurred or weak vision.'],
-        ['Mai Wei Di Huang Wan', 'Liu Wei base + Mai Men Dong and Wu Wei Zi', 'Lung–Kidney Yin deficiency', 'Dry cough or a dry throat accompanying the Yin deficiency picture.'],
-        ['Shen Qi Wan (Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan)', 'Shared six-herb core + Gui Zhi and processed Fu Zi in the classical version', 'Kidney-Yang deficiency with impaired Qi transformation', 'Cold, edema and urinary or fluid-metabolism dysfunction.'],
+        ['Shen Qi Wan', 'Shared six-herb core + Gui Zhi and processed Fu Zi in the classical version', 'Kidney-Yang deficiency with impaired Qi transformation', 'Cold, edema and urinary or fluid-metabolism dysfunction.'],
       ],
       rule: 'Start with the shared core. Compare deficiency Fire, eye signs, Lung dryness, and cold with fluid retention. Check the named preparation when different versions of Shen Qi Wan are used.',
       memory: '<strong>Liu Wei = Yin;</strong> <strong>Zhi Bai = Fire;</strong> <strong>Qi Ju = eyes;</strong> <strong>Ba Wei/Jin Gui = Yang and water.</strong>',
@@ -139,8 +136,7 @@ const families = [
         ['Liu Wei Di Huang Wan', 'Base de seis: tres tonifican/tres drenan', 'Deficiencia de Yin Hígado-Riñón', 'Lumbar débil, tinnitus, sudor nocturno y lengua roja con poca capa.'],
         ['Zhi Bai Di Huang Wan', 'Liu Wei + Zhi Mu + Huang Bai', 'Deficiencia Yin con Fuego vacío', 'Calor de cinco centros, fiebre vespertina, irritabilidad y sudor nocturno más fuertes.'],
         ['Qi Ju Di Huang Wan', 'Liu Wei + Gou Qi Zi + Ju Hua', 'Deficiencia Yin Hígado-Riñón que afecta ojos', 'Visión seca, borrosa o débil.'],
-        ['Mai Wei Di Huang Wan', 'Base Liu Wei + Mai Men Dong y Wu Wei Zi', 'Deficiencia de Yin de Pulmón y Riñón', 'Tos seca o garganta seca acompañando al cuadro de deficiencia de Yin.'],
-        ['Shen Qi Wan (Jin Gui Shen Qi Wan / Ba Wei Di Huang Wan)', 'Base compartida de seis hierbas + Gui Zhi y Fu Zi procesado en la versión clásica', 'Deficiencia Yang renal con transformación de Qi alterada', 'Frío, edema y disfunción urinaria o de líquidos.'],
+        ['Shen Qi Wan', 'Base compartida de seis hierbas + Gui Zhi y Fu Zi procesado en la versión clásica', 'Deficiencia Yang renal con transformación de Qi alterada', 'Frío, edema y disfunción urinaria o de líquidos.'],
       ],
       rule: 'Parte del núcleo compartido. Compara Fuego por deficiencia, signos oculares, sequedad de Pulmón y Frío con retención de líquidos. Comprueba la preparación concreta cuando se usen distintas versiones de Shen Qi Wan.',
       memory: '<strong>Liu Wei = Yin;</strong> <strong>Zhi Bai = Fuego;</strong> <strong>Qi Ju = ojos;</strong> <strong>Ba Wei/Jin Gui = Yang y agua.</strong>',
@@ -221,9 +217,6 @@ const families = [
       architecture: 'Gui Zhi warms and releases; Bai Shao preserves Yin and moderates the exterior; Sheng Jiang, Da Zao and Zhi Gan Cao harmonize. The Gui Zhi–Bai Shao balance is the family axis.',
       members: [
         ['Gui Zhi Tang', 'Five-herb harmonizing base', 'Exterior Wind-Cold deficiency', 'Spontaneous sweating, aversion to wind, floating-moderate pulse.'],
-        ['Gui Zhi Jia Ge Gen Tang', 'Gui Zhi Tang + Ge Gen', 'Exterior deficiency with channel constraint', 'Sweating plus pronounced stiff neck and upper back.'],
-        ['Gui Zhi Jia Hou Po Xing Zi Tang', 'Gui Zhi Tang + Hou Po + Xing Ren', 'Exterior deficiency with rebellious Lung Qi', 'The Gui Zhi Tang picture plus cough or wheezing.'],
-        ['Gui Zhi Jia Fu Zi Tang', 'Gui Zhi Tang with processed Fu Zi', 'Exterior deficiency with Yang injury after sweating', 'Persistent sweating, aversion to wind, and difficulty urinating or moving the limbs after sweating.'],
         ['Ge Gen Tang', 'Related Gui Zhi–Bai Shao framework with Ma Huang and Ge Gen', 'Exterior Wind-Cold excess with neck stiffness', 'Marked neck and upper back stiffness with absence of sweating.'],
         ['Gui Zhi Jia Long Gu Mu Li Tang', 'Gui Zhi Tang + Long Gu + Mu Li', 'Disharmony with deficiency leakage', 'Spermatorrhea, dream-disturbed sleep, palpitations or loss of essence.'],
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang with doubled Bai Shao + Yi Tang', 'Middle-Jiao deficiency Cold with spasm', 'Intermittent abdominal pain relieved by warmth and pressure.'],
@@ -238,9 +231,6 @@ const families = [
       architecture: 'Gui Zhi calienta y libera; Bai Shao preserva Yin y modera el Exterior; Sheng Jiang, Da Zao y Zhi Gan Cao armonizan. El equilibrio Gui Zhi–Bai Shao es el eje familiar.',
       members: [
         ['Gui Zhi Tang', 'Base armonizadora de cinco hierbas', 'Deficiencia Exterior por Viento-Frío', 'Sudor espontáneo, aversión al viento y pulso flotante-moderado.'],
-        ['Gui Zhi Jia Ge Gen Tang', 'Gui Zhi Tang + Ge Gen', 'Deficiencia Exterior con constricción de canales', 'Sudor más rigidez marcada de cuello y espalda superior.'],
-        ['Gui Zhi Jia Hou Po Xing Zi Tang', 'Gui Zhi Tang + Hou Po + Xing Ren', 'Deficiencia Exterior con Qi de Pulmón rebelde', 'Cuadro Gui Zhi Tang más tos o sibilancias.'],
-        ['Gui Zhi Jia Fu Zi Tang', 'Gui Zhi Tang con Fu Zi procesado', 'Deficiencia exterior con lesión de Yang tras sudar', 'Sudor persistente, aversión al viento y dificultad para orinar o mover las extremidades tras sudar.'],
         ['Ge Gen Tang', 'Eje relacionado Gui Zhi–Bai Shao, con Ma Huang y Ge Gen', 'Exceso exterior de Viento-Frío con rigidez cervical', 'Rigidez marcada de nuca y espalda alta con ausencia de sudor.'],
         ['Gui Zhi Jia Long Gu Mu Li Tang', 'Gui Zhi Tang + Long Gu + Mu Li', 'Desarmonía con pérdidas por deficiencia', 'Espermatorrea, sueños perturbadores, palpitaciones o pérdida de esencia.'],
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang con Bai Shao duplicada + Yi Tang', 'Frío por deficiencia del Jiao Medio con espasmo', 'Dolor abdominal intermitente aliviado por calor y presión.'],
@@ -293,8 +283,6 @@ const families = [
       architecture: 'Shi Gao powerfully clears Heat; Zhi Mu clears Heat and enriches Yin; Geng Mi and Zhi Gan Cao protect Stomach Qi and fluids.',
       members: [
         ['Bai Hu Tang', 'Four-ingredient Qi-level Heat base', 'Blazing Yangming Qi-level Heat', 'The four greats: great fever, great thirst, great sweating and a great/forceful pulse.'],
-        ['Bai Hu Jia Ren Shen Tang', 'Bai Hu Tang + Ren Shen', 'Qi-level Heat with Qi and fluid injury', 'The four greats plus exhaustion, weak pulse or persistent thirst after heavy sweating.'],
-        ['Bai Hu Jia Gui Zhi Tang', 'Bai Hu Tang + Gui Zhi', 'Qi-level Heat with painful channel obstruction', 'High Heat signs together with joint or bone pain.'],
         ['Zhu Ye Shi Gao Tang', 'A later-stage Shi Gao formula with Zhu Ye, Ren Shen and Mai Men Dong', 'Residual Heat after febrile disease with Qi-Yin injury', 'Low lingering fever, thirst, fatigue and nausea or retching.'],
       ],
       rule: 'Bai Hu requires exuberant Heat. Add Ren Shen for collapse of Qi/fluids, Gui Zhi for painful obstruction, or move to Zhu Ye Shi Gao when Heat is residual and deficiency dominates.',
@@ -306,8 +294,6 @@ const families = [
       architecture: 'Shi Gao aclara poderosamente Calor; Zhi Mu aclara y enriquece Yin; Geng Mi y Zhi Gan Cao protegen Qi y líquidos de Estómago.',
       members: [
         ['Bai Hu Tang', 'Base de cuatro ingredientes para Calor nivel Qi', 'Calor Yangming intenso del nivel Qi', 'Los cuatro grandes: fiebre, sed, sudor y pulso grandes/fuertes.'],
-        ['Bai Hu Jia Ren Shen Tang', 'Bai Hu Tang + Ren Shen', 'Calor nivel Qi con lesión de Qi y líquidos', 'Los cuatro grandes más agotamiento, pulso débil o sed persistente tras sudoración intensa.'],
-        ['Bai Hu Jia Gui Zhi Tang', 'Bai Hu Tang + Gui Zhi', 'Calor nivel Qi con obstrucción dolorosa de canales', 'Signos de Calor alto junto con dolor articular u óseo.'],
         ['Zhu Ye Shi Gao Tang', 'Fórmula tardía con Shi Gao, Zhu Ye, Ren Shen y Mai Men Dong', 'Calor residual posfebril con lesión de Qi-Yin', 'Fiebre baja persistente, sed, fatiga y náusea o arcadas.'],
       ],
       rule: 'Bai Hu exige Calor exuberante. Añade Ren Shen si se agotan Qi/líquidos, Gui Zhi si hay obstrucción dolorosa o pasa a Zhu Ye Shi Gao cuando el Calor es residual y domina deficiencia.',
@@ -325,9 +311,6 @@ const families = [
       architecture: 'Processed Fu Zi revives Yang, Gan Jiang warms and secures the rescue, and Zhi Gan Cao supports Qi and moderates toxicity.',
       members: [
         ['Si Ni Tang', 'Processed Fu Zi + Gan Jiang + Zhi Gan Cao', 'Yang collapse with interior Cold', 'Cold extremities, profuse clear diarrhea, absence of thirst and a deep-faint pulse.'],
-        ['Tong Mai Si Ni Tang', 'Strengthens the Si Ni warming doses', 'Severe Yang collapse with true Cold and false Heat', 'Extremely faint pulse plus flushed face or other apparent-Heat signs that do not match the deep Cold.'],
-        ['Si Ni Jia Ren Shen Tang', 'Si Ni Tang + Ren Shen', 'Yang collapse with Qi and fluid injury', 'Collapse after severe vomiting/diarrhea with faint pulse and marked exhaustion.'],
-        ['Hui Yang Jiu Ji Tang', 'Expands the Si Ni rescue core with Qi and Blood support', 'Devastated Yang with broader Qi-Blood collapse', 'Cold limbs, faint pulse, sweating and severe systemic weakness.'],
       ],
       rule: 'All members require genuine deep Cold and collapse; apparent Heat with a nearly absent pulse points to Tong Mai, while fluid/Qi depletion points to Ren Shen.',
       memory: '<strong>Si Ni = rescue;</strong> <strong>Tong Mai = pulse and false Heat;</strong> <strong>Jia Ren Shen = depleted fluids/Qi;</strong> <strong>Hui Yang = broader collapse.</strong>',
@@ -338,9 +321,6 @@ const families = [
       architecture: 'Fu Zi procesado revive Yang, Gan Jiang calienta y consolida el rescate, y Zhi Gan Cao sostiene Qi y modera toxicidad.',
       members: [
         ['Si Ni Tang', 'Fu Zi procesado + Gan Jiang + Zhi Gan Cao', 'Colapso de Yang con Frío Interior', 'Extremidades frías, diarrea clara profusa, ausencia de sed y pulso profundo-casi imperceptible.'],
-        ['Tong Mai Si Ni Tang', 'Refuerza las dosis calientes de Si Ni', 'Colapso Yang grave con Frío verdadero y Calor falso', 'Pulso casi ausente más cara roja u otros signos aparentes de Calor que contradicen el Frío profundo.'],
-        ['Si Ni Jia Ren Shen Tang', 'Si Ni Tang + Ren Shen', 'Colapso Yang con lesión de Qi y líquidos', 'Colapso tras vómito/diarrea grave con pulso débil y agotamiento marcado.'],
-        ['Hui Yang Jiu Ji Tang', 'Amplía el núcleo de rescate con apoyo de Qi y Sangre', 'Yang devastado con colapso más amplio de Qi-Sangre', 'Extremidades frías, pulso débil, sudor y debilidad sistémica grave.'],
       ],
       rule: 'Todos exigen Frío profundo y colapso verdaderos; Calor aparente con pulso casi ausente señala Tong Mai, y agotamiento de Qi/líquidos señala Ren Shen.',
       memory: '<strong>Si Ni = rescate;</strong> <strong>Tong Mai = pulso y Calor falso;</strong> <strong>Jia Ren Shen = Qi/líquidos agotados;</strong> <strong>Hui Yang = colapso amplio.</strong>',
@@ -357,8 +337,6 @@ const families = [
       architecture: 'Ze Xie, Zhu Ling and Fu Ling drain water; Bai Zhu strengthens Spleen transport; Gui Zhi warms Yang and transforms Qi.',
       members: [
         ['Wu Ling San', 'Five-ingredient water-transforming base', 'Taiyang water accumulation with impaired Qi transformation', 'Urinary difficulty, thirst with vomiting after drinking, edema or headache.'],
-        ['Wei Ling Tang', 'Wu Ling San + Ping Wei San', 'Water accumulation with stronger Spleen Dampness', 'Edema or diarrhea plus abdominal fullness, heaviness and greasy coat.'],
-        ['Yin Chen Wu Ling San', 'Wu Ling San + Yin Chen', 'Damp jaundice with impaired water metabolism', 'Jaundice plus urinary difficulty, edema or thirst.'],
         ['Zhu Ling Tang', 'Keeps the three draining herbs; replaces Bai Zhu/Gui Zhi with Hua Shi/E Jiao', 'Water accumulation with Heat and Yin injury', 'Urinary difficulty plus thirst, irritability or urinary bleeding without Cold signs.'],
         ['Ling Gui Zhu Gan Tang', 'Related transformation strategy: Fu Ling, Gui Zhi, Bai Zhu, and Zhi Gan Cao', 'Phlegm-fluids retained in the Middle and rising upward', 'Dizziness or palpitations with chest fullness and signs of retained thin fluids.'],
       ],
@@ -371,8 +349,6 @@ const families = [
       architecture: 'Ze Xie, Zhu Ling y Fu Ling drenan agua; Bai Zhu fortalece transporte del Bazo; Gui Zhi calienta Yang y transforma Qi.',
       members: [
         ['Wu Ling San', 'Base de cinco ingredientes que transforma agua', 'Acumulación de agua Taiyang con transformación de Qi alterada', 'Micción difícil, sed con vómito al beber, edema o cefalea.'],
-        ['Wei Ling Tang', 'Wu Ling San + Ping Wei San', 'Acumulación de agua con Humedad de Bazo más fuerte', 'Edema o diarrea más plenitud abdominal, pesadez y capa grasosa.'],
-        ['Yin Chen Wu Ling San', 'Wu Ling San + Yin Chen', 'Ictericia por Humedad con metabolismo de agua alterado', 'Ictericia más micción difícil, edema o sed.'],
         ['Zhu Ling Tang', 'Conserva tres drenantes; sustituye Bai Zhu/Gui Zhi por Hua Shi/E Jiao', 'Acumulación de agua con Calor y lesión de Yin', 'Micción difícil más sed, irritabilidad o sangrado urinario sin signos de Frío.'],
         ['Ling Gui Zhu Gan Tang', 'Estrategia de transformación relacionada: Fu Ling, Gui Zhi, Bai Zhu y Zhi Gan Cao', 'Flema-líquidos retenidos en el Centro que ascienden', 'Mareo o palpitaciones con plenitud torácica y signos de retención de líquidos finos.'],
       ],
@@ -390,7 +366,6 @@ const families = [
       root: 'The Zhu Yu formulas invigorate Blood and dispel stasis, but the decisive exam distinction is anatomical location and temperature.',
       architecture: 'Tao Ren, Hong Hua, Chuan Xiong and Chi Shao recur across the family. Guiding and Qi-regulating herbs redirect the strategy to a specific region.',
       members: [
-        ['Tong Qiao Huo Xue Tang', 'Directs a Blood-moving core to the head and sensory orifices', 'Blood stasis in the head', 'Chronic fixed headache, dark complexion or sensory disturbance after trauma.'],
         ['Xue Fu Zhu Yu Tang', 'Combines Blood movers with Chai Hu, Zhi Ke and guiding herbs', 'Blood stasis in the chest', 'Fixed chest pain, irritability, insomnia or prolonged hiccup.'],
         ['Ge Xia Zhu Yu Tang', 'Concentrates stasis-dispersing action below the diaphragm', 'Blood stasis in diaphragm and upper abdomen', 'Fixed abdominal masses or pain in the hypochondrium/upper abdomen.'],
         ['Shao Fu Zhu Yu Tang', 'Adds a distinctly warming lower-abdominal strategy', 'Cold Blood stasis in the lower abdomen', 'Menstrual pain, infertility or fixed lower-abdominal pain improved by warmth.'],
@@ -404,7 +379,6 @@ const families = [
       root: 'Las fórmulas Zhu Yu vigorizan Sangre y eliminan estasis, pero la distinción decisiva del examen es localización anatómica y temperatura.',
       architecture: 'Tao Ren, Hong Hua, Chuan Xiong y Chi Shao se repiten. Hierbas guía y reguladoras de Qi redirigen la estrategia a una región específica.',
       members: [
-        ['Tong Qiao Huo Xue Tang', 'Dirige el núcleo movilizador hacia cabeza y orificios sensoriales', 'Estasis de Sangre en cabeza', 'Cefalea fija crónica, tez oscura o alteración sensorial después de trauma.'],
         ['Xue Fu Zhu Yu Tang', 'Combina movilizadores con Chai Hu, Zhi Ke y hierbas guía', 'Estasis de Sangre en pecho', 'Dolor torácico fijo, irritabilidad, insomnio o hipo prolongado.'],
         ['Ge Xia Zhu Yu Tang', 'Concentra acción dispersante debajo del diafragma', 'Estasis en diafragma y abdomen superior', 'Masas fijas o dolor en hipocondrio/abdomen superior.'],
         ['Shao Fu Zhu Yu Tang', 'Añade estrategia claramente caliente para abdomen inferior', 'Estasis de Sangre por Frío en abdomen inferior', 'Dolor menstrual, infertilidad o dolor fijo hipogástrico mejorado con calor.'],
@@ -425,8 +399,7 @@ const families = [
       architecture: 'Chai Hu moves Liver Qi; Dang Gui and Bai Shao nourish Blood; Bai Zhu, Fu Ling and Zhi Gan Cao support Spleen. Modifications reveal Heat or deeper Blood deficiency.',
       members: [
         ['Xiao Yao San', 'Foundational Liver-Spleen-Blood balance', 'Liver-Qi constraint with Spleen-Qi and Blood deficiency', 'Mood change, rib-side or breast distention, fatigue, poor appetite and menstrual irregularity.'],
-        ['Jia Wei Xiao Yao San / Dan Zhi Xiao Yao San', 'Xiao Yao San + Mu Dan Pi + Zhi Zi', 'The base pattern with constrained Heat', 'Irritability, Heat sensations, red eyes, dry mouth or heavier/early menses.'],
-        ['Hei Xiao Yao San', 'Xiao Yao San with added Di Huang Blood-Yin nourishment', 'The base pattern with more pronounced Blood deficiency', 'Greater pallor, dizziness, scant menses or dryness with less dominant Heat.'],
+        ['Jia Wei Xiao Yao San', 'Xiao Yao San + Mu Dan Pi + Zhi Zi', 'The base pattern with constrained Heat', 'Irritability, Heat sensations, red eyes, dry mouth or heavier/early menses.'],
       ],
       rule: 'Use the base for constraint plus deficiency; add Dan-Zhi when constraint generates Heat; choose Hei Xiao Yao when Blood depletion is the stronger branch.',
       memory: '<strong>Xiao Yao frees;</strong> <strong>Jia Wei cools;</strong> <strong>Hei Xiao Yao enriches.</strong>',
@@ -437,8 +410,7 @@ const families = [
       architecture: 'Chai Hu mueve Qi de Hígado; Dang Gui y Bai Shao nutren Sangre; Bai Zhu, Fu Ling y Zhi Gan Cao apoyan Bazo. Las modificaciones revelan Calor o deficiencia más profunda de Sangre.',
       members: [
         ['Xiao Yao San', 'Equilibrio fundamental Hígado-Bazo-Sangre', 'Estancamiento de Qi de Hígado con deficiencia de Qi de Bazo y Sangre', 'Cambios de ánimo, distensión costal o mamaria, fatiga, poco apetito e irregularidad menstrual.'],
-        ['Jia Wei Xiao Yao San / Dan Zhi Xiao Yao San', 'Xiao Yao San + Mu Dan Pi + Zhi Zi', 'Pattern base con Calor por estancamiento', 'Irritabilidad, sensación de calor, ojos rojos, boca seca o menstruación abundante/temprana.'],
-        ['Hei Xiao Yao San', 'Xiao Yao San con Di Huang para nutrir Sangre-Yin', 'Pattern base con deficiencia de Sangre más pronunciada', 'Mayor palidez, mareo, menstruación escasa o sequedad sin Calor dominante.'],
+        ['Jia Wei Xiao Yao San', 'Xiao Yao San + Mu Dan Pi + Zhi Zi', 'Pattern base con Calor por estancamiento', 'Irritabilidad, sensación de calor, ojos rojos, boca seca o menstruación abundante/temprana.'],
       ],
       rule: 'Usa la base para estancamiento con deficiencia; añade Dan-Zhi cuando genera Calor; elige Hei Xiao Yao cuando predomina agotamiento de Sangre.',
       memory: '<strong>Xiao Yao libera;</strong> <strong>Jia Wei enfría;</strong> <strong>Hei Xiao Yao enriquece.</strong>',
@@ -455,10 +427,7 @@ const families = [
       architecture: 'Cang Zhu dries and strengthens transport; Hou Po and Chen Pi move Qi; Gan Cao harmonizes. Added aromatic, Exterior, Shaoyang or water-draining units define each branch.',
       members: [
         ['Ping Wei San', 'Cang Zhu–Hou Po–Chen Pi base', 'Dampness obstructing Spleen and Stomach', 'Abdominal fullness, heaviness, poor appetite, nausea and a thick greasy coat.'],
-        ['Bu Huan Jin Zheng Qi San', 'Extends Ping Wei with Huo Xiang and processed Ban Xia', 'Damp turbidity with stronger vomiting and Phlegm', 'More nausea, vomiting and epigastric obstruction.'],
         ['Huo Xiang Zheng Qi San', 'Broad aromatic Damp strategy plus Exterior-releasing and Qi-regulating herbs', 'External Wind-Cold with internal Dampness', 'Fever/chills or headache plus nausea, vomiting, diarrhea and greasy coat.'],
-        ['Chai Ping Tang', 'Xiao Chai Hu Tang + Ping Wei San', 'Shaoyang disorder with Damp obstruction', 'Alternating chills/fever and bitter taste plus fullness, heaviness or greasy coat.'],
-        ['Wei Ling Tang', 'Ping Wei San + Wu Ling San', 'Middle-Jiao Dampness with water accumulation', 'Fullness and heaviness plus edema, diarrhea or urinary difficulty.'],
       ],
       rule: 'Stay with Ping Wei for pure Middle Damp; vomiting adds Ban Xia/Huo Xiang, Exterior signs choose Huo Xiang Zheng Qi, Shaoyang signs choose Chai Ping, and edema/urine signs choose Wei Ling.',
       memory: '<strong>Ping Wei dries;</strong> <strong>Bu Huan stops vomiting;</strong> <strong>Huo Xiang releases;</strong> <strong>Chai Ping harmonizes;</strong> <strong>Wei Ling drains.</strong>',
@@ -469,10 +438,7 @@ const families = [
       architecture: 'Cang Zhu seca y fortalece transporte; Hou Po y Chen Pi mueven Qi; Gan Cao armoniza. Unidades aromáticas, Exterior, Shaoyang o drenantes definen cada rama.',
       members: [
         ['Ping Wei San', 'Base Cang Zhu–Hou Po–Chen Pi', 'Humedad obstruyendo Bazo y Estómago', 'Plenitud abdominal, pesadez, poco apetito, náusea y capa gruesa grasosa.'],
-        ['Bu Huan Jin Zheng Qi San', 'Amplía Ping Wei con Huo Xiang y Ban Xia procesada', 'Turbidez-Humedad con vómito y Flema más fuertes', 'Más náusea, vómito y obstrucción epigástrica.'],
         ['Huo Xiang Zheng Qi San', 'Estrategia aromática amplia más hierbas que liberan Exterior y regulan Qi', 'Viento-Frío externo con Humedad interna', 'Fiebre/escalofríos o cefalea más náusea, vómito, diarrea y capa grasosa.'],
-        ['Chai Ping Tang', 'Xiao Chai Hu Tang + Ping Wei San', 'Trastorno Shaoyang con obstrucción por Humedad', 'Escalofríos/fiebre alternantes y sabor amargo más plenitud, pesadez o capa grasosa.'],
-        ['Wei Ling Tang', 'Ping Wei San + Wu Ling San', 'Humedad del Centro con acumulación de agua', 'Plenitud y pesadez más edema, diarrea o dificultad urinaria.'],
       ],
       rule: 'Ping Wei para Humedad pura del Centro; vómito añade Ban Xia/Huo Xiang, Exterior elige Huo Xiang Zheng Qi, Shaoyang elige Chai Ping y edema/orina elige Wei Ling.',
       memory: '<strong>Ping Wei seca;</strong> <strong>Bu Huan detiene vómito;</strong> <strong>Huo Xiang libera;</strong> <strong>Chai Ping armoniza;</strong> <strong>Wei Ling drena.</strong>',
@@ -490,9 +456,7 @@ const families = [
       members: [
         ['Li Zhong Wan', 'Four-herb warming Qi-tonic core', 'Middle-Jiao deficiency Cold', 'Chronic abdominal pain, vomiting or diarrhea improved by warmth, with no thirst and a deep weak pulse.'],
         ['Fu Zi Li Zhong Wan', 'Li Zhong Wan + processed Fu Zi', 'Deeper Spleen-Kidney Yang deficiency Cold', 'More severe cold limbs, profuse watery stool, exhaustion or near-collapse.'],
-        ['Gui Zhi Ren Shen Tang', 'Li Zhong core + Gui Zhi', 'Interior deficiency Cold with unresolved Taiyang Exterior signs', 'Chronic diarrhea/epigastric hardness plus fever or headache from Exterior involvement.'],
         ['Wu Zhu Yu Tang', 'Related warming formula that directs rebellious Qi downward', 'Deficiency Cold of Stomach or Liver with counterflow', 'Vomiting after eating or vertex headache with cold limbs.'],
-        ['Li Zhong Hua Tan Wan', 'Extends the warm-Middle core with Phlegm-transforming support', 'Spleen deficiency Cold generating Cold-Phlegm', 'Cold digestive weakness accompanied by copious thin white sputum, cough or nausea.'],
       ],
       rule: 'Use Li Zhong for the cold deficient Middle; add Fu Zi for deeper Yang failure, Gui Zhi for concurrent Exterior involvement, and Phlegm transformation when Cold fluids rise to the Lung.',
       memory: '<strong>Li Zhong warms center;</strong> <strong>Fu Zi rescues deeper;</strong> <strong>Gui Zhi reaches exterior;</strong> <strong>Hua Tan clears cold Phlegm.</strong>',
@@ -504,9 +468,7 @@ const families = [
       members: [
         ['Li Zhong Wan', 'Núcleo tónico-caliente de cuatro hierbas', 'Frío por deficiencia del Jiao Medio', 'Dolor abdominal crónico, vómito o diarrea mejorados con calor, sin sed y pulso profundo-débil.'],
         ['Fu Zi Li Zhong Wan', 'Li Zhong Wan + Fu Zi procesado', 'Frío más profundo por deficiencia Yang de Bazo-Riñón', 'Miembros más fríos, heces acuosas profusas, agotamiento o casi colapso.'],
-        ['Gui Zhi Ren Shen Tang', 'Núcleo Li Zhong + Gui Zhi', 'Frío interior por deficiencia con signos Exterior Taiyang no resueltos', 'Diarrea crónica/dureza epigástrica más fiebre o cefalea por Exterior.'],
         ['Wu Zhu Yu Tang', 'Fórmula caliente relacionada que hace descender el Qi rebelde', 'Frío por deficiencia de Estómago o Hígado con ascenso rebelde', 'Vómito después de comer o cefalea en el vértex con extremidades frías.'],
-        ['Li Zhong Hua Tan Wan', 'Amplía el núcleo caliente con apoyo transformador de Flema', 'Frío por deficiencia de Bazo que genera Flema-Frío', 'Debilidad digestiva fría con esputo blanco fino abundante, tos o náusea.'],
       ],
       rule: 'Li Zhong para Centro frío deficiente; Fu Zi para falla Yang profunda, Gui Zhi para Exterior concurrente y transformación de Flema cuando líquidos fríos suben al Pulmón.',
       memory: '<strong>Li Zhong calienta Centro;</strong> <strong>Fu Zi rescata profundo;</strong> <strong>Gui Zhi alcanza Exterior;</strong> <strong>Hua Tan limpia Flema fría.</strong>',
@@ -555,8 +517,6 @@ const families = [
       architecture: 'The family is organized by what complicates the retained food: nothing beyond excess, Heat-Damp and constipation, or chronic Spleen-Qi deficiency.',
       members: [
         ['Bao He Wan', 'Balanced food-reducing base', 'Acute excess Food Stagnation', 'Recent overeating, sour belching, foul breath, distention, nausea and a thick greasy coat.'],
-        ['Zhi Shi Dao Zhi Wan', 'Stronger downward Qi movement with Heat-Damp clearing', 'Food Stagnation with Damp-Heat in the intestines', 'Greater fullness and constipation or diarrhea with dark urine, thirst and a yellow greasy coat.'],
-        ['Jian Pi Wan', 'Combines food reduction with Spleen-Qi tonification', 'Chronic Food Stagnation rooted in Spleen deficiency', 'Recurring fullness with fatigue, poor appetite, loose stool, weight loss and a pale tongue.'],
       ],
       rule: 'Recent dietary excess is Bao He; strong Heat-Damp and bowel obstruction is Zhi Shi Dao Zhi; recurrent stagnation in a weak patient is Jian Pi.',
       memory: '<strong>Bao He clears the meal;</strong> <strong>Dao Zhi pushes hot blockage;</strong> <strong>Jian Pi repairs digestion.</strong>',
@@ -567,8 +527,6 @@ const families = [
       architecture: 'La familia se organiza por lo que complica la comida retenida: solo exceso, Calor-Humedad con estreñimiento o deficiencia crónica de Qi de Bazo.',
       members: [
         ['Bao He Wan', 'Base equilibrada que reduce alimentos', 'Estancamiento agudo de Alimentos por exceso', 'Sobreingesta reciente, eructo agrio, mal aliento, distensión, náusea y capa gruesa grasosa.'],
-        ['Zhi Shi Dao Zhi Wan', 'Movimiento descendente más fuerte con aclaramiento de Calor-Humedad', 'Estancamiento alimentario con Humedad-Calor intestinal', 'Mayor plenitud y estreñimiento o diarrea con orina oscura, sed y capa amarilla grasosa.'],
-        ['Jian Pi Wan', 'Combina reducción de alimento con tonificación de Qi de Bazo', 'Estancamiento crónico arraigado en deficiencia de Bazo', 'Plenitud recurrente con fatiga, poco apetito, heces sueltas, pérdida de peso y lengua pálida.'],
       ],
       rule: 'Exceso dietético reciente es Bao He; Calor-Humedad fuerte y obstrucción intestinal es Zhi Shi Dao Zhi; estancamiento recurrente en paciente débil es Jian Pi.',
       memory: '<strong>Bao He despeja la comida;</strong> <strong>Dao Zhi empuja bloqueo caliente;</strong> <strong>Jian Pi repara digestión.</strong>',
@@ -585,8 +543,6 @@ const families = [
       architecture: 'Ban Xia and Gan Jiang warm and descend; Huang Qin and Huang Lian clear Heat; Ren Shen, Da Zao and Zhi Gan Cao support deficient Middle Qi. Changing ginger or licorice emphasis reveals the branch.',
       members: [
         ['Ban Xia Xie Xin Tang', 'Balanced warm-cold harmonizing base', 'Mixed Cold-Heat in Stomach and Intestines', 'Painless focal epigastric fullness with nausea/vomiting, borborygmus and diarrhea.'],
-        ['Sheng Jiang Xie Xin Tang', 'Reduces dry ginger emphasis and adds a larger Sheng Jiang fluid-dispersing unit', 'Mixed Cold-Heat with water and food retention', 'More pronounced vomiting, sour or foul belching, borborygmus and watery diarrhea.'],
-        ['Gan Cao Xie Xin Tang', 'Increases Zhi Gan Cao support', 'Mixed Cold-Heat with deeper Middle-Qi deficiency', 'More severe recurrent diarrhea with undigested food, fatigue and marked epigastric obstruction.'],
       ],
       rule: 'The painless epigastric knot is shared. More water, vomiting and belching selects Sheng Jiang; greater deficiency and relentless diarrhea selects Gan Cao.',
       memory: '<strong>Ban Xia balances;</strong> <strong>Sheng Jiang disperses water;</strong> <strong>Gan Cao rebuilds the center.</strong>',
@@ -597,8 +553,6 @@ const families = [
       architecture: 'Ban Xia y Gan Jiang calientan y descienden; Huang Qin y Huang Lian aclaran Calor; Ren Shen, Da Zao y Zhi Gan Cao apoyan Qi Medio deficiente. Cambiar el énfasis de jengibre o regaliz revela la rama.',
       members: [
         ['Ban Xia Xie Xin Tang', 'Base armonizadora equilibrada caliente-fría', 'Frío-Calor mixtos en Estómago e Intestinos', 'Plenitud epigástrica focal sin dolor con náusea/vómito, borborigmos y diarrea.'],
-        ['Sheng Jiang Xie Xin Tang', 'Reduce énfasis de jengibre seco y añade mayor unidad de Sheng Jiang que dispersa líquidos', 'Frío-Calor mixtos con retención de agua y alimentos', 'Vómito, eructo agrio/fétido, borborigmos y diarrea acuosa más marcados.'],
-        ['Gan Cao Xie Xin Tang', 'Aumenta el apoyo de Zhi Gan Cao', 'Frío-Calor mixtos con deficiencia más profunda de Qi Medio', 'Diarrea recurrente más grave con alimento no digerido, fatiga y obstrucción epigástrica marcada.'],
       ],
       rule: 'El nudo epigástrico indoloro es común. Más agua, vómito y eructo elige Sheng Jiang; mayor deficiencia y diarrea persistente elige Gan Cao.',
       memory: '<strong>Ban Xia equilibra;</strong> <strong>Sheng Jiang dispersa agua;</strong> <strong>Gan Cao reconstruye Centro.</strong>',
@@ -616,7 +570,6 @@ const families = [
       members: [
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang with more Bai Shao + Yi Tang', 'Middle-Jiao deficiency Cold with spasm', 'Intermittent dull cramping relieved by warmth, pressure or sweet food in a weak patient.'],
         ['Huang Qi Jian Zhong Tang', 'Xiao Jian Zhong Tang + Huang Qi', 'Middle deficiency Cold with stronger Qi deficiency', 'The same pain plus marked fatigue, spontaneous sweating, poor recovery or chronic weakness.'],
-        ['Dang Gui Jian Zhong Tang', 'Jian Zhong strategy + Dang Gui Blood nourishment', 'Deficiency Cold with Blood deficiency', 'Abdominal pain with pallor, dizziness, dry signs or postpartum/menstrual Blood depletion.'],
       ],
       rule: 'Spasmodic deficiency-Cold starts with Xiao Jian Zhong; spontaneous sweating and exhaustion add Huang Qi; pallor, dryness or postpartum Blood depletion add Dang Gui.',
       memory: '<strong>Xiao builds;</strong> <strong>Huang Qi strengthens Qi;</strong> <strong>Dang Gui restores Blood.</strong>',
@@ -628,7 +581,6 @@ const families = [
       members: [
         ['Xiao Jian Zhong Tang', 'Gui Zhi Tang con más Bai Shao + Yi Tang', 'Frío por deficiencia del Jiao Medio con espasmo', 'Cólico sordo intermitente aliviado por calor, presión o dulce en paciente débil.'],
         ['Huang Qi Jian Zhong Tang', 'Xiao Jian Zhong Tang + Huang Qi', 'Frío del Centro con deficiencia de Qi más fuerte', 'Mismo dolor más fatiga marcada, sudor espontáneo, recuperación pobre o debilidad crónica.'],
-        ['Dang Gui Jian Zhong Tang', 'Estrategia Jian Zhong + nutrición de Sangre con Dang Gui', 'Frío-deficiencia con deficiencia de Sangre', 'Dolor abdominal con palidez, mareo, sequedad o agotamiento de Sangre posparto/menstrual.'],
       ],
       rule: 'Espasmo por Frío-deficiencia empieza con Xiao Jian Zhong; sudor y agotamiento añaden Huang Qi; palidez, sequedad o deficiencia posparto añaden Dang Gui.',
       memory: '<strong>Xiao construye;</strong> <strong>Huang Qi fortalece Qi;</strong> <strong>Dang Gui restaura Sangre.</strong>',
@@ -645,8 +597,7 @@ const families = [
       architecture: 'Niu Xi turns the pair toward the knees and legs and invigorates circulation; Yi Yi Ren increases Damp drainage and supports the Spleen.',
       members: [
         ['Er Miao San', 'Cang Zhu + Huang Bai', 'Lower-burner Damp-Heat', 'Heavy, hot or swollen lower limbs with a yellow greasy coat.'],
-        ['San Miao Wan', 'Er Miao San + Niu Xi', 'Damp-Heat concentrated in knees and lower limbs', 'Leg or knee pain, weakness and swelling; Niu Xi guides downward.'],
-        ['Si Miao Wan / Si Miao San', 'San Miao + Yi Yi Ren', 'Stronger Damp-Heat with painful obstruction or atrophy', 'Heavier swelling, weakness, hot painful joints or walking difficulty.'],
+        ['Si Miao Wan', 'Er Miao San + Niu Xi + Yi Yi Ren', 'Stronger Damp-Heat with painful obstruction or atrophy', 'Heavier swelling, weakness, hot painful joints or walking difficulty.'],
       ],
       rule: 'Two clears and dries; Niu Xi makes Three and directs to the legs; Yi Yi Ren makes Four and increases Damp drainage.',
       memory: '<strong>Two dry;</strong> <strong>Three descend;</strong> <strong>Four drain.</strong>',
@@ -657,8 +608,7 @@ const families = [
       architecture: 'Niu Xi dirige la pareja hacia rodillas/piernas y vigoriza circulación; Yi Yi Ren aumenta drenaje de Humedad y apoya Bazo.',
       members: [
         ['Er Miao San', 'Cang Zhu + Huang Bai', 'Humedad-Calor del Jiao Inferior', 'Miembros inferiores pesados, calientes o hinchados con capa amarilla grasosa.'],
-        ['San Miao Wan', 'Er Miao San + Niu Xi', 'Humedad-Calor concentrada en rodillas y piernas', 'Dolor, debilidad e hinchazón de piernas/rodillas; Niu Xi guía hacia abajo.'],
-        ['Si Miao Wan / Si Miao San', 'San Miao + Yi Yi Ren', 'Humedad-Calor más fuerte con obstrucción dolorosa o atrofia', 'Mayor hinchazón, debilidad, articulaciones calientes dolorosas o dificultad al caminar.'],
+        ['Si Miao Wan', 'Er Miao San + Niu Xi + Yi Yi Ren', 'Humedad-Calor más fuerte con obstrucción dolorosa o atrofia', 'Mayor hinchazón, debilidad, articulaciones calientes dolorosas o dificultad al caminar.'],
       ],
       rule: 'Dos aclara y seca; Niu Xi forma Tres y dirige a piernas; Yi Yi Ren forma Cuatro y aumenta drenaje de Humedad.',
       memory: '<strong>Dos secan;</strong> <strong>Tres descienden;</strong> <strong>Cuatro drenan.</strong>',
@@ -674,9 +624,7 @@ const families = [
       root: 'Si Shen Wan combines two small units to warm Spleen-Kidney Yang, bind the intestines and stop chronic pre-dawn diarrhea.',
       architecture: 'Er Shen Wan supplies Bu Gu Zhi and Rou Dou Kou for warming and binding; Wu Wei Zi San supplies Wu Wei Zi and Wu Zhu Yu for astringing and dispersing Cold.',
       members: [
-        ['Er Shen Wan', 'Bu Gu Zhi + Rou Dou Kou', 'Spleen-Kidney deficiency Cold with chronic diarrhea', 'Watery chronic stool with cold low back, poor appetite and undigested food.'],
-        ['Wu Wei Zi San', 'Wu Wei Zi + Wu Zhu Yu unit', 'Yang deficiency with intestinal leakage', 'Chronic diarrhea requiring stronger astringing, often worse toward dawn.'],
-        ['Si Shen Wan', 'Er Shen Wan + Wu Wei Zi San, supported by Sheng Jiang and Da Zao', 'Spleen-Kidney Yang deficiency with daybreak diarrhea', 'Watery undigested stool before sunrise, cold limbs/back, fatigue and a deep slow weak pulse.'],
+        ['Si Shen Wan', 'Bu Gu Zhi, Rou Dou Kou, Wu Zhu Yu and Wu Wei Zi, with Sheng Jiang and Da Zao', 'Spleen-Kidney Yang deficiency with daybreak diarrhea', 'Watery undigested stool before sunrise, cold limbs/back, fatigue and a deep slow weak pulse.'],
       ],
       rule: 'Chronic Cold diarrhea is the base; the highly testable clock clue—before dawn or fifth watch—selects the complete Si Shen Wan combination.',
       memory: '<strong>Two warm and bind + two stop leakage = Four Miracles at dawn.</strong>',
@@ -686,9 +634,7 @@ const families = [
       root: 'Si Shen Wan combina dos unidades pequeñas para calentar Yang de Bazo-Riñón, astringir intestinos y detener diarrea crónica antes del amanecer.',
       architecture: 'Er Shen Wan aporta Bu Gu Zhi y Rou Dou Kou para calentar/astringir; Wu Wei Zi San aporta Wu Wei Zi y Wu Zhu Yu para contener y dispersar Frío.',
       members: [
-        ['Er Shen Wan', 'Bu Gu Zhi + Rou Dou Kou', 'Frío por deficiencia de Bazo-Riñón con diarrea crónica', 'Heces acuosas crónicas con lumbar fría, poco apetito y alimento no digerido.'],
-        ['Wu Wei Zi San', 'Unidad Wu Wei Zi + Wu Zhu Yu', 'Deficiencia Yang con fuga intestinal', 'Diarrea crónica que exige mayor astringencia, a menudo peor hacia el amanecer.'],
-        ['Si Shen Wan', 'Er Shen Wan + Wu Wei Zi San, apoyados por Sheng Jiang y Da Zao', 'Deficiencia Yang de Bazo-Riñón con diarrea del amanecer', 'Heces acuosas no digeridas antes del amanecer, miembros/lumbar fríos, fatiga y pulso profundo-lento-débil.'],
+        ['Si Shen Wan', 'Bu Gu Zhi, Rou Dou Kou, Wu Zhu Yu y Wu Wei Zi, con Sheng Jiang y Da Zao', 'Deficiencia Yang de Bazo-Riñón con diarrea del amanecer', 'Heces acuosas no digeridas antes del amanecer, miembros/lumbar fríos, fatiga y pulso profundo-lento-débil.'],
       ],
       rule: 'Diarrea crónica fría es la base; la pista horaria muy examinable—antes del amanecer o quinta vigilia—elige la combinación completa Si Shen Wan.',
       memory: '<strong>Dos calientan y atan + dos detienen fuga = Cuatro Milagros al amanecer.</strong>',
@@ -705,7 +651,6 @@ const families = [
       architecture: 'Dang Gui and Bai Shao nourish Blood; Gui Zhi and Xi Xin warm channels; Tong Cao opens circulation; Da Zao and Zhi Gan Cao support the deficient interior. Wu Zhu Yu and Sheng Jiang deepen the warming-descending action.',
       members: [
         ['Dang Gui Si Ni Tang', 'Blood-nourishing channel-warming base', 'Blood deficiency with Cold lodged in the channels', 'Persistently cold hands and feet, possible pain, pale tongue and a thin or nearly imperceptible pulse without systemic collapse.'],
-        ['Dang Gui Si Ni Jia Wu Zhu Yu Sheng Jiang Tang', 'Base + Wu Zhu Yu + Sheng Jiang', 'The base pattern with long-standing internal Cold', 'Cold extremities plus abdominal pain, nausea/vomiting, headache or deeper digestive Cold.'],
       ],
       rule: 'Cold hands and feet plus Blood-deficiency signs choose the base; add Wu Zhu Yu and Sheng Jiang when internal Cold produces digestive rebellion or abdominal pain.',
       memory: '<strong>Dang Gui Si Ni warms the channels;</strong> <strong>Wu Zhu Yu-Sheng Jiang warms the interior too.</strong>',
@@ -716,7 +661,6 @@ const families = [
       architecture: 'Dang Gui y Bai Shao nutren Sangre; Gui Zhi y Xi Xin calientan canales; Tong Cao abre circulación; Da Zao y Zhi Gan Cao apoyan interior deficiente. Wu Zhu Yu y Sheng Jiang profundizan acción caliente-descendente.',
       members: [
         ['Dang Gui Si Ni Tang', 'Base que nutre Sangre y calienta canales', 'Deficiencia de Sangre con Frío alojado en canales', 'Manos y pies persistentemente fríos, posible dolor, lengua pálida y pulso fino/casi imperceptible sin colapso sistémico.'],
-        ['Dang Gui Si Ni Jia Wu Zhu Yu Sheng Jiang Tang', 'Base + Wu Zhu Yu + Sheng Jiang', 'Patrón base con Frío interno prolongado', 'Extremidades frías más dolor abdominal, náusea/vómito, cefalea o Frío digestivo profundo.'],
       ],
       rule: 'Manos/pies fríos con signos de Sangre eligen la base; añade Wu Zhu Yu y Sheng Jiang cuando Frío interno causa rebeldía digestiva o dolor abdominal.',
       memory: '<strong>Dang Gui Si Ni calienta canales;</strong> <strong>Wu Zhu Yu-Sheng Jiang calienta también el interior.</strong>',
@@ -730,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-4';
+const familyIndexVersion = '20261205-5';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -756,13 +700,9 @@ function relatedFamilyLinks(family, language) {
   }).join('')}</nav>`;
 }
 
-function appendixName(name) {
-  return name.split(' (')[0].split(' / ').find(entry => appendixC.has(entry));
-}
-
-function formulaTable(members, es, official = true) {
+function formulaTable(members, es) {
   const rows = members.map(([name, relationship, pattern, clue]) =>
-    `<tr><th scope="row">${esc(official ? appendixName(name) : name)}</th><td>${esc(clue)}</td><td>${esc(pattern)}</td><td>${esc(relationship)}</td></tr>`).join('\n');
+    `<tr><th scope="row">${esc(name)}</th><td>${esc(clue)}</td><td>${esc(pattern)}</td><td>${esc(relationship)}</td></tr>`).join('\n');
   return `<table class="family-detail-table"><thead><tr><th scope="col">${es ? 'Fórmula' : 'Formula'}</th><th scope="col">${es ? 'Pista' : 'Clue'}</th><th scope="col">${es ? 'Patrón' : 'Pattern'}</th><th scope="col">${es ? 'Relación con la base' : 'Relationship to the core'}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -774,20 +714,17 @@ function page(family, language) {
   const title = familyTitle(family, language);
   const focus = studyFocus[family.slug];
   const lineage = metadata[family.slug].badge?.[language];
-  const official = data.members.filter(([name]) => appendixName(name));
-  const supplemental = data.members.filter(([name]) => !appendixName(name));
   return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(title)}"><title>${esc(title)} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Familias de Fórmulas' : 'Formula Families'}</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Familias' : '← Back to Families'}</a>${audioReturn(language)}</span></div></header>
 <main class="comparison-shell"><article class="study-note family-lesson">
 <h1 class="study-note__title">${esc(title)}</h1>
 <p class="family-lesson__purpose">${esc(focus.purpose[language])}</p>
 <section class="family-lesson__example" aria-labelledby="family-example"><h2 id="family-example">${es ? 'Ejemplo de examen' : 'Exam example'}</h2><p>${esc(focus.example[language])}</p></section>
-<details class="family-lesson__details"><summary>${es ? `Fórmulas del Apéndice C (${official.length})` : `Appendix C formulas (${official.length})`}</summary>
+<details class="family-lesson__details"><summary>${es ? `Fórmulas del Apéndice C (${data.members.length})` : `Appendix C formulas (${data.members.length})`}</summary>
 <p class="family-roster-note"><a href="../guidelines/chinese-herbal-medicine${es ? '-es' : ''}.html">${es ? 'Guía de estudio del examen NCBAHM 2026' : '2026 NCBAHM exam study guide'}</a></p>
-<div class="family-lesson__table">${formulaTable(official, es)}</div>
+<div class="family-lesson__table">${formulaTable(data.members, es)}</div>
 ${lineage ? `<p class="family-lesson__category">${esc(lineage)}</p>` : ''}
 ${relatedFamilyLinks(family, language)}</details>
-${supplemental.length ? `<details class="family-lesson__details"><summary>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</summary><div class="family-lesson__table">${formulaTable(supplemental, es, false)}</div></details>` : ''}
 
 </article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Familias de Fórmulas' : 'Formula Families'}</div></footer></body></html>`;
 }
@@ -796,13 +733,13 @@ function indexCard(family, language) {
   const es = language === 'es';
   const detail = metadata[family.slug];
   const focus = studyFocus[family.slug];
-  const official = family[language].members.filter(([name]) => appendixName(name));
+  const members = family[language].members;
   const chapter = chapterBySlug.get(family.slug);
   const detailUrl = `${family.slug}${es ? '-es' : ''}.html`;
   const readerUrl = `continuous-reader.html?group=families&lang=${language}&chapter=${chapter}`;
   const searchable = [family.title, ...Object.values(family.category), ...Object.values(focus.purpose),
     ...detail.groups.flatMap(id => Object.values(categories[id])),
-    ...official.map(([name]) => name)].join(' ');
+    ...members.map(([name]) => name)].join(' ');
   return `<article class="comparison-card family-card" data-type="families" data-categories="${detail.groups.join(' ')}" data-search="${esc(searchable)}">
   <span class="comparison-card__type">${es ? 'Familia' : 'Family'}</span>
   <h3>${esc(familyTitle(family, language))}</h3>
@@ -835,16 +772,16 @@ function familyRelationship(card, es) {
   }
 }
 
-function reviewFormula(name, es, supplemental) {
+function reviewFormula(name, es) {
   const card = formulaCards[name];
   if (!card) throw new Error(`Missing card content: ${name}`);
-  if (appendixC.has(name) === supplemental) throw new Error(`Unexpected Appendix C status: ${name}`);
-  return {name, card, supplemental, relationship: familyRelationship(card, es)};
+  if (!appendixC.has(name)) throw new Error(`Unexpected Appendix C status: ${name}`);
+  return {name, card, relationship: familyRelationship(card, es)};
 }
 
 function actionLine(formula, es) {
-  const supplemental = formula.supplemental ? ` <small class="family-overview__supplemental">${es ? 'Fuera del Apéndice C' : 'Outside Appendix C'}</small>` : '';
-  return `<li><strong>${esc(formula.name)}</strong>${supplemental}<span class="family-overview__action">${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
+  const relationship = `<span class="family-overview__relationship">${esc(formula.relationship)}</span>`;
+  return `<li data-relationship="${formula.card.kind}"><strong>${esc(formula.name)}</strong>${relationship}<span class="family-overview__action">${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
 }
 
 function ingredientLine(formula, es) {
@@ -866,10 +803,7 @@ function reviewPage(language) {
   const groups = quickReview.map(group => {
     const name = Array.isArray(group.title) ? group.title[index] : group.title;
     const heading = es ? `Familia de ${name}` : `${name} Family`;
-    const formulas = [
-      ...group.formulas.map(name => reviewFormula(name, es, false)),
-      ...(group.supplemental ?? []).map(name => reviewFormula(name, es, true)),
-    ];
+    const formulas = group.formulas.map(name => reviewFormula(name, es));
     return `<li class="family-overview__group" data-tone="${group.tone}">
   <h2>${esc(heading)}</h2>
   <p>${esc(group.description[index])}</p>
@@ -944,6 +878,12 @@ const chapterBySlug = new Map([...families]
   .sort((first, second) => first.title.localeCompare(second.title, 'en', {numeric: true, sensitivity: 'base'}))
   .map((family, index) => [family.slug, index + 1]));
 for (const family of families) {
+  for (const language of ['en', 'es']) {
+    const members = family[language].members;
+    if (!members.length || members.some(([name]) => !appendixC.has(name))) {
+      throw new Error(`Every formula in ${family.slug} (${language}) must be listed in Appendix C`);
+    }
+  }
   writeFileSync(resolve(root, `${family.slug}.html`), page(family, 'en'));
   writeFileSync(resolve(root, `${family.slug}-es.html`), page(family, 'es'));
 }

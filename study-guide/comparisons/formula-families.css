@@ -273,13 +273,6 @@
 
 .family-overview__group ul li + li { margin-top: 2px; }
 
-.family-overview__group small {
-  display: block;
-  margin-top: 2px;
-  color: #725022;
-  font-size: 13px;
-}
-
 @media (max-width: 700px) {
   .family-overview { margin-block: 12px 22px; }
   .family-overview__list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -352,3 +345,11 @@
 
 .family-overview__ingredients dt { font-weight: 600; }
 .family-overview__ingredients dd { margin: 0; }
+
+.family-overview__actions > [data-relationship="child"] {
+  padding-inline-start: 10px;
+}
+
+.family-overview__actions > [data-relationship="grandchild"] {
+  padding-inline-start: 20px;
+}

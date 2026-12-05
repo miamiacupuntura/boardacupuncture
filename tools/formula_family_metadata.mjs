@@ -139,7 +139,7 @@ export const relatedComparisons = [
   ['xue-fu-zhu-yu-tang-vs-bu-yang-huan-wu-tang', 'Xue Fu Zhu Yu Tang / Bu Yang Huan Wu Tang'],
 ];
 
-// Exact Appendix C (NCBAHM, Jan 2026) entries used in the 22 tables.
+// Exact Appendix C (NCBAHM, Jan 2026) names used in the review and catalog.
 export const appendixC = new Set([
   'Ba Zhen Tang',
   'Ba Zheng San',

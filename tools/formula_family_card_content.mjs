@@ -151,12 +151,6 @@ export const formulaCards = {
     parent: "Liu Wei Di Huang Wan",
     ingredients: {adds: ["Gou Qi Zi", "Ju Hua"]},
   },
-  "Mai Wei Di Huang Wan": {
-    action: ["Nourishes Lung and Kidney Yin. Dry cough and dry throat.", "Nutre el Yin de Pulmón y Riñón. Tos seca y garganta seca."],
-    kind: "child",
-    parent: "Liu Wei Di Huang Wan",
-    ingredients: {adds: ["Mai Men Dong", "Wu Wei Zi"]},
-  },
   "Ping Wei San": {
     action: ["Dries Dampness and regulates the Stomach. Heavy feeling and digestive fullness with a greasy coating.", "Seca la Humedad y regula el Estómago. Pesadez y plenitud digestiva con capa grasosa."],
     kind: "base",

@@ -2,19 +2,19 @@ export const quickReview = [
   {
     title: "Gui Zhi Tang",
     tone: "mint",
-    description: ["Study how Gui Zhi Tang harmonizes Ying and Wei, and how related formulas address Exterior patterns or deficiency Cold in the Middle Burner.","Estudia cómo Gui Zhi Tang armoniza Ying y Wei y cómo sus fórmulas relacionadas abordan patrones de Exterior o Frío por deficiencia en el Jiao Medio."],
+    description: ["Gui Zhi Tang is the base for Ge Gen Tang, Gui Zhi Jia Long Gu Mu Li Tang, and Xiao Jian Zhong Tang. Huang Qi Jian Zhong Tang builds on Xiao Jian Zhong Tang.","Gui Zhi Tang es la fórmula madre de Ge Gen Tang, Gui Zhi Jia Long Gu Mu Li Tang y Xiao Jian Zhong Tang. De Xiao Jian Zhong Tang nace Huang Qi Jian Zhong Tang."],
     formulas: ["Gui Zhi Tang","Ge Gen Tang","Gui Zhi Jia Long Gu Mu Li Tang","Xiao Jian Zhong Tang","Huang Qi Jian Zhong Tang"],
   },
   {
     title: "Ma Huang Tang",
     tone: "peach",
-    description: ["Releases Exterior Wind-Cold excess and provides related examples with internal Heat or retained Lung fluids.","Libera el Viento-Frío exterior por exceso y permite comparar cuadros con Calor interno o líquidos retenidos en el Pulmón."],
+    description: ["The group starts with Exterior Wind-Cold excess. It also compares formulas for internal Heat, retained fluids in the Lung, and Lung Heat.","El grupo parte del Viento-Frío exterior por exceso. También compara fórmulas para cuadros con Calor interno, líquidos retenidos en el Pulmón y Calor de Pulmón."],
     formulas: ["Ma Huang Tang","Da Qing Long Tang","Xiao Qing Long Tang","Ma Xing Shi Gan Tang"],
   },
   {
     title: "Xiao Chai Hu Tang",
     tone: "blue",
-    description: ["Compare Shaoyang patterns with related examples of constrained Liver Qi, including cases with Heat or deficiency.","Compara los patrones de Shaoyang con ejemplos de estancamiento de Qi de Hígado, incluidos los que presentan Calor o deficiencia."],
+    description: ["Xiao Chai Hu Tang and Da Chai Hu Tang show how the Shaoyang pattern changes with Interior excess. Si Ni San and the Xiao Yao formulas provide comparisons for Liver Qi constraint.","Xiao Chai Hu Tang y Da Chai Hu Tang muestran qué cambia cuando al Shaoyang se suma exceso Interior. Si Ni San y las fórmulas de Xiao Yao sirven para comparar el estancamiento de Qi de Hígado."],
     formulas: ["Xiao Chai Hu Tang","Da Chai Hu Tang","Si Ni San","Xiao Yao San","Jia Wei Xiao Yao San"],
   },
   {
@@ -34,7 +34,6 @@ export const quickReview = [
     tone: "lilac",
     description: ["Start with Liver and Kidney Yin deficiency and compare the formulas used to study deficiency Fire or eye symptoms.","Parte de la deficiencia de Yin de Hígado y Riñón y compara las fórmulas para repasar el Fuego por deficiencia o los síntomas oculares."],
     formulas: ["Liu Wei Di Huang Wan","Zhi Bai Di Huang Wan","Qi Ju Di Huang Wan"],
-    supplemental: ["Mai Wei Di Huang Wan"],
   },
   {
     title: ["Ping Wei San and Er Chen Tang","Ping Wei San y Er Chen Tang"],
