@@ -12,7 +12,7 @@
   const language = params.get('lang') === 'es' ? 'es' : 'en';
   const es = language === 'es';
   const suffix = es ? '-es' : '';
-  const indexUrl = `${group}${suffix}.html`;
+  const indexUrl = `${group === 'families' ? 'family-catalog' : group}${suffix}.html`;
   let chapters = [];
   let current = Math.max(0, Number.parseInt(params.get('chapter') || '1', 10) - 1);
 

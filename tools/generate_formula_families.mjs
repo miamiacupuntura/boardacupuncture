@@ -729,6 +729,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
+const familyIndexVersion = '20261205-3';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -767,7 +768,7 @@ function formulaTable(members, es, official = true) {
 function page(family, language) {
   const es = language === 'es';
   const data = family[language];
-  const index = es ? 'families-es.html' : 'families.html';
+  const index = es ? 'family-catalog-es.html' : 'family-catalog.html';
   const alternate = `${family.slug}${es ? '' : '-es'}.html`;
   const title = familyTitle(family, language);
   const focus = studyFocus[family.slug];
@@ -809,29 +810,29 @@ function indexCard(family, language) {
 </article>`;
 }
 
-function quickReviewSection(es) {
-  const suffix = es ? '-es' : '';
+function reviewPage(language) {
+  const es = language === 'es';
+  const index = es ? 1 : 0;
+  const title = es ? 'Repaso de familias' : 'Formula Families Review';
+  const alternate = es ? 'families.html' : 'families-es.html';
+  const catalog = es ? 'family-catalog-es.html' : 'family-catalog.html';
   const groups = quickReview.map(group => {
-    const title = group.title?.[es ? 1 : 0] ?? (es ? `Familia de ${group.base}` : `${group.base} Family`);
-    const rows = (formulas, official = true) => formulas.map(([name, en, spanish]) => {
-      if (appendixC.has(name) !== official) throw new Error(`Unexpected Appendix C status in quick review: ${name}`);
-      return `<div><dt>${esc(name)}${group.base === name ? ` <small>${es ? 'Base' : 'Base formula'}</small>` : ''}</dt><dd>${esc(es ? spanish : en)}</dd></div>`;
+    const name = Array.isArray(group.title) ? group.title[index] : group.title;
+    const heading = es ? `Familia de ${name}` : `${name} Family`;
+    const formulas = group.formulas.map(formula => {
+      if (!appendixC.has(formula)) throw new Error(`Review formula missing from Appendix C: ${formula}`);
+      return `<li>${esc(formula)}</li>`;
     }).join('');
-    const comparison = group.comparison
-      ? `<h3 class="family-quick__related-title">${es ? 'Fórmulas del Apéndice C para comparar' : 'Appendix C formulas to compare'}</h3><dl>${rows(group.comparison)}</dl>`
-      : '';
-    const supplemental = group.supplemental
-      ? `<details class="family-quick__supplemental"><summary>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</summary><dl>${rows(group.supplemental, false)}</dl></details>`
-      : '';
-    const rules = group.rules.map(pair => `<li>${esc(pair[es ? 1 : 0])}</li>`).join('');
-    const links = group.links.map(slug => {
-      const family = families.find(entry => entry.slug === slug);
-      const label = family ? familyTitle(family, es ? 'es' : 'en') : es ? 'Comparación completa' : 'Full comparison';
-      return `<a href="${slug}${suffix}.html">${esc(label)} →</a>`;
+    const supplemental = (group.supplemental ?? []).map(formula => {
+      if (appendixC.has(formula)) throw new Error(`An Appendix C formula cannot be supplementary: ${formula}`);
+      return `<li>${esc(formula)} <small>${es ? 'Estudio complementario · fuera del Apéndice C' : 'Supplementary study · outside Appendix C'}</small></li>`;
     }).join('');
-    return `<details class="family-quick__group" name="family-quick-review"><summary><strong>${esc(title)}</strong><span>${esc(group.purpose[es ? 1 : 0])}</span></summary><p class="family-quick__description">${esc(group.description[es ? 1 : 0])}</p><dl>${rows(group.formulas)}</dl>${comparison}<section class="family-quick__rules"><h3>${es ? 'Regla rápida' : 'Quick rule'}</h3><ul>${rules}</ul></section>${supplemental}<div class="family-quick__links">${links}</div></details>`;
+    return `<li class="family-overview__group" data-tone="${group.tone}"><h2>${esc(heading)}</h2><p>${esc(group.description[index])}</p><ul>${formulas}${supplemental}</ul><p class="family-overview__changes"><strong>${es ? 'Cómo cambia' : 'How the formulas differ'}</strong> ${esc(group.changes[index])}</p></li>`;
   }).join('\n');
-  return `<section class="family-quick" aria-labelledby="family-quick-title"><h2 id="family-quick-title">${es ? 'Repaso rápido' : 'Quick review'}</h2>${groups}</section>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1></header><ol class="family-overview__list">${groups}</ol></main>
+</body></html>`;
 }
 
 function studyLinks(es) {
@@ -855,11 +856,11 @@ function studyLinks(es) {
   return links.map(([path, en, esLabel]) => `<a href="${path}${suffix}.html">${esc(es ? esLabel : en)}</a>`).join('');
 }
 
-function indexPage(language) {
+function catalogPage(language) {
   const es = language === 'es';
   const suffix = es ? '-es' : '';
-  const alternate = es ? 'families.html' : 'families-es.html';
-  const title = es ? 'Familias de Fórmulas' : 'Formula Families';
+  const alternate = es ? 'family-catalog.html' : 'family-catalog-es.html';
+  const title = es ? 'Catálogo de familias' : 'Family Catalog';
   const cards = families.map(family => indexCard(family, language)).join('\n');
   const pills = [
     ['all', es ? 'Todas' : 'All', families.length],
@@ -868,19 +869,16 @@ function indexPage(language) {
     ]),
   ].map(([id, label, total]) => `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(label)} <span>(${total})</span></button>`).join('');
   const related = relatedComparisons.map(([slug, label]) => `<li><a href="${slug}${suffix}.html">${esc(label)}</a></li>`).join('');
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyVersion}"><script defer src="comparisons.js?v=${familyVersion}"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/my/">${es ? '← Panel' : '← Dashboard'}</a>${audioReturn(language)}</span></div></header>
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Busca y compara 22 familias de fórmulas de medicina china.' : 'Search and compare 22 Chinese herbal formula families.'}"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="families${suffix}.html">${es ? '← Volver al repaso' : '← Back to review'}</a>${audioReturn(language)}</span></div></header>
 <main class="comparison-shell families-index">
-<section class="comparison-hero families-hero"><h1>${title}</h1><p>${es ? 'Abre un grupo y fíjate en la pista que distingue cada fórmula del Apéndice C.' : 'Open a group and look for the clue that sets each Appendix C formula apart.'}</p></section>
-${quickReviewSection(es)}
-<details class="families-more families-catalog" id="family-catalog"><summary>${es ? 'Buscar en las 22 fichas' : 'Search all 22 study cards'}</summary>
+<section id="family-catalog" class="comparison-hero families-hero"><h1>${title}</h1></section>
 <section class="families-controls" aria-label="${es ? 'Buscador y filtros de familias' : 'Family search and filters'}" data-comparison-filter-mode="categories">
   <label for="family-search">${es ? 'Buscar por familia, fórmula o categoría' : 'Search by family, formula, or category'}</label>
   <input id="family-search" class="comparison-search" type="search" placeholder="${es ? 'Ej. Ba Zhen Tang o Calor' : 'e.g. Ba Zhen Tang or Clear Heat'}" data-comparison-search>
   <div class="families-filters" role="group" aria-label="${es ? 'Filtrar por tema' : 'Filter by topic'}">${pills}</div>
 </section>
 <section aria-labelledby="family-results"><header class="comparison-summary"><h2 id="family-results">${es ? 'Familias disponibles' : 'Available families'}</h2><p role="status"><span data-visible-count>${families.length}</span> ${es ? 'familias visibles' : 'families visible'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'No hay familias que coincidan. Cambia el tema o la búsqueda.' : 'No families match. Try a different topic or search.'}</p></section>
-</details>
 <details class="families-related families-more"><summary>${es ? 'Otras comparaciones de fórmulas' : 'Other formula comparisons'}</summary><ul>${related}</ul></details>
 <details class="families-more"><summary>${es ? 'Otros recursos de estudio' : 'More study resources'}</summary><nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}">${studyLinks(es)}</nav></details>
 </main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Material independiente de estudio.' : 'Independent study material.'}</div></footer></body></html>`;
@@ -897,6 +895,9 @@ for (const family of families) {
   writeFileSync(resolve(root, `${family.slug}.html`), page(family, 'en'));
   writeFileSync(resolve(root, `${family.slug}-es.html`), page(family, 'es'));
 }
-writeFileSync(resolve(root, 'families.html'), indexPage('en'));
-writeFileSync(resolve(root, 'families-es.html'), indexPage('es'));
-console.log(`Generated ${families.length * 2} family pages and 2 indexes`);
+for (const language of ['en', 'es']) {
+  const suffix = language === 'es' ? '-es' : '';
+  writeFileSync(resolve(root, `families${suffix}.html`), reviewPage(language));
+  writeFileSync(resolve(root, `family-catalog${suffix}.html`), catalogPage(language));
+}
+console.log(`Generated ${families.length * 2} family pages, 2 reviews and 2 catalogs`);

@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  const catalogLink = document.querySelector('[data-family-catalog-link]');
+  if (catalogLink) {
+    const url = new URL(window.location.href);
+    if (url.hash === '#family-catalog' || url.searchParams.has('q') || url.searchParams.has('category')) {
+      const catalogUrl = new URL(catalogLink.href);
+      catalogUrl.search = url.search;
+      window.location.replace(catalogUrl);
+    }
+    return;
+  }
+
   const search = document.querySelector('[data-comparison-search]');
   const filters = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('.comparison-card')];
@@ -16,8 +27,6 @@
 
   if (search) {
     search.value = pageParams.get('q') || '';
-    const catalog = search.closest('.families-catalog');
-    if (catalog && (search.value || activeFilter !== 'all' || location.hash === '#family-catalog')) catalog.open = true;
   }
 
   function normalise(value) {
@@ -90,8 +99,6 @@
   function updateLanguageLink(url) {
     if (!languageLink) return;
     const alternate = new URL(languageLink.href);
-    const indexedSections = ['#family-catalog', '#family-quick-title'];
-    if (indexedSections.includes(url.hash)) alternate.hash = url.hash;
     for (const key of ['q', 'category']) {
       const value = url.searchParams.get(key);
       if (value) alternate.searchParams.set(key, value);

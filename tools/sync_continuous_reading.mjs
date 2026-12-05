@@ -75,7 +75,7 @@ function displayOrder(html, file) {
 for (const language of ['en', 'es']) {
   const suffix = language === 'es' ? '-es' : '';
   for (const group of groups) {
-    const file = resolve(root, `${group}${suffix}.html`);
+    const file = resolve(root, `${group === 'families' ? 'family-catalog' : group}${suffix}.html`);
     if (!existsSync(file)) throw new Error(`Missing group index: ${file}`);
     let html = readFileSync(file, 'utf8');
     const original = html;
