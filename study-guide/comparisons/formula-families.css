@@ -285,13 +285,6 @@
 .family-overview__group[data-tone="gold"] { --family-accent: #94711a; --family-fill: #fffae9; --family-edge: #efe1b7; }
 .family-overview__group[data-tone="rose"] { --family-accent: #a34d69; --family-fill: #fdf3f6; --family-edge: #efd3dc; }
 .family-overview__group[data-tone="lilac"] { --family-accent: #7054a0; --family-fill: #f7f3fc; --family-edge: #e4d8f2; }
-
-.family-overview__header .family-overview__legend {
-  margin: 8px 0 0;
-  color: #385367;
-  font-weight: 400;
-}
-
 .family-overview__group h3 {
   margin: 11px 0 5px;
   color: var(--navy);
@@ -299,34 +292,26 @@
 }
 
 .family-overview__group .family-overview__actions,
-.family-overview__group .family-overview__ingredients ul {
+.family-overview__group details ul {
   padding: 0;
   list-style: none;
 }
 
 .family-overview__actions > li,
-.family-overview__ingredients li {
+.family-overview__group details li {
   padding-block: 7px;
   border-top: 1px solid var(--family-edge);
 }
 
-.family-overview__action,
-.family-overview__relationship {
-  display: block;
-  color: #385367;
-}
+.family-overview__action { color: #385367; }
 
-.family-overview__relationship {
-  font-size: 13px;
-  font-weight: 700;
-}
 
-.family-overview__ingredients {
+.family-overview__group details {
   margin-top: 10px;
   border-top: 1px solid var(--family-edge);
 }
 
-.family-overview__ingredients > summary {
+.family-overview__group details > summary {
   min-height: 44px;
   padding: 10px 0;
   color: var(--navy);
@@ -343,14 +328,6 @@
 .family-overview__equation-note {
   color: #385367;
 }
-.family-overview__actions > [data-relationship="child"] {
-  padding-inline-start: 10px;
-}
-
-.family-overview__actions > [data-relationship="grandchild"] {
-  padding-inline-start: 20px;
-}
-
 .family-equation-legend {
   display: flex;
   flex-wrap: wrap;

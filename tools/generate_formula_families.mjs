@@ -674,7 +674,7 @@ function esc(value) {
 }
 
 const familyVersion = '20261205-2';
-const familyIndexVersion = '20261205-7';
+const familyIndexVersion = '20261205-8';
 const audioReviewPath = '/blocks/myprogress/herbology-audio-review.php';
 
 function familyTitle(family, language) {
@@ -748,30 +748,39 @@ function indexCard(family, language) {
 </article>`;
 }
 
-function familyRelationship(card, es) {
-  switch (card.kind) {
-    case 'base': return es ? 'Fórmula madre' : 'Base formula';
-    case 'child': return es ? `Hija de ${card.parent}` : `Direct branch of ${card.parent}`;
-    case 'grandchild': return es ? `Nieta · parte de ${card.parent}` : `Second branch · from ${card.parent}`;
-    case 'reference': return es ? 'Fórmula de referencia' : 'Reference formula';
-    case 'combination': return es ? 'Combina dos bases' : 'Combines two bases';
-    case 'related':
-      if (!card.parent) return es ? 'Fórmula comparada' : 'Related formula';
-      return es ? `Comparada con ${card.parent}` : `Compared with ${card.parent}`;
-    default: throw new Error(`Unknown formula relationship: ${card.kind}`);
-  }
-}
-
-function reviewFormula(name, es) {
+function reviewFormula(name) {
   const card = formulaCards[name];
   if (!card) throw new Error(`Missing card content: ${name}`);
   if (!appendixC.has(name)) throw new Error(`Unexpected Appendix C status: ${name}`);
-  return {name, card, relationship: familyRelationship(card, es)};
+  return {name, card};
 }
 
 function actionLine(formula, es) {
-  const relationship = `<span class="family-overview__relationship">${esc(formula.relationship)}</span>`;
-  return `<li data-relationship="${formula.card.kind}"><strong>${esc(formula.name)}</strong>${relationship}<span class="family-overview__action">${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
+  return `<li><strong>${esc(formula.name)}</strong> <span class="family-overview__action">· ${esc(formula.card.action[es ? 1 : 0])}</span></li>`;
+}
+
+function symptomGroups(formulas, es) {
+  const index = es ? 1 : 0;
+  const cues = formulas.map(({name, card}) => {
+    const present = card.symptoms[index].map(esc).join(' <span class="family-equation__addition">+</span> ');
+    const absent = card.absent
+      ? ` <span class="family-equation__subtraction">− ${esc(card.absent[index])}</span>`
+      : '';
+    return {
+      formula: `<strong class="family-equation__continuity">${esc(name)}</strong>`,
+      symptoms: present + absent,
+    };
+  });
+  const forward = cues.map(({formula, symptoms}) => `<li>${formula} → ${symptoms}</li>`).join('');
+  const reverse = cues.map(({formula, symptoms}) => `<li>${symptoms} → ${formula}</li>`).join('');
+  return `<section class="family-equation-group" data-symptom-order="formula-first">
+      <h4>${es ? 'Fórmula → síntomas' : 'Formula → symptoms'}</h4>
+      <ul>${forward}</ul>
+    </section>
+    <section class="family-equation-group" data-symptom-order="symptoms-first">
+      <h4>${es ? 'Síntomas → fórmula' : 'Symptoms → formula'}</h4>
+      <ul>${reverse}</ul>
+    </section>`;
 }
 
 function ingredientEquation(formula, es) {
@@ -841,12 +850,17 @@ function reviewPage(language) {
   const groups = quickReview.map(group => {
     const name = Array.isArray(group.title) ? group.title[index] : group.title;
     const heading = es ? `Familia de ${name}` : `${name} Family`;
-    const formulas = group.formulas.map(name => reviewFormula(name, es));
+    const formulas = group.formulas.map(reviewFormula);
     return `<li class="family-overview__group" data-tone="${group.tone}">
   <h2>${esc(heading)}</h2>
   <p>${esc(group.description[index])}</p>
   <h3>${es ? 'Por acción' : 'By action'}</h3>
   <ul class="family-overview__actions">${formulas.map(item => actionLine(item, es)).join('')}</ul>
+  <details class="family-overview__symptoms">
+    <summary>${es ? 'Por síntomas' : 'By symptoms'}</summary>${formulas.some(({card}) => card.absent) ? `
+    <p class="family-equation-legend"><span class="family-equation__subtraction">− ${es ? 'Signo ausente' : 'Absent sign'}</span></p>` : ''}
+    ${symptomGroups(formulas, es)}
+  </details>
   <details class="family-overview__ingredients">
     <summary>${es ? 'Por ingredientes' : 'By ingredients'}</summary>
     ${ingredientGroups(formulas, es)}
@@ -855,7 +869,7 @@ function reviewPage(language) {
   }).join('\n');
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="formula-families.css?v=${familyIndexVersion}"><script defer src="comparisons.js?v=${familyIndexVersion}"></script></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner family-topbar"><a class="comparison-brand" href="/my/"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></a><span class="family-topbar__actions"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" id="family-catalog" data-family-catalog-link href="${catalog}">${es ? 'Catálogo de familias' : 'Family catalog'}</a>${audioReturn(language)}</span></div></header>
-<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><p class="family-overview__legend">${es ? 'La madre es la base. Las hijas de una misma base son hermanas. La nieta es una variante de una hija.' : 'Direct branches share a base formula. A second branch builds on one of those variants.'}</p><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">− ${es ? 'Sale' : 'Removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
+<main class="comparison-shell family-overview"><header class="family-overview__header"><p>${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p><h1 id="family-quick-title">${title}</h1><ul class="family-equation-legend"><li class="family-equation__continuity">${es ? 'Base y cambios heredados' : 'Base and inherited changes'}</li><li class="family-equation__addition">+ ${es ? 'Entra' : 'Added'}</li><li class="family-equation__subtraction">− ${es ? 'Sale' : 'Removed'}</li></ul></header><ol class="family-overview__list">${groups}</ol></main>
 </body></html>`;
 }
 

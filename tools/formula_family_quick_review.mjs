@@ -2,7 +2,7 @@ export const quickReview = [
   {
     title: "Gui Zhi Tang",
     tone: "mint",
-    description: ["Gui Zhi Tang is the base for Ge Gen Tang, Gui Zhi Jia Long Gu Mu Li Tang, and Xiao Jian Zhong Tang. Huang Qi Jian Zhong Tang builds on Xiao Jian Zhong Tang.","Gui Zhi Tang es la fórmula madre de Ge Gen Tang, Gui Zhi Jia Long Gu Mu Li Tang y Xiao Jian Zhong Tang. De Xiao Jian Zhong Tang nace Huang Qi Jian Zhong Tang."],
+    description: ["The Gui Zhi Tang base branches into formulas for the Exterior, seminal loss and deficiency Cold in the Middle Burner.","Variantes de Gui Zhi Tang para el Exterior, las pérdidas seminales y el Frío por deficiencia del Jiao Medio."],
     formulas: ["Gui Zhi Tang","Ge Gen Tang","Gui Zhi Jia Long Gu Mu Li Tang","Xiao Jian Zhong Tang","Huang Qi Jian Zhong Tang"],
   },
   {
