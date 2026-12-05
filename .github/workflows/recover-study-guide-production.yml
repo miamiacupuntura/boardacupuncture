@@ -1,0 +1,138 @@
+name: Recover Study Guide space and publish Families by Category
+
+on:
+  push:
+    branches: [ops/study-guide-space-20261205]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-guide-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      release_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@v4
+        with:
+          ref: c069ec1940351b5fbd128de525fb16da53f345f6
+
+      - name: Resolve and display the selected release
+        id: source
+        shell: bash
+        env:
+          RELEASE_REF: c069ec1940351b5fbd128de525fb16da53f345f6
+        run: |
+          RELEASE_SHA="$(git rev-parse HEAD)"
+          echo "sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Production release selected"
+            echo "- Requested ref: \`$RELEASE_REF\`"
+            echo "- Exact commit: \`$RELEASE_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Deploying $RELEASE_REF at $RELEASE_SHA"
+
+      - name: Build and validate the static artifact
+        run: deploy/study-guide/build-release.sh "$RUNNER_TEMP/release" "${{ steps.source.outputs.sha }}"
+
+      - name: Upload the immutable release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-guide-production-${{ steps.source.outputs.sha }}
+          path: |
+            ${{ runner.temp }}/release/study-guide-${{ steps.source.outputs.sha }}.tar.gz
+            ${{ runner.temp }}/release/study-guide-${{ steps.source.outputs.sha }}.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: study-guide-production
+    steps:
+      - name: Check out the cleanup script
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download the tested artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: study-guide-production-${{ needs.build.outputs.release_sha }}
+          path: ${{ runner.temp }}/release
+
+      - name: Configure trusted SSH access
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PRODUCTION_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PRODUCTION_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 0700 "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/ssh/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts"
+          chmod 0600 "$RUNNER_TEMP/ssh/key" "$RUNNER_TEMP/ssh/known_hosts"
+
+      - name: Free space from old static releases and activate the new release
+        env:
+          DEPLOY_HOST: ${{ secrets.PRODUCTION_DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.PRODUCTION_DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.PRODUCTION_DEPLOY_USER }}
+        run: |
+          RELEASE_SHA="${{ needs.build.outputs.release_sha }}"
+          ARTIFACT="study-guide-${RELEASE_SHA}.tar.gz"
+          CHECKSUM="$(awk '{print $1}' "$RUNNER_TEMP/release/${ARTIFACT}.sha256")"
+          SSH_OPTIONS=(
+            -i "$RUNNER_TEMP/ssh/key"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o UserKnownHostsFile="$RUNNER_TEMP/ssh/known_hosts"
+            -o StrictHostKeyChecking=yes
+            -p "$DEPLOY_PORT"
+          )
+          SCP_OPTIONS=(
+            -i "$RUNNER_TEMP/ssh/key"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o UserKnownHostsFile="$RUNNER_TEMP/ssh/known_hosts"
+            -o StrictHostKeyChecking=yes
+            -P "$DEPLOY_PORT"
+          )
+
+          ssh "${SSH_OPTIONS[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+            'python3 - --apply' < deploy/study-guide/prune-old-releases.py
+
+          scp "${SCP_OPTIONS[@]}" \
+            "$RUNNER_TEMP/release/$ARTIFACT" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/var/lib/acupuncture-deploy/production-incoming/$ARTIFACT"
+
+          # All client-expanded values below are immutable SHA/checksum values.
+          # shellcheck disable=SC2029
+          ssh "${SSH_OPTIONS[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "/usr/local/bin/deploy-study-guide-production deploy '/var/lib/acupuncture-deploy/production-incoming/$ARTIFACT' '$RELEASE_SHA' '$CHECKSUM'"
+
+          {
+            echo "## Production deployment completed"
+            echo "- Exact commit: \`$RELEASE_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the public production response
+        run: |
+          RESPONSE="$RUNNER_TEMP/production-response.html"
+          curl --fail --silent --show-error \
+            --retry 3 \
+            --header 'Cache-Control: no-cache' \
+            https://www.acupuncturetests.com/study-guide/ \
+            --output "$RESPONSE"
+          grep -q 'Acupuncture &amp; Point Location' "$RESPONSE"
+          for language_page in families-by-category.html families-by-category-es.html; do
+            curl --fail --silent --show-error --retry 3 \
+              --header 'Cache-Control: no-cache' \
+              "https://www.acupuncturetests.com/study-guide/comparisons/$language_page?v=${{ needs.build.outputs.release_sha }}" \
+              --output "$RESPONSE"
+            grep -Eq '<h1 class="study-note__title">(Families by Category|Familias por categoría)</h1>' "$RESPONSE"
+          done
+          echo "Study Guide and both Families by Category pages are available in production."
