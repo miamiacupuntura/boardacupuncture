@@ -19,18 +19,21 @@ export const quickReview = [
   },
   {
     title: "Si Jun Zi Tang",
+    anchor: "si-jun-zi-tang-family",
     tone: "gold",
     description: ["Start with Spleen Qi deficiency and see what changes when Dampness, Phlegm, Qi stagnation or sinking Qi is also present.","Parte de la deficiencia de Qi de Bazo y observa qué cambia si también hay Humedad, Flema, estancamiento o hundimiento del Qi."],
     formulas: ["Si Jun Zi Tang","Liu Jun Zi Tang","Xiang Sha Liu Jun Zi Tang","Shen Ling Bai Zhu San","Bu Zhong Yi Qi Tang"],
   },
   {
     title: "Si Wu Tang",
+    anchor: "si-wu-tang-family",
     tone: "rose",
     description: ["Start with Blood deficiency and compare how the strategy shifts when Blood stasis, Qi deficiency or Cold is also present.","Parte de la deficiencia de Sangre y compara qué cambia cuando también hay estasis, deficiencia de Qi o Frío."],
     formulas: ["Si Wu Tang","Tao Hong Si Wu Tang","Ba Zhen Tang","Shi Quan Da Bu Tang","Dang Gui Bu Xue Tang"],
   },
   {
     title: "Liu Wei Di Huang Wan",
+    anchor: "liu-wei-di-huang-wan-family",
     tone: "lilac",
     description: ["Start with Liver and Kidney Yin deficiency and compare the formulas used to study deficiency Fire or eye symptoms.","Parte de la deficiencia de Yin de Hígado y Riñón y compara las fórmulas para repasar el Fuego por deficiencia o los síntomas oculares."],
     formulas: ["Liu Wei Di Huang Wan","Zhi Bai Di Huang Wan","Qi Ju Di Huang Wan"],

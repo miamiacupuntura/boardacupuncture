@@ -854,7 +854,8 @@ function reviewPage(language) {
     const name = Array.isArray(group.title) ? group.title[index] : group.title;
     const heading = es ? `Familia de ${name}` : `${name} Family`;
     const formulas = group.formulas.map(reviewFormula);
-    return `<li class="family-overview__group" data-tone="${group.tone}">
+    const anchor = group.anchor ? ` id="${esc(group.anchor)}"` : '';
+    return `<li class="family-overview__group" data-tone="${group.tone}"${anchor}>
   <h2>${esc(heading)}</h2>
   <p>${esc(group.description[index])}</p>
   <details class="family-overview__ingredients">
