@@ -51,7 +51,7 @@ for (const language of ['en', 'es']) {
   const audioReturn = `/blocks/myprogress/herbology-audio-review.php?${audioParams}#families-by-category`;
   const rows = categories.map(({key,en,es: spanish}) => {
     const familyItems = families[key].map(name =>
-      `<li>${escapeHtml(es ? `La familia ${name}` : `${name} Family`)}</li>`
+      `<li>${escapeHtml(es ? `Familia ${name}` : `${name} Family`)}</li>`
     ).join('');
     const familyList = familyItems
       ? `<ul class="families-by-category__family-list" role="list">${familyItems}</ul>`
