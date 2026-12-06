@@ -1,8 +1,21 @@
 .families-by-category__nav {
-  justify-content: flex-start;
+  padding-block: 10px;
+}
+
+.families-by-category__nav,
+.families-by-category__return-links {
   flex-wrap: wrap;
   gap: 8px;
-  padding-block: 10px;
+}
+
+.families-by-category__return-links {
+  display: flex;
+}
+
+.families-by-category__audio-return {
+  border-color: #aacec9;
+  background: #edf8f6;
+  color: #075e57;
 }
 
 .families-by-category__audio {

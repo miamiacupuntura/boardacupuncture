@@ -19,6 +19,13 @@ for (const language of ['en', 'es']) {
   const suffix = es ? '-es' : '';
   const alternate = `families-by-category${es ? '' : '-es'}.html`;
   const title = es ? 'Familias por categoría' : 'Families by Category';
+  const audioParams = new URLSearchParams({
+    topic: 'secondary-study-guide',
+    lesson: 'families-by-category',
+    lang: language,
+    return: '/blocks/myprogress/study-guide.php?area=herbology&view=library',
+  });
+  const audioReturn = `/blocks/myprogress/herbology-audio-review.php?${audioParams}#families-by-category`;
   const rows = categories.map(({key,en,es: spanish}) => `      <tr>
         <th scope="row"><a href="formula-category-map${suffix}.html?category=${key}">${escapeHtml(es ? spanish : en)}</a>${es ? `<span>${escapeHtml(en)}</span>` : ''}</th>
         <td>${emphasize(notes[key][es ? 0 : 1])}</td>
@@ -32,12 +39,15 @@ for (const language of ['en', 'es']) {
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="families-by-category.css?v=2">
+  <link rel="stylesheet" href="families-by-category.css?v=3">
 </head>
 <body>
 <header class="comparison-topbar">
   <div class="comparison-shell comparison-topbar__inner families-by-category__nav">
-    ${studyGuideReturn(es)}
+    <div class="families-by-category__return-links">
+      <a class="comparison-back families-by-category__audio-return" id="herbology-audio-reference-return" href="${escapeHtml(audioReturn)}">${es ? '← Volver al audio' : '← Back to audio'}</a>
+      ${studyGuideReturn(es)}
+    </div>
     <a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a>
   </div>
 </header>
