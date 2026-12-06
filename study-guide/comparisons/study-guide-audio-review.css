@@ -1,0 +1,11 @@
+.study-guide-audio-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block: 16px 20px;
+}
+
+.study-guide-audio-review audio {
+  width: min(100%, 22rem);
+}

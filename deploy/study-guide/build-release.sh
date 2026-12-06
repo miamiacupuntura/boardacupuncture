@@ -54,12 +54,15 @@ for required in \
     families-by-category.css \
     families-by-category-review-en.mp3 \
     families-by-category-review-es.mp3 \
-    families-by-category-menu.js; do
+    families-by-category-menu.js \
+    study-guide-audio-review.css \
+    study-guide-audio-review.js; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
         echo "Herbology Study Guide artifact is missing: ${required}" >&2
         exit 1
     fi
 done
+python3 "${REPO_ROOT}/tools/add_study_guide_audio_players.py" --check
 
 for required in \
     formula-practice.html \
