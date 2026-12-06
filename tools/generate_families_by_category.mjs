@@ -32,7 +32,7 @@ for (const language of ['en', 'es']) {
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="families-by-category.css?v=1">
+  <link rel="stylesheet" href="families-by-category.css?v=2">
 </head>
 <body>
 <header class="comparison-topbar">
@@ -44,6 +44,13 @@ for (const language of ['en', 'es']) {
 <main class="comparison-shell study-note families-by-category">
   <h1 class="study-note__title">${title}</h1>
   <p>${es ? 'Parte de una categoría para identificar qué fórmulas comparten una base y cuáles se estudian por comparación.' : 'Start with a category to find formulas that share a base and formulas worth comparing.'}</p>
+  <section class="families-by-category__audio" aria-labelledby="audio-review-title">
+    <h2 id="audio-review-title">${es ? 'Repaso en audio' : 'Audio Review'}</h2>
+    <audio controls preload="none" aria-labelledby="audio-review-title">
+      <source src="families-by-category-review-${language}.mp3" type="audio/mpeg">
+      <a href="families-by-category-review-${language}.mp3">${es ? 'Descargar el audio' : 'Download the audio'}</a>
+    </audio>
+  </section>
   <table>
     <thead><tr><th scope="col">${es ? 'Categoría del Study Guide' : 'Study Guide category'}</th><th scope="col">${es ? 'Familias y ramas' : 'Families and branches'}</th></tr></thead>
     <tbody>

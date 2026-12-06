@@ -5,6 +5,23 @@
   padding-block: 10px;
 }
 
+.families-by-category__audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block: 0 20px;
+}
+
+.families-by-category__audio h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.families-by-category__audio audio {
+  width: min(100%, 22rem);
+}
+
 .families-by-category th[scope="row"] {
   width: 25%;
   color: var(--navy);

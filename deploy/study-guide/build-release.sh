@@ -52,6 +52,8 @@ for required in \
     families-by-category.html \
     families-by-category-es.html \
     families-by-category.css \
+    families-by-category-review-en.mp3 \
+    families-by-category-review-es.mp3 \
     families-by-category-menu.js; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then
         echo "Herbology Study Guide artifact is missing: ${required}" >&2
