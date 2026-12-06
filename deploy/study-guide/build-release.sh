@@ -55,6 +55,13 @@ for required in \
     families-by-category-review-en.mp3 \
     families-by-category-review-es.mp3 \
     families-by-category-menu.js \
+    maciocia-formula-practice.html \
+    maciocia-formula-practice-es.html \
+    maciocia-formula-review.html \
+    maciocia-formula-review-es.html \
+    miscellaneous-practice.html \
+    miscellaneous-practice-es.html \
+    miscellaneous-practice.js \
     study-guide-audio-review.css \
     study-guide-audio-review.js; do
     if [[ ! -s "${PRACTICE_DIR}/${required}" ]]; then

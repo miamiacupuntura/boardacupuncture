@@ -23,6 +23,7 @@ PAGES = {
     'formulas': 'formula-comparisons',
     'guideline-herbs-by-origin': 'guideline-medicinals-by-origin',
     'index': 'single-herbs-comparisons',
+    'maciocia-formula-tips': 'maciocia-formula-tips',
     'most-important-formulas': 'most-important-formulas',
     'pathologies': 'pathology-comparisons',
     'patterns': 'pattern-comparisons',
