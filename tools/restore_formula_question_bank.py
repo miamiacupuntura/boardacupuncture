@@ -55,7 +55,7 @@ def relative_asset(value, parent):
         return None
     path = unquote(link.path)
     if path.startswith('/study-guide/'):
-        relative = Path(path.removeprefix('/study-guide/'))
+        relative = Path(path[len('/study-guide/'):])
     elif path.startswith('/'):
         return None
     else:
@@ -66,9 +66,14 @@ def relative_asset(value, parent):
     return normalized
 
 
+def is_inside(path, root):
+    resolved = path.resolve()
+    return resolved == root or root in resolved.parents
+
+
 def is_file(root, relative):
     file = root / relative
-    return file.is_file() and file.stat().st_size > 0 and file.resolve().is_relative_to(root)
+    return file.is_file() and file.stat().st_size > 0 and is_inside(file, root)
 
 
 def inventory(source, active):
@@ -128,7 +133,7 @@ def restore(base, export_dir):
     missing = [relative for relative in paths if not is_file(active, relative)]
     for relative in missing:
         target = active / relative
-        if target.exists() or target.is_symlink() or not target.parent.resolve().is_relative_to(active):
+        if target.exists() or target.is_symlink() or not is_inside(target.parent, active):
             raise ValueError(f'Ruta de destino no disponible: {relative}.')
 
     export_dir.mkdir(parents=True, exist_ok=True)
