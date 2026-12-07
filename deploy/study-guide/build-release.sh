@@ -53,6 +53,8 @@ for required in \
     name-traps-es.html \
     herb-families.html \
     herb-families-es.html \
+    formula-name-traps.html \
+    formula-name-traps-es.html \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \

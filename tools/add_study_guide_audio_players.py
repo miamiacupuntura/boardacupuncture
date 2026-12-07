@@ -19,6 +19,7 @@ PAGES = {
     'families': 'formula-families-variations',
     'family-catalog': 'formula-families-variations',
     'formula-category-map': 'formula-category-map',
+    'formula-name-traps': 'formula-name-traps',
     'formula-navigator': 'formula-comparisons-63',
     'formula-theory': 'formula-composition',
     'formulas': 'formula-comparisons',
@@ -36,6 +37,7 @@ PAGES = {
     'safety': 'safety-library',
     'safety-herb-specific-cautions': 'cautions-contraindications',
     'safety-preparation': 'preparation-decoction',
+    'three-si-ni-formula-trap': 'formula-name-traps',
 }
 
 
