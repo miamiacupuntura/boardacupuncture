@@ -47,7 +47,7 @@ ${player}
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="comparison-accordion.css?v=2">
+  <link rel="stylesheet" href="comparison-accordion.css?v=3">
   <script defer src="comparisons.js?v=20261205-12"></script>
   <script defer src="comparison-accordion.js?v=2"></script>
 </head>
