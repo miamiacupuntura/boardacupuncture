@@ -49,6 +49,10 @@ for required in \
     formula-modifications.html \
     formula-modifications-es.html \
     formula-modifications-redirect.js \
+    name-traps.html \
+    name-traps-es.html \
+    name-traps.css \
+    name-traps-index.js \
     families-by-category.html \
     families-by-category-es.html \
     families-by-category.css \
