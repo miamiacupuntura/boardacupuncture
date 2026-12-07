@@ -15,6 +15,7 @@ INTRO = re.compile(r'</h1>\s*<p\b[^>]*>.*?</p>', re.DOTALL | re.IGNORECASE)
 # The public Study Guide lists these pages separately from the menu of audio lessons.
 PAGES = {
     'chief-herbs-property': 'chief-herbs-formula-map',
+    'dang-gui-bu-xue-misleading-formula-name': 'misleading-formula-names',
     'dui-yao': 'dui-yao-categories',
     'families': 'formula-families-variations',
     'family-catalog': 'formula-families-variations',
@@ -28,6 +29,7 @@ PAGES = {
     'huang-name-crowd-name-trap': 'name-traps',
     'index': 'single-herbs-comparisons',
     'maciocia-formula-tips': 'maciocia-formula-tips',
+    'misleading-formula-names': 'misleading-formula-names',
     'most-important-formulas': 'most-important-formulas',
     'mulberry-herb-family': 'herb-families',
     'name-traps': 'name-traps',

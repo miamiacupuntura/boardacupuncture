@@ -55,6 +55,8 @@ for required in \
     herb-families-es.html \
     formula-name-traps.html \
     formula-name-traps-es.html \
+    misleading-formula-names.html \
+    misleading-formula-names-es.html \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \

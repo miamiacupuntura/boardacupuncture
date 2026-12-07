@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { audioReviewReturn, studyGuideReturn } from './study_guide_navigation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const cssVersion = '20261026-2';
@@ -48,9 +49,12 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function nav(es) {
-  const suffix = es ? '-es' : '';
-  return `<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}"><a href="index${suffix}.html">${es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'}</a><a href="formulas${suffix}.html">${es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'}</a><a href="pathologies${suffix}.html">${es ? 'Patologías' : 'Pathology Comparisons'}</a><a href="patterns${suffix}.html">${es ? 'Patrones' : 'Pattern Comparisons'}</a><a href="families${suffix}.html">${es ? 'Familias de Fórmulas' : 'Formula Families'}</a><a href="dui-yao${suffix}.html">${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</a><a href="name-traps${suffix}.html">${es ? 'Trampas de Nombres' : 'Name Traps'}</a><a href="herb-families${suffix}.html">${es ? 'Familias y Partes' : 'Herb Families &amp; Parts'}</a><a href="safety${suffix}.html">${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</a><a href="formula-name-traps${suffix}.html">${es ? 'Trampas de Fórmulas' : 'Formula Name Traps'}</a><a aria-current="page" href="misleading-formula-names${suffix}.html">${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</a><a href="advanced-name-traps${es ? '-es' : ''}.html">${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</a><a href="supplemental-herb-families${es ? '-es' : ''}.html">${es ? 'Familias Adicionales' : 'Supplemental Herb Families'}</a><a href="patterns-tips-maciocia${es ? '-es' : ''}.html">Patterns Tips Maciocia</a><a href="most-important-formulas${es ? '-es' : ''}.html">${es ? 'Fórmulas Esenciales' : 'Most Important Formulas'}</a></nav>`;
+function comparisonSections(entry, language) {
+  const es = language === 'es';
+  const data = entry[language];
+  return `<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Nombre frente a realidad' : 'Name versus reality'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Lo que parece' : 'What it suggests'}</th><td>${esc(data.literal)}</td></tr><tr><th>${es ? 'Realidad' : 'Reality'}</th><td>${esc(data.reality)}</td></tr></tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Cómo responder' : 'How to answer'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Pista decisiva' : 'Decisive clue'}</th><td>${esc(data.clue)}</td></tr><tr><th>${es ? 'Memoria' : 'Memory'}</th><td>${esc(data.memory)}</td></tr></tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Seguridad' : 'Safety'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Alerta' : 'Alert'}</th><td>${esc(data.safety)}</td></tr></tbody></table></section>`;
 }
 
 function detailPage(entry, language) {
@@ -58,23 +62,35 @@ function detailPage(entry, language) {
   const data = entry[language];
   const index = `misleading-formula-names${es ? '-es' : ''}.html`;
   const alternate = `${entry.slug}${es ? '' : '-es'}.html`;
+  const audioReturn = entry.slug === 'dang-gui-bu-xue-misleading-formula-name'
+    ? audioReviewReturn(language, 'secondary-study-guide', 'misleading-formula-names')
+    : '';
   return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(data.summary)}"><title>${esc(entry.title)} | ${es ? 'Nombres Engañosos' : 'Misleading Formula Names'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver' : '← Back'}</a></span></div></header>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap">${audioReturn}<a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver' : '← Back'}</a></span></div></header>
 <main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${es ? `Nombre engañoso ${entry.number} de 6` : `Misleading name ${entry.number} of 6`}</p><h1 class="study-note__title">${esc(entry.title)}</h1><p>${esc(data.summary)}</p>
-<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Nombre frente a realidad' : 'Name versus reality'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Lo que parece' : 'What it suggests'}</th><td>${esc(data.literal)}</td></tr><tr><th>${es ? 'Realidad' : 'Reality'}</th><td>${esc(data.reality)}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Cómo responder' : 'How to answer'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Pista decisiva' : 'Decisive clue'}</th><td>${esc(data.clue)}</td></tr><tr><th>${es ? 'Memoria' : 'Memory'}</th><td>${esc(data.memory)}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Seguridad' : 'Safety'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Alerta' : 'Alert'}</th><td>${esc(data.safety)}</td></tr></tbody></table></section>
+${comparisonSections(entry, language)}
 </article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Grupo 11 · El nombre no es la estrategia' : 'Group 11 · The name is not the strategy'}</div></footer></body></html>`;
 }
 
 function indexPage(language) {
   const es = language === 'es';
-  const cards = entries.map(entry => { const data = entry[language]; return `<article class="comparison-card" data-type="misleading-formula-names" data-sequence="${entry.number}" data-search="${esc(entry.search)}"><span class="comparison-card__type">${es ? `Nombre ${entry.number}` : `Name ${entry.number}`}</span><h3>${esc(entry.title)}</h3><p>${esc(data.summary)}</p><div class="comparison-card__category"><strong>${es ? 'Realidad:' : 'Reality:'}</strong><br>${esc(data.clue)}</div><a class="comparison-card__open" href="${entry.slug}${es ? '-es' : ''}.html">${es ? 'Abrir Nota →' : 'Open Note →'}</a></article>`; }).join('');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Fórmulas cuyo nombre literal puede ocultar su estrategia clínica real.' : 'Formulas whose literal name can hide their real clinical strategy.'}"><title>${es ? 'Nombres Engañosos de Fórmulas' : 'Misleading Formula Names'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="misleading-formula-names${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="misleading-formula-names${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/blocks/myprogress/study-guide.php?area=herbology&amp;view=library">${es ? '← Volver a la guía de estudio' : '← Back to Study Guide'}</a></span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Grupo 11 · Nombres que engañan' : 'Group 11 · Names that mislead'}</p><h1>${es ? 'Nombres Engañosos de Fórmulas' : 'Misleading Formula Names'}</h1><p>${es ? 'Aprende las fórmulas cuyo nombre histórico, poético o compartido no describe literalmente su estrategia actual.' : 'Learn the formulas whose historical, poetic or shared name does not literally describe the modern clinical strategy.'}</p></section>
-${nav(es)}
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar nombres' : 'Search names'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar fórmula, nombre o estrategia' : 'Search formula, name or strategy'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Nombres disponibles' : 'Available names'}</h2><p><span data-visible-count>${entries.length}</span> ${es ? 'nombres engañosos' : 'misleading names'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ningún nombre coincide.' : 'No misleading formula names match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Hoja 31 · Nombres que mienten o desorientan' : 'Sheet 31 · Names that lie or mislead'}</div></footer></body></html>`;
+  const suffix = es ? '-es' : '';
+  const cards = entries.map(entry => {
+    const data = entry[language];
+    const audio = entry.slug === 'dang-gui-bu-xue-misleading-formula-name' ? '<div data-comparison-accordion-audio></div>' : '';
+    return `<details class="comparison-card comparison-accordion-item" data-type="misleading-formula-names" data-sequence="${entry.number}" data-search="${esc(entry.search)}">
+  <summary><h3>${esc(entry.title)}</h3></summary>
+  <div class="study-note comparison-accordion-content">
+    <p>${esc(data.summary)}</p>${audio}
+    ${comparisonSections(entry, language)}
+    <a class="comparison-card__open comparison-accordion-reader-link" data-chapter-url="${entry.slug}${suffix}.html" data-chapter-number="${entry.number}" href="continuous-reader.html?group=misleading-formula-names&amp;lang=${language}&amp;chapter=${entry.number}">${es ? 'Lectura continua →' : 'Continuous reading →'}</a>
+  </div>
+</details>`;
+  }).join('\n');
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Fórmulas cuyo nombre literal puede ocultar su estrategia clínica real.' : 'Formulas whose literal name can hide their real clinical strategy.'}"><title>${es ? 'Nombres Engañosos de Fórmulas' : 'Misleading Formula Names'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="misleading-formula-names${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="comparison-accordion.css?v=1"><script defer src="comparisons.js?v=20261026-3"></script><script defer src="comparison-accordion.js?v=1"></script></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${audioReviewReturn(language, 'secondary-study-guide', 'misleading-formula-names')}<a class="comparison-back" href="misleading-formula-names${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a>${studyGuideReturn(es)}</span></div></header>
+<main class="comparison-shell comparison-accordion"><section class="comparison-hero comparison-accordion-intro"><h1>${es ? 'Nombres Engañosos de Fórmulas' : 'Misleading Formula Names'}</h1><p>${es ? 'Aprende las fórmulas cuyo nombre histórico, poético o compartido no describe literalmente su estrategia actual.' : 'Learn the formulas whose historical, poetic or shared name does not literally describe the modern clinical strategy.'}</p></section>
+<div class="comparison-accordion-tools"><label><span class="sr-only">${es ? 'Buscar nombres' : 'Search names'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar fórmula, nombre o estrategia' : 'Search formula, name or strategy'}" data-comparison-search></label></div><section><header class="comparison-summary"><h2>${es ? 'Nombres disponibles' : 'Available names'}</h2><p><span data-visible-count>${entries.length}</span> ${es ? 'nombres engañosos' : 'misleading names'}</p></header><div class="comparison-grid comparison-accordion-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ningún nombre coincide.' : 'No misleading formula names match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Hoja 31 · Nombres que mienten o desorientan' : 'Sheet 31 · Names that lie or mislead'}</div></footer></body></html>`;
 }
 
 for (const entry of entries) {
