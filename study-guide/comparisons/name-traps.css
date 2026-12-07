@@ -7,27 +7,7 @@
 .name-traps-intro p { margin: 6px 0 0; color: var(--muted); }
 .name-traps .study-guide-audio-review { margin: 6px 0 0; }
 
-.name-traps-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: start;
-  margin-bottom: 12px;
-}
-
-.name-traps-groups {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.name-traps-groups[open] { grid-column: 1 / -1; }
-.name-traps-groups summary {
-  padding: 10px 14px;
-  cursor: pointer;
-  font-weight: 700;
-}
-.name-traps-groups .comparison-collection-links { margin: 0; padding: 0 14px 12px; }
+.name-traps-tools { margin-bottom: 12px; }
 
 .name-traps .comparison-summary { margin-bottom: 7px; }
 .name-traps .comparison-summary h2 { font-size: 20px; }
@@ -75,8 +55,7 @@
 .name-trap-row[open] summary::after { transform: rotate(225deg); }
 .name-trap-row summary:hover,
 .name-trap-row[open] summary { background: #edf8f6; }
-.name-trap-row summary:focus-visible,
-.name-traps-groups summary:focus-visible { outline: 3px solid #185cca; outline-offset: 2px; }
+.name-trap-row summary:focus-visible { outline: 3px solid #185cca; outline-offset: 2px; }
 
 .name-trap-row summary h3 {
   margin: 0;
@@ -111,5 +90,4 @@
 @media (max-width: 720px) {
   .name-traps-grid { grid-template-columns: minmax(0, 1fr); }
   .name-traps .comparison-summary { flex-direction: row; align-items: baseline; }
-  .name-traps-tools { grid-template-columns: minmax(0, 1fr); }
 }
