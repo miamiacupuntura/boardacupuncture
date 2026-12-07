@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { audioReviewReturn } from './study_guide_navigation.mjs';
 
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const output = new URL('../study-guide/comparisons/', import.meta.url);
@@ -18,21 +19,25 @@ for (const language of ['en', 'es']) {
   const page = `chief-herbs-property${es ? '-es' : ''}.html`;
   const alternate = `chief-herbs-property${es ? '' : '-es'}.html`;
   const title = es ? 'Hierbas principales y acciones de las fórmulas' : 'Chief Herbs and Formula Actions';
-  const audioParams = new URLSearchParams({topic: 'main-study-guide', lang: language, return: library});
-  const audio = `/blocks/myprogress/herbology-audio-review.php?${audioParams}#chief-herbs-formula-map`;
   const cards = formulas.map(row => {
     const formulaParams = new URLSearchParams({formula:row.name, sort:'az', from:'library'});
     if (es) formulaParams.set('lang','es');
     const category = es ? row.categoryEs : row.category;
     const action = es ? row.actionEs : row.action;
     const herb = es ? row.kings : row.kings.replace(' (según linaje)', ' (varies by lineage)');
-    return `<article class="comparison-card" data-sequence="${row.number}" data-search="${esc(`${row.name} ${herb} ${category}`)}">
-  <p class="comparison-card__type">${esc(category)}</p>
-  <h3>${esc(row.name)}</h3>
-  <p><strong>${es ? 'Hierba principal' : 'Chief herb'}</strong> · ${esc(herb)}</p>
-  <p><strong>${es ? 'Acción de la fórmula' : 'Formula action'}</strong> · ${esc(action)}</p>
-  <a class="comparison-card__open" href="/blocks/myprogress/formula-list.php?${esc(formulaParams.toString())}">${es ? 'Abrir ficha' : 'Open formula card'} →</a>
-</article>`;
+    const example = row.name === 'Bu Zhong Yi Qi Tang';
+    const id = example ? ' id="bu-zhong-yi-qi-tang"' : '';
+    const player = example ? '<div data-comparison-accordion-audio></div>' : '';
+    return `<details class="comparison-card comparison-accordion-item"${id} data-sequence="${row.number}" data-search="${esc(`${row.name} ${herb} ${category}`)}">
+  <summary><h3>${esc(row.name)}</h3></summary>
+  <div class="study-note comparison-accordion-content">
+    <p class="comparison-card__type">${esc(category)}</p>
+    <p><strong>${es ? 'Hierba principal' : 'Chief herb'}</strong> · ${esc(herb)}</p>
+    <p><strong>${es ? 'Acción de la fórmula' : 'Formula action'}</strong> · ${esc(action)}</p>
+${player}
+    <a class="comparison-card__open comparison-accordion-reader-link" href="/blocks/myprogress/formula-list.php?${esc(formulaParams.toString())}">${es ? 'Abrir ficha' : 'Open formula card'} →</a>
+  </div>
+</details>`;
   }).join('\n');
 
   writeFileSync(new URL(page, output), `<!doctype html>
@@ -43,25 +48,27 @@ for (const language of ['en', 'es']) {
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
+  <link rel="stylesheet" href="comparison-accordion.css?v=1">
   <script defer src="comparisons.js?v=20261205-12"></script>
+  <script defer src="comparison-accordion.js?v=2"></script>
 </head>
 <body>
 <header class="comparison-topbar">
   <div class="comparison-shell comparison-topbar__inner" style="flex-wrap:wrap;padding-block:10px;gap:8px">
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <a class="comparison-back" href="${esc(audio)}">${es ? '← Volver al audio' : '← Back to audio'}</a>
+      ${audioReviewReturn(language, 'secondary-study-guide', 'chief-herbs-property')}
       <a class="comparison-back" href="${esc(library)}">${es ? '← Volver a la guía de estudio' : '← Back to Study Guide'}</a>
     </div>
     <a class="comparison-back" data-filter-language href="${alternate}">${es ? 'English' : 'Español'}</a>
   </div>
 </header>
-<main class="comparison-shell">
-  <section class="comparison-hero">
+<main class="comparison-shell comparison-accordion">
+  <section class="comparison-hero comparison-accordion-intro">
     <p class="comparison-eyebrow">${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p>
     <h1>${title}</h1>
     <p>${es ? 'Busca una hierba principal y compara la acción de las fórmulas en las que aparece.' : 'Find a chief herb and compare the actions of the formulas it leads.'}</p>
   </section>
-  <section class="comparison-tools comparison-tools--search-only" data-comparison-filter-mode="categories">
+  <section class="comparison-accordion-tools" data-comparison-filter-mode="categories">
     <label>
       <span class="sr-only">${es ? 'Buscar por hierba, fórmula o categoría' : 'Search by herb, formula, or category'}</span>
       <input class="comparison-search" type="search" placeholder="${es ? 'Buscar hierba, fórmula o categoría' : 'Search herb, formula, or category'}" data-comparison-search>
@@ -72,7 +79,7 @@ for (const language of ['en', 'es']) {
       <h2 id="chief-herb-results">${es ? 'Fórmulas de la guía' : 'Guideline formulas'}</h2>
       <p role="status"><span data-visible-count>63</span> ${es ? 'de 63 fórmulas' : 'of 63 formulas'}</p>
     </header>
-    <div class="comparison-grid" data-comparison-grid>
+    <div class="comparison-grid comparison-accordion-grid" data-comparison-grid>
 ${cards}
     </div>
     <p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna fórmula coincide con la búsqueda.' : 'No formulas match your search.'}</p>

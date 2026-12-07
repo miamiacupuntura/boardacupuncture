@@ -1,8 +1,21 @@
 (() => {
   const grid = document.querySelector('.comparison-accordion-grid');
+  if (!grid) return;
+
+  function openLinkedCard() {
+    const card = document.getElementById(window.location.hash.slice(1));
+    if (card?.matches('details.comparison-accordion-item') && grid.contains(card)) {
+      card.open = true;
+      card.scrollIntoView({block: 'start'});
+    }
+  }
+
+  openLinkedCard();
+  window.addEventListener('hashchange', openLinkedCard);
+
   const overviewPlayer = document.querySelector('[data-study-guide-audio]');
-  const audioSlot = grid?.querySelector('[data-comparison-accordion-audio]');
-  if (!grid || !overviewPlayer || !audioSlot) return;
+  const audioSlot = grid.querySelector('[data-comparison-accordion-audio]');
+  if (!overviewPlayer || !audioSlot) return;
 
   const player = overviewPlayer.cloneNode(true);
   delete player.dataset.studyGuideAudio;
