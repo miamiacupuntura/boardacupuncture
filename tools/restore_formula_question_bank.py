@@ -4,7 +4,6 @@
 import argparse
 import os
 import re
-import shutil
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 BANK = ('formula-question-bank.html', 'formula-question-bank-es.html', 'formula-question-bank.js')
 ID = re.compile(r'[0-9a-f]{40}')
-SCRIPT_ASSET = re.compile(r"""['"]([\w./-]+\.(?:json|css|js|mjs|woff2?|svg|png|webp))(?:[?#][^'"\s]*)?['"]""")
+SCRIPT_ASSET = re.compile(r"""['"`]([\w./-]+\.(?:json|css|js|mjs|woff2?|svg|png|webp))(?:[?#][^'"`\s]*)?['"`]""")
 
 
 class Assets(HTMLParser):
@@ -96,6 +95,7 @@ def inventory(source, active):
             parser = Assets()
             parser.feed(text)
             references = [(value, True) for value in parser.paths]
+            references.extend((value, True) for value in SCRIPT_ASSET.findall(text) if value.endswith('.json'))
         else:
             references = [(value, value.endswith('.json')) for value in SCRIPT_ASSET.findall(text)]
         for value, mandatory in references:
@@ -103,6 +103,40 @@ def inventory(source, active):
             if target is not None:
                 pending.append((target, mandatory))
     return sorted(used)
+
+
+def bank_assets(source, active, core, paths):
+    # Keep the original bank data independent from data used by the live practice page.
+    private_data = {
+        path: path.with_name('formula-question-bank-' + path.name)
+        for path in paths
+        if path.suffix == '.json'
+        and not path.name.startswith('formula-question-bank-')
+    }
+    assets = {}
+    for relative in paths:
+        destination = private_data.get(relative, relative)
+        owned = relative in core or destination.name.startswith('formula-question-bank')
+        if not owned and is_file(active, destination):
+            continue
+        source_file = source / relative
+        if relative.suffix not in {'.html', '.js', '.mjs'} or not private_data:
+            assets[destination] = source_file.read_bytes()
+            continue
+
+        def replace_data(match):
+            value = match[1]
+            private = private_data.get(relative_asset(value, relative.parent))
+            if private is None:
+                return match[0]
+            start, end = match.span(1)
+            start -= match.start()
+            end -= match.start()
+            directory = value[:value.rfind('/') + 1]
+            return match[0][:start] + directory + private.name + match[0][end:]
+
+        assets[destination] = SCRIPT_ASSET.sub(replace_data, source_file.read_text()).encode('utf-8')
+    return assets
 
 
 def restore(base, export_dir):
@@ -125,27 +159,25 @@ def restore(base, export_dir):
         raise ValueError('No encontré una publicación anterior con los tres archivos del banco.')
 
     paths = inventory(source, active)
-    for relative in sorted(set(core) | {path for path in paths if path.suffix == '.json'}):
+    assets = bank_assets(source, active, core, paths)
+    missing = []
+    for relative, content in sorted(assets.items()):
         current = active / relative
-        if current.exists() and current.read_bytes() != (source / relative).read_bytes():
-            raise ValueError(f'El archivo activo {relative} difiere de la copia. No se reemplazó.')
-
-    missing = [relative for relative in paths if not is_file(active, relative)]
-    for relative in missing:
-        target = active / relative
-        if target.exists() or target.is_symlink() or not is_inside(target.parent, active):
+        if current.exists():
+            if not is_file(active, relative) or current.read_bytes() != content:
+                raise ValueError(f'El archivo activo {relative} difiere de la copia. No se reemplazó.')
+        elif current.is_symlink() or not is_inside(current.parent, active):
             raise ValueError(f'Ruta de destino no disponible: {relative}.')
+        else:
+            missing.append(relative)
 
     export_dir.mkdir(parents=True, exist_ok=True)
-    owned_assets = sorted(set(core) | {
-        relative for relative in paths if relative.name.startswith('formula-question-bank')
-    } | set(missing))
     with tempfile.TemporaryDirectory(dir=active, prefix='.restaurar-banco-') as temp:
         staging = Path(temp)
         staged = []
         for number, relative in enumerate(missing):
             draft = staging / str(number)
-            shutil.copyfile(source / relative, draft)
+            draft.write_bytes(assets[relative])
             draft.chmod(0o644)
             staged.append((relative, draft))
 
@@ -155,8 +187,8 @@ def restore(base, export_dir):
         export = Path(export_name)
         with os.fdopen(export_fd, 'wb') as archive:
             with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:
-                for relative in owned_assets:
-                    bundle.write(source / relative, 'study-guide/' + relative.as_posix())
+                for relative, content in sorted(assets.items()):
+                    bundle.writestr('study-guide/' + relative.as_posix(), content)
 
         installed = []
         try:
