@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+from argparse import ArgumentParser
 from html import escape
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import urlencode
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -940,19 +942,19 @@ def translated_detail(detail):
     return result
 
 
-def nav_html(language, current=False):
-    source_name = "herbal-incompatibilities-es.html" if language == "es" else "herbal-incompatibilities.html"
-    source = (OUT / source_name).read_text(encoding="utf-8")
-    nav = re.search(r'<nav class="comparison-collection-links".*?</nav>', source, re.S).group(0)
-    if "secondary-actions" not in nav:
-        label = "Acciones Secundarias" if language == "es" else "Secondary Actions"
-        suffix = "-es" if language == "es" else ""
-        nav = nav.replace("</nav>", f'<a href="secondary-actions{suffix}.html">{label}</a></nav>')
-    if current:
-        nav = nav.replace(' aria-current="page"', "")
-        suffix = "-es" if language == "es" else ""
-        nav = nav.replace(f'<a href="secondary-actions{suffix}.html">', f'<a aria-current="page" href="secondary-actions{suffix}.html">')
-    return nav
+def audio_return(language):
+    params = urlencode({
+        "topic": "secondary-study-guide",
+        "lesson": "secondary-actions",
+        "lang": language,
+        "return": "/blocks/myprogress/study-guide.php?area=herbology&view=library",
+    })
+    label = "← Volver al audio" if language == "es" else "← Back to audio"
+    return (
+        f'<a class="comparison-back" id="herbology-audio-reference-return" '
+        f'href="/blocks/myprogress/herbology-audio-review.php?{escape(params)}#secondary-actions" '
+        f'style="border-color:#aacec9;background:#edf8f6;color:#075e57">{label}</a>'
+    )
 
 
 def index_page(chapters, language):
@@ -964,40 +966,38 @@ def index_page(chapters, language):
         title = chapter["es" if es else "en"]
         filename = f'secondary-actions-{n:02d}-{slug(chapter["en"])}{suffix}.html'
         terms = " ".join([chapter["en"], chapter["es"]] + [row[0] + " " + row[1] for row in chapter["rows"]]).lower()
-        sensitive = n in {31, 48, 49, 50, 51, 52, 53, 54, 56, 58, 59}
-        if sensitive:
-            description = (f'Etiqueta histórica de examen: revisa {len(chapter["rows"])} medicinales junto con su límite clínico moderno.' if es else f'Historical exam label: review {len(chapter["rows"])} medicinals together with the modern clinical boundary.')
-        else:
-            description = (f'Conecta esta acción secundaria con {len(chapter["rows"])} medicinales sin perder de vista su categoría primaria.' if es else f'Connect this secondary action with {len(chapter["rows"])} medicinals while keeping each primary category in view.')
-        rule = ("Una acción secundaria es una pista de examen, no una indicación clínica independiente." if es else "A secondary action is an exam clue, not a stand-alone clinical indication.")
-        type_label = f'Acción {n}' if es else f'Action {n}'
         read = "Leer y continuar →" if es else "Read and continue →"
-        cards.append(f'<article class="comparison-card" data-type="secondary-actions" data-sequence="{n}" data-search="{escape(terms, quote=True)}"><span class="comparison-card__type">{type_label}</span><h3>{escape(title)}</h3><p>{description}</p><div class="comparison-card__category"><strong>{"Regla" if es else "Rule"}:</strong><br>{rule}</div><a class="comparison-card__open" data-chapter-url="{filename}" data-chapter-number="{n}" href="continuous-reader.html?group=secondary-actions&amp;lang={language}&amp;chapter={n}">{read}</a></article>')
+        audio = '<div data-comparison-accordion-audio></div>' if n == 1 else ""
+        description, sections = chapter_content(chapter, language)
+        cards.append(f'''<details class="comparison-card comparison-accordion-item" data-type="secondary-actions" data-sequence="{n}" data-search="{escape(terms, quote=True)}">
+  <summary><h3>{escape(title)}</h3></summary>
+  <div class="study-note comparison-accordion-content">
+    <p>{escape(description)}</p>{audio}
+    {sections}
+    <a class="comparison-card__open comparison-accordion-reader-link" data-chapter-url="{filename}" data-chapter-number="{n}" href="continuous-reader.html?group=secondary-actions&amp;lang={language}&amp;chapter={n}">{read}</a>
+  </div>
+</details>''')
     if es:
-        head = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sesenta categorías de hierbas organizadas por acciones secundarias para estudio de examen."><title>Hierbas por Acciones Secundarias | AcupunctureTests</title><link rel="alternate" hreflang="en" href="secondary-actions.html"><link rel="stylesheet" href="comparisons.css?v=20261026-2"><script defer src="comparisons.js?v=20261026-3"></script></head><body>'
+        head = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sesenta categorías de hierbas organizadas por acciones secundarias para estudio de examen."><title>Hierbas por Acciones Secundarias | AcupunctureTests</title><link rel="alternate" hreflang="en" href="secondary-actions.html"><link rel="stylesheet" href="comparisons.css?v=20261026-2"><link rel="stylesheet" href="comparison-accordion.css?v=1"><script defer src="comparisons.js?v=20261026-3"></script><script defer src="comparison-accordion.js?v=1"></script></head><body>'
         top = '<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="secondary-actions.html">English</a><a class="comparison-back" href="/blocks/myprogress/study-guide.php?area=herbology&amp;view=library">← Volver a la guía de estudio</a></span></div></header>'
-        hero = '<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">Grupo 18 · Clasificación funcional</p><h1>Hierbas por Acciones Secundarias</h1><p>Estudia 60 funciones secundarias y relaciónalas con la categoría primaria de cada medicinal.</p></section>'
-        tools = '<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">Buscar acción o hierba</span><input class="comparison-search" type="search" placeholder="Buscar acción, hierba o categoría" data-comparison-search></label></section><section><header class="comparison-summary"><h2>Acciones disponibles</h2><p><span data-visible-count>60</span> capítulos</p></header><div class="comparison-grid" data-comparison-grid>'
+        hero = '<main class="comparison-shell comparison-accordion"><section class="comparison-hero comparison-accordion-intro"><h1>Hierbas por Acciones Secundarias</h1><p>Estudia 60 funciones secundarias y relaciónalas con la categoría primaria de cada medicinal.</p></section>'
+        tools = '<section class="comparison-accordion-tools"><label><span class="sr-only">Buscar acción o hierba</span><input class="comparison-search" type="search" placeholder="Buscar acción, hierba o categoría" data-comparison-search></label></section><section><header class="comparison-summary"><h2>Acciones disponibles</h2><p><span data-visible-count>60</span> capítulos</p></header><div class="comparison-grid comparison-accordion-grid" data-comparison-grid>'
         end = '</div><p class="comparison-empty" data-comparison-empty hidden>Ninguna acción coincide.</p></section></main><footer class="comparison-footer"><div class="comparison-shell">60 acciones · Categorías primarias · Lectura continua</div></footer></body></html>'
     else:
-        head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sixty Chinese herb categories organized by secondary actions for exam study."><title>Herbs by Secondary Actions | AcupunctureTests</title><link rel="alternate" hreflang="es" href="secondary-actions-es.html"><link rel="stylesheet" href="comparisons.css?v=20261026-2"><script defer src="comparisons.js?v=20261026-3"></script></head><body>'
+        head = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sixty Chinese herb categories organized by secondary actions for exam study."><title>Herbs by Secondary Actions | AcupunctureTests</title><link rel="alternate" hreflang="es" href="secondary-actions-es.html"><link rel="stylesheet" href="comparisons.css?v=20261026-2"><link rel="stylesheet" href="comparison-accordion.css?v=1"><script defer src="comparisons.js?v=20261026-3"></script><script defer src="comparison-accordion.js?v=1"></script></head><body>'
         top = '<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="secondary-actions-es.html">Español</a><a class="comparison-back" href="/blocks/myprogress/study-guide.php?area=herbology&amp;view=library">← Back to Study Guide</a></span></div></header>'
-        hero = '<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">Group 18 · Functional classification</p><h1>Herbs by Secondary Actions</h1><p>Study 60 secondary functions and connect each medicinal to its primary category.</p></section>'
-        tools = '<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">Search action or herb</span><input class="comparison-search" type="search" placeholder="Search action, herb or category" data-comparison-search></label></section><section><header class="comparison-summary"><h2>Available actions</h2><p><span data-visible-count>60</span> chapters</p></header><div class="comparison-grid" data-comparison-grid>'
+        hero = '<main class="comparison-shell comparison-accordion"><section class="comparison-hero comparison-accordion-intro"><h1>Herbs by Secondary Actions</h1><p>Study 60 secondary functions and connect each medicinal to its primary category.</p></section>'
+        tools = '<section class="comparison-accordion-tools"><label><span class="sr-only">Search action or herb</span><input class="comparison-search" type="search" placeholder="Search action, herb or category" data-comparison-search></label></section><section><header class="comparison-summary"><h2>Available actions</h2><p><span data-visible-count>60</span> chapters</p></header><div class="comparison-grid comparison-accordion-grid" data-comparison-grid>'
         end = '</div><p class="comparison-empty" data-comparison-empty hidden>No secondary actions match this search.</p></section></main><footer class="comparison-footer"><div class="comparison-shell">60 actions · Primary categories · Continuous reading</div></footer></body></html>'
-    return "\n".join([head, top, hero, nav_html(language, True), tools, *cards, end]) + "\n"
+    point = top.index('<a class="comparison-back"')
+    top = top[:point] + audio_return(language) + top[point:]
+    return "\n".join([head, top, hero, tools, *cards, end]) + "\n"
 
 
-def detail_page(chapters, position, language):
-    chapter = chapters[position]
+def chapter_content(chapter, language):
     es = language == "es"
-    suffix = "-es" if es else ""
     n = chapter["number"]
-    title = chapter["es" if es else "en"]
-    own = f'secondary-actions-{n:02d}-{slug(chapter["en"])}'
-    other = own + ("" if es else "-es") + ".html"
-    if es:
-        other = own + ".html"
+    title = chapter[language]
     rows = []
     has_detail = any(row[2] for row in chapter["rows"])
     for herb, category, detail in chapter["rows"]:
@@ -1014,6 +1014,28 @@ def detail_page(chapters, position, language):
     if not warning:
         warning = ("La tabla conserva una clasificación histórica para estudio. Confirma identidad, procesamiento, seguridad y pertinencia del patrón antes de cualquier uso clínico." if es else "This table preserves a historical study classification. Confirm identity, processing, safety and pattern fit before any clinical use.")
     description = (f'Conecta «{title}» con {len(chapter["rows"])} medicinales y sus categorías primarias.' if es else f'Connect “{title}” with {len(chapter["rows"])} medicinals and their primary categories.')
+    core_heading = "Regla principal" if es else "Core rule"
+    core = ("La acción secundaria complementa la categoría primaria y el patrón; no constituye por sí sola una indicación." if es else "The secondary action complements the primary category and pattern; it is not a stand-alone indication.")
+    table_heading = "Medicinales de la fuente" if es else "Medicinals in the source"
+    boundary = "Límite clínico" if es else "Clinical boundary"
+    source = ("Fuente: <em>Handbook of Oriental Medicine</em>, “Herb Category by Secondary Actions”, pp. 374–382. Se normalizaron errores tipográficos evidentes; las etiquetas históricas se conservan para estudio." if es else "Source: <em>Handbook of Oriental Medicine</em>, “Herb Category by Secondary Actions,” pp. 374–382. Obvious typographic errors were normalized; historical labels are retained for study.")
+    sections = f'''<section class="study-note__block"><h2 class="study-note__heading">{core_heading}</h2><table class="study-note__focus"><tbody><tr><th>{"Regla" if es else "Rule"}</th><td>{core}</td></tr></tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">{table_heading}</h2><table><thead><tr>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">{boundary}</h2><table class="study-note__focus"><tbody><tr><th>{"Uso responsable" if es else "Responsible use"}</th><td>{escape(warning)}</td></tr><tr><th>{"Fuente" if es else "Source"}</th><td>{source}</td></tr></tbody></table></section>'''
+    return description, sections
+
+
+def detail_page(chapters, position, language):
+    chapter = chapters[position]
+    es = language == "es"
+    suffix = "-es" if es else ""
+    n = chapter["number"]
+    title = chapter["es" if es else "en"]
+    own = f'secondary-actions-{n:02d}-{slug(chapter["en"])}'
+    other = own + ("" if es else "-es") + ".html"
+    if es:
+        other = own + ".html"
+    description, sections = chapter_content(chapter, language)
     prev_link = ""
     next_link = ""
     if position:
@@ -1030,18 +1052,12 @@ def detail_page(chapters, position, language):
     brand = "Acciones Secundarias" if es else "Secondary Actions"
     back = "← Volver al grupo" if es else "← Back to group"
     eyebrow = f'{"Acción" if es else "Action"} {n} {"de" if es else "of"} 60'
-    core_heading = "Regla principal" if es else "Core rule"
-    core = ("La acción secundaria complementa la categoría primaria y el patrón; no constituye por sí sola una indicación." if es else "The secondary action complements the primary category and pattern; it is not a stand-alone indication.")
-    table_heading = "Medicinales de la fuente" if es else "Medicinals in the source"
-    boundary = "Límite clínico" if es else "Clinical boundary"
-    source = ("Fuente: <em>Handbook of Oriental Medicine</em>, “Herb Category by Secondary Actions”, pp. 374–382. Se normalizaron errores tipográficos evidentes; las etiquetas históricas se conservan para estudio." if es else "Source: <em>Handbook of Oriental Medicine</em>, “Herb Category by Secondary Actions,” pp. 374–382. Obvious typographic errors were normalized; historical labels are retained for study.")
+    review_link = audio_return(language) if n == 1 else ""
     all_chapters = f'Todos los capítulos · {n}/60' if es else f'All chapters · {n}/60'
     return f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{escape(description, quote=True)}"><title>{escape(title)} | {brand} | AcupunctureTests</title><link rel="alternate" hreflang="{"en" if es else "es"}" href="{lang_link}"><link rel="stylesheet" href="comparisons.css?v=20261026-2"></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner" style="flex-wrap:wrap;padding:10px 0"><a class="comparison-brand" href="{group_file}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>{brand}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="{lang_link}">{lang_label}</a><a class="comparison-back" href="{group_file}">{back}</a></span></div></header>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner" style="flex-wrap:wrap;padding:10px 0"><a class="comparison-brand" href="{group_file}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>{brand}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap">{review_link}<a class="comparison-back" href="{lang_link}">{lang_label}</a><a class="comparison-back" href="{group_file}">{back}</a></span></div></header>
 <main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">{eyebrow}</p><h1 class="study-note__title">{escape(title)}</h1><p>{escape(description)}</p>
-<section class="study-note__block"><h2 class="study-note__heading">{core_heading}</h2><table class="study-note__focus"><tbody><tr><th>{"Regla" if es else "Rule"}</th><td>{core}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">{table_heading}</h2><table><thead><tr>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">{boundary}</h2><table class="study-note__focus"><tbody><tr><th>{"Uso responsable" if es else "Responsible use"}</th><td>{escape(warning)}</td></tr><tr><th>{"Fuente" if es else "Source"}</th><td>{source}</td></tr></tbody></table></section>
+{sections}
 <nav aria-label="{"Navegación entre capítulos" if es else "Chapter navigation"}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:22px;border-top:1px solid #d5e0ea">{prev_link}<a class="comparison-back" href="{group_file}">{all_chapters}</a>{next_link}</nav>
 </article></main><footer class="comparison-footer"><div class="comparison-shell">{"Grupo 18 · Clasificación funcional" if es else "Group 18 · Functional classification"}</div></footer></body></html>
 '''
@@ -1062,16 +1078,21 @@ def update_navigation():
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--review-only", action="store_true", help="Regenerate the indexes and the audio example")
+    options = parser.parse_args()
     chapters = parse()
-    for old_detail in OUT.glob("secondary-actions-[0-9][0-9]-*.html"):
-        old_detail.unlink()
+    if not options.review_only:
+        for old_detail in OUT.glob("secondary-actions-[0-9][0-9]-*.html"):
+            old_detail.unlink()
     (OUT / "secondary-actions.html").write_text(index_page(chapters, "en"), encoding="utf-8")
     (OUT / "secondary-actions-es.html").write_text(index_page(chapters, "es"), encoding="utf-8")
-    for position, chapter in enumerate(chapters):
+    for position, chapter in enumerate(chapters[:1] if options.review_only else chapters):
         base = f'secondary-actions-{chapter["number"]:02d}-{slug(chapter["en"])}'
         (OUT / f"{base}.html").write_text(detail_page(chapters, position, "en"), encoding="utf-8")
         (OUT / f"{base}-es.html").write_text(detail_page(chapters, position, "es"), encoding="utf-8")
-    update_navigation()
+    if not options.review_only:
+        update_navigation()
 
 
 if __name__ == "__main__":

@@ -42,6 +42,8 @@ PAGES = {
     'safety': 'safety-library',
     'safety-herb-specific-cautions': 'cautions-contraindications',
     'safety-preparation': 'preparation-decoction',
+    'secondary-actions': 'secondary-actions',
+    'secondary-actions-01-benefit-brighten-eyes': 'secondary-actions',
     'supplemental-herb-families': 'supplemental-herb-families',
     'three-si-ni-formula-trap': 'formula-name-traps',
 }

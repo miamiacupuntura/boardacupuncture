@@ -61,6 +61,8 @@ for required in \
     advanced-name-traps-es.html \
     supplemental-herb-families.html \
     supplemental-herb-families-es.html \
+    secondary-actions.html \
+    secondary-actions-es.html \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \
