@@ -15,6 +15,7 @@ INTRO = re.compile(r'</h1>\s*<p\b[^>]*>.*?</p>', re.DOTALL | re.IGNORECASE)
 # The public Study Guide lists these pages separately from the menu of audio lessons.
 PAGES = {
     'advanced-name-traps': 'advanced-name-traps',
+    'cautions-contraindications': 'cautions-contraindications',
     'chief-herbs-property': 'chief-herbs-property',
     'dang-gui-bu-xue-misleading-formula-name': 'misleading-formula-names',
     'dui-yao': 'dui-yao-categories',

@@ -38,6 +38,12 @@ for required in \
     guideline-herbs-by-origin-es.html \
     guideline-herbs-by-origin.css \
     guideline-herbs-by-origin.js \
+    cautions-contraindications.html \
+    cautions-contraindications-es.html \
+    safety-herb-specific-cautions.html \
+    safety-herb-specific-cautions-es.html \
+    safety-pregnancy.html \
+    safety-pregnancy-es.html \
     chief-herbs-property.html \
     chief-herbs-property-es.html \
     chief-herbs-formula-map.html \
