@@ -35,12 +35,14 @@ PAGES = {
     'most-important-formulas': 'most-important-formulas',
     'mulberry-herb-family': 'herb-families',
     'name-traps': 'name-traps',
+    'niu-xi-supplemental-herb-family': 'supplemental-herb-families',
     'pathologies': 'pathology-comparisons',
     'patterns': 'pattern-comparisons',
     'patterns-tips-maciocia': 'pattern-comparison-maciocia',
     'safety': 'safety-library',
     'safety-herb-specific-cautions': 'cautions-contraindications',
     'safety-preparation': 'preparation-decoction',
+    'supplemental-herb-families': 'supplemental-herb-families',
     'three-si-ni-formula-trap': 'formula-name-traps',
 }
 
