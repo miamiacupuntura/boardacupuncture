@@ -63,6 +63,8 @@ for required in \
     supplemental-herb-families-es.html \
     secondary-actions.html \
     secondary-actions-es.html \
+    audio-reviews/formula-ingredients-en.mp3 \
+    audio-reviews/formula-ingredients-es.mp3 \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \
