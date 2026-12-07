@@ -25,6 +25,7 @@ PAGES = {
     'index': 'single-herbs-comparisons',
     'maciocia-formula-tips': 'maciocia-formula-tips',
     'most-important-formulas': 'most-important-formulas',
+    'name-traps': 'name-traps',
     'pathologies': 'pathology-comparisons',
     'patterns': 'pattern-comparisons',
     'patterns-tips-maciocia': 'pattern-comparison-maciocia',
