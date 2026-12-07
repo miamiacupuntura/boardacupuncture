@@ -29,10 +29,9 @@ for (const language of ['en', 'es']) {
     const id = example ? ' id="bu-zhong-yi-qi-tang"' : '';
     const player = example ? '<div data-comparison-accordion-audio></div>' : '';
     return `<details class="comparison-card comparison-accordion-item"${id} data-sequence="${row.number}" data-search="${esc(`${row.name} ${herb} ${category}`)}">
-  <summary><h3>${esc(row.name)}</h3></summary>
+  <summary><h3 class="chief-formula-heading"><span>${esc(row.name)}</span><span class="chief-formula-herbs">${es ? 'Hierba principal' : 'Chief herb'} · ${esc(herb)}</span></h3></summary>
   <div class="study-note comparison-accordion-content">
     <p class="comparison-card__type">${esc(category)}</p>
-    <p><strong>${es ? 'Hierba principal' : 'Chief herb'}</strong> · ${esc(herb)}</p>
     <p><strong>${es ? 'Acción de la fórmula' : 'Formula action'}</strong> · ${esc(action)}</p>
 ${player}
     <a class="comparison-card__open comparison-accordion-reader-link" href="/blocks/myprogress/formula-list.php?${esc(formulaParams.toString())}">${es ? 'Abrir ficha' : 'Open formula card'} →</a>
@@ -48,7 +47,7 @@ ${player}
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="comparison-accordion.css?v=1">
+  <link rel="stylesheet" href="comparison-accordion.css?v=2">
   <script defer src="comparisons.js?v=20261205-12"></script>
   <script defer src="comparison-accordion.js?v=2"></script>
 </head>

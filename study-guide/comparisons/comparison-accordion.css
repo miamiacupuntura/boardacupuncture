@@ -63,6 +63,20 @@
   line-height: 1.25;
 }
 
+.chief-formula-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  min-width: 0;
+}
+
+.chief-formula-herbs {
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 500;
+}
+
 .comparison-accordion-content.study-note {
   margin: 0;
   padding: 12px;
