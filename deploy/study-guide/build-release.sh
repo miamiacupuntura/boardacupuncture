@@ -51,8 +51,10 @@ for required in \
     formula-modifications-redirect.js \
     name-traps.html \
     name-traps-es.html \
-    name-traps.css \
-    name-traps-index.js \
+    herb-families.html \
+    herb-families-es.html \
+    comparison-accordion.css \
+    comparison-accordion.js \
     families-by-category.html \
     families-by-category-es.html \
     families-by-category.css \

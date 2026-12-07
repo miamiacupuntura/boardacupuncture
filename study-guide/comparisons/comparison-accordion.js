@@ -1,7 +1,7 @@
 (() => {
-  const grid = document.querySelector('.name-traps-grid');
-  const overviewPlayer = document.querySelector('[data-study-guide-audio="name-traps"]');
-  const audioSlot = grid?.querySelector('[data-name-trap-audio]');
+  const grid = document.querySelector('.comparison-accordion-grid');
+  const overviewPlayer = document.querySelector('[data-study-guide-audio]');
+  const audioSlot = grid?.querySelector('[data-comparison-accordion-audio]');
   if (!grid || !overviewPlayer || !audioSlot) return;
 
   const player = overviewPlayer.cloneNode(true);
@@ -15,7 +15,7 @@
   cardAudio.addEventListener('play', () => overviewAudio.pause());
   grid.addEventListener('toggle', event => {
     const comparison = event.target;
-    if (!comparison.matches('.name-trap-row')) return;
+    if (!comparison.matches('.comparison-accordion-item')) return;
     if (comparison.open) overviewAudio.pause();
     if (comparison === audioCard ? !comparison.open : comparison.open) cardAudio.pause();
   }, true);
