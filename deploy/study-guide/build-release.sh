@@ -57,6 +57,8 @@ for required in \
     formula-name-traps-es.html \
     misleading-formula-names.html \
     misleading-formula-names-es.html \
+    advanced-name-traps.html \
+    advanced-name-traps-es.html \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \

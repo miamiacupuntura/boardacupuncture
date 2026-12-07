@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { audioReviewReturn, studyGuideReturn } from './study_guide_navigation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const cssVersion = '20261026-2';
@@ -60,9 +61,13 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function nav(es) {
-  const suffix = es ? '-es' : '';
-  return `<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}"><a href="index${suffix}.html">${es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'}</a><a href="formulas${suffix}.html">${es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'}</a><a href="pathologies${suffix}.html">${es ? 'Patologías' : 'Pathology Comparisons'}</a><a href="patterns${suffix}.html">${es ? 'Patrones' : 'Pattern Comparisons'}</a><a href="families${suffix}.html">${es ? 'Familias de Fórmulas' : 'Formula Families'}</a><a href="dui-yao${suffix}.html">${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</a><a href="name-traps${suffix}.html">${es ? 'Trampas de Nombres' : 'Name Traps'}</a><a href="herb-families${suffix}.html">${es ? 'Familias y Partes' : 'Herb Families &amp; Parts'}</a><a href="safety${suffix}.html">${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</a><a href="formula-name-traps${suffix}.html">${es ? 'Trampas de Fórmulas' : 'Formula Name Traps'}</a><a href="misleading-formula-names${suffix}.html">${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</a><a aria-current="page" href="advanced-name-traps${suffix}.html">${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</a><a href="supplemental-herb-families${es ? '-es' : ''}.html">${es ? 'Familias Adicionales' : 'Supplemental Herb Families'}</a><a href="patterns-tips-maciocia${es ? '-es' : ''}.html">Patterns Tips Maciocia</a><a href="most-important-formulas${es ? '-es' : ''}.html">${es ? 'Fórmulas Esenciales' : 'Most Important Formulas'}</a></nav>`;
+function comparisonSections(trap, language) {
+  const es = language === 'es';
+  const data = trap[language];
+  const rows = data.rows.map(row => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('');
+  return `<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Regla de memoria' : 'Memory rule'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Ancla' : 'Anchor'}</th><td>${esc(data.hook)}</td></tr></tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Identidades' : 'Identities'}</h2><table><thead><tr><th>${es ? 'Nombre' : 'Name'}</th><th>${es ? 'Identidad' : 'Identity'}</th><th>${es ? 'Trabajo' : 'Job'}</th></tr></thead><tbody>${rows}</tbody></table></section>
+<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Examen y seguridad' : 'Exam and safety'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Clave' : 'Exam key'}</th><td>${esc(data.exam)}</td></tr><tr><th>${es ? 'Seguridad' : 'Safety'}</th><td>${esc(data.safety)}</td></tr></tbody></table></section>`;
 }
 
 function detailPage(trap, language) {
@@ -70,24 +75,35 @@ function detailPage(trap, language) {
   const data = trap[language];
   const index = `advanced-name-traps${es ? '-es' : ''}.html`;
   const alternate = `${trap.slug}${es ? '' : '-es'}.html`;
-  const rows = data.rows.map(row => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('');
+  const audioReturn = trap.slug === 'hong-hua-vs-saffron-advanced-name-trap'
+    ? audioReviewReturn(language, 'secondary-study-guide', 'advanced-name-traps')
+    : '';
   return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(data.summary)}"><title>${esc(trap.title)} | ${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver' : '← Back'}</a></span></div></header>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap">${audioReturn}<a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver' : '← Back'}</a></span></div></header>
 <main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${es ? `Trampa avanzada ${trap.number} de 8` : `Advanced trap ${trap.number} of 8`}</p><h1 class="study-note__title">${esc(trap.title)}</h1><p>${esc(data.summary)}</p>
-<section class="study-note__block"><h2 class="study-note__heading">${es ? 'Regla de memoria' : 'Memory rule'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Ancla' : 'Anchor'}</th><td>${esc(data.hook)}</td></tr></tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Identidades' : 'Identities'}</h2><table><thead><tr><th>${es ? 'Nombre' : 'Name'}</th><th>${es ? 'Identidad' : 'Identity'}</th><th>${es ? 'Trabajo' : 'Job'}</th></tr></thead><tbody>${rows}</tbody></table></section>
-<section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Examen y seguridad' : 'Exam and safety'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Clave' : 'Exam key'}</th><td>${esc(data.exam)}</td></tr><tr><th>${es ? 'Seguridad' : 'Safety'}</th><td>${esc(data.safety)}</td></tr></tbody></table></section>
+${comparisonSections(trap, language)}
 </article></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Grupo 12 · Sonido, especie y procedencia' : 'Group 12 · Sound, species and source'}</div></footer></body></html>`;
 }
 
 function indexPage(language) {
   const es = language === 'es';
-  const cards = traps.map(trap => { const data = trap[language]; return `<article class="comparison-card" data-type="advanced-name-traps" data-sequence="${trap.number}" data-search="${esc(trap.search)}"><span class="comparison-card__type">${es ? `Trampa ${trap.number}` : `Trap ${trap.number}`}</span><h3>${esc(trap.title)}</h3><p>${esc(data.summary)}</p><div class="comparison-card__category"><strong>${es ? 'Regla:' : 'Rule:'}</strong><br>${esc(data.hook)}</div><a class="comparison-card__open" href="${trap.slug}${es ? '-es' : ''}.html">${es ? 'Abrir Trampa →' : 'Open Trap →'}</a></article>`; }).join('');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Trampas avanzadas de pinyin, especies y nombres comunes occidentales.' : 'Advanced pinyin, species and Western common-name traps.'}"><title>${es ? 'Trampas Avanzadas de Nombres' : 'Advanced Name Traps'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="advanced-name-traps${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script></head><body>
-<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="advanced-name-traps${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="/blocks/myprogress/study-guide.php?area=herbology&amp;view=library">${es ? '← Volver a la guía de estudio' : '← Back to Study Guide'}</a></span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Grupo 12 · Identidad avanzada' : 'Group 12 · Advanced identity'}</p><h1>${es ? 'Trampas Avanzadas de Nombres' : 'Advanced Name Traps'}</h1><p>${es ? 'Distingue multitudes de pinyin, prefijos geográficos y nombres occidentales que esconden especies diferentes.' : 'Separate pinyin crowds, geographic prefixes and Western common names that hide different species.'}</p></section>
-${nav(es)}
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar trampas' : 'Search traps'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar nombre, especie o procedencia' : 'Search name, species or source'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Trampas disponibles' : 'Available traps'}</h2><p><span data-visible-count>${traps.length}</span> ${es ? 'trampas avanzadas' : 'advanced traps'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna trampa coincide.' : 'No advanced name traps match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Hoja 31 · Identidad avanzada completa' : 'Sheet 31 · Complete advanced identity set'}</div></footer></body></html>`;
+  const suffix = es ? '-es' : '';
+  const cards = traps.map(trap => {
+    const data = trap[language];
+    const audio = trap.slug === 'hong-hua-vs-saffron-advanced-name-trap' ? '<div data-comparison-accordion-audio></div>' : '';
+    return `<details class="comparison-card comparison-accordion-item" data-type="advanced-name-traps" data-sequence="${trap.number}" data-search="${esc(trap.search)}">
+  <summary><h3>${esc(trap.title)}</h3></summary>
+  <div class="study-note comparison-accordion-content">
+    <p>${esc(data.summary)}</p>${audio}
+    ${comparisonSections(trap, language)}
+    <a class="comparison-card__open comparison-accordion-reader-link" data-chapter-url="${trap.slug}${suffix}.html" data-chapter-number="${trap.number}" href="continuous-reader.html?group=advanced-name-traps&amp;lang=${language}&amp;chapter=${trap.number}">${es ? 'Lectura continua →' : 'Continuous reading →'}</a>
+  </div>
+</details>`;
+  }).join('\n');
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Trampas avanzadas de pinyin, especies y nombres comunes occidentales.' : 'Advanced pinyin, species and Western common-name traps.'}"><title>${es ? 'Trampas Avanzadas de Nombres' : 'Advanced Name Traps'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="advanced-name-traps${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="comparison-accordion.css?v=1"><script defer src="comparisons.js?v=20261026-3"></script><script defer src="comparison-accordion.js?v=1"></script></head><body>
+<header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${audioReviewReturn(language, 'secondary-study-guide', 'advanced-name-traps')}<a class="comparison-back" href="advanced-name-traps${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a>${studyGuideReturn(es)}</span></div></header>
+<main class="comparison-shell comparison-accordion"><section class="comparison-hero comparison-accordion-intro"><h1>${es ? 'Trampas Avanzadas de Nombres' : 'Advanced Name Traps'}</h1><p>${es ? 'Distingue multitudes de pinyin, prefijos geográficos y nombres occidentales que esconden especies diferentes.' : 'Separate pinyin crowds, geographic prefixes and Western common names that hide different species.'}</p></section>
+<div class="comparison-accordion-tools"><label><span class="sr-only">${es ? 'Buscar trampas' : 'Search traps'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar nombre, especie o procedencia' : 'Search name, species or source'}" data-comparison-search></label></div><section><header class="comparison-summary"><h2>${es ? 'Trampas disponibles' : 'Available traps'}</h2><p><span data-visible-count>${traps.length}</span> ${es ? 'trampas avanzadas' : 'advanced traps'}</p></header><div class="comparison-grid comparison-accordion-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna trampa coincide.' : 'No advanced name traps match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Hoja 31 · Identidad avanzada completa' : 'Sheet 31 · Complete advanced identity set'}</div></footer></body></html>`;
 }
 
 for (const trap of traps) {
