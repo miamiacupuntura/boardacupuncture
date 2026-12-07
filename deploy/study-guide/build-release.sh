@@ -67,6 +67,8 @@ for required in \
     audio-reviews/formula-ingredients-es.mp3 \
     audio-reviews/formula-actions-en.mp3 \
     audio-reviews/formula-actions-es.mp3 \
+    audio-reviews/single-herbs-practice-en.mp3 \
+    audio-reviews/single-herbs-practice-es.mp3 \
     comparison-accordion.css \
     comparison-accordion.js \
     families-by-category.html \
