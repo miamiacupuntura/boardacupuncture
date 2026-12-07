@@ -7,6 +7,7 @@ from install_study_guide_audio_players_moodle import PAGES as MOODLE_PAGES
 
 COMPARISONS = Path(__file__).resolve().parents[1] / 'study-guide' / 'comparisons'
 AUDIO_URL = '/study-guide/comparisons/audio-reviews'
+RECORDING_VERSIONS = {'name-traps': 2}
 STYLESHEET = '<link rel="stylesheet" href="/study-guide/comparisons/study-guide-audio-review.css?v=1">'
 PLAYER = re.compile(r'\n<div class="study-guide-audio-review" data-study-guide-audio=.*?</div>\n', re.DOTALL)
 INTRO = re.compile(r'</h1>\s*<p\b[^>]*>.*?</p>', re.DOTALL | re.IGNORECASE)
@@ -22,6 +23,7 @@ PAGES = {
     'formula-theory': 'formula-composition',
     'formulas': 'formula-comparisons',
     'guideline-herbs-by-origin': 'guideline-medicinals-by-origin',
+    'huang-name-crowd-name-trap': 'name-traps',
     'index': 'single-herbs-comparisons',
     'maciocia-formula-tips': 'maciocia-formula-tips',
     'most-important-formulas': 'most-important-formulas',
@@ -40,6 +42,8 @@ def player_markup(review, language):
     title = 'Repaso en audio' if spanish else 'Audio Review'
     download = 'Descargar el audio' if spanish else 'Download the audio'
     url = f'{AUDIO_URL}/{review}-{language}.mp3'
+    if review in RECORDING_VERSIONS:
+        url += f'?v={RECORDING_VERSIONS[review]}'
     return f"""
 <div class="study-guide-audio-review" data-study-guide-audio="{review}" role="group" aria-label="{title}">
   <strong>{title}</strong>

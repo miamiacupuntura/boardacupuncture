@@ -1,5 +1,6 @@
 """Install the bilingual Name Traps review in Moodle Audio Review."""
 
+import hashlib
 import os
 import re
 import shutil
@@ -12,21 +13,20 @@ defined('MOODLE_INTERNAL') || die();
 
 return [
     'en' => [
-        'What do you check when two herb names sound almost the same? Listen for the part of the name that changes, then check the written characters and the identity. Use these three examples to practice.',
-        'First, Huang Qin and Huang Qi. Listen for the final N in Qin. Huang Qin clears Heat. Huang Qi tonifies Qi. If the exam clue is Qi deficiency, which one fits? Huang Qi.',
-        'Next, Bai He and Bao He Wan. Bai He is lily bulb, a single medicinal. Bao He Wan is a formula for Food Stagnation. If the clue is fullness after overeating, think of Bao He Wan. The similar sound is the trap.',
-        'Finally, Han Fang Ji and Guang Fang Ji. The first word changes the plant. Han Fang Ji is Stephania tetrandra. Guang Fang Ji is Aristolochia fangchi, a source of aristolochic acid that can damage the kidneys. Remember the prefix and confirm the botanical name.',
-        'Before you finish, name the herb that clears Heat and the formula for Food Stagnation. … Huang Qin clears Heat. Bao He Wan reduces Food Stagnation.',
+        'Three names start with Huang. How do you tell them apart? Listen to the last syllable and connect it to the main action.',
+        'Huang Qin, with a final N, is Scutellaria root. The clue is clearing Heat.',
+        'Huang Qi is Astragalus root. The clue is tonifying Qi. Huang Jing is Polygonatum rhizome. The distinction is that it tonifies both Qi and Yin.',
+        'Try it. Which name fits a question that mentions both Qi and Yin deficiency? … Huang Jing. Now recall the three distinctions. Huang Qin clears Heat. Huang Qi tonifies Qi. Huang Jing tonifies Qi and Yin.',
     ],
     'es' => [
-        '¿Qué revisas cuando dos nombres de hierbas suenan casi igual? Escucha qué parte del nombre cambia. Luego comprueba los caracteres y la identidad. Practica con estos tres ejemplos.',
-        'Primero, Huang Qin y Huang Qi. Fíjate en la ene final de Qin. Huang Qin aclara Calor. Huang Qi tonifica el Qi. Si la pista del examen es deficiencia de Qi, ¿cuál corresponde? Huang Qi.',
-        'Ahora, Bai He y Bao He Wan. Bai He es el bulbo de lirio, una sola sustancia medicinal. Bao He Wan es una fórmula para el estancamiento de alimentos. Si la pista es plenitud después de comer de más, piensa en Bao He Wan. La trampa está en el parecido de los nombres.',
-        'Por último, Han Fang Ji y Guang Fang Ji. La primera palabra cambia la planta. Han Fang Ji es Stephania tetrandra. Guang Fang Ji es Aristolochia fangchi, una fuente de ácido aristolóquico que puede dañar los riñones. Fíjate en el prefijo y confirma el nombre botánico.',
-        'Antes de terminar, recuerda qué hierba aclara Calor y qué fórmula reduce el estancamiento de alimentos. … Huang Qin aclara Calor. Bao He Wan reduce el estancamiento de alimentos.',
+        'Tres nombres empiezan con Huang. ¿Cómo los distingues? Escucha la última sílaba y relaciónala con la acción principal.',
+        'Huang Qin, con ene final, es la raíz de escutelaria. La pista es que aclara Calor.',
+        'Huang Qi es la raíz de astrágalo. La pista es que tonifica el Qi. Huang Jing es el rizoma de poligonato. Su rasgo distintivo es que tonifica tanto el Qi como el Yin.',
+        'Ponlo en práctica. ¿Cuál corresponde a una pregunta que menciona deficiencia de Qi y de Yin? … Huang Jing. Repasa las tres pistas. Huang Qin aclara Calor. Huang Qi tonifica el Qi. Huang Jing tonifica el Qi y el Yin.',
     ],
 ];
 """
+
 
 LESSON = """
 if ('secondary-study-guide' === $audiotopic) {
@@ -37,8 +37,6 @@ if ('secondary-study-guide' === $audiotopic) {
         'resource' => '/study-guide/comparisons/name-traps' . $nametrapsuffix . '.html',
         'references' => [
             'Huang Qin, Huang Qi, Huang Jing' => '/study-guide/comparisons/huang-name-crowd-name-trap' . $nametrapsuffix . '.html',
-            'Bai He / Bao He Wan' => '/study-guide/comparisons/bai-he-vs-bao-he-wan-name-trap' . $nametrapsuffix . '.html',
-            'Han Fang Ji / Guang Fang Ji' => '/study-guide/comparisons/han-fang-ji-vs-guang-fang-ji-name-trap' . $nametrapsuffix . '.html',
         ],
     ];
     $reviewpurposes['name-traps'] = $spanish
@@ -47,13 +45,16 @@ if ('secondary-study-guide' === $audiotopic) {
 }
 """
 
+PRIOR_TRANSCRIPT_SHA256 = 'dbe491381b0cc8c227aaa90ebd771f4dd1d3f07314bc356c44dbbfb9ed90aad6'
+PRIOR_REFERENCES = """            'Bai He / Bao He Wan' => '/study-guide/comparisons/bai-he-vs-bao-he-wan-name-trap' . $nametrapsuffix . '.html',
+            'Han Fang Ji / Guang Fang Ji' => '/study-guide/comparisons/han-fang-ji-vs-guang-fang-ji-name-trap' . $nametrapsuffix . '.html',
+"""
+
 NAMES = {
+    'Huang': '黄',
     'Huang Qin': '黄芩',
     'Huang Qi': '黄芪',
-    'Bai He': '百合',
-    'Bao He Wan': '保和丸',
-    'Han Fang Ji': '汉防己',
-    'Guang Fang Ji': '广防己',
+    'Huang Jing': '黄精',
 }
 
 
@@ -78,8 +79,13 @@ if "$lessons['name-traps']" not in source:
         raise SystemExit('SIN CAMBIOS. No encontré dónde termina el repaso de Familias por categoría.')
     point = previous_lesson.end()
     updated = source[:point] + LESSON.lstrip('\n') + source[point:]
-if LESSON.lstrip('\n') not in updated:
-    raise SystemExit('SIN CAMBIOS. Encontré otra instalación de este repaso y hace falta revisarla.')
+else:
+    lesson = LESSON.lstrip('\n')
+    if lesson not in updated:
+        previous = lesson.replace("        ],\n", PRIOR_REFERENCES + "        ],\n", 1)
+        if updated.count(previous) != 1:
+            raise SystemExit('SIN CAMBIOS. Encontré otra instalación de este repaso y hace falta revisarla.')
+        updated = updated.replace(previous, lesson, 1)
 
 voice_names = re.search(r'(?m)^    const names = \{\n(?P<entries>[\s\S]*?)^    \};', updated)
 if not voice_names:
@@ -93,7 +99,8 @@ point = voice_names.start('entries')
 updated = updated[:point] + ''.join(missing) + updated[point:]
 
 prior_reading = reading.read_text() if reading.exists() else None
-if prior_reading not in (None, TRANSCRIPT):
+if (prior_reading not in (None, TRANSCRIPT) and
+        hashlib.sha256(prior_reading.encode()).hexdigest() != PRIOR_TRANSCRIPT_SHA256):
     raise SystemExit('SIN CAMBIOS. Ya existe otro guion para Trampas de nombres.')
 if source == updated and prior_reading == TRANSCRIPT:
     print('YA INSTALADO. Trampas de nombres está en Audio Review.')
