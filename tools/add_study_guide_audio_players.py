@@ -24,7 +24,7 @@ PAGES = {
     'formula-category-map': 'formula-category-map',
     'formula-name-traps': 'formula-name-traps',
     'formula-navigator': 'formula-comparisons-63',
-    'formula-theory': 'formula-composition',
+    'formula-theory': 'formula-theory',
     'formulas': 'formula-comparisons',
     'guideline-herbs-by-origin': 'guideline-medicinals-by-origin',
     'herb-families': 'herb-families',

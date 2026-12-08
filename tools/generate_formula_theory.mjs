@@ -16,33 +16,22 @@ function esc(value) {
     .replaceAll('"', '&quot;');
 }
 
-function nav(es) {
-  const suffix = es ? '-es' : '';
-  const links = [
-    ['index', es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'],
-    ['formulas', es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'],
-    ['pathologies', es ? 'Patologías' : 'Pathology Comparisons'],
-    ['patterns', es ? 'Patrones' : 'Pattern Comparisons'],
-    ['families', es ? 'Familias de Fórmulas' : 'Formula Families'],
-    ['dui-yao', es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'],
-    ['name-traps', es ? 'Trampas de Nombres' : 'Name Traps'],
-    ['herb-families', es ? 'Familias y Partes' : 'Herb Families & Parts'],
-    ['safety', es ? 'Biblioteca de Seguridad' : 'Safety Library'],
-    ['formula-name-traps', es ? 'Trampas de Fórmulas' : 'Formula Name Traps'],
-    ['misleading-formula-names', es ? 'Nombres Engañosos' : 'Misleading Formula Names'],
-    ['advanced-name-traps', es ? 'Trampas Avanzadas' : 'Advanced Name Traps'],
-    ['supplemental-herb-families', es ? 'Familias Adicionales' : 'Supplemental Herb Families'],
-    ['patterns-tips-maciocia', 'Patterns Tips Maciocia'],
-    ['most-important-formulas', es ? 'Fórmulas Esenciales' : 'Most Important Formulas']
-  ];
-  const html = links.map(([file, label]) => `<a href="${file}${suffix}.html">${label}</a>`).join('');
-  const after = [
-    ['herbal-incompatibilities', es ? 'Incompatibilidades' : 'Herbal Incompatibilities'],
-    ['secondary-actions', es ? 'Acciones Secundarias' : 'Secondary Actions'],
-    ['formula-navigator', 'Herbs Practice Exams']
-  ].map(([file, label]) => `<a href="${file}${suffix}.html">${label}</a>`).join('');
-  return `<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}">${html}<a aria-current="page" href="formula-theory${suffix}.html">${es ? 'Composición de Fórmulas' : 'Formula Composition'}</a>${after}</nav>`;
+const indexStyle = `<style>
+.formula-theory-index .comparison-hero {
+  margin: 16px 0 12px;
+  padding: clamp(14px, 2.5vw, 26px);
 }
+.formula-theory-index .comparison-hero h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.12;
+}
+.formula-theory-index .comparison-hero .study-guide-audio-review {
+  margin: 8px 0 0;
+  gap: 4px 12px;
+}
+.formula-theory-index .comparison-tools { padding: 8px; margin-bottom: 12px; }
+.formula-theory-index .comparison-summary { margin-bottom: 8px; }
+</style>`;
 
 function detailPage(topic, language) {
   const es = language === 'es';
@@ -77,11 +66,10 @@ function indexPage(language) {
   const es = language === 'es';
   const suffix = es ? '-es' : '';
   const cards = topics.map(topic => `<article class="comparison-card" data-type="formula-theory" data-sequence="${topic.number}" data-search="${esc(topic.search)}"><span class="comparison-card__type">${es ? `Teoría ${topic.number}` : `Theory ${topic.number}`}</span><h3>${esc(topic.title[language])}</h3><p>${esc(topic.summary[language])}</p><div class="comparison-card__category"><strong>${es ? 'Regla:' : 'Rule:'}</strong><br>${esc(topic[language].rule)}</div><a class="comparison-card__open" data-chapter-url="${topic.slug}${suffix}.html" data-chapter-number="${topic.number}" href="continuous-reader.html?group=formula-theory&amp;lang=${language}&amp;chapter=${topic.number}">${es ? 'Leer y continuar →' : 'Read and continue →'}</a></article>`).join('');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Teoría bilingüe de composición, jerarquía, dosificación y preparación de fórmulas herbales chinas.' : 'Bilingual theory of Chinese herbal formula composition, hierarchy, dosing and preparation.'}"><title>${es ? 'Composición de Fórmulas' : 'Formula Composition & Theory'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="formula-theory${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script></head><body>
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Teoría bilingüe de composición, jerarquía, dosificación y preparación de fórmulas herbales chinas.' : 'Bilingual theory of Chinese herbal formula composition, hierarchy, dosing and preparation.'}"><title>${es ? 'Composición de Fórmulas' : 'Formula Composition & Theory'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="formula-theory${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script>${indexStyle}</head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="formula-theory${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a>${studyGuideReturn(es)}</span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Paso 3 · Estrategia de fórmulas' : 'Step 3 · Formula strategy'}</p><h1>${es ? 'Composición y Teoría de Fórmulas' : 'Formula Composition & Theory'}</h1><p>${es ? 'Aprende relaciones herbales, jerarquía Jun–Chen–Zuo–Shi, arquitectura de dosis, preparación y un método de examen paso a paso.' : 'Learn herb relationships, Jun–Chen–Zuo–Shi hierarchy, dose architecture, preparation and a step-by-step exam method.'}</p></section>
-${nav(es)}
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar teoría de fórmulas' : 'Search formula theory'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar relación, rol, dosis o preparación' : 'Search relationship, role, dose or preparation'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Temas disponibles' : 'Available topics'}</h2><p><span data-visible-count>${topics.length}</span> ${es ? 'temas de teoría' : 'theory topics'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ningún tema coincide.' : 'No theory topics match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Relaciones · Roles · Dosis · Preparación · Método de examen' : 'Relationships · Roles · Dose · Preparation · Exam method'}</div></footer></body></html>`;
+<main class="comparison-shell formula-theory-index"><section class="comparison-hero"><h1>${es ? 'Composición y Teoría de Fórmulas' : 'Formula Composition &amp; Theory'}</h1><p>${es ? 'Busca un tema o estudia los capítulos en orden.' : 'Search for a topic or read the chapters in order.'}</p></section>
+<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar teoría de fórmulas' : 'Search formula theory'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar relación, rol, dosis o preparación' : 'Search relationship, role, dose or preparation'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Temas' : 'Topics'}</h2></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ningún tema coincide.' : 'No theory topics match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Relaciones · Roles · Dosis · Preparación · Método de examen' : 'Relationships · Roles · Dose · Preparation · Exam method'}</div></footer></body></html>`;
 }
 
 for (const topic of topics) {

@@ -8,7 +8,7 @@ const indexes = [
   'name-traps', 'herb-families', 'safety', 'formula-name-traps',
   'misleading-formula-names', 'advanced-name-traps',
   'supplemental-herb-families', 'patterns-tips-maciocia',
-  'formula-theory', 'herbal-incompatibilities',
+  'herbal-incompatibilities',
   'secondary-actions', 'formula-navigator'
 ];
 
