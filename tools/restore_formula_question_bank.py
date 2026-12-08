@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the formula question bank missing from the active Study Guide release."""
+"""Restore a missing question bank in the active Study Guide release."""
 
 import argparse
 import os
@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 BANK = ('formula-question-bank.html', 'formula-question-bank-es.html', 'formula-question-bank.js')
+DUI_YAO = ('dui-yao-practice.html', 'dui-yao-practice-es.html')
 ID = re.compile(r'[0-9a-f]{40}')
 SCRIPT_ASSET = re.compile(r"""['"`]([\w./-]+\.(?:json|css|js|mjs|woff2?|svg|png|webp))(?:[?#][^'"`\s]*)?['"`]""")
 
@@ -210,12 +211,128 @@ def restore(base, export_dir):
     print(f'Archivo para conservar el banco en GitHub: {export}')
 
 
+def dui_yao_sources(base, active, backup_dir, explicit):
+    historical = [release / 'comparisons' for release in release_candidates(base, base / 'releases', active)]
+    old_web_roots = [Path('/var/www/html/moodle/study-guide/comparisons'), Path('/var/www/html/study-guide/comparisons')]
+    backups = sorted(
+        {page.parent for name in DUI_YAO for page in backup_dir.rglob(name) if page.is_file()},
+        key=lambda directory: directory.stat().st_mtime, reverse=True,
+    )
+    return dict.fromkeys(path.resolve() for path in [*explicit, *historical, *old_web_roots, *backups])
+
+
+def dui_yao_assets(source, active):
+    comparison = Path('comparisons')
+    targets = {comparison / name for name in DUI_YAO if is_file(source, Path(name))}
+    targets.update(
+        comparison / path.name for path in source.glob('dui-yao-practice*')
+        if path.suffix in {'.css', '.js', '.mjs', '.json'} and is_file(source, Path(path.name))
+    )
+    pending = [(target, True) for target in targets]
+    assets = {}
+    seen = set()
+    while pending:
+        relative, required = pending.pop()
+        if relative in seen:
+            continue
+        # Original copies may be a release's comparisons/ directory or a flat backup.
+        local = source / relative.name if relative.parent == comparison else source.parent / relative
+        if is_file(active, relative):
+            existing = active / relative
+            if relative.suffix in {'.html', '.js', '.mjs', '.json'}:
+                pending_source = existing
+            else:
+                seen.add(relative)
+                continue
+        elif local.is_file() and local.stat().st_size > 0 and is_inside(local, source.parent):
+            pending_source = local
+            assets[relative] = local.read_bytes()
+        elif required:
+            raise ValueError(f'La copia de Dui Yao requiere {relative}, que falta.')
+        else:
+            continue
+        seen.add(relative)
+        if relative.suffix not in {'.html', '.js', '.mjs', '.json'}:
+            continue
+        text = pending_source.read_text()
+        references = []
+        if relative.suffix == '.html':
+            parser = Assets()
+            parser.feed(text)
+            references.extend((reference, True) for reference in parser.paths)
+        references.extend((reference, reference.endswith(('.json', '.js', '.mjs'))) for reference in SCRIPT_ASSET.findall(text))
+        for reference, mandatory in references:
+            target = relative_asset(reference, relative.parent)
+            if target is not None:
+                pending.append((target, mandatory))
+    return assets
+
+
+def restore_dui_yao(base, backup_dir, explicit):
+    link = base / 'current'
+    active = link.resolve(strict=True)
+    releases = base / 'releases'
+    if not link.is_symlink() or releases.resolve() != releases or active.parent != releases or not ID.fullmatch(active.name):
+        raise ValueError('No se pudo identificar la publicación activa de Study Guide.')
+
+    sources = dui_yao_sources(base, active, backup_dir, explicit)
+    candidates = [path for path in sources if path != active / 'comparisons' and path.is_dir()]
+    candidates.sort(key=lambda path: not all(is_file(path, Path(name)) for name in DUI_YAO))
+    entry = Path('comparisons') / DUI_YAO[0]
+    if is_file(active, entry):
+        candidates.insert(0, active / 'comparisons')
+    else:
+        candidates = [path for path in candidates if is_file(path, Path(DUI_YAO[0]))]
+    failures = []
+    for source in candidates:
+        try:
+            assets = dui_yao_assets(source, active)
+        except ValueError as error:
+            failures.append(str(error))
+            continue
+        if entry in assets or is_file(active, entry):
+            break
+    else:
+        detail = ' ' + failures[0] if failures else ''
+        raise ValueError('No encontré una copia utilizable del cuestionario Dui Yao.' + detail)
+
+    with tempfile.TemporaryDirectory(dir=base, prefix='.restaurar-dui-yao-') as temp:
+        installed = []
+        try:
+            for number, (relative, contents) in enumerate(sorted(assets.items(), key=lambda item: item[0].suffix == '.html')):
+                destination = active / relative
+                if link.resolve(strict=True) != active or not is_inside(destination.parent, active):
+                    raise ValueError('La publicación o el destino cambió durante la restauración.')
+                if not destination.parent.is_dir():
+                    raise ValueError(f'Falta el directorio de destino de {relative}.')
+                draft = Path(temp) / str(number)
+                draft.write_bytes(contents)
+                draft.chmod(0o644)
+                os.link(draft, destination)
+                installed.append(destination)
+        except (OSError, ValueError):
+            for destination in reversed(installed):
+                destination.unlink()
+            raise
+    for relative in assets:
+        print(f'Restaurado: {relative}')
+    print(f'Cuestionario de Dui Yao disponible. Copia de origen: {source}')
+    if not is_file(active, Path('comparisons') / DUI_YAO[1]):
+        print('La página en español no está disponible en la copia recuperada.')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path('/var/www/acupuncturetests-study-guide'))
     parser.add_argument('--export-dir', type=Path, default=Path('/var/backups/acupuncturetests'))
+    parser.add_argument('--bank', choices=['formulas', 'dui-yao'], default='formulas')
+    parser.add_argument('--source', type=Path, action='append', default=[], help='Directorio con una copia del cuestionario Dui Yao.')
     args = parser.parse_args()
     try:
-        restore(args.root.resolve(strict=True), args.export_dir)
+        base = args.root.resolve(strict=True)
+        if args.bank == 'dui-yao':
+            restore_dui_yao(base, args.export_dir, args.source)
+        else:
+            restore(base, args.export_dir)
     except (OSError, ValueError) as error:
         raise SystemExit(f'SIN CAMBIOS EN LA GUÍA. {error}')
