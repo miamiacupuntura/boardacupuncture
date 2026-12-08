@@ -79,14 +79,14 @@
     audio.controls = true;
     audio.preload = 'none';
     audio.setAttribute('aria-label', `${labelText} · ${chapterTitle}`);
-    audio.src = `audio-reviews/${recording}.mp3`;
+    audio.src = `audio-reviews/${recording}`;
     review.append(label, audio);
     return review;
   }
 
   function loadWrittenAnswers() {
     if (!writtenAnswers) {
-      writtenAnswers = fetch('herb-prompt-answers.json?v=1').then(response => {
+      writtenAnswers = fetch('herb-prompt-answers.json?v=2').then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).catch(error => {
@@ -145,11 +145,11 @@
     if (!name || !heading || name[1].endsWith('-es') !== es) return;
 
     const slug = es ? name[1].slice(0, -3) : name[1];
-    heading.after(herbPlayer(es ? 'Repaso en audio' : 'Audio Review', chapter.title, `herb-note-${slug}-${language}`));
+    heading.after(herbPlayer(es ? 'Repaso en audio' : 'Audio Review', chapter.title, `herb-note-${slug}-${language}.mp3`));
     const prompts = article.querySelector('.study-note__prompts');
     if (prompts?.querySelector('li')) {
       const answers = herbPlayer(es ? 'Preguntas y respuestas en audio' : 'Exam Questions & Answers Audio',
-        chapter.title, `herb-prompts-${slug}-${language}`);
+        chapter.title, `herb-prompts-${slug}-${language}.mp3?v=2`);
       answers.classList.add('reader-herb-review--answers');
       prompts.after(answers, writtenAnswerPanel(`${slug}-${language}`, prompts));
     }
