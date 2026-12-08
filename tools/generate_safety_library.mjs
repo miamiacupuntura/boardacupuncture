@@ -237,6 +237,12 @@ const indexStyle = `<style>
 }
 .safety-library-index .comparison-tools { padding: 8px; margin-bottom: 12px; }
 .safety-library-index .comparison-summary { margin-bottom: 8px; }
+.safety-library-index .safety-topic-audio {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 10px 0 0;
+}
 </style>`;
 
 function detailPage(topic, language) {

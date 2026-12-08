@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from html import escape, unescape
 from pathlib import Path
 from install_study_guide_audio_players_moodle import PAGES as MOODLE_PAGES
 
@@ -11,6 +12,15 @@ RECORDING_VERSIONS = {'name-traps': 2}
 STYLESHEET = '<link rel="stylesheet" href="/study-guide/comparisons/study-guide-audio-review.css?v=1">'
 PLAYER = re.compile(r'\n<div class="study-guide-audio-review" data-study-guide-audio=.*?</div>\n', re.DOTALL)
 INTRO = re.compile(r'</h1>\s*<p\b[^>]*>.*?</p>', re.DOTALL | re.IGNORECASE)
+
+SAFETY_CARD = re.compile(
+    r'(<article class="comparison-card" data-type="safety" data-sequence="(\d+)"[^>]*>)'
+    r'(.*?)(</article>)',
+    re.DOTALL,
+)
+TOPIC_PLAYER = re.compile(r'\n<audio class="safety-topic-audio".*?</audio>\n', re.DOTALL)
+SAFETY_TOPIC_NUMBERS = range(1, 13)
+
 
 # The public Study Guide lists these pages separately from the menu of audio lessons.
 PAGES = {
@@ -81,6 +91,28 @@ def add_player(html, review, language, filename):
     return updated[:point] + player_markup(review, language) + updated[point:]
 
 
+def add_safety_topic_players(html, language):
+    label = 'Escuchar repaso' if language == 'es' else 'Listen to review'
+
+    def update_card(match):
+        opening, number, content, closing = match.groups()
+        content = TOPIC_PLAYER.sub('', content)
+        heading = re.search(r'<h3>([^<]+)</h3>', content)
+        link = content.find('<a class="comparison-card__open"')
+        if not heading or link < 0:
+            raise ValueError(f'Safety topic {number} needs a heading and chapter link')
+        title = escape(f'{label} · {unescape(heading.group(1))}', quote=True)
+        url = f'{AUDIO_URL}/safety-topic-{int(number):02d}-{language}.mp3'
+        player = f"""
+<audio class="safety-topic-audio" controls preload="none" aria-label="{title}">
+  <source src="{url}" type="audio/mpeg">
+</audio>
+"""
+        return opening + content[:link] + player + content[link:] + closing
+
+    return SAFETY_CARD.sub(update_card, html)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify the static players and recording files')
@@ -91,13 +123,20 @@ def main():
             file = COMPARISONS / f'{page}{suffix}.html'
             html = file.read_text()
             expected = add_player(html, review, language, file.name)
+            if page == 'safety':
+                expected = add_safety_topic_players(expected, language)
+                if arguments.check:
+                    numbers = sorted(int(match[2]) for match in SAFETY_CARD.finditer(expected))
+                    if numbers != list(SAFETY_TOPIC_NUMBERS):
+                        raise SystemExit(f'{file.name}: expected all 12 Safety Library topics')
             if arguments.check:
                 if html != expected:
                     raise SystemExit(f'Study page audio needs updating: {file.name}')
             elif html != expected:
                 updates[file] = expected
     if arguments.check:
-        for review in sorted(set(PAGES.values()) | set(MOODLE_PAGES.values())):
+        safety_recordings = {f'safety-topic-{number:02d}' for number in SAFETY_TOPIC_NUMBERS}
+        for review in sorted(set(PAGES.values()) | set(MOODLE_PAGES.values()) | safety_recordings):
             for language in ('en', 'es'):
                 recording = COMPARISONS / f'audio-reviews/{review}-{language}.mp3'
                 if not recording.is_file() or recording.stat().st_size == 0:
