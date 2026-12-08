@@ -153,6 +153,37 @@ PLAYER = re.compile(
     r'(?ms)^[ \t]*<div class="mt-2" data-category-player .*?</div>\n'
     r'(?=^[ \t]*(?:<\?php endif; \?>|<details class="herbology-audio-transcript"))'
 )
+SIMULATION_SELECTOR = re.compile(
+    r"(?m)^[ \t]*<\?php \} else if \(\$track === 'simulation'\) \{ \?>[ \t]*(?=\r?$)"
+)
+SIMULATION_SELECTOR_PLAYER = """
+        <?php if (!$mixdomains):
+            $simulationModeAudio = new moodle_url('/blocks/myprogress/herbology-simulation-modes-' . ($ises ? 'es' : 'en') . '.mp3');
+            ?>
+            <section class="border rounded p-3 mb-3" aria-labelledby="simulation-mode-audio-review">
+                <h4 class="h6 mb-2" id="simulation-mode-audio-review"><?php echo $ises
+                    ? 'Repaso en audio · Simulación lineal y adaptativa'
+                    : 'Audio Review · Linear and Adaptive Simulation'; ?></h4>
+                <audio controls preload="metadata" class="mw-100" src="<?php echo $simulationModeAudio->out(); ?>"
+                    aria-labelledby="simulation-mode-audio-review">
+                    <a href="<?php echo $simulationModeAudio->out(); ?>"><?php echo $ises ? 'Abrir el audio' : 'Open audio'; ?></a>
+                </audio>
+            </section>
+        <?php endif; ?>
+"""
+
+
+def add_simulation_selector_player(original):
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    block = SIMULATION_SELECTOR_PLAYER.rstrip('\n').replace('\n', newline)
+    if block in source:
+        return original
+    matches = list(SIMULATION_SELECTOR.finditer(source))
+    if len(matches) != 1 or 'simulation-mode-audio-review' in source:
+        raise ValueError('No se identificó un selector único en la página de Simulation.')
+    point = matches[0].end()
+    return (source[:point] + block + source[point:]).encode('utf-8')
 
 
 def add_review(original, slug, lesson, media_slug=None, previous_lesson=None):
@@ -200,13 +231,22 @@ def recording(name, digest, args):
 
 
 def install(args):
-    plugin = args.root / 'blocks' / 'myprogress'
+    blocks = args.root / 'blocks'
+    plugin = blocks / 'myprogress'
     layout = plugin / 'herbology-audio-layout.php'
     original = layout.read_bytes()
     label, slug, transcript_name, lesson, paragraphs, digests = REVIEWS[args.review]
     media_slug = 'herbology-simulation-modes' if args.review == 'simulation' else slug
     previous = PREVIOUS_SIMULATION_LESSON if args.review == 'simulation' else None
     updated = add_review(original, slug, lesson, media_slug, previous)
+    pages = {layout: original}
+    changes = {layout: updated} if updated != original else {}
+    if args.review == 'simulation':
+        board = blocks / 'menu' / 'herbology-board.php'
+        pages[board] = board.read_bytes()
+        board_updated = add_simulation_selector_player(pages[board])
+        if board_updated != pages[board]:
+            changes[board] = board_updated
     reading = plugin / transcript_name
     reading_text = transcript(paragraphs)
     files = {}
@@ -222,30 +262,47 @@ def install(args):
                 raise ValueError(f'Ya existe otra grabación en {target.name}.')
         else:
             files[target] = recording(target.name, digest, args)
-    if updated == original and not files:
+    if not changes and not files:
         print(f'YA INSTALADO. {label} tiene su repaso en audio.')
         return
-    with tempfile.TemporaryDirectory(prefix='.audio-quiz-', dir=plugin) as directory:
+    with tempfile.TemporaryDirectory(prefix='.audio-quiz-', dir=blocks) as directory:
         staged = Path(directory)
-        for target, contents in {**files, layout: updated}.items():
+        owners = {}
+        for target, contents in {**files, **changes}.items():
             draft = staged / target.name
             draft.write_bytes(contents)
             if target.suffix == '.php':
                 subprocess.run(['php', '-l', str(draft)], check=True)
-            draft.chmod(0o644)
-        owner = layout.stat()
-        os.chown(staged / layout.name, owner.st_uid, owner.st_gid)
-        shutil.copymode(layout, staged / layout.name)
+            if target in changes:
+                owner = target.stat()
+                owners[target] = (owner.st_uid, owner.st_gid)
+                os.chown(draft, *owners[target])
+                shutil.copymode(target, draft)
+            else:
+                draft.chmod(0o644)
         args.backups.mkdir(parents=True, exist_ok=True)
-        backup = Path(tempfile.mkdtemp(prefix='audio-quiz-', dir=args.backups)) / layout.name
-        shutil.copy2(layout, backup)
-        if layout.read_bytes() != original:
-            raise ValueError('Audio Review cambió durante la preparación.')
+        backup = Path(tempfile.mkdtemp(prefix='audio-quiz-', dir=args.backups))
+        for target in changes:
+            shutil.copy2(target, backup / target.name)
+        if any(page.read_bytes() != contents for page, contents in pages.items()):
+            raise ValueError('Una página cambió durante la preparación.')
         for target in files:
             os.link(staged / target.name, target)
-        if updated != original:
-            os.replace(staged / layout.name, layout)
+        installed = []
+        try:
+            for target in changes:
+                os.replace(staged / target.name, target)
+                installed.append(target)
+        except OSError:
+            for target in reversed(installed):
+                draft = staged / target.name
+                shutil.copy2(backup / target.name, draft)
+                os.chown(draft, *owners[target])
+                os.replace(draft, target)
+            raise
     print(f'INSTALADO. El repaso está disponible en Audio Review → {label}.')
+    if args.review == 'simulation':
+        print('El mismo audio aparece en el selector de Simulation.')
     print('Respaldo:', backup)
 
 
