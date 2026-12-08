@@ -69,6 +69,20 @@
     ui.language.href = `continuous-reader.html?group=${encodeURIComponent(group)}&lang=${es ? 'en' : 'es'}&chapter=${current + 1}`;
   }
 
+  function herbPlayer(labelText, chapterTitle, recording) {
+    const review = document.createElement('div');
+    review.className = 'reader-herb-review';
+    const label = document.createElement('strong');
+    label.textContent = labelText;
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.setAttribute('aria-label', `${labelText} · ${chapterTitle}`);
+    audio.src = `audio-reviews/${recording}.mp3`;
+    review.append(label, audio);
+    return review;
+  }
+
   function addHerbReview(article, chapter) {
     if (!herbReviews) return;
     const name = chapter.url.match(/^([a-z0-9-]+)\.html$/);
@@ -76,23 +90,20 @@
     if (!name || !heading || name[1].endsWith('-es') !== es) return;
 
     const slug = es ? name[1].slice(0, -3) : name[1];
-    const review = document.createElement('div');
-    review.className = 'reader-herb-review';
-    const label = document.createElement('strong');
-    label.textContent = es ? 'Repaso en audio' : 'Audio Review';
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.preload = 'none';
-    audio.setAttribute('aria-label', `${label.textContent} · ${chapter.title}`);
-    audio.src = `audio-reviews/herb-note-${slug}-${language}.mp3`;
-    review.append(label, audio);
-    heading.after(review);
+    heading.after(herbPlayer(es ? 'Repaso en audio' : 'Audio Review', chapter.title, `herb-note-${slug}-${language}`));
+    const prompts = article.querySelector('.study-note__prompts');
+    if (prompts?.querySelector('li')) {
+      const answers = herbPlayer(es ? 'Preguntas y respuestas en audio' : 'Exam Questions & Answers Audio',
+        chapter.title, `herb-prompts-${slug}-${language}`);
+      answers.classList.add('reader-herb-review--answers');
+      prompts.after(answers);
+    }
   }
 
   async function loadChapter(position, scroll = true) {
     if (!chapters.length) return;
     chapterRequest?.abort();
-    ui.chapter.querySelector('.reader-herb-review audio')?.pause();
+    ui.chapter.querySelectorAll('.reader-herb-review audio').forEach(audio => audio.pause());
     if (position < 0) position = 0;
     if (position >= chapters.length) {
       window.location.href = indexUrl;
@@ -174,6 +185,12 @@
   ui.bottomPrevious.addEventListener('click', () => move(-1));
   ui.next.addEventListener('click', () => move(1));
   ui.bottomNext.addEventListener('click', () => move(1));
+  ui.chapter.addEventListener('play', event => {
+    if (!herbReviews || !(event.target instanceof HTMLAudioElement)) return;
+    ui.chapter.querySelectorAll('.reader-herb-review audio').forEach(audio => {
+      if (audio !== event.target) audio.pause();
+    });
+  }, true);
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.target instanceof HTMLAudioElement) return;
     if (event.key === 'ArrowLeft' && current > 0) move(-1);

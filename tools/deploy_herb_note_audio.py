@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 PAGES = {'index.html': ('en', 247), 'index-es.html': ('es', 148)}
 PLAYER = ('herb-note-audio.css', 'herb-note-audio.js')
 READER = ('continuous-reader.js', 'continuous-reader.html')
-READER_VERSION = 'herb-note-audio-1'
+READER_VERSION = 'herb-prompts-audio-1'
 
 
 def reviews(page, html):
@@ -55,6 +55,7 @@ def publish(args):
         media = []
         samples = []
         indexes_current = True
+        prompt_media = []
         for page in PAGES:
             html = fetch(args.source_url, page)
             if b'data-herb-note-audio' not in html or b'herb-note-audio.js?v=1' not in html:
@@ -64,11 +65,18 @@ def publish(args):
                 raise ValueError(f'Las fichas publicadas en {page} difieren de las de esta versión.')
             media.extend(records)
             samples.extend((records[0], records[len(records) // 2], records[-1]))
+            prompts = [relative.replace('herb-note-', 'herb-prompts-', 1) for relative in records]
+            prompt_media.extend(prompts)
+            samples.extend((prompts[0], prompts[len(prompts) // 2], prompts[-1]))
             (stage / page).write_bytes(html)
             indexes_current = indexes_current and html == active_pages[page]
 
         if indexes_current:
             media = [relative for relative in media if not has_recording(destination / relative)]
+        active_reader = destination / 'continuous-reader.html'
+        if active_reader.is_file() and READER_VERSION.encode() in active_reader.read_bytes():
+            prompt_media = [relative for relative in prompt_media if not has_recording(destination / relative)]
+        media.extend(prompt_media)
 
         def download(relative):
             data = fetch(args.source_url, relative)
@@ -82,7 +90,7 @@ def publish(args):
 
         script, reader = READER
         if (f'{script}?v={READER_VERSION}'.encode() not in (stage / reader).read_bytes() or
-                b'function addHerbReview(' not in (stage / script).read_bytes()):
+                b'herb-prompts-' not in (stage / script).read_bytes()):
             raise ValueError('El lector descargado no contiene el repaso de cada ficha.')
 
         if (args.guide.resolve(strict=True) != release or
@@ -115,7 +123,7 @@ def publish(args):
     for relative in checks:
         if fetch(args.public_url, relative) != (destination / relative.split('?')[0]).read_bytes():
             raise ValueError(f'El servidor devuelve otra versión de {relative}.')
-    print('Publicado y verificado. El repaso está en el índice y dentro de cada ficha del lector.')
+    print('Publicado y verificado. Las fichas del lector incluyen el audio de preguntas y respuestas.')
 
 
 if __name__ == '__main__':
