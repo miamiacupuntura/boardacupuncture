@@ -8,11 +8,15 @@ guide=${1:-/var/www/acupuncturetests-study-guide/current}
 backups=${2:-/var/backups/acupuncturetests}
 site=${3:-https://www.acupuncturetests.com}
 
-release=$(readlink -e "$guide")
+die() {
+  printf 'Duì Yào: %s\n' "$1" >&2
+  exit 1
+}
+
+release=$(readlink -e "$guide") || die "No se encontró la versión activa en $guide."
 destination="$release/comparisons"
-test -f "$destination/dui-yao.html"
-test -f "$destination/dui-yao-es.html"
-test -d "$destination/audio-reviews"
+[ -d "$destination" ] || die "No se encontró el directorio de comparaciones en $destination."
+printf 'Versión activa: %s\n' "$release"
 
 stage=$(mktemp -d "$destination/.dui-yao-audio.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -26,26 +30,43 @@ files=(
 download() {
   local prefix=$1 directory=$2
   shift 2
-  local file
+  local file pid failed=0
   local -a transfers=()
   for file in "${files[@]}"; do
-    transfers+=(--output "$directory/$file" "$prefix/$file")
+    (
+      if ! curl --fail --silent --show-error --max-time 45 "$@" \
+        --output "$directory/$file" "$prefix/$file"; then
+        printf 'Falló la descarga de %s.\n' "$file" >&2
+        exit 1
+      fi
+      if [ ! -s "$directory/$file" ]; then
+        printf 'Se recibió un archivo vacío: %s.\n' "$file" >&2
+        exit 1
+      fi
+    ) &
+    transfers+=("$!")
+    if [ "${#transfers[@]}" -eq 8 ]; then
+      for pid in "${transfers[@]}"; do
+        wait "$pid" || failed=1
+      done
+      [ "$failed" -eq 0 ] || return 1
+      transfers=()
+    fi
   done
-  curl --fail --fail-early --silent --show-error --parallel --parallel-max 8 \
-    --max-time 45 "$@" "${transfers[@]}"
+  for pid in "${transfers[@]}"; do
+    wait "$pid" || failed=1
+  done
+  return "$failed"
 }
 
-download "$source_url" "$stage" --location
+printf 'Descargando las dos páginas y sus audios.\n'
+download "$source_url" "$stage" --location || die 'La descarga quedó incompleta.'
 for file in "${files[@]}"; do
-  test -s "$stage/$file"
   chmod 644 "$stage/$file"
 done
 for page in dui-yao.html dui-yao-es.html; do
-  count=$(grep -o 'class="dui-pair-audio"' "$stage/$page" | wc -l)
-  if [ "$count" -ne 51 ]; then
-    printf 'Se esperaban 51 reproductores en %s.\n' "$page" >&2
-    exit 1
-  fi
+  count=$(awk '{total += gsub(/class="dui-pair-audio"/, "")} END {print total + 0}' "$stage/$page")
+  [ "$count" -eq 51 ] || die "Se esperaban 51 reproductores en $page. Se encontraron $count."
 done
 
 mkdir -p "$backups"
@@ -62,6 +83,7 @@ if [ "$(readlink -e "$guide")" != "$release" ]; then
   printf 'La versión activa cambió durante la descarga. Ejecuta el comando de nuevo.\n' >&2
   exit 1
 fi
+mkdir -p "$destination/audio-reviews"
 for file in "${files[@]}"; do
   mv -fT "$stage/$file" "$destination/$file"
 done
@@ -82,6 +104,7 @@ verify() {
   done
 }
 
+printf 'Comprobando las direcciones normales de Duì Yào.\n'
 verify 'Apache local' --noproxy 'www.acupuncturetests.com,127.0.0.1,localhost' \
   --resolve www.acupuncturetests.com:443:127.0.0.1
 verify 'La URL pública' --location
