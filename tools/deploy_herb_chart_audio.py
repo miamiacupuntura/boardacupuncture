@@ -20,6 +20,7 @@ QUESTION_DIGESTS = {
 PAGE_BASENAME = 'herb-comparison-bank'
 PAGES = [f'{PAGE_BASENAME}.html', f'{PAGE_BASENAME}-es.html']
 CODE = [f'{PAGE_BASENAME}.css', f'{PAGE_BASENAME}.js']
+QUESTION_AUDIO_VERSION = 'question-voice-2'
 
 
 def read_figures(comparisons):
@@ -68,12 +69,12 @@ def verify_public(url, comparisons, figures, questions):
         f'audio-reviews/herb-chart-{figure}-{lang}.mp3?v=interpretacion'
         for figure in ['guide', figures[0], figures[-1]] for lang in ('en', 'es')
     ]
-    questions = [
-        f'audio-reviews/herb-question-{ident}-{lang}.mp3'
+    question_samples = [
+        f'audio-reviews/herb-question-{ident}-{lang}.mp3?v={QUESTION_AUDIO_VERSION}'
         for ident in [questions[0], questions[len(questions)//2], questions[-1]] for lang in ('en', 'es')
     ]
-    versions = [f'{name}?v=question-audio' for name in CODE]
-    for file in [*PAGES, *versions, *charts, *questions]:
+    versions = [f'{name}?v={QUESTION_AUDIO_VERSION}' for name in CODE]
+    for file in [*PAGES, *versions, *charts, *question_samples]:
         installed = comparisons / file.split('?')[0]
         if fetch(f'{url.rstrip("/")}/{file}') != installed.read_bytes():
             raise ValueError(f'La instalación terminó, pero la dirección pública devuelve otra versión de {file}.')
@@ -119,7 +120,7 @@ def publish(args):
         if any(b'class="herb-chart-audio-guide"' not in (stage / page).read_bytes() for page in PAGES):
             raise ValueError('No se encontró el repaso general en las dos páginas descargadas.')
         script = (stage / CODE[1]).read_bytes()
-        if b'function chartAudio(' not in script or b'herb-question-audio' not in script:
+        if b'function chartAudio(' not in script or f'?v={QUESTION_AUDIO_VERSION}'.encode() not in script:
             raise ValueError('No se encontraron los reproductores de preguntas y figuras en el código descargado.')
         if (args.guide.resolve(strict=True) != release or read_figures(comparisons) != figures
                 or read_questions(comparisons) != questions):

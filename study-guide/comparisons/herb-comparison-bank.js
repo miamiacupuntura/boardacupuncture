@@ -8,7 +8,8 @@
     empty: 'No se encontraron resultados. Cambia el capítulo o la búsqueda.', noCharts: 'Este capítulo no contiene gráficos de barras.',
     loadingError: 'No se pudo cargar el banco comparativo. Intenta recargar la página.', strongest: 'Mayor fuerza relativa',
     weakest: 'Menor fuerza relativa', temperatures: 'Temperaturas', original: 'Explicación del texto', progress: 'Progreso',
-    questionAudio: 'Repaso en audio', chartAudio: 'Escuchar gráfico', highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
+    questionAudio: 'Escuchar repaso', closeQuestionAudio: 'Cerrar repaso', chartAudio: 'Escuchar gráfico',
+    highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
     warmer: 'Más cálidas en la comparación', cooler: 'Más frías en la comparación',
     moreToxic: 'Mayor toxicidad relativa', lessToxic: 'Menor toxicidad relativa', noBar: 'Sin barra reconstruida',
     again: 'repetir', hard: 'difíciles', good: 'recordadas', unrated: 'sin evaluar'
@@ -18,7 +19,8 @@
     empty: 'No results found. Change the chapter or search.', noCharts: 'This chapter does not contain bar charts.',
     loadingError: 'The comparison bank could not be loaded. Please reload the page.', strongest: 'Highest relative strength',
     weakest: 'Lowest relative strength', temperatures: 'Temperatures', original: 'Source explanation', progress: 'Progress',
-    questionAudio: 'Audio review', chartAudio: 'Listen to chart', highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
+    questionAudio: 'Listen to review', closeQuestionAudio: 'Close review', chartAudio: 'Listen to chart',
+    highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
     warmer: 'Warmer in this comparison', cooler: 'Colder in this comparison',
     moreToxic: 'Higher relative toxicity', lessToxic: 'Lower relative toxicity', noBar: 'No reconstructed bar',
     again: 'again', hard: 'hard', good: 'remembered', unrated: 'unrated'
@@ -134,20 +136,8 @@
       article.append(create('p', 'comparison-eyebrow', questionLabel(item)), create('h3', '', item.question));
       const details = create('details');
       const summary = create('summary', '', copy.reveal);
-      let review;
       details.addEventListener('toggle', () => {
         summary.textContent = details.open ? copy.hide : copy.reveal;
-        if (details.open && !review) {
-          review = create('div', 'herb-question__audio-review');
-          review.append(create('strong', '', copy.questionAudio), audioPlayer(
-            'herb-question-audio',
-            `${copy.questionAudio} · ${questionLabel(item)}`,
-            `audio-reviews/herb-question-${item.id}-${es ? 'es' : 'en'}.mp3`
-          ));
-          summary.after(review);
-        } else if (!details.open) {
-          pauseReview(details);
-        }
       });
       const answer = create('div', 'herb-question__answer');
       paragraphs(item.answer).forEach(value => answer.append(create('p', '', value)));
@@ -161,7 +151,33 @@
         setMode('flashcards');
         window.scrollTo({ top: q('[data-bank-view="flashcards"]').offsetTop - 20, behavior: 'smooth' });
       });
-      actions.append(study);
+      const listen = create('button', 'herb-question__listen', copy.questionAudio);
+      listen.type = 'button';
+      listen.setAttribute('aria-expanded', 'false');
+      let review;
+      listen.addEventListener('click', () => {
+        if (!review) {
+          review = audioPlayer(
+            'herb-question-audio',
+            `${copy.questionAudio} · ${questionLabel(item)}`,
+            `audio-reviews/herb-question-${item.id}-${es ? 'es' : 'en'}.mp3?v=question-voice-2`
+          );
+          review.id = `question-audio-${item.id}`;
+          review.hidden = true;
+          listen.setAttribute('aria-controls', review.id);
+          actions.append(review);
+        }
+        const opening = review.hidden;
+        review.hidden = !opening;
+        listen.setAttribute('aria-expanded', String(opening));
+        listen.textContent = opening ? copy.closeQuestionAudio : copy.questionAudio;
+        if (opening) {
+          review.play().catch(() => {});
+        } else {
+          review.pause();
+        }
+      });
+      actions.append(study, listen);
       article.append(details, actions);
       fragment.append(article);
     });

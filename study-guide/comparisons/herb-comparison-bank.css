@@ -24,12 +24,20 @@
   margin: 0;
 }
 
-.herb-question__audio-review {
-  display: flex;
+.herb-question__actions {
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  margin: 10px 0;
+}
+
+.herb-question__actions .herb-question__listen {
+  border-color: #9cc7be;
+  background: #eaf6f3;
+  color: #075d50;
+}
+
+.herb-question__actions .herb-question__listen:hover {
+  border-color: #0d7b68;
+  background: #d9eee9;
 }
 
 .herb-question-audio {
