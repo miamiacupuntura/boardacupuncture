@@ -2,6 +2,7 @@
 """Add a bilingual domain review to My Study Score using saved exam reports."""
 
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -10,9 +11,10 @@ import tempfile
 from pathlib import Path
 
 FRAGMENT = 'study-score-domain-metrics.php'
+PREVIOUS_FRAGMENT = 'aff6e1f4e51ec7f231371feb38db4d53cecc41a2b9ca504e48ea5a85fbdd64b9'
 INCLUDE = f"require(__DIR__ . '/{FRAGMENT}');"
-RESULTS = "require(__DIR__ . '/study-score-simulation-results.php');"
-FOOTER = re.compile(r"(?m)^[ \t]*(?:<\?php[ \t]+)?(?P<call>echo[ \t]+\$OUTPUT->footer\(\)[ \t]*;)")
+HERO = re.compile(r'(?ms)^[ \t]*<header class="study-score__hero">.*?^[ \t]*</header>[ \t]*(?:\r?\n|$)')
+TOP_PANEL = "    <?php " + INCLUDE + " ?>\n"
 PANEL = r"""<?php
 defined('MOODLE_INTERNAL') || die();
 
@@ -152,9 +154,6 @@ defined('MOODLE_INTERNAL') || die();
                 'Based on up to 50 recent detailed reports from Exams and Simulation.'); ?></p>
             <?php if ($failed): ?>
                 <p><?php echo $text('Por ahora no se pudo cargar el historial por dominio.', 'Domain history is currently unavailable.'); ?></p>
-            <?php elseif ($covered === 0): ?>
-                <p><?php echo $text('Tus métricas aparecerán aquí cuando completes un examen o una simulación con informe detallado.',
-                    'Your metrics will appear here after an exam or simulation with a detailed report.'); ?></p>
             <?php else: ?>
                 <div class="row">
                     <?php foreach ($cards as [$label, $value, $description]): ?>
@@ -167,6 +166,10 @@ defined('MOODLE_INTERNAL') || die();
                         </div>
                     <?php endforeach; ?>
                 </div>
+                <?php if ($covered === 0): ?>
+                    <p><?php echo $text('Completa un examen o una simulación con informe detallado para llenar estas métricas.',
+                        'Complete an exam or simulation with a detailed report to populate these metrics.'); ?></p>
+                <?php endif; ?>
                 <div class="table-responsive">
                     <table class="table table-sm">
                         <caption><?php echo $text('Resultados por cada uno de los seis dominios', 'Results for each of the six domains'); ?></caption>
@@ -209,17 +212,18 @@ defined('MOODLE_INTERNAL') || die();
 
 def add_panel(original):
     source = original.decode('utf-8')
-    if INCLUDE in source:
-        return original
-    if source.count(RESULTS) == 1:
-        point = source.index(RESULTS)
-    else:
-        footers = list(FOOTER.finditer(source))
-        if len(footers) != 1:
-            raise ValueError('No se identificó dónde insertar la vista por dominios.')
-        point = footers[0].start('call')
     newline = '\r\n' if '\r\n' in source else '\n'
-    return (source[:point] + INCLUDE + newline + source[point:]).encode('utf-8')
+    block = TOP_PANEL.replace('\n', newline)
+    if source.count(INCLUDE) > 1:
+        raise ValueError('Se encontró más de una vista por dominios.')
+    if block in source:
+        return original
+    source = source.replace(INCLUDE + newline, '', 1)
+    heroes = list(HERO.finditer(source))
+    if len(heroes) != 1 or INCLUDE in source:
+        raise ValueError('No se identificó el encabezado de My Study Score.')
+    point = heroes[0].end()
+    return (source[:point] + block + source[point:]).encode('utf-8')
 
 
 def install(page, backups):
@@ -228,7 +232,7 @@ def install(page, backups):
     panel = page.parent / FRAGMENT
     contents = PANEL.encode('utf-8')
     existing = panel.read_bytes() if panel.is_file() else None
-    if existing is not None and existing != contents:
+    if existing is not None and existing != contents and hashlib.sha256(existing).hexdigest() != PREVIOUS_FRAGMENT:
         raise ValueError(f'Ya existe otra versión de {FRAGMENT}.')
     if updated == original and existing == contents:
         print('YA INSTALADO. My Study Score muestra el rendimiento por dominio.')
@@ -244,14 +248,31 @@ def install(page, backups):
         shutil.copymode(page, stage / page.name)
         (stage / panel.name).chmod(0o644)
         backups.mkdir(parents=True, exist_ok=True)
-        backup = Path(tempfile.mkdtemp(prefix='study-score-domains-', dir=backups)) / page.name
-        shutil.copy2(page, backup)
+        backup = Path(tempfile.mkdtemp(prefix='study-score-domains-', dir=backups))
+        shutil.copy2(page, backup / page.name)
+        if existing is not None and existing != contents:
+            shutil.copy2(panel, backup / panel.name)
+            metadata = panel.stat()
+            os.chown(stage / panel.name, metadata.st_uid, metadata.st_gid)
+            shutil.copymode(panel, stage / panel.name)
         if page.read_bytes() != original or (panel.read_bytes() if panel.is_file() else None) != existing:
             raise ValueError('La página cambió durante la comprobación.')
         if existing is None:
             os.link(stage / panel.name, panel)
-        if updated != original:
-            os.replace(stage / page.name, page)
+        elif existing != contents:
+            os.replace(stage / panel.name, panel)
+        try:
+            if updated != original:
+                os.replace(stage / page.name, page)
+        except OSError:
+            if existing is None:
+                panel.unlink()
+            elif existing != contents:
+                restored = stage / panel.name
+                shutil.copy2(backup / panel.name, restored)
+                os.chown(restored, metadata.st_uid, metadata.st_gid)
+                os.replace(restored, panel)
+            raise
     print('INSTALADO. My Study Score muestra el rendimiento por dominio.')
     print('Respaldo:', backup)
 
