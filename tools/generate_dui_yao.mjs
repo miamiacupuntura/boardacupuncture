@@ -1409,6 +1409,21 @@ function detailPage(pair, language) {
 }
 
 
+const indexStyle = `<style>
+.dui-yao-index .comparison-hero { margin: 16px 0 12px; padding: clamp(14px, 2.5vw, 26px); }
+.dui-yao-index .comparison-hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; }
+.dui-yao-index .comparison-hero .study-guide-audio-review { margin: 8px 0 0; gap: 4px 12px; }
+.dui-yao-index .comparison-tools { padding: 8px; margin-bottom: 12px; align-items: start; }
+.dui-yao-index .comparison-tools summary {
+  padding: 9px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.dui-yao-index .comparison-tools .comparison-collection-links { margin: 4px 0 0; }
+.dui-yao-index .comparison-tools:has(details[open]) { grid-template-columns: 1fr; }
+</style>`;
+
 function indexPage(language) {
   const es = language === 'es';
   const suffix = es ? '-es' : '';
@@ -1420,9 +1435,9 @@ function indexPage(language) {
     const blockPairs = block.pairs.map(number => pairs.find(pair => pair.number === number)).filter(Boolean);
     const cards = blockPairs.map((pair, chapterIndex) => {
       const data = pair[language];
-      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number} / 51<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div><a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
+      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number}<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div><a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
     }).join('');
-    return `<section class="study-note__block" id="${block.id}" data-dui-category><header class="comparison-summary"><div><p class="comparison-eyebrow">${es ? `Bloque ${blockIndex + 1} de ${categoryBlocks.length}` : `Block ${blockIndex + 1} of ${categoryBlocks.length}`}</p><h2>${esc(block.title[language])}</h2><p>${esc(block.description[language])}</p></div><p><span data-category-count>${blockPairs.length}</span> ${es ? 'parejas' : 'pairs'}</p></header><div class="comparison-grid">${cards}</div></section>`;
+    return `<section class="study-note__block" id="${block.id}" data-dui-category><header class="comparison-summary"><div><p class="comparison-eyebrow">${es ? `Bloque ${blockIndex + 1}` : `Block ${blockIndex + 1}`}</p><h2>${esc(block.title[language])}</h2><p>${esc(block.description[language])}</p></div><p><span data-category-count>${blockPairs.length}</span> ${es ? 'parejas' : 'pairs'}</p></header><div class="comparison-grid">${cards}</div></section>`;
   }).join('');
 
   const searchScript = `<script>
@@ -1431,7 +1446,6 @@ function indexPage(language) {
   const historyBack = document.querySelector('[data-history-back]');
   const cards = Array.from(document.querySelectorAll('.comparison-card'));
   const categories = Array.from(document.querySelectorAll('[data-dui-category]'));
-  const total = document.querySelector('[data-visible-count]');
   const empty = document.querySelector('[data-comparison-empty]');
   function normalise(value) {
     return String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\s+/g, ' ').trim();
@@ -1450,7 +1464,6 @@ function indexPage(language) {
       const count = category.querySelector('[data-category-count]');
       if (count) count.textContent = String(shown.length);
     });
-    if (total) total.textContent = String(visible);
     if (empty) empty.hidden = visible !== 0;
   }
   if (input) input.addEventListener('input', refresh);
@@ -1472,13 +1485,11 @@ function indexPage(language) {
 }());
 <\/script>`;
 
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Las 51 parejas Duì Yào oficiales organizadas en 15 bloques clínicos.' : 'The 51 official Duì Yào pairs organized into 15 clinical blocks.'}"><title>${es ? 'Parejas Duì Yào por categorías' : 'Duì Yào Pairs by Category'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="dui-yao${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"></head><body>
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Las 51 parejas Duì Yào oficiales organizadas en 15 bloques clínicos.' : 'The 51 official Duì Yào pairs organized into 15 clinical blocks.'}"><title>${es ? 'Parejas Duì Yào por categorías' : 'Duì Yào Pairs by Category'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="dui-yao${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}">${indexStyle}</head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" data-history-back href="../guidelines/chinese-herbal-medicine${suffix}.html">${es ? '← Regresar' : '← Go back'}</a><a class="comparison-back" href="dui-yao${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a>${studyGuideReturn(es)}</span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Paso 2 · Parejas de hierbas' : 'Step 2 · Herb pairs'}</p><h1>${es ? 'Duì Yào por bloques clínicos' : 'Duì Yào by Clinical Block'}</h1><p>${es ? 'Estudia las 51 parejas oficiales dentro de 15 categorías. Cada bloque reinicia su numeración para que puedas terminar un tema sin perder tu posición.' : 'Study all 51 official pairs within 15 categories. Numbering restarts in each block so you can finish one subject without losing your place.'}</p></section>
-<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}"><a href="index${suffix}.html">${es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'}</a><a href="formulas${suffix}.html">${es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'}</a><a href="pathologies${suffix}.html">${es ? 'Patologías' : 'Pathology Comparisons'}</a><a href="patterns${suffix}.html">${es ? 'Patrones' : 'Pattern Comparisons'}</a><a href="families${suffix}.html">${es ? 'Familias de Fórmulas' : 'Formula Families'}</a><a aria-current="page" href="dui-yao${suffix}.html">${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</a><a href="name-traps${suffix}.html">${es ? 'Trampas de Nombres' : 'Name Traps'}</a><a href="herb-families${suffix}.html">${es ? 'Familias y Partes' : 'Herb Families &amp; Parts'}</a><a href="safety${suffix}.html">${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</a><a href="formula-name-traps${suffix}.html">${es ? 'Trampas de Fórmulas' : 'Formula Name Traps'}</a><a href="misleading-formula-names${suffix}.html">${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</a><a href="advanced-name-traps${suffix}.html">${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</a><a href="supplemental-herb-families${suffix}.html">${es ? 'Familias Adicionales' : 'Supplemental Herb Families'}</a><a href="patterns-tips-maciocia${suffix}.html">Patterns Tips Maciocia</a><a href="most-important-formulas${suffix}.html">${es ? 'Fórmulas Esenciales' : 'Most Important Formulas'}</a><a href="formula-theory${suffix}.html">${es ? 'Composición de Fórmulas' : 'Formula Composition'}</a><a href="herbal-incompatibilities${suffix}.html">${es ? 'Incompatibilidades' : 'Herbal Incompatibilities'}</a><a href="secondary-actions${suffix}.html">${es ? 'Acciones Secundarias' : 'Secondary Actions'}</a></nav>
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar parejas' : 'Search pairs'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar pareja, categoría, trabajo o fórmula' : 'Search pair, category, job or formula'}" data-comparison-search></label></section>
-<section class="study-note__block"><p class="comparison-eyebrow">${es ? 'Navegación dentro de esta página' : 'Navigation within this page'}</p><h2>${es ? 'Duì Yào · 15 bloques de categorías' : 'Duì Yào · 15 category blocks'}</h2><p>${es ? 'Elige un bloque o continúa hacia abajo para mantener la secuencia completa.' : 'Choose a block or continue downward to preserve the full sequence.'}</p><nav class="comparison-collection-links" aria-label="${es ? 'Categorías Duì Yào' : 'Duì Yào categories'}">${categoryLinks}</nav></section>
-<header class="comparison-summary"><h2>${es ? 'Parejas disponibles' : 'Available pairs'}</h2><p><span data-visible-count>${pairs.length}</span> ${es ? 'de 51 parejas' : 'of 51 pairs'}</p></header><div>${sections}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna pareja coincide.' : 'No Duì Yào pairs match this search.'}</p></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Appendix B · 51 parejas · 15 bloques clínicos' : 'Appendix B · 51 pairs · 15 clinical blocks'}</div></footer>${searchScript}</body></html>`;
+<main class="comparison-shell dui-yao-index"><section class="comparison-hero"><h1>${es ? 'Duì Yào por bloques clínicos' : 'Duì Yào by Clinical Block'}</h1><p>${es ? 'Busca una pareja o explora por categoría.' : 'Search for a pair or browse by category.'}</p></section>
+<section class="comparison-tools"><label><span class="sr-only">${es ? 'Buscar parejas' : 'Search pairs'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar pareja, categoría, trabajo o fórmula' : 'Search pair, category, job or formula'}" data-comparison-search></label><details><summary>${es ? 'Ir a una categoría' : 'Jump to a category'}</summary><nav class="comparison-collection-links" aria-label="${es ? 'Categorías Duì Yào' : 'Duì Yào categories'}">${categoryLinks}</nav></details></section>
+<div>${sections}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna pareja coincide.' : 'No Duì Yào pairs match this search.'}</p></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Apéndice B' : 'Appendix B'}</div></footer>${searchScript}</body></html>`;
 }
 
 

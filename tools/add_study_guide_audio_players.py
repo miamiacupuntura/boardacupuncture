@@ -18,7 +18,7 @@ PAGES = {
     'cautions-contraindications': 'cautions-contraindications',
     'chief-herbs-property': 'chief-herbs-property',
     'dang-gui-bu-xue-misleading-formula-name': 'misleading-formula-names',
-    'dui-yao': 'dui-yao-categories',
+    'dui-yao': 'dui-yao-clinical-blocks',
     'families': 'formula-families-variations',
     'family-catalog': 'formula-families-variations',
     'formula-category-map': 'formula-category-map',

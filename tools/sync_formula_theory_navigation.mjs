@@ -9,7 +9,6 @@ const indexes = [
   'pathologies',
   'patterns',
   'families',
-  'dui-yao',
   'name-traps',
   'herb-families',
   'safety',

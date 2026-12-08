@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const indexes = [
-  'index', 'formulas', 'pathologies', 'patterns', 'families', 'dui-yao',
+  'index', 'formulas', 'pathologies', 'patterns', 'families',
   'name-traps', 'herb-families', 'safety', 'formula-name-traps',
   'misleading-formula-names', 'advanced-name-traps',
   'supplemental-herb-families', 'patterns-tips-maciocia',
