@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the bilingual Herbology Quiz introduction to Moodle Audio Review."""
+"""Install the bilingual Quiz or Mock Exam audio in Moodle."""
 
 import argparse
 import hashlib
@@ -28,6 +28,20 @@ TRANSCRIPTS = {
     ],
 }
 
+MOCK_DIGESTS = {'en': '120e9cbe442ca4e1f16fb43d1c18d076331b355e61eff8c70049dc037de1778a', 'es': 'ac8c55264f2dc00a37a46cf7348d8f001bfee0465a0fc4d54a8764c4553c1900'}
+MOCK_TRANSCRIPTS = {
+    'en': [
+        'Use Mock Exam to practice a topic and get feedback after each answer. Open Mock Exam, choose a category, and select the number of questions you want to try.',
+        'For example, if you keep confusing similar formulas, start with formula selection and differentiation. Read the question stem first. Choose an answer, then read the feedback and identify the clue that supports the correct choice. If you were between two options, explain what makes the other one less suitable.',
+        'Flag anything you got right by guessing. At the end of the set, revisit your guesses and mistakes. Then try another set in the same category and see whether you can identify the deciding clues on your own.',
+    ],
+    'es': [
+        'Usa Exámenes de práctica para trabajar un tema y recibir retroalimentación después de cada respuesta. Abre la sección, elige una categoría y selecciona cuántas preguntas quieres intentar.',
+        'Por ejemplo, si sueles confundir fórmulas parecidas, empieza por selección y diferenciación de fórmulas. Lee primero el enunciado. Elige una respuesta y luego revisa la retroalimentación para identificar la pista que respalda la opción correcta. Si dudaste entre dos opciones, explica por qué la otra encaja menos.',
+        'Anota las preguntas que acertaste por casualidad. Al terminar, vuelve a las que dudaste o fallaste. Después haz otro bloque de la misma categoría y comprueba si puedes reconocer por tu cuenta las pistas que deciden la respuesta.',
+    ],
+}
+
 LESSON = """
 if ($audiotopic === 'quiz') {
     $lessons['herbology-quiz'] = [
@@ -38,6 +52,19 @@ if ($audiotopic === 'quiz') {
     $reviewpurposes['herbology-quiz'] = $spanish
         ? 'Elige un cuestionario y usa la retroalimentación para orientar tu próximo repaso.'
         : 'Choose a quiz and use the feedback to guide your next review.';
+}
+
+"""
+MOCK_LESSON = """
+if ($audiotopic === 'mock-exam') {
+    $lessons['herbology-mock-exam'] = [
+        'title' => $spanish ? 'Cómo practicar con Mock Exam' : 'How to Use Mock Exam',
+        'transcript' => 'herbology-audio-mock-exam.php',
+        'resource' => '/blocks/menu/herbology-board.php?track=mock&lang=' . $language,
+    ];
+    $reviewpurposes['herbology-mock-exam'] = $spanish
+        ? 'Elige una categoría, responde y usa la retroalimentación para reconocer las pistas.'
+        : 'Choose a category, answer the questions, and use the feedback to recognize the deciding clues.';
 }
 
 """
@@ -57,26 +84,27 @@ PLAYER = re.compile(
 )
 
 
-def add_quiz(original):
+def add_review(original, slug, lesson):
+    player_markup = NATIVE_PLAYER.replace(SLUG, slug)
     source = original.decode('utf-8').replace('\r\n', '\n')
-    if LESSON in source and NATIVE_PLAYER in source:
+    if lesson in source and player_markup in source:
         return original
     players = list(PLAYER.finditer(source))
     boundaries = list(re.finditer(r'(?m)^\?>\n<style>', source))
-    if SLUG in source or len(players) != 1 or len(boundaries) != 1:
+    if slug in source or len(players) != 1 or len(boundaries) != 1:
         raise ValueError('No se identificó la estructura de Audio Review.')
     player = players[0]
     point = boundaries[0].start()
     if point >= player.start():
         raise ValueError('No se encontró el registro de repasos.')
-    source = (source[:point] + LESSON + source[point:player.start()] + NATIVE_PLAYER
+    source = (source[:point] + lesson + source[point:player.start()] + player_markup
               + player.group() + '                <?php endif; ?>\n' + source[player.end():])
     return (source.replace('\n', '\r\n') if b'\r\n' in original else source).encode('utf-8')
 
 
-def transcript():
+def transcript(paragraphs_by_language):
     lines = ['<?php', "defined('MOODLE_INTERNAL') || die();", '', 'return [']
-    for language, paragraphs in TRANSCRIPTS.items():
+    for language, paragraphs in paragraphs_by_language.items():
         lines.append(f"    '{language}' => [")
         for paragraph in paragraphs:
             literal = paragraph.replace('\\', '\\\\').replace("'", "\\'")
@@ -100,23 +128,28 @@ def install(args):
     plugin = args.root / 'blocks' / 'myprogress'
     layout = plugin / 'herbology-audio-layout.php'
     original = layout.read_bytes()
-    updated = add_quiz(original)
-    reading = plugin / 'herbology-audio-quiz.php'
+    mock = args.review == 'mock-exam'
+    label = 'Mock Exam' if mock else 'Quiz'
+    slug = 'herbology-mock-exam' if mock else SLUG
+    lesson = MOCK_LESSON if mock else LESSON
+    updated = add_review(original, slug, lesson)
+    reading = plugin / ('herbology-audio-mock-exam.php' if mock else 'herbology-audio-quiz.php')
+    reading_text = transcript(MOCK_TRANSCRIPTS if mock else TRANSCRIPTS)
     files = {}
     if reading.exists():
-        if reading.read_bytes() != transcript():
-            raise ValueError('Ya existe otra transcripción para Quiz.')
+        if reading.read_bytes() != reading_text:
+            raise ValueError(f'Ya existe otra transcripción para {label}.')
     else:
-        files[reading] = transcript()
-    for language, digest in DIGESTS.items():
-        target = plugin / f'{SLUG}-{language}.mp3'
+        files[reading] = reading_text
+    for language, digest in (MOCK_DIGESTS if mock else DIGESTS).items():
+        target = plugin / f'{slug}-{language}.mp3'
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError(f'Ya existe otra grabación en {target.name}.')
         else:
             files[target] = recording(target.name, digest, args)
     if updated == original and not files:
-        print('YA INSTALADO. Quiz tiene su repaso en audio.')
+        print(f'YA INSTALADO. {label} tiene su repaso en audio.')
         return
     with tempfile.TemporaryDirectory(prefix='.audio-quiz-', dir=plugin) as directory:
         staged = Path(directory)
@@ -138,7 +171,7 @@ def install(args):
             os.link(staged / target.name, target)
         if updated != original:
             os.replace(staged / layout.name, layout)
-    print('INSTALADO. El repaso está disponible en Audio Review → Quiz.')
+    print(f'INSTALADO. El repaso está disponible en Audio Review → {label}.')
     print('Respaldo:', backup)
 
 
@@ -146,6 +179,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path('/var/www/html/moodle'))
     parser.add_argument('--backups', type=Path, default=Path('/var/backups/acupuncturetests'))
+    parser.add_argument('--review', choices=['quiz', 'mock-exam'], default='quiz')
     assets = parser.add_mutually_exclusive_group(required=True)
     assets.add_argument('--audio-dir', type=Path)
     assets.add_argument('--audio-url')
