@@ -1395,7 +1395,7 @@ function esc(value) {
 
 function pairAudio(pair, language) {
   const label = language === 'es' ? 'Escuchar repaso' : 'Listen to review';
-  const file = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3`;
+  const file = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3?v=pinyin`;
   return `<audio class="dui-pair-audio" controls preload="none" aria-label="${esc(`${label} · ${pair.title}`)}"><source src="${file}" type="audio/mpeg"></audio>`;
 }
 
