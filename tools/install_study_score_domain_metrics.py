@@ -39,7 +39,7 @@ defined('MOODLE_INTERNAL') || die();
         'formula_composition' => $text('Composición de fórmulas', 'Formula composition'),
         'scope_aliases' => $text('Nombres y sustituciones', 'Names and substitutions'),
     ];
-    $empty = ['seen' => 0, 'answered' => 0, 'correct' => 0, 'repeats' => 0, 'repeatcorrect' => 0,
+    $empty = ['seen' => 0, 'answered' => 0, 'unanswered' => 0, 'correct' => 0, 'repeats' => 0, 'repeatcorrect' => 0,
         'repeatedquestions' => 0, 'alwayscorrect' => 0];
     $totals = $empty;
     $bydomain = array_fill_keys(array_keys($domains), $empty);
@@ -85,6 +85,7 @@ defined('MOODLE_INTERNAL') || die();
                 $stats['seen']++;
             }
             if ($state === 'unanswered') {
+                $stats['unanswered']++;
                 unset($stats);
                 continue;
             }
@@ -131,6 +132,8 @@ defined('MOODLE_INTERNAL') || die();
 
     $percent = static fn(int $number, int $denominator): string =>
         $denominator > 0 ? (string)round(100 * $number / $denominator) . '%' : '—';
+    $withCount = static fn(int $number, int $denominator): string =>
+        $denominator > 0 ? $percent($number, $denominator) . ' (' . $number . '/' . $denominator . ')' : '—';
     $cards = [
         [$text('Precisión', 'Accuracy'), $percent($totals['correct'], $totals['answered']),
             $text('Aciertos entre las preguntas respondidas.', 'Correct answers among questions answered.')],
@@ -170,6 +173,8 @@ defined('MOODLE_INTERNAL') || die();
                         <thead><tr>
                             <th scope="col"><?php echo $text('Dominio', 'Domain'); ?></th>
                             <th scope="col"><?php echo $text('Preguntas distintas vistas', 'Unique questions seen'); ?></th>
+                            <th scope="col"><?php echo $text('Respondidas', 'Answered'); ?></th>
+                            <th scope="col"><?php echo $text('Sin responder', 'Unanswered'); ?></th>
                             <th scope="col"><?php echo $text('Precisión', 'Accuracy'); ?></th>
                             <th scope="col"><?php echo $text('Retención', 'Retention'); ?></th>
                             <th scope="col"><?php echo $text('Consistencia', 'Consistency'); ?></th>
@@ -179,9 +184,11 @@ defined('MOODLE_INTERNAL') || die();
                                 <tr>
                                     <th scope="row"><?php echo s($domains[$domain]); ?></th>
                                     <td><?php echo (int)$stats['seen']; ?></td>
-                                    <td><?php echo s($percent($stats['correct'], $stats['answered'])); ?></td>
-                                    <td><?php echo s($percent($stats['repeatcorrect'], $stats['repeats'])); ?></td>
-                                    <td><?php echo s($percent($stats['alwayscorrect'], $stats['repeatedquestions'])); ?></td>
+                                    <td><?php echo (int)$stats['answered']; ?></td>
+                                    <td><?php echo (int)$stats['unanswered']; ?></td>
+                                    <td><?php echo s($withCount($stats['correct'], $stats['answered'])); ?></td>
+                                    <td><?php echo s($withCount($stats['repeatcorrect'], $stats['repeats'])); ?></td>
+                                    <td><?php echo s($withCount($stats['alwayscorrect'], $stats['repeatedquestions'])); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
