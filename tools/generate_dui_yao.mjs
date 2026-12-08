@@ -1393,15 +1393,22 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+function pairAudio(pair, language) {
+  const label = language === 'es' ? 'Escuchar repaso' : 'Listen to review';
+  const file = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3`;
+  return `<audio class="dui-pair-audio" controls preload="none" aria-label="${esc(`${label} · ${pair.title}`)}"><source src="${file}" type="audio/mpeg"></audio>`;
+}
+
 function detailPage(pair, language) {
   const es = language === 'es';
   const data = pair[language];
   const index = `dui-yao${es ? '-es' : ''}.html`;
   const alternate = `${pair.slug}${es ? '' : '-es'}.html`;
   const roles = data.roles.map(role => `<tr><th scope="row">${esc(role[0])}</th><td>${esc(role[1])}</td></tr>`).join('');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(data.job)}"><title>${esc(pair.title)} | Duì Yào | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"></head><body>
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(data.job)}"><title>${esc(pair.title)} | Duì Yào | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><link rel="stylesheet" href="study-guide-audio-review.css?v=1"></head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner" style="flex-wrap:wrap;padding:10px 0"><a class="comparison-brand" href="${index}"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="${alternate}">${es ? 'English' : 'Español'}</a><a class="comparison-back" href="${index}">${es ? '← Volver a Duì Yào' : '← Back to Duì Yào'}</a></span></div></header>
 <main class="comparison-shell"><article class="study-note"><p class="comparison-eyebrow">${es ? `Pareja Appendix B · ${pair.number} de 51` : `Appendix B pair · ${pair.number} of 51`}</p><h1 class="study-note__title">${esc(pair.title)}</h1><p style="font-size:1.35rem;margin-top:-8px">${esc(pair.characters)}</p>
+<div class="study-guide-audio-review" role="group" aria-label="${es ? 'Repaso en audio' : 'Audio Review'}"><strong>${es ? 'Repaso en audio' : 'Audio Review'}</strong>${pairAudio(pair, language)}</div>
 <section class="study-note__block"><h2 class="study-note__heading">${es ? 'Una imagen, un trabajo' : 'One picture, one job'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Imagen' : 'Picture'}</th><td>${esc(data.mnemonic)}</td></tr><tr><th>${es ? 'Trabajo conjunto' : 'Combined job'}</th><td>${esc(data.job)}</td></tr><tr><th>${es ? 'Categoría' : 'Category'}</th><td>${esc(pair.category[language])}</td></tr></tbody></table></section>
 <section class="study-note__block"><h2 class="study-note__heading study-note__heading--orange">${es ? 'Cómo funciona la pareja' : 'How the pair works'}</h2><table><thead><tr><th>${es ? 'Hierba' : 'Herb'}</th><th>${es ? 'Papel dentro de la pareja' : 'Role within the pair'}</th></tr></thead><tbody>${roles}</tbody></table></section>
 <section class="study-note__block"><h2 class="study-note__heading study-note__heading--purple">${es ? 'Enfoque de examen y seguridad' : 'Exam focus and safety'}</h2><table class="study-note__focus"><tbody><tr><th>${es ? 'Pistas' : 'Clues'}</th><td>${esc(data.clues)}</td></tr><tr><th>${es ? 'Fórmula firma' : 'Signature formula'}</th><td>${esc(data.formulas)}</td></tr><tr><th>${es ? 'Trampa' : 'Trap'}</th><td>${esc(data.trap)}</td></tr><tr><th>${es ? 'Preparación' : 'Preparation'}</th><td>${esc(data.prep)}</td></tr><tr><th>${es ? 'Seguridad' : 'Safety'}</th><td>${esc(data.safety)}</td></tr></tbody></table></section>
@@ -1441,10 +1448,7 @@ function indexPage(language) {
     const blockPairs = block.pairs.map(number => pairs.find(pair => pair.number === number)).filter(Boolean);
     const cards = blockPairs.map((pair, chapterIndex) => {
       const data = pair[language];
-      const audioLabel = es ? 'Escuchar repaso' : 'Listen to review';
-      const audioFile = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3`;
-      const player = `<audio class="dui-pair-audio" controls preload="none" aria-label="${esc(`${audioLabel} · ${pair.title}`)}"><source src="${audioFile}" type="audio/mpeg"></audio>`;
-      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number}<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div>${player}<a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
+      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number}<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div>${pairAudio(pair, language)}<a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
     }).join('');
     return `<section class="study-note__block" id="${block.id}" data-dui-category><header class="comparison-summary"><div><p class="comparison-eyebrow">${es ? `Bloque ${blockIndex + 1}` : `Block ${blockIndex + 1}`}</p><h2>${esc(block.title[language])}</h2><p>${esc(block.description[language])}</p></div><p><span data-category-count>${blockPairs.length}</span> ${es ? 'parejas' : 'pairs'}</p></header><div class="comparison-grid">${cards}</div></section>`;
   }).join('');
