@@ -1413,6 +1413,12 @@ const indexStyle = `<style>
 .dui-yao-index .comparison-hero { margin: 16px 0 12px; padding: clamp(14px, 2.5vw, 26px); }
 .dui-yao-index .comparison-hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; }
 .dui-yao-index .comparison-hero .study-guide-audio-review { margin: 8px 0 0; gap: 4px 12px; }
+.dui-yao-index .dui-pair-audio {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 10px 0 0;
+}
 .dui-yao-index .comparison-tools { padding: 8px; margin-bottom: 12px; align-items: start; }
 .dui-yao-index .comparison-tools summary {
   padding: 9px 12px;
@@ -1435,7 +1441,10 @@ function indexPage(language) {
     const blockPairs = block.pairs.map(number => pairs.find(pair => pair.number === number)).filter(Boolean);
     const cards = blockPairs.map((pair, chapterIndex) => {
       const data = pair[language];
-      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number}<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div><a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
+      const audioLabel = es ? 'Escuchar repaso' : 'Listen to review';
+      const audioFile = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3`;
+      const player = `<audio class="dui-pair-audio" controls preload="none" aria-label="${esc(`${audioLabel} · ${pair.title}`)}"><source src="${audioFile}" type="audio/mpeg"></audio>`;
+      return `<article class="comparison-card" data-type="dui-yao" data-sequence="${chapterIndex + 1}" data-search="${esc(`${block.title[language]} ${pair.search}`)}"><span class="comparison-card__type">${es ? `Bloque ${blockIndex + 1} · Capítulo ${chapterIndex + 1} de ${blockPairs.length}` : `Block ${blockIndex + 1} · Chapter ${chapterIndex + 1} of ${blockPairs.length}`}</span><h3>${esc(pair.title)}</h3><p>${esc(data.job)}</p><div class="comparison-card__category"><strong>${es ? 'Pareja oficial:' : 'Official pair:'}</strong> ${pair.number}<br><strong>${es ? 'Fórmula firma:' : 'Signature formula:'}</strong><br>${esc(data.formulas)}</div>${player}<a class="comparison-card__open" href="${pair.slug}${suffix}.html">${es ? 'Leer capítulo →' : 'Read chapter →'}</a></article>`;
     }).join('');
     return `<section class="study-note__block" id="${block.id}" data-dui-category><header class="comparison-summary"><div><p class="comparison-eyebrow">${es ? `Bloque ${blockIndex + 1}` : `Block ${blockIndex + 1}`}</p><h2>${esc(block.title[language])}</h2><p>${esc(block.description[language])}</p></div><p><span data-category-count>${blockPairs.length}</span> ${es ? 'parejas' : 'pairs'}</p></header><div class="comparison-grid">${cards}</div></section>`;
   }).join('');
