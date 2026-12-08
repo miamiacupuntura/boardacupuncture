@@ -14,7 +14,7 @@ const pairs = [
     en: {
       mnemonic: 'The door-opener and the furnace.',
       job: 'Strongly induce sweating and release an excess Wind-Cold Exterior pattern.',
-      roles: [['Má Huáng', 'Throws open the pores and strongly induces sweating.'], ['Guì Zhī', 'Warms the nutritive/muscle layer and pushes the release outward.']],
+      roles: [['Má Huáng', 'Throws open the pores and strongly induces sweating.'], ['Guì Zhī', 'Warms the muscle layer and helps release the Exterior.']],
       clues: 'Strong chills, mild fever, no sweating, body aches, wheezing and a floating-tight pulse.',
       formulas: 'Má Huáng Tāng.',
       trap: 'Spontaneous sweating means Exterior deficiency; this strong opening pair is usually the wrong direction.',
@@ -24,7 +24,7 @@ const pairs = [
     es: {
       mnemonic: 'El abrepuertas y el horno.',
       job: 'Inducir sudoración con fuerza y liberar Viento-Frío Exterior por exceso.',
-      roles: [['Má Huáng', 'Abre los poros e induce sudoración con fuerza.'], ['Guì Zhī', 'Calienta capa nutritiva/muscular y empuja la liberación hacia afuera.']],
+      roles: [['Má Huáng', 'Abre los poros e induce sudoración con fuerza.'], ['Guì Zhī', 'Calienta la capa muscular y ayuda a liberar el Exterior.']],
       clues: 'Escalofríos fuertes, fiebre leve, sin sudor, dolor corporal, sibilancias y pulso flotante-tenso.',
       formulas: 'Má Huáng Tāng.',
       trap: 'Sudor espontáneo significa deficiencia Exterior; esta pareja fuertemente abridora suele ser dirección incorrecta.',
@@ -1395,7 +1395,8 @@ function esc(value) {
 
 function pairAudio(pair, language) {
   const label = language === 'es' ? 'Escuchar repaso' : 'Listen to review';
-  const file = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3?v=pinyin`;
+  const audioVersion = pair.number === 1 ? 'pinyin-guizhi' : 'pinyin';
+  const file = `audio-reviews/dui-yao-pair-${String(pair.number).padStart(2, '0')}-${language}.mp3?v=${audioVersion}`;
   return `<audio class="dui-pair-audio" controls preload="none" aria-label="${esc(`${label} · ${pair.title}`)}"><source src="${file}" type="audio/mpeg"></audio>`;
 }
 
