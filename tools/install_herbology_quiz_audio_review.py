@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install bilingual Herbology audio for Quiz, Mock Exam, and Exams."""
+"""Install bilingual Herbology audio for quizzes and exams."""
 
 import argparse
 import hashlib
@@ -94,11 +94,39 @@ if ($audiotopic === 'exams') {
 }
 
 """
+SIMULATION_DIGESTS = {'en': 'eac45923aa3830077e4cfe4f53fe75d989c81dd66d31fcdc7d7b4cb4a580418b', 'es': '8f5d9f46c84033e188e1837b5aa849989cb7b60c249aa4bd0c05cb3d9b1c5e97'}
+SIMULATION_TRANSCRIPTS = {
+    'en': [
+        'Use Simulation to rehearse how you work under exam conditions. Choose an available simulation. Before you begin, check the time limit on screen and block off enough time to finish in one sitting.',
+        'Use the countdown to check your pace at a few points during the attempt. If one question is taking too long, choose the best answer you can and keep moving. If time remains, review the questions you left unanswered before submitting.',
+        'After you submit, open the results. Look for both content gaps and pacing problems. For example, if several questions near the end were left blank, practice a steadier pace on your next attempt. If errors cluster in one domain, review that domain before you run another simulation.',
+    ],
+    'es': [
+        'Usa la simulación para practicar en condiciones de examen. Elige una simulación disponible. Antes de empezar, verifica el tiempo límite en pantalla y reserva tiempo suficiente para terminar en una sola sesión.',
+        'Consulta el cronómetro en varios momentos del intento para comprobar tu ritmo. Si una pregunta te toma demasiado tiempo, elige la mejor respuesta que puedas y sigue adelante. Si te queda tiempo, revisa las preguntas sin responder antes de enviar el examen.',
+        'Después de enviarlo, abre el informe. Fíjate tanto en los temas que necesitas repasar como en los problemas de ritmo. Si dejaste varias preguntas en blanco al final, practica un ritmo más constante en el próximo intento. Si los errores se concentran en un dominio, repásalo antes de hacer otra simulación.',
+    ],
+}
+SIMULATION_LESSON = """
+if ($audiotopic === 'simulation') {
+    $lessons['herbology-simulation'] = [
+        'title' => $spanish ? 'Cómo practicar con tiempo límite' : 'How to Practice Under a Time Limit',
+        'transcript' => 'herbology-audio-simulation.php',
+        'resource' => '/blocks/menu/herbology-board.php?track=simulation&lang=' . $language,
+    ];
+    $reviewpurposes['herbology-simulation'] = $spanish
+        ? 'Practica con el cronómetro y revisa tu ritmo y desempeño por dominio.'
+        : 'Practice with the clock and review your pacing and results by domain.';
+}
+
+"""
 REVIEWS = {
     'quiz': ('Quiz', SLUG, 'herbology-audio-quiz.php', LESSON, TRANSCRIPTS, DIGESTS),
     'mock-exam': ('Mock Exam', 'herbology-mock-exam', 'herbology-audio-mock-exam.php', MOCK_LESSON,
                  MOCK_TRANSCRIPTS, MOCK_DIGESTS),
     'exams': ('Exams', 'herbology-exams', 'herbology-audio-exams.php', EXAMS_LESSON, EXAMS_TRANSCRIPTS, EXAMS_DIGESTS),
+    'simulation': ('Simulation', 'herbology-simulation', 'herbology-audio-simulation.php', SIMULATION_LESSON,
+                   SIMULATION_TRANSCRIPTS, SIMULATION_DIGESTS),
 }
 
 NATIVE_PLAYER = """                <?php if ($id === 'herbology-quiz'):
