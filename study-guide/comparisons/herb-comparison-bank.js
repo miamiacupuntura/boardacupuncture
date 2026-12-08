@@ -8,6 +8,8 @@
     empty: 'No se encontraron resultados. Cambia el capítulo o la búsqueda.', noCharts: 'Este capítulo no contiene gráficos de barras.',
     loadingError: 'No se pudo cargar el banco comparativo. Intenta recargar la página.', strongest: 'Mayor fuerza relativa',
     weakest: 'Menor fuerza relativa', spread: 'Diferencia máxima', points: 'puntos', temperatures: 'Temperaturas', original: 'Explicación del texto', progress: 'Progreso',
+    chartAudio: 'Escuchar gráfico', highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
+    positiveLow: 'Menor valor positivo', zeroBar: 'Barras en cero',
     again: 'repetir', hard: 'difíciles', good: 'recordadas', unrated: 'sin evaluar'
   } : {
     all: 'All chapters', chapter: 'Chapter', question: 'Question', page: 'PDF p.', questions: 'questions', charts: 'charts',
@@ -15,6 +17,8 @@
     empty: 'No results found. Change the chapter or search.', noCharts: 'This chapter does not contain bar charts.',
     loadingError: 'The comparison bank could not be loaded. Please reload the page.', strongest: 'Highest relative strength',
     weakest: 'Lowest relative strength', spread: 'Maximum difference', points: 'points', temperatures: 'Temperatures', original: 'Source explanation', progress: 'Progress',
+    chartAudio: 'Listen to chart', highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
+    positiveLow: 'Lowest positive value', zeroBar: 'Bars at zero',
     again: 'again', hard: 'hard', good: 'remembered', unrated: 'unrated'
   };
 
@@ -23,7 +27,7 @@
   const els = {
     modes: qa('[data-bank-mode]'), views: qa('[data-bank-view]'), chapter: q('[data-bank-chapter]'), search: q('[data-bank-search]'),
     status: q('[data-bank-status]'), questionList: q('[data-question-list]'), questionCount: q('[data-question-count]'),
-    chartList: q('[data-chart-list]'), chartCount: q('[data-chart-count]'), flashLabel: q('[data-flash-label]'),
+    chartView: q('[data-bank-view="charts"]'), chartList: q('[data-chart-list]'), chartCount: q('[data-chart-count]'), flashLabel: q('[data-flash-label]'),
     flashQuestion: q('[data-flash-question]'), flashAnswer: q('[data-flash-answer]'), flashReveal: q('[data-flash-reveal]'),
     flashRating: q('[data-flash-rating]'), flashPosition: q('[data-flash-position]'), flashTotal: q('[data-flash-total]'),
     previous: q('[data-flash-previous]'), next: q('[data-flash-next]'), shuffle: q('[data-flash-shuffle]'),
@@ -33,6 +37,7 @@
   const state = { data: null, mode: 'questions', chapter: 1, search: '', deck: [], index: 0, revealed: false, reading: {} };
   const progressKey = 'herb-comparison-bank-progress-v1';
   let progress = readProgress();
+  let activeChartAudio = null;
 
   function readProgress() {
     try { return JSON.parse(localStorage.getItem(progressKey)) || {}; } catch (_) { return {}; }
@@ -217,9 +222,29 @@
       'slightly cold': 'ligeramente frías', cold: 'frías', 'very cold': 'muy frías'
     } : {};
     const groups = [...new Set(chart.bars.map(bar => temperatureNames[bar.temperature] || bar.temperature))].join(', ');
-    return `${copy.strongest}: ${strongest} (${max}). ${copy.weakest}: ${weakest} (${min}). ${copy.spread}: ${max - min} ${copy.points}. ${copy.temperatures}: ${groups}.`;
+    const temperaturesOnly = /^Comparison of the temperature of/.test(chart._sourceTitle || chart.title);
+    const zeroBars = chart.bars.filter(bar => bar.value === 0).map(bar => bar.herb);
+    const topLabel = temperaturesOnly ? copy.highestBar : copy.strongest;
+    const bottomLabel = zeroBars.length ? copy.positiveLow : (temperaturesOnly ? copy.lowestBar : copy.weakest);
+    const zeroNote = zeroBars.length ? ` ${copy.zeroBar}: ${zeroBars.join(', ')}.` : '';
+    return `${topLabel}: ${strongest} (${max}). ${bottomLabel}: ${weakest} (${min}). ${copy.spread}: ${max - min} ${copy.points}. ${copy.temperatures}: ${groups}.${zeroNote}`;
+  }
+  function chartAudio(chart) {
+    const audio = create('audio', 'herb-chart-audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.setAttribute('aria-label', `${copy.chartAudio}: Fig. ${chart.figure}. ${chart.title}`);
+    const source = create('source');
+    source.src = `audio-reviews/herb-chart-${chart.figure}-${es ? 'es' : 'en'}.mp3`;
+    source.type = 'audio/mpeg';
+    audio.append(source);
+    return audio;
   }
   function renderCharts() {
+    if (activeChartAudio && els.chartList.contains(activeChartAudio)) {
+      activeChartAudio.pause();
+      activeChartAudio = null;
+    }
     const items = filteredCharts();
     els.chartCount.textContent = String(items.length);
     els.chartList.replaceChildren();
@@ -230,7 +255,7 @@
       card.dataset.bankItem = chart.figure;
       card.append(create('p', 'comparison-eyebrow', `${copy.chapter} ${chart.chapter} · Fig. ${chart.figure}`));
       card.append(create('h3', '', chart.title));
-      card.append(create('p', 'herb-chart-card__insight', chartInsight(chart)));
+      card.append(create('p', 'herb-chart-card__insight', chartInsight(chart)), chartAudio(chart));
       const scroll = create('div', 'herb-chart-scroll');
       const plot = create('div', 'herb-chart-plot');
       plot.style.setProperty('--chart-min', `${Math.max(620, chart.bars.length * 70)}px`);
@@ -331,6 +356,10 @@
     els.views.forEach(view => { view.hidden = view.dataset.bankView !== state.mode; });
     if (state.mode === 'flashcards') renderFlashcard();
     if (state.mode === 'charts') renderCharts();
+    else if (activeChartAudio) {
+      activeChartAudio.pause();
+      activeChartAudio = null;
+    }
     if (update) updateUrl();
   }
   function refresh() {
@@ -338,10 +367,15 @@
     state.reading = {};
     renderQuestions();
     renderFlashcard();
-    renderCharts();
+    if (state.mode === 'charts') renderCharts();
     updateUrl();
   }
   function bind() {
+    els.chartView.addEventListener('play', event => {
+      if (!event.target.matches('audio.herb-chart-audio')) return;
+      if (activeChartAudio && activeChartAudio !== event.target) activeChartAudio.pause();
+      activeChartAudio = event.target;
+    }, true);
     els.modes.forEach(button => button.addEventListener('click', () => setMode(button.dataset.bankMode)));
     els.chapter.addEventListener('change', () => { state.chapter = Number(els.chapter.value); refresh(); });
     let searchTimer;
@@ -385,7 +419,7 @@
       els.search.value = state.search;
       populateChapters();
       bind();
-      renderQuestions(); renderCharts(); renderFlashcard();
+      renderQuestions(); renderFlashcard();
       setMode(params.get('mode') || 'questions', false);
       restoreReadingPosition(params);
       updateLanguageLink();

@@ -4,3 +4,22 @@
 .herb-chart-list{grid-template-columns:minmax(0,1fr)}.herb-chart-card{min-width:0}.herb-chart-scroll{max-width:100%}
 .herb-bank-topbar{position:sticky;top:0;z-index:50;box-shadow:0 4px 14px rgba(30,65,80,.08)}
 .herb-question__answer,.herb-flash-answer{width:100%;max-width:none}.herb-flashcard h3{max-width:none}
+
+.herb-chart-audio {
+  display: block;
+  width: min(100%, 22rem);
+  height: 42px;
+  margin: 10px 0 14px;
+}
+
+.herb-chart-audio-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+}
+
+.herb-chart-audio-guide .herb-chart-audio {
+  margin: 0;
+}
