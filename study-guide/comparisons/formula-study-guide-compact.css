@@ -1,0 +1,41 @@
+.formula-study-compact-header {
+  padding: 14px 20px !important;
+}
+
+.formula-study-compact-header .formula-study-compact-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.formula-study-compact-review.study-guide-audio-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.formula-study-compact-review audio {
+  width: min(100%, 22rem);
+  height: 42px;
+}
+
+.formula-study-compact-options {
+  margin: 12px 0 16px;
+  overflow: hidden;
+  border: 1px solid #aacdc8;
+  border-radius: 12px;
+  background: #f2faf8;
+}
+
+.formula-study-compact-options > summary {
+  padding: 11px 15px;
+  color: #075d50;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formula-study-compact-options[open] > summary {
+  border-bottom: 1px solid #aacdc8;
+}

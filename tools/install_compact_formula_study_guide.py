@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Install the compact audio layout on Moodle's Formula Study Guide page."""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from contextlib import ExitStack
+from pathlib import Path
+from urllib.request import urlopen
+
+
+ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=1"></script>'
+AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="formulas-categories"[^\n]*?</script>[\'\"][ \t]*;')
+HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
+
+
+def update_page(source):
+    if f"echo '{TAG}';" in source:
+        return source
+    if ASSETS[0] in source:
+        raise ValueError('La página ya incluye otra versión del diseño compacto.')
+    locations = list(AUDIO.finditer(source)) or list(HEADER.finditer(source))
+    if len(locations) != 1:
+        raise ValueError('No se pudo identificar un punto único para cargar el diseño en la página de fórmulas.')
+    position = locations[0].end()
+    return source[:position] + f"\necho '{TAG}';\n" + source[position:]
+
+
+def install(args):
+    page = args.moodle / 'blocks/myprogress/formulas-study-guide.php'
+    previous = page.read_bytes()
+    updated = update_page(previous.decode('utf-8')).encode('utf-8')
+    release = args.guide.resolve(strict=True)
+    directory = release / 'comparisons'
+    changes = {}
+    for name in ASSETS:
+        with urlopen(f'{args.source_url.rstrip("/")}/{name}', timeout=40) as response:
+            content = response.read(128 * 1024)
+        if b'formula-study-compact-options' not in content:
+            raise ValueError(f'El archivo descargado no contiene el diseño esperado: {name}.')
+        target = directory / name
+        if not target.is_file() or target.read_bytes() != content:
+            changes[target] = content
+    if previous != updated:
+        changes[page] = updated
+
+    with ExitStack() as stack:
+        drafts = {}
+        for target, content in changes.items():
+            parent = stack.enter_context(tempfile.TemporaryDirectory(prefix='.formula-compact-', dir=target.parent))
+            draft = Path(parent) / target.name
+            draft.write_bytes(content)
+            if target.is_file():
+                shutil.copystat(target, draft)
+                owner = target.stat()
+                os.chown(draft, owner.st_uid, owner.st_gid)
+            else:
+                draft.chmod(0o644)
+            drafts[target] = draft
+        subprocess.run(['php', '-l', str(drafts.get(page, page))], check=True)
+        if not changes:
+            print('El diseño compacto ya estaba instalado.')
+            return
+
+        if page.read_bytes() != previous or args.guide.resolve(strict=True) != release:
+            raise ValueError('La página activa cambió durante la instalación.')
+        args.backups.mkdir(parents=True, exist_ok=True)
+        backup = Path(tempfile.mkdtemp(prefix='formula-study-guide-compact-', dir=args.backups))
+        for target in drafts:
+            if target.is_file():
+                shutil.copy2(target, backup / target.name)
+        installed = []
+        try:
+            for target, draft in drafts.items():
+                os.replace(draft, target)
+                installed.append(target)
+        except OSError:
+            for target in reversed(installed):
+                saved = backup / target.name
+                if saved.is_file():
+                    shutil.copy2(saved, target)
+                else:
+                    target.unlink()
+            raise
+    print('Instalado. El repaso queda visible y las opciones de lectura se abren con un desplegable.')
+    print(f'Respaldo en {backup}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-url', required=True)
+    parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
+    parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
+    parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
+    try:
+        install(parser.parse_args())
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f'No se pudo instalar el diseño compacto. {error}') from error
