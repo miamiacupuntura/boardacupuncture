@@ -94,20 +94,22 @@ if ($audiotopic === 'exams') {
 }
 
 """
-SIMULATION_DIGESTS = {'en': 'eac45923aa3830077e4cfe4f53fe75d989c81dd66d31fcdc7d7b4cb4a580418b', 'es': '8f5d9f46c84033e188e1837b5aa849989cb7b60c249aa4bd0c05cb3d9b1c5e97'}
+SIMULATION_DIGESTS = {'en': '38b7c5a560cb9cb3afe367a84cc49cdfbf1354f345046ee94f00b22306f8220e', 'es': 'd24349bfb048cb57cec1c76a03f02011345cac215ba47d2f8e522f76564e66e4'}
 SIMULATION_TRANSCRIPTS = {
     'en': [
-        'Use Simulation to rehearse how you work under exam conditions. Choose an available simulation. Before you begin, check the time limit on screen and block off enough time to finish in one sitting.',
-        'Use the countdown to check your pace at a few points during the attempt. If one question is taking too long, choose the best answer you can and keep moving. If time remains, review the questions you left unanswered before submitting.',
-        'After you submit, open the results. Look for both content gaps and pacing problems. For example, if several questions near the end were left blank, practice a steadier pace on your next attempt. If errors cluster in one domain, review that domain before you run another simulation.',
+        'In Simulation, both the linear and adaptive exams contain one hundred questions. Check the time limit on screen before starting either mode.',
+        'In the linear exam, the sequence is set when you begin and stays the same as you answer. Use this mode to practice keeping a steady pace through a fixed sequence of questions.',
+        'In the adaptive exam, the simulator chooses the next question as the attempt progresses, so the order can vary. Use this mode to practice responding to a changing sequence. Focus on the question in front of you and check how much time you have left as you go.',
+        'After submitting either exam, read the report by domain. If your mistakes cluster in one domain, review the material. If you ran out of time, adjust your pace on the next attempt.',
     ],
     'es': [
-        'Usa la simulación para practicar en condiciones de examen. Elige una simulación disponible. Antes de empezar, verifica el tiempo límite en pantalla y reserva tiempo suficiente para terminar en una sola sesión.',
-        'Consulta el cronómetro en varios momentos del intento para comprobar tu ritmo. Si una pregunta te toma demasiado tiempo, elige la mejor respuesta que puedas y sigue adelante. Si te queda tiempo, revisa las preguntas sin responder antes de enviar el examen.',
-        'Después de enviarlo, abre el informe. Fíjate tanto en los temas que necesitas repasar como en los problemas de ritmo. Si dejaste varias preguntas en blanco al final, practica un ritmo más constante en el próximo intento. Si los errores se concentran en un dominio, repásalo antes de hacer otra simulación.',
+        'En Simulación, tanto el examen lineal como el adaptativo tienen cien preguntas. Antes de iniciar cualquiera de los dos, comprueba el tiempo límite que aparece en pantalla.',
+        'En el examen lineal, el orden de las preguntas queda fijado al empezar y se mantiene mientras respondes. Usa esta modalidad para practicar un ritmo constante con una secuencia fija.',
+        'En el examen adaptativo, el simulador selecciona la siguiente pregunta a medida que avanza el intento, por lo que el orden puede variar. Usa esta modalidad para practicar con una secuencia que puede cambiar. Concéntrate en la pregunta que tienes delante y revisa cuánto tiempo te queda.',
+        'Después de enviar cualquiera de los dos exámenes, revisa el informe por dominio. Si tus errores se concentran en un dominio, repasa ese contenido. Si te faltó tiempo, ajusta tu ritmo en el próximo intento.',
     ],
 }
-SIMULATION_LESSON = """
+PREVIOUS_SIMULATION_LESSON = """
 if ($audiotopic === 'simulation') {
     $lessons['herbology-simulation'] = [
         'title' => $spanish ? 'Cómo practicar con tiempo límite' : 'How to Practice Under a Time Limit',
@@ -120,12 +122,20 @@ if ($audiotopic === 'simulation') {
 }
 
 """
+SIMULATION_LESSON = (PREVIOUS_SIMULATION_LESSON
+    .replace('Cómo practicar con tiempo límite', 'Simulación lineal y adaptativa')
+    .replace('How to Practice Under a Time Limit', 'Linear and Adaptive Simulation')
+    .replace('herbology-audio-simulation.php', 'herbology-audio-simulation-modes.php')
+    .replace('Practica con el cronómetro y revisa tu ritmo y desempeño por dominio.',
+             'Elige entre una secuencia fija y una selección que puede variar durante el examen.')
+    .replace('Practice with the clock and review your pacing and results by domain.',
+             'Choose between a fixed sequence and one that can vary during the exam.'))
 REVIEWS = {
     'quiz': ('Quiz', SLUG, 'herbology-audio-quiz.php', LESSON, TRANSCRIPTS, DIGESTS),
     'mock-exam': ('Mock Exam', 'herbology-mock-exam', 'herbology-audio-mock-exam.php', MOCK_LESSON,
                  MOCK_TRANSCRIPTS, MOCK_DIGESTS),
     'exams': ('Exams', 'herbology-exams', 'herbology-audio-exams.php', EXAMS_LESSON, EXAMS_TRANSCRIPTS, EXAMS_DIGESTS),
-    'simulation': ('Simulation', 'herbology-simulation', 'herbology-audio-simulation.php', SIMULATION_LESSON,
+    'simulation': ('Simulation', 'herbology-simulation', 'herbology-audio-simulation-modes.php', SIMULATION_LESSON,
                    SIMULATION_TRANSCRIPTS, SIMULATION_DIGESTS),
 }
 
@@ -145,11 +155,15 @@ PLAYER = re.compile(
 )
 
 
-def add_review(original, slug, lesson):
-    player_markup = NATIVE_PLAYER.replace(SLUG, slug)
+def add_review(original, slug, lesson, media_slug=None, previous_lesson=None):
+    previous_player = NATIVE_PLAYER.replace(SLUG, slug)
+    player_markup = previous_player.replace(f'/myprogress/{slug}-', f'/myprogress/{media_slug or slug}-')
     source = original.decode('utf-8').replace('\r\n', '\n')
     if lesson in source and player_markup in source:
         return original
+    if previous_lesson and previous_lesson in source and previous_player in source:
+        updated = source.replace(previous_lesson, lesson, 1).replace(previous_player, player_markup, 1)
+        return (updated.replace('\n', '\r\n') if b'\r\n' in original else updated).encode('utf-8')
     players = list(PLAYER.finditer(source))
     boundaries = list(re.finditer(r'(?m)^\?>\n<style>', source))
     if slug in source or len(players) != 1 or len(boundaries) != 1:
@@ -190,7 +204,9 @@ def install(args):
     layout = plugin / 'herbology-audio-layout.php'
     original = layout.read_bytes()
     label, slug, transcript_name, lesson, paragraphs, digests = REVIEWS[args.review]
-    updated = add_review(original, slug, lesson)
+    media_slug = 'herbology-simulation-modes' if args.review == 'simulation' else slug
+    previous = PREVIOUS_SIMULATION_LESSON if args.review == 'simulation' else None
+    updated = add_review(original, slug, lesson, media_slug, previous)
     reading = plugin / transcript_name
     reading_text = transcript(paragraphs)
     files = {}
@@ -200,7 +216,7 @@ def install(args):
     else:
         files[reading] = reading_text
     for language, digest in digests.items():
-        target = plugin / f'{slug}-{language}.mp3'
+        target = plugin / f'{media_slug}-{language}.mp3'
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError(f'Ya existe otra grabación en {target.name}.')
