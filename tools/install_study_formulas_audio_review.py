@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the bilingual Audio Review to Moodle's Study Formulas card."""
+"""Add the bilingual formula review to the board and Herbology Practice catalog."""
 
 import argparse
 import hashlib
@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 SLUG = 'study-formulas-practice'
+TRANSCRIPT_NAME = 'herbology-audio-study-formulas-practice.php'
 DIGESTS = {'en': '51859e3421ccd5f054096408d5cb1d000f16bf69983a4fbfaf04faf856b399b0', 'es': 'a3e4819e3df3b3cf0c62e23397eadd1de28132d9a4b349f906be3d727244f29c'}
 TRANSCRIPTS = {
     'en': [
@@ -49,6 +50,67 @@ ENGLISH
 </section>
 """
 
+CATALOG_ORDER = """
+if ($audiotopic === 'herbology-practice') {
+    $lessons['single-herbs-practice']['title'] = $spanish ? 'Práctica de hierbas individuales' : 'Single Herbs Practice';
+    $lessons['herbology-domains-and-exams']['title'] = $spanish ? 'Práctica por dominios' : 'Domains Practice';
+    $lessons['study-formulas-practice'] = [
+        'title' => $spanish ? 'Práctica de fórmulas' : 'Formulas Practice',
+        'transcript' => 'herbology-audio-study-formulas-practice.php',
+        'resource' => '/blocks/menu/herbology-board.php?track=formulas&lang=' . $language,
+    ];
+    $reviewpurposes['study-formulas-practice'] = $spanish
+        ? 'Compara fórmulas por categoría y comprueba lo que recuerdas con las tarjetas.'
+        : 'Compare formulas by category and check your recall with flashcards.';
+    $lessons = array_replace(array_fill_keys([
+        'single-herbs-practice', 'study-formulas-practice', 'herbology-domains-and-exams',
+    ], []), $lessons);
+}
+"""
+
+CATALOG_AUDIO = """                <?php if ($id === 'study-formulas-practice'):
+                    $formulaReviewAudio = new moodle_url('/blocks/myprogress/study-formulas-practice-' . $language . '.mp3');
+                    ?>
+                    <audio controls preload="metadata" class="mw-100" style="grid-area:playback"
+                        src="<?php echo $formulaReviewAudio->out(); ?>"
+                        aria-label="<?php echo $spanish ? 'Escuchar repaso' : 'Listen to review'; ?>">
+                        <a href="<?php echo $formulaReviewAudio->out(); ?>"><?php echo $spanish ? 'Abrir el audio' : 'Open audio'; ?></a>
+                    </audio>
+                <?php else: ?>
+"""
+
+
+def add_catalog(original):
+    source = original.decode('utf-8').replace('\r\n', '\n')
+    if CATALOG_ORDER in source and CATALOG_AUDIO in source:
+        return original
+    order = re.search(
+        r"(?m)^    \$reviewpurposes\['herbology-domains-and-exams'\] = \$spanish\n"
+        r"        \? [^\n]+\n        : [^\n]+;\n^\}\n", source,
+    )
+    audio = re.search(
+        r"(?ms)^[ \t]*<\?php if \(\$id === 'herbology-domains-and-exams'\):\n.*?"
+        r'(?=^[ \t]*<details class="herbology-audio-transcript" data-review-reading )', source,
+    )
+    if not order or not audio or "$lessons['single-herbs-practice']" not in source or SLUG in source:
+        raise ValueError('No se identificaron los repasos de hierbas individuales y dominios en Audio Review.')
+    source = source[:audio.start()] + CATALOG_AUDIO + audio.group() + '                <?php endif; ?>\n' + source[audio.end():]
+    source = source[:order.end()] + CATALOG_ORDER + source[order.end():]
+    if b'\r\n' in original:
+        source = source.replace('\n', '\r\n')
+    return source.encode('utf-8')
+
+
+def catalog_transcript():
+    lines = ['<?php', "defined('MOODLE_INTERNAL') || die();", '', 'return [']
+    for language, paragraphs in TRANSCRIPTS.items():
+        lines.append(f"    '{language}' => [")
+        for paragraph in paragraphs:
+            literal = paragraph.replace('\\', '\\\\').replace("'", "\\'")
+            lines.append(f"        '{literal}',")
+        lines.append('    ],')
+    return '\n'.join([*lines, '];', '']).encode('utf-8')
+
 
 def add_player(original):
     source = original.decode('utf-8')
@@ -84,44 +146,65 @@ def recording(name, digest, args):
 def install(args):
     blocks = args.root / 'blocks'
     page = blocks / 'menu' / 'herbology-board.php'
-    original = page.read_bytes()
-    updated = add_player(original)
     plugin = blocks / 'myprogress'
-    recordings = {}
+    catalog = plugin / 'herbology-audio-layout.php'
+    transcript = plugin / TRANSCRIPT_NAME
+    originals = {path: path.read_bytes() for path in (page, catalog)}
+    support_files = {}
+    if transcript.exists():
+        if transcript.read_bytes() != catalog_transcript():
+            raise ValueError(f'Ya existe otra versión de {TRANSCRIPT_NAME}.')
+    else:
+        support_files[transcript] = catalog_transcript()
+    pages = {page: add_player(originals[page]), catalog: add_catalog(originals[catalog])}
+    changes = {path: value for path, value in pages.items() if value != originals[path]}
     for language, digest in DIGESTS.items():
         target = plugin / f'{SLUG}-{language}.mp3'
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError(f'Ya existe otra grabación en {target.name}.')
         else:
-            recordings[target] = recording(target.name, digest, args)
-    if updated == original and not recordings:
-        print('YA INSTALADO. Study Formulas tiene su repaso en audio.')
+            support_files[target] = recording(target.name, digest, args)
+    if not changes and not support_files:
+        print('YA INSTALADO. Herbology Practice muestra los tres repasos.')
         return
 
     with tempfile.TemporaryDirectory(prefix='.audio-estudio-formulas-', dir=blocks) as directory:
         staged = Path(directory)
-        draft = staged / page.name
-        draft.write_bytes(updated)
-        subprocess.run(['php', '-l', str(draft)], check=True)
-        owner = page.stat()
-        os.chown(draft, owner.st_uid, owner.st_gid)
-        shutil.copymode(page, draft)
-        for target, data in recordings.items():
-            asset = staged / target.name
-            asset.write_bytes(data)
-            asset.chmod(0o644)
+        owners = {}
+        for target, data in {**support_files, **changes}.items():
+            draft = staged / target.name
+            draft.write_bytes(data)
+            if target.suffix == '.php':
+                subprocess.run(['php', '-l', str(draft)], check=True)
+            if target in changes:
+                owner = target.stat()
+                owners[target] = (owner.st_uid, owner.st_gid)
+                os.chown(draft, *owners[target])
+                shutil.copymode(target, draft)
+            else:
+                draft.chmod(0o644)
         args.backups.mkdir(parents=True, exist_ok=True)
-        backup = Path(tempfile.mkdtemp(prefix='audio-estudio-formulas-', dir=args.backups)) / page.name
-        shutil.copy2(page, backup)
-        if page.read_bytes() != original:
-            raise ValueError('La página cambió durante la preparación.')
-        # Keep the new player unpublished until its recordings exist.
-        for target in recordings:
+        backup = Path(tempfile.mkdtemp(prefix='audio-estudio-formulas-', dir=args.backups))
+        for target in changes:
+            shutil.copy2(target, backup / target.name)
+        if any(path.read_bytes() != original for path, original in originals.items()):
+            raise ValueError('Una página cambió durante la preparación.')
+        for target in support_files:
             os.link(staged / target.name, target)
-        if updated != original:
-            os.replace(draft, page)
-    print('INSTALADO. El Audio Review aparece en Study Formulas.')
+        installed = []
+        try:
+            for target in changes:
+                os.replace(staged / target.name, target)
+                installed.append(target)
+        except OSError:
+            for target in reversed(installed):
+                draft = staged / target.name
+                shutil.copy2(backup / target.name, draft)
+                os.chown(draft, *owners[target])
+                os.replace(draft, target)
+            raise
+    print('INSTALADO. Herbology Practice muestra los tres repasos.')
     print('Respaldo:', backup)
 
 
