@@ -70,7 +70,7 @@ verify() {
   done
 }
 
-verify 'Apache local' --noproxy www.acupuncturetests.com --resolve www.acupuncturetests.com:443:127.0.0.1
+verify 'Apache local' --noproxy 'www.acupuncturetests.com,127.0.0.1,localhost' --resolve www.acupuncturetests.com:443:127.0.0.1
 printf 'Apache local sirve las páginas y los audios en sus direcciones normales.\n'
 verify 'La URL pública' --location
 printf 'Publicado y verificado. Cada idioma tiene sus 12 audios individuales y el repaso general.\n'
