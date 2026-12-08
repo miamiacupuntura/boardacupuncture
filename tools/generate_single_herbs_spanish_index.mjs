@@ -59,7 +59,9 @@ const page = `<!doctype html>
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="stylesheet" href="comparisons.css?v=20261027-4">
   <link rel="stylesheet" href="herb-comparison-bank.css?v=20261028-1">
+  <link rel="stylesheet" href="herb-note-audio.css?v=1">
   <script defer src="comparisons.js?v=20261025-1"></script>
+  <script defer src="herb-note-audio.js?v=1"></script>
 </head>
 <body>
   <header class="comparison-topbar">
@@ -72,7 +74,7 @@ const page = `<!doctype html>
     <section class="comparison-hero" aria-labelledby="comparisons-title"><p class="comparison-eyebrow">Paso 1 · Hierbas Individuales</p><h1 id="comparisons-title">Comparaciones de Hierbas Individuales</h1><p>Compara hierbas medicinales chinas por categoría, propiedades, acciones, indicaciones y las pistas decisivas que las distinguen en los exámenes.</p></section>
     <aside class="herb-bank-entry"><div><p class="comparison-eyebrow">Nuevo · Secuencia completa del libro</p><h2>Banco de Preguntas de Comparaciones Herbales</h2><p>Estudia 249 preguntas, 17 capítulos, 117 gráficos de fuerza y flashcards de memoria.</p></div><a href="herb-comparison-bank-es.html">Abrir el banco →</a></aside>
     <section class="comparison-tools comparison-tools--search-only" aria-label="Buscar comparaciones de hierbas"><label><span class="sr-only">Buscar</span><input class="comparison-search" type="search" placeholder="Buscar hierbas o categorías" data-comparison-search></label></section>
-    <section><header class="comparison-summary"><h2>Notas disponibles</h2><p><span data-visible-count>${cards.length}</span> notas comparativas en español</p></header><div class="comparison-grid" data-comparison-grid>${cards.join('\n')}</div><p class="comparison-empty" data-comparison-empty hidden>No hay comparaciones que coincidan con la búsqueda.</p></section>
+    <section><header class="comparison-summary"><h2>Notas disponibles</h2><p><span data-visible-count>${cards.length}</span> notas comparativas en español</p></header><div class="comparison-grid" data-comparison-grid data-herb-note-audio>${cards.join('\n')}</div><p class="comparison-empty" data-comparison-empty hidden>No hay comparaciones que coincidan con la búsqueda.</p></section>
   </main>
   <footer class="comparison-footer"><div class="comparison-shell">Biblioteca en español en crecimiento · Las fichas restantes se incorporarán por lotes.</div></footer>
 </body>

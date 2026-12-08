@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Publish the audio reviews for the Single Herbs Comparisons indexes."""
+
+import argparse
+import os
+import re
+import shutil
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+
+PAGES = {'index.html': ('en', 247), 'index-es.html': ('es', 148)}
+PLAYER = ('herb-note-audio.css', 'herb-note-audio.js')
+
+
+def reviews(page, html):
+    language, expected = PAGES[page]
+    chapters = re.findall(rb'data-chapter-url="([a-z0-9-]+)\.html"', html)
+    spanish = language == 'es'
+    if len(chapters) != expected or len(set(chapters)) != expected:
+        raise ValueError(f'{page} debe contener {expected} fichas únicas.')
+    if any(chapter.endswith(b'-es') != spanish for chapter in chapters):
+        raise ValueError(f'{page} contiene fichas en otro idioma.')
+    slugs = [chapter.decode('ascii').removesuffix('-es') for chapter in chapters]
+    return [f'audio-reviews/herb-note-{slug}-{language}.mp3' for slug in slugs]
+
+
+def fetch(base, relative):
+    url = f'{base.rstrip("/")}/{relative}'
+    try:
+        with urlopen(Request(url, headers={'Cache-Control': 'no-cache'}), timeout=45) as response:
+            return response.read(2 * 1024 * 1024)
+    except OSError as error:
+        raise OSError(f'No se pudo descargar {url}. {error}') from error
+
+
+def publish(args):
+    release = args.guide.resolve(strict=True)
+    destination = release / 'comparisons'
+    active_pages = {page: (destination / page).read_bytes() for page in PAGES}
+    with tempfile.TemporaryDirectory(prefix='.audio-fichas-hierbas-', dir=destination) as temporary:
+        stage = Path(temporary)
+        (stage / 'audio-reviews').mkdir()
+        media = []
+        samples = []
+        for page in PAGES:
+            html = fetch(args.source_url, page)
+            if b'data-herb-note-audio' not in html or b'herb-note-audio.js?v=1' not in html:
+                raise ValueError(f'No se encontró el reproductor en {page}.')
+            records = reviews(page, html)
+            if set(records) != set(reviews(page, active_pages[page])):
+                raise ValueError(f'Las fichas publicadas en {page} difieren de las de esta versión.')
+            media.extend(records)
+            samples.extend((records[0], records[len(records) // 2], records[-1]))
+            (stage / page).write_bytes(html)
+
+        def download(relative):
+            data = fetch(args.source_url, relative)
+            if not data or (relative.endswith('.mp3') and (len(data) < 4000 or not data.startswith(b'ID3'))):
+                raise ValueError(f'La descarga de {relative} está incompleta.')
+            (stage / relative).write_bytes(data)
+
+        print(f'Descargando el reproductor y {len(media)} audios.', flush=True)
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            list(executor.map(download, [*media, *PLAYER]))
+
+        if (args.guide.resolve(strict=True) != release or
+                any((destination / page).read_bytes() != html for page, html in active_pages.items())):
+            raise ValueError('La versión activa cambió durante la descarga.')
+
+        files = [*media, *PLAYER, *PAGES]
+        changed = [relative for relative in files if not (destination / relative).is_file() or
+                   (stage / relative).read_bytes() != (destination / relative).read_bytes()]
+        if changed:
+            args.backups.mkdir(parents=True, exist_ok=True)
+            backup = Path(tempfile.mkdtemp(prefix='audio-fichas-hierbas-', dir=args.backups))
+            for relative in changed:
+                current = destination / relative
+                if current.is_file():
+                    saved = backup / relative
+                    saved.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(current, saved)
+            print(f'Respaldo en {backup}', flush=True)
+
+            (destination / 'audio-reviews').mkdir(exist_ok=True)
+            for relative in changed:
+                staged = stage / relative
+                staged.chmod(0o644)
+                os.replace(staged, destination / relative)
+        else:
+            print('Los archivos ya estaban instalados.', flush=True)
+
+    for relative in [*PAGES, *(f'{asset}?v=1' for asset in PLAYER), *samples]:
+        if fetch(args.public_url, relative) != (destination / relative.split('?')[0]).read_bytes():
+            raise ValueError(f'El servidor devuelve otra versión de {relative}.')
+    print('Publicado y verificado. 247 fichas en inglés y 148 en español tienen repaso individual.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-url', required=True)
+    parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
+    parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
+    parser.add_argument('--public-url', default='https://www.acupuncturetests.com/study-guide/comparisons')
+    try:
+        publish(parser.parse_args())
+    except (ValueError, OSError) as error:
+        raise SystemExit(f'No se pudo completar la publicación. {error}') from error
