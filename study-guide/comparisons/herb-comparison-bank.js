@@ -7,18 +7,20 @@
     shown: 'visibles', reveal: 'Mostrar explicación', hide: 'Ocultar explicación', study: 'Estudiar como flashcard',
     empty: 'No se encontraron resultados. Cambia el capítulo o la búsqueda.', noCharts: 'Este capítulo no contiene gráficos de barras.',
     loadingError: 'No se pudo cargar el banco comparativo. Intenta recargar la página.', strongest: 'Mayor fuerza relativa',
-    weakest: 'Menor fuerza relativa', spread: 'Diferencia máxima', points: 'puntos', temperatures: 'Temperaturas', original: 'Explicación del texto', progress: 'Progreso',
+    weakest: 'Menor fuerza relativa', temperatures: 'Temperaturas', original: 'Explicación del texto', progress: 'Progreso',
     chartAudio: 'Escuchar gráfico', highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
-    positiveLow: 'Menor valor positivo', zeroBar: 'Barras en cero',
+    warmer: 'Más cálidas en la comparación', cooler: 'Más frías en la comparación',
+    moreToxic: 'Mayor toxicidad relativa', lessToxic: 'Menor toxicidad relativa', noBar: 'Sin barra reconstruida',
     again: 'repetir', hard: 'difíciles', good: 'recordadas', unrated: 'sin evaluar'
   } : {
     all: 'All chapters', chapter: 'Chapter', question: 'Question', page: 'PDF p.', questions: 'questions', charts: 'charts',
     shown: 'shown', reveal: 'Reveal explanation', hide: 'Hide explanation', study: 'Study as flashcard',
     empty: 'No results found. Change the chapter or search.', noCharts: 'This chapter does not contain bar charts.',
     loadingError: 'The comparison bank could not be loaded. Please reload the page.', strongest: 'Highest relative strength',
-    weakest: 'Lowest relative strength', spread: 'Maximum difference', points: 'points', temperatures: 'Temperatures', original: 'Source explanation', progress: 'Progress',
+    weakest: 'Lowest relative strength', temperatures: 'Temperatures', original: 'Source explanation', progress: 'Progress',
     chartAudio: 'Listen to chart', highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
-    positiveLow: 'Lowest positive value', zeroBar: 'Bars at zero',
+    warmer: 'Warmer in this comparison', cooler: 'Colder in this comparison',
+    moreToxic: 'Higher relative toxicity', lessToxic: 'Lower relative toxicity', noBar: 'No reconstructed bar',
     again: 'again', hard: 'hard', good: 'remembered', unrated: 'unrated'
   };
 
@@ -212,22 +214,27 @@
   }
 
   function chartInsight(chart) {
-    const values = chart.bars.map(bar => bar.value);
+    // The extractor uses zero for caption entries with no matched vector bar.
+    const available = chart.bars.filter(bar => bar.value > 0);
+    const values = available.map(bar => bar.value);
     const max = Math.max(...values);
-    const min = Math.min(...values.filter(value => value > 0));
-    const strongest = chart.bars.filter(bar => bar.value === max).map(bar => bar.herb).join(', ');
-    const weakest = chart.bars.filter(bar => bar.value === min).map(bar => bar.herb).join(', ');
+    const min = Math.min(...values);
+    const strongest = available.filter(bar => bar.value === max).map(bar => bar.herb).join(', ');
+    const weakest = available.filter(bar => bar.value === min).map(bar => bar.herb).join(', ');
     const temperatureNames = es ? {
       'very hot': 'muy calientes', warm: 'calientes', 'slightly warm': 'ligeramente calientes', neutral: 'neutras',
       'slightly cold': 'ligeramente frías', cold: 'frías', 'very cold': 'muy frías'
     } : {};
-    const groups = [...new Set(chart.bars.map(bar => temperatureNames[bar.temperature] || bar.temperature))].join(', ');
-    const temperaturesOnly = /^Comparison of the temperature of/.test(chart._sourceTitle || chart.title);
-    const zeroBars = chart.bars.filter(bar => bar.value === 0).map(bar => bar.herb);
-    const topLabel = temperaturesOnly ? copy.highestBar : copy.strongest;
-    const bottomLabel = zeroBars.length ? copy.positiveLow : (temperaturesOnly ? copy.lowestBar : copy.weakest);
-    const zeroNote = zeroBars.length ? ` ${copy.zeroBar}: ${zeroBars.join(', ')}.` : '';
-    return `${topLabel}: ${strongest} (${max}). ${bottomLabel}: ${weakest} (${min}). ${copy.spread}: ${max - min} ${copy.points}. ${copy.temperatures}: ${groups}.${zeroNote}`;
+    const groups = [...new Set(available.map(bar => temperatureNames[bar.temperature] || bar.temperature))].join(', ');
+    const labels = {
+      '2.1': [copy.warmer, copy.cooler],
+      '2.6': [copy.cooler, copy.warmer],
+      '4.3': [copy.moreToxic, copy.lessToxic]
+    };
+    const [top, bottom] = labels[chart.figure] || [copy.strongest, copy.weakest];
+    const missingNames = chart.bars.filter(bar => bar.value === 0).map(bar => bar.herb);
+    const missing = missingNames.length ? ` ${copy.noBar}: ${missingNames.join(', ')}.` : '';
+    return `${top}: ${strongest} (${max}). ${bottom}: ${weakest} (${min}). ${copy.temperatures}: ${groups}.${missing}`;
   }
   function chartAudio(chart) {
     const audio = create('audio', 'herb-chart-audio');
@@ -235,7 +242,7 @@
     audio.preload = 'none';
     audio.setAttribute('aria-label', `${copy.chartAudio}: Fig. ${chart.figure}. ${chart.title}`);
     const source = create('source');
-    source.src = `audio-reviews/herb-chart-${chart.figure}-${es ? 'es' : 'en'}.mp3`;
+    source.src = `audio-reviews/herb-chart-${chart.figure}-${es ? 'es' : 'en'}.mp3?v=interpretacion`;
     source.type = 'audio/mpeg';
     audio.append(source);
     return audio;
@@ -253,7 +260,7 @@
     items.forEach(chart => {
       const card = create('article', 'herb-chart-card');
       card.dataset.bankItem = chart.figure;
-      card.append(create('p', 'comparison-eyebrow', `${copy.chapter} ${chart.chapter} · Fig. ${chart.figure}`));
+      card.append(create('p', 'comparison-eyebrow', `${copy.chapter} ${chart.chapter} · Fig. ${chart.figure} · ${copy.page} ${chart.pdfPage}`));
       card.append(create('h3', '', chart.title));
       card.append(create('p', 'herb-chart-card__insight', chartInsight(chart)), chartAudio(chart));
       const scroll = create('div', 'herb-chart-scroll');
@@ -264,11 +271,11 @@
       const bars = create('div', 'herb-chart-bars');
       chart.bars.forEach(bar => {
         const column = create('div', 'herb-chart-column');
-        const value = create('span', 'herb-chart-value', String(bar.value));
+        const value = create('span', 'herb-chart-value', bar.value > 0 ? String(bar.value) : '—');
         const shape = create('span', 'herb-chart-bar');
         shape.style.setProperty('--bar-value', String(bar.value));
         shape.style.setProperty('--bar-color', bar.color);
-        shape.title = `${bar.herb}: ${bar.value} · ${bar.temperature}`;
+        shape.title = bar.value > 0 ? `${bar.herb}: ${bar.value} · ${bar.temperature}` : `${bar.herb}: ${copy.noBar}`;
         const label = create('span', 'herb-chart-label', bar.herb);
         column.append(value, shape, label);
         bars.append(column);

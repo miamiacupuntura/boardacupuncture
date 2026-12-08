@@ -47,7 +47,9 @@ def verify_public(url, comparisons, figures):
         f'audio-reviews/herb-chart-{figure}-{lang}.mp3'
         for figure in ['guide', figures[0], figures[-1]] for lang in ('en', 'es')
     ]
-    for file in [*PAGES, *[f'{name}?v=chart-audio' for name in CODE], *samples]:
+    versions = [f'{CODE[0]}?v=chart-audio', f'{CODE[1]}?v=interpretacion']
+    samples = [f'{file}?v=interpretacion' for file in samples]
+    for file in [*PAGES, *versions, *samples]:
         installed = comparisons / file.split('?')[0]
         if fetch(f'{url.rstrip("/")}/{file}') != installed.read_bytes():
             raise ValueError(f'La instalación terminó, pero la dirección pública devuelve otra versión de {file}.')
