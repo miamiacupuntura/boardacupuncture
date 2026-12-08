@@ -11,8 +11,8 @@ import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
-MEDIA = 'my-study-score-metrics'
-DIGESTS = {'en': 'f468a196a67bf55b0433ffa1111752ff2b9bb5e7fe12351c4decdbf892a8525e', 'es': '63e357afc19664708a9ea59d33cb65749a680966febd18f4b1fad2216ba06a85'}
+MEDIA = 'my-study-score-domains'
+DIGESTS = {'en': '48787700b9ff3efb3eaffd1cc0f4eb45e58c84ffe2e92ea874cdaa09a1a38c27', 'es': '5ebfb3ebf144fe9c8ea3b4654f49697a1f752d6dee3c89061ff68919876be108'}
 HEADER = re.compile(r'(?m)^(?P<indent>[ \t]*)echo[ \t]+\$OUTPUT->header\(\)[ \t]*;')
 PLAYER = r"""
 ?>
@@ -20,7 +20,7 @@ PLAYER = r"""
     <?php
     $scoreAudioLang = optional_param('lang', current_language(), PARAM_ALPHAEXT);
     $scoreAudioSpanish = $ises ?? $spanish ?? (strpos(strtolower($scoreAudioLang), 'es') === 0);
-    $scoreAudioUrl = new moodle_url('/blocks/myprogress/my-study-score-metrics-' . ($scoreAudioSpanish ? 'es' : 'en') . '.mp3');
+    $scoreAudioUrl = new moodle_url('/blocks/myprogress/my-study-score-domains-' . ($scoreAudioSpanish ? 'es' : 'en') . '.mp3');
     ?>
     <button type="button" class="btn btn-outline-secondary"
         data-start="<?php echo $scoreAudioSpanish ? 'Escuchar repaso' : 'Listen to review'; ?>"
@@ -71,9 +71,10 @@ def add_player(original):
     block = PLAYER.replace('\n', '\r\n') if b'\r\n' in original else PLAYER
     if block in source:
         return original
-    previous = block.replace(f'/myprogress/{MEDIA}-', '/myprogress/my-study-score-')
-    if previous in source:
-        return source.replace(previous, block, 1).encode('utf-8')
+    for previous_media in ('my-study-score-metrics', 'my-study-score'):
+        previous = block.replace(f'/myprogress/{MEDIA}-', f'/myprogress/{previous_media}-')
+        if previous in source:
+            return source.replace(previous, block, 1).encode('utf-8')
     if 'data-study-score-audio' in source:
         raise ValueError('No se identificó la versión instalada del botón de audio.')
     matches = list(HEADER.finditer(source))
