@@ -1,15 +1,25 @@
 """Add the published Audio Review recordings to the corresponding Moodle study pages."""
 
+import argparse
+import hashlib
 import os
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.request import urlopen
+
+COMMON_PAGE = 'blocks/myprogress/common-herbal-combinations.php'
+COMMON_REVIEW = 'common-herbal-combinations'
+COMMON_AUDIO = {
+    'en': 'b7d2fb2b14cdfa46ba43b365bf58897b2f022889a50d8c913a4525a54104e4bd',
+    'es': '10b7d26e976b23406f85346cbf2f07bc947bf3bdd86df5ea3e984faa6aaf6d85',
+}
 
 PAGES = {
     'blocks/menu/herbology-board.php': 'formula-modifications',
-    'blocks/myprogress/common-herbal-combinations.php': 'herbal-combination',
+    COMMON_PAGE: COMMON_REVIEW,
     'blocks/myprogress/formula-chief-herbs-map.php': 'chief-herbs-formula-map',
     'blocks/myprogress/formula-composition.php': 'formula-composition',
     'blocks/myprogress/formula-ingredient-hierarchy.php': 'formula-ingredient-hierarchy',
@@ -33,6 +43,19 @@ def edit(source, topic, track):
         f'<script defer src="/study-guide/comparisons/study-guide-audio-review.js?v=1"'
         f' data-study-guide-review="{topic}"{track_attribute}></script>'
     )
+    if topic == COMMON_REVIEW:
+        old, new = (f'data-study-guide-review="{key}"' for key in ('herbal-combination', COMMON_REVIEW))
+        compatible_player = re.compile(
+            r'<script\b[^>]*\bsrc="/study-guide/comparisons/study-guide-audio-review[.]js'
+            r'(?:[?][^"]*)?"[^>]*' + re.escape(old) + r'[^>]*></script>'
+        )
+        matches = list(compatible_player.finditer(source))
+        if matches:
+            if len(matches) != 1 or new in source:
+                return None
+            return compatible_player.sub(lambda match: match[0].replace(old, new), source, count=1)
+        if new in source:
+            return source
     if MARKER in source:
         return source if script in source else None
     headers = list(HEADER.finditer(source))
@@ -48,9 +71,9 @@ def edit(source, topic, track):
     return source[:point] + f"\n{MARKER}\necho '{script}';\n" + source[point:]
 
 
-def install(root, backups):
+def install(root, backups, pages=PAGES):
     changes = {}
-    for relative_path, topic in PAGES.items():
+    for relative_path, topic in pages.items():
         file = root / relative_path
         if not file.is_file():
             print('RUTA AUSENTE:', relative_path)
@@ -103,8 +126,55 @@ def install(root, backups):
     print('Respaldo:', backup)
 
 
+def install_common_audio(root, backups, guide, audio_url):
+    page = root / COMMON_PAGE
+    if edit(page.read_text(), COMMON_REVIEW, '') is None:
+        raise ValueError(f'No se identificó un único reproductor en {page}.')
+    release = guide.resolve(strict=True)
+    comparisons = release / 'comparisons'
+    audio_directory = comparisons / 'audio-reviews'
+    if not (comparisons / 'study-guide-audio-review.js').is_file() or not audio_directory.is_dir():
+        raise ValueError(f'No se encontraron los archivos del reproductor en {comparisons}.')
+
+    with tempfile.TemporaryDirectory(prefix='.common-herbal-audio-', dir=audio_directory) as directory:
+        staged = {}
+        for language, expected in COMMON_AUDIO.items():
+            filename = f'{COMMON_REVIEW}-{language}.mp3'
+            destination = audio_directory / filename
+            if destination.is_file() and hashlib.sha256(destination.read_bytes()).hexdigest() == expected:
+                continue
+            with urlopen(f'{audio_url.rstrip("/")}/{filename}', timeout=30) as response:
+                data = response.read(2 * 1024 * 1024)
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f'El audio {filename} no coincide con el archivo publicado.')
+            if destination.exists():
+                raise ValueError(f'Ya existe una grabación diferente en {destination}.')
+            asset = Path(directory) / filename
+            asset.write_bytes(data)
+            asset.chmod(0o644)
+            staged[destination] = asset
+        if guide.resolve(strict=True) != release:
+            raise ValueError('La versión activa de la guía cambió durante la descarga.')
+        for destination, asset in staged.items():
+            os.link(asset, destination)
+        install(root, backups, {COMMON_PAGE: COMMON_REVIEW})
+    if (f'data-study-guide-review="{COMMON_REVIEW}"' not in page.read_text()
+            or guide.resolve(strict=True) != release):
+        raise ValueError('El reproductor de combinaciones necesita verificación.')
+    print('INSTALADO. Repaso de combinaciones herbales disponible en inglés y español.')
+
+
 if __name__ == '__main__':
-    install(
-        Path(os.environ.get('FAMILIAS_MOODLE_ROOT', '/var/www/html/moodle')),
-        Path(os.environ.get('FAMILIAS_MOODLE_BACKUPS', '/var/backups/acupuncturetests')),
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--common-combinations-audio-url')
+    arguments = parser.parse_args()
+    root = Path(os.environ.get('FAMILIAS_MOODLE_ROOT', '/var/www/html/moodle'))
+    backups = Path(os.environ.get('FAMILIAS_MOODLE_BACKUPS', '/var/backups/acupuncturetests'))
+    if arguments.common_combinations_audio_url:
+        guide = Path(os.environ.get('FAMILIAS_STUDY_GUIDE_ROOT', '/var/www/acupuncturetests-study-guide/current'))
+        try:
+            install_common_audio(root, backups, guide, arguments.common_combinations_audio_url)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            raise SystemExit(f'No se pudo completar la instalación. {error}') from error
+    else:
+        install(root, backups)
