@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the bilingual Quiz or Mock Exam audio in Moodle."""
+"""Install bilingual Herbology audio for Quiz, Mock Exam, and Exams."""
 
 import argparse
 import hashlib
@@ -68,6 +68,39 @@ if ($audiotopic === 'mock-exam') {
 }
 
 """
+EXAMS_DIGESTS = {'en': 'e56d4722f3103940f33b1023101ae5b7f3a5e433256401e665a42eda04167410', 'es': '64a6df7bcc2f9b679a8fc8e6086b9b888c5c92fa5072d500c2d65852971e72c6'}
+EXAMS_TRANSCRIPTS = {
+    'en': [
+        'When you are ready to practice across domains, open Exams and choose an available exam. Set aside enough time to complete all one hundred questions in one sitting.',
+        'Read each question before you look at the options. Identify what it is asking you to decide, then use the strongest clue to narrow your choices. Make a note of questions you answer by guessing so you can review those topics afterward.',
+        'When you finish, open the results. Look at correct, incorrect, and unanswered questions by topic and domain. Review what you missed, then choose one weak domain and work on it before trying another full exam. Use your next report to see whether that focused practice helped.',
+    ],
+    'es': [
+        'Cuando estés listo para practicar con preguntas de varios dominios, entra en Exámenes y elige uno de los disponibles. Reserva tiempo para completar las cien preguntas en una sola sesión.',
+        'Lee cada pregunta antes de mirar las opciones. Identifica qué decisión te pide tomar y usa la pista más importante para reducir las opciones. Anota las preguntas que respondiste por intuición para poder repasar esos temas después.',
+        'Al terminar, abre el informe de resultados. Revisa los aciertos, los errores y las preguntas sin responder por tema y dominio. Repasa tus errores, elige un dominio que te costó y trabaja en él antes de hacer otro examen completo. Usa el siguiente informe para comprobar si ese repaso te ayudó.',
+    ],
+}
+EXAMS_LESSON = """
+if ($audiotopic === 'exams') {
+    $lessons['herbology-exams'] = [
+        'title' => $spanish ? 'Cómo aprovechar un examen completo' : 'How to Use Full Exams',
+        'transcript' => 'herbology-audio-exams.php',
+        'resource' => '/blocks/menu/herbology-board.php?track=exams&lang=' . $language,
+    ];
+    $reviewpurposes['herbology-exams'] = $spanish
+        ? 'Completa un examen y usa el informe por dominio para decidir qué repasar.'
+        : 'Complete a full exam and use the domain report to guide your next review.';
+}
+
+"""
+REVIEWS = {
+    'quiz': ('Quiz', SLUG, 'herbology-audio-quiz.php', LESSON, TRANSCRIPTS, DIGESTS),
+    'mock-exam': ('Mock Exam', 'herbology-mock-exam', 'herbology-audio-mock-exam.php', MOCK_LESSON,
+                 MOCK_TRANSCRIPTS, MOCK_DIGESTS),
+    'exams': ('Exams', 'herbology-exams', 'herbology-audio-exams.php', EXAMS_LESSON, EXAMS_TRANSCRIPTS, EXAMS_DIGESTS),
+}
+
 NATIVE_PLAYER = """                <?php if ($id === 'herbology-quiz'):
                     $quizReviewAudio = new moodle_url('/blocks/myprogress/herbology-quiz-' . $language . '.mp3');
                     ?>
@@ -128,20 +161,17 @@ def install(args):
     plugin = args.root / 'blocks' / 'myprogress'
     layout = plugin / 'herbology-audio-layout.php'
     original = layout.read_bytes()
-    mock = args.review == 'mock-exam'
-    label = 'Mock Exam' if mock else 'Quiz'
-    slug = 'herbology-mock-exam' if mock else SLUG
-    lesson = MOCK_LESSON if mock else LESSON
+    label, slug, transcript_name, lesson, paragraphs, digests = REVIEWS[args.review]
     updated = add_review(original, slug, lesson)
-    reading = plugin / ('herbology-audio-mock-exam.php' if mock else 'herbology-audio-quiz.php')
-    reading_text = transcript(MOCK_TRANSCRIPTS if mock else TRANSCRIPTS)
+    reading = plugin / transcript_name
+    reading_text = transcript(paragraphs)
     files = {}
     if reading.exists():
         if reading.read_bytes() != reading_text:
             raise ValueError(f'Ya existe otra transcripción para {label}.')
     else:
         files[reading] = reading_text
-    for language, digest in (MOCK_DIGESTS if mock else DIGESTS).items():
+    for language, digest in digests.items():
         target = plugin / f'{slug}-{language}.mp3'
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
@@ -179,7 +209,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path('/var/www/html/moodle'))
     parser.add_argument('--backups', type=Path, default=Path('/var/backups/acupuncturetests'))
-    parser.add_argument('--review', choices=['quiz', 'mock-exam'], default='quiz')
+    parser.add_argument('--review', choices=REVIEWS, default='quiz')
     assets = parser.add_mutually_exclusive_group(required=True)
     assets.add_argument('--audio-dir', type=Path)
     assets.add_argument('--audio-url')
