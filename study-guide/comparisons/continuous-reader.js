@@ -17,6 +17,7 @@
   let current = Math.max(0, Number.parseInt(params.get('chapter') || '1', 10) - 1);
   let chapterRequest;
   let herbReviews = false;
+  let writtenAnswers;
 
   const el = id => document.getElementById(id);
   const ui = {
@@ -83,6 +84,60 @@
     return review;
   }
 
+  function loadWrittenAnswers() {
+    if (!writtenAnswers) {
+      writtenAnswers = fetch('herb-prompt-answers.json?v=1').then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      }).catch(error => {
+        writtenAnswers = undefined;
+        throw error;
+      });
+    }
+    return writtenAnswers;
+  }
+
+  function writtenAnswerPanel(key, prompts) {
+    const panel = document.createElement('details');
+    panel.className = 'reader-written-answers';
+    const summary = document.createElement('summary');
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    summary.textContent = es ? 'Mostrar respuestas escritas' : 'Show written answers';
+    panel.append(summary, status);
+    panel.addEventListener('toggle', async () => {
+      summary.textContent = panel.open
+        ? (es ? 'Ocultar respuestas escritas' : 'Hide written answers')
+        : (es ? 'Mostrar respuestas escritas' : 'Show written answers');
+      if (!panel.open || panel.querySelector('ol')) return;
+      status.textContent = es ? 'Cargando respuestas…' : 'Loading answers…';
+      try {
+        const pairs = (await loadWrittenAnswers())[key];
+        const normalize = value => value.replace(/\s+/g, ' ').trim();
+        const questions = [...prompts.querySelectorAll('li')];
+        if (!pairs || pairs.length !== questions.length ||
+            !pairs.every(([question], index) => normalize(question) === normalize(questions[index].textContent))) {
+          throw new Error('Written answers do not match the chapter questions');
+        }
+        if (panel.querySelector('ol')) return;
+        const list = document.createElement('ol');
+        for (const [question, answer] of pairs) {
+          const item = document.createElement('li');
+          const prompt = document.createElement('strong');
+          const response = document.createElement('p');
+          prompt.textContent = question;
+          response.textContent = answer;
+          item.append(prompt, response);
+          list.append(item);
+        }
+        status.replaceWith(list);
+      } catch {
+        status.textContent = es ? 'No se pudieron cargar las respuestas de esta ficha.' : 'The written answers for this chapter could not be loaded.';
+      }
+    });
+    return panel;
+  }
+
   function addHerbReview(article, chapter) {
     if (!herbReviews) return;
     const name = chapter.url.match(/^([a-z0-9-]+)\.html$/);
@@ -96,7 +151,7 @@
       const answers = herbPlayer(es ? 'Preguntas y respuestas en audio' : 'Exam Questions & Answers Audio',
         chapter.title, `herb-prompts-${slug}-${language}`);
       answers.classList.add('reader-herb-review--answers');
-      prompts.after(answers);
+      prompts.after(answers, writtenAnswerPanel(`${slug}-${language}`, prompts));
     }
   }
 

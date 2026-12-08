@@ -18,8 +18,15 @@
     .reader-herb-review{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
     .reader-herb-review audio{width:min(100%,22rem);height:42px}
     .reader-herb-review--answers{margin:0;padding:10px 14px;border:1px solid #cbd9e0;border-top:0;background:#f0f8f5}
+    .reader-written-answers{padding:11px 14px;border:1px solid #cbd9e0;border-top:0;background:#fff}
+    .reader-written-answers summary{color:#12685d;font-weight:800;cursor:pointer}
+    .reader-written-answers ol{margin:12px 0 0;padding-inline-start:22px}
+    .reader-written-answers li{margin-bottom:12px}
+    .reader-written-answers li:last-child{margin-bottom:0}
+    .reader-written-answers p{margin:4px 0 0}
+    .reader-written-answers [role="status"]:empty{display:none}
   </style>
-  <script defer src="continuous-reader.js?v=herb-prompts-audio-1"></script>
+  <script defer src="continuous-reader.js?v=herb-prompts-answers-1"></script>
 </head>
 <body>
   <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><a class="comparison-brand" id="reader-group-link" href="index.html"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span id="reader-brand">Continuous Reading</span></a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" id="reader-language" href="#">Español</a><a class="comparison-back" id="reader-study-guide" href="/blocks/myprogress/study-guide.php?area=herbology&amp;view=library">← Back to Study Guide</a><a class="comparison-back family-reader-audio reader-hidden" id="reader-family-audio">← Back to audio</a></span></div></header>

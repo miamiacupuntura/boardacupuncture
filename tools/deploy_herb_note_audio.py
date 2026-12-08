@@ -2,6 +2,7 @@
 """Publish the audio reviews for the Single Herbs Comparisons indexes and reader."""
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -14,7 +15,8 @@ from urllib.request import Request, urlopen
 PAGES = {'index.html': ('en', 247), 'index-es.html': ('es', 148)}
 PLAYER = ('herb-note-audio.css', 'herb-note-audio.js')
 READER = ('continuous-reader.js', 'continuous-reader.html')
-READER_VERSION = 'herb-prompts-audio-1'
+READER_VERSION = 'herb-prompts-answers-1'
+ANSWERS = 'herb-prompt-answers.json'
 
 
 def reviews(page, html):
@@ -74,9 +76,11 @@ def publish(args):
         if indexes_current:
             media = [relative for relative in media if not has_recording(destination / relative)]
         active_reader = destination / 'continuous-reader.html'
-        if active_reader.is_file() and READER_VERSION.encode() in active_reader.read_bytes():
-            prompt_media = [relative for relative in prompt_media if not has_recording(destination / relative)]
-        media.extend(prompt_media)
+        active_html = active_reader.read_bytes() if active_reader.is_file() else b''
+        if b'herb-prompts-audio-1' in active_html or READER_VERSION.encode() in active_html:
+            media.extend(relative for relative in prompt_media if not has_recording(destination / relative))
+        else:
+            media.extend(prompt_media)
 
         def download(relative):
             data = fetch(args.source_url, relative)
@@ -86,18 +90,23 @@ def publish(args):
 
         print(f'Descargando el reproductor, el lector y {len(media)} audios.', flush=True)
         with ThreadPoolExecutor(max_workers=8) as executor:
-            list(executor.map(download, [*media, *PLAYER, *READER]))
+            list(executor.map(download, [*media, *PLAYER, ANSWERS, *READER]))
+
+        answers = json.loads((stage / ANSWERS).read_bytes())
+        expected_keys = {Path(relative).stem[len('herb-prompts-'):] for relative in prompt_media}
+        if not isinstance(answers, dict) or answers.keys() != expected_keys:
+            raise ValueError('Las respuestas escritas no coinciden con las fichas del lector.')
 
         script, reader = READER
         if (f'{script}?v={READER_VERSION}'.encode() not in (stage / reader).read_bytes() or
-                b'herb-prompts-' not in (stage / script).read_bytes()):
+                ANSWERS.encode() not in (stage / script).read_bytes()):
             raise ValueError('El lector descargado no contiene el repaso de cada ficha.')
 
         if (args.guide.resolve(strict=True) != release or
                 any((destination / page).read_bytes() != html for page, html in active_pages.items())):
             raise ValueError('La versión activa cambió durante la descarga.')
 
-        files = [*media, *PLAYER, *PAGES, *READER]
+        files = [*media, *PLAYER, *PAGES, ANSWERS, *READER]
         changed = [relative for relative in files if not (destination / relative).is_file() or
                    (stage / relative).read_bytes() != (destination / relative).read_bytes()]
         if changed:
@@ -119,11 +128,12 @@ def publish(args):
         else:
             print('Los archivos ya estaban instalados.', flush=True)
 
-    checks = [*PAGES, *(f'{asset}?v=1' for asset in PLAYER), reader, f'{script}?v={READER_VERSION}', *samples]
+    checks = [*PAGES, *(f'{asset}?v=1' for asset in PLAYER), reader, f'{script}?v={READER_VERSION}',
+              f'{ANSWERS}?v=1', *samples]
     for relative in checks:
         if fetch(args.public_url, relative) != (destination / relative.split('?')[0]).read_bytes():
             raise ValueError(f'El servidor devuelve otra versión de {relative}.')
-    print('Publicado y verificado. Las fichas del lector incluyen el audio de preguntas y respuestas.')
+    print('Publicado y verificado. Las respuestas escritas se pueden desplegar debajo del audio.')
 
 
 if __name__ == '__main__':
