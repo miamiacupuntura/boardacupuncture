@@ -39,3 +39,7 @@
 .formula-study-compact-options[open] > summary {
   border-bottom: 1px solid #aacdc8;
 }
+
+.formula-study-compact-options:not([open]) > :not(summary) {
+  display: none !important;
+}

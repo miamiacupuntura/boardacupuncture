@@ -13,7 +13,8 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=1"></script>'
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=2"></script>'
+PREVIOUS_TAG = TAG.replace('?v=2', '?v=1')
 AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="formulas-categories"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
@@ -21,6 +22,8 @@ HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 def update_page(source):
     if f"echo '{TAG}';" in source:
         return source
+    if source.count(f"echo '{PREVIOUS_TAG}';") == 1:
+        return source.replace(PREVIOUS_TAG, TAG, 1)
     if ASSETS[0] in source:
         raise ValueError('La página ya incluye otra versión del diseño compacto.')
     locations = list(AUDIO.finditer(source)) or list(HEADER.finditer(source))
