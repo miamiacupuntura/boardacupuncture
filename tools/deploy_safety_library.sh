@@ -2,7 +2,7 @@
 # Install the bilingual Safety Library and verify its files on the local Apache vhost.
 set -euo pipefail
 
-revision='c26892fcee47e6c0e35f609ab9615fa889aea30e'
+revision='164f08a3171d80d7b4b6a92235f594f093819e82'
 source_url="https://raw.githubusercontent.com/miamiacupuntura/boardacupuncture/${revision}/study-guide/comparisons"
 guide=${1:-/var/www/acupuncturetests-study-guide/current}
 backups=${2:-/var/backups/acupuncturetests}
@@ -17,15 +17,23 @@ test -d "$destination/audio-reviews"
 stage=$(mktemp -d "$destination/.safety-library.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/audio-reviews"
-files=(audio-reviews/safety-library-overview-{en,es}.mp3 safety{,-es}.html)
+files=(
+  audio-reviews/safety-library-overview-{en,es}.mp3
+  audio-reviews/safety-topic-{01..12}-{en,es}.mp3
+  safety{,-es}.html
+)
 
 for file in "${files[@]}"; do
   curl --fail --silent --show-error --location --max-time 30 "$source_url/$file" -o "$stage/$file"
   test -s "$stage/$file"
   chmod 644 "$stage/$file"
 done
-grep -q 'safety-library-index' "$stage/safety.html"
-grep -q 'safety-library-index' "$stage/safety-es.html"
+for page in safety.html safety-es.html; do
+  if [ "$(grep -c 'class="safety-topic-audio"' "$stage/$page")" -ne 12 ]; then
+    printf 'Se esperaban 12 reproductores en %s.\n' "$page" >&2
+    exit 1
+  fi
+done
 
 mkdir -p "$backups"
 backup=$(mktemp -d "$backups/safety-library.XXXXXX")
@@ -63,6 +71,6 @@ verify() {
 }
 
 verify 'Apache local' --noproxy www.acupuncturetests.com --resolve www.acupuncturetests.com:443:127.0.0.1
-printf 'Apache local sirve los cuatro archivos nuevos en sus direcciones normales.\n'
+printf 'Apache local sirve las páginas y los audios en sus direcciones normales.\n'
 verify 'La URL pública' --location
-printf 'Publicado y verificado. Las direcciones públicas sirven las dos páginas y los dos audios nuevos.\n'
+printf 'Publicado y verificado. Cada idioma tiene sus 12 audios individuales y el repaso general.\n'
