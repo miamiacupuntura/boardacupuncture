@@ -23,7 +23,7 @@ def reviews(page, html):
         raise ValueError(f'{page} debe contener {expected} fichas únicas.')
     if any(chapter.endswith(b'-es') != spanish for chapter in chapters):
         raise ValueError(f'{page} contiene fichas en otro idioma.')
-    slugs = [chapter.decode('ascii').removesuffix('-es') for chapter in chapters]
+    slugs = [(chapter[:-3] if spanish else chapter).decode('ascii') for chapter in chapters]
     return [f'audio-reviews/herb-note-{slug}-{language}.mp3' for slug in slugs]
 
 
