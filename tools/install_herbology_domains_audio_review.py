@@ -71,7 +71,7 @@ BOARD = """
                     <h4 class="h5" id="herbology-domains-and-exams"><?php echo $ises
                         ? 'Cómo estudiar por dominios y practicar para el examen'
                         : 'How to study by domain and practice for the exam'; ?></h4>
-                    <audio controls preload="none" class="mw-100" src="<?php echo $domainReviewAudio->out(); ?>"
+                    <audio controls preload="metadata" class="mw-100" src="<?php echo $domainReviewAudio->out(); ?>"
                         aria-label="<?php echo $ises ? 'Escuchar repaso' : 'Listen to review'; ?>">
                         <a href="<?php echo $domainReviewAudio->out(); ?>"><?php echo $ises ? 'Abrir el audio' : 'Open audio'; ?></a>
                     </audio>
@@ -99,7 +99,7 @@ CATALOG_PLAYER = re.compile(
 NATIVE_PLAYER = """                <?php if ($id === 'herbology-domains-and-exams'):
                     $domainReviewAudio = new moodle_url('/blocks/myprogress/herbology-domains-and-exams-' . $language . '.mp3');
                     ?>
-                    <audio controls preload="none" class="mw-100" style="grid-area:playback"
+                    <audio controls preload="metadata" class="mw-100" style="grid-area:playback"
                         src="<?php echo $domainReviewAudio->out(); ?>"
                         aria-label="<?php echo $spanish ? 'Escuchar repaso' : 'Listen to review'; ?>">
                         <a href="<?php echo $domainReviewAudio->out(); ?>"><?php echo $spanish ? 'Abrir el audio' : 'Open audio'; ?></a>
@@ -111,6 +111,9 @@ NATIVE_PLAYER = """                <?php if ($id === 'herbology-domains-and-exam
 def add_board_review(source):
     if BOARD in source:
         return source
+    previous_board = BOARD.replace('preload="metadata"', 'preload="none"')
+    if previous_board in source:
+        return source.replace(previous_board, BOARD, 1)
     anchors = list(DOMAIN_OVERVIEW.finditer(source))
     if len(anchors) != 1 or SLUG in source:
         raise ValueError('No se identificó la sección Estudio por dominios.')
@@ -120,7 +123,12 @@ def add_board_review(source):
 
 def add_catalog_lesson(source):
     if LESSON in source:
-        return source
+        if NATIVE_PLAYER in source:
+            return source
+        previous_player = NATIVE_PLAYER.replace('preload="metadata"', 'preload="none"')
+        if previous_player in source:
+            return source.replace(previous_player, NATIVE_PLAYER, 1)
+        raise ValueError('No se identificó el reproductor instalado para dominios y exámenes.')
     if SLUG in source:
         raise ValueError('Ya existe otra versión del repaso en el catálogo.')
     previous = re.search(
