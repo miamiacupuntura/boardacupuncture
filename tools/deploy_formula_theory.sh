@@ -5,7 +5,7 @@ SOURCE_DIR="${1:?Usage: deploy_formula_theory.sh SOURCE_DIR TARGET_DIR}"
 TARGET_DIR="${2:?Usage: deploy_formula_theory.sh SOURCE_DIR TARGET_DIR}"
 
 INDEXES=(
-  index formulas pathologies patterns families dui-yao name-traps herb-families
+  formulas pathologies patterns families dui-yao name-traps herb-families
   safety formula-name-traps misleading-formula-names advanced-name-traps
   supplemental-herb-families patterns-tips-maciocia most-important-formulas
 )
@@ -27,8 +27,8 @@ done
 
 test "$(grep -o 'data-type="formula-theory"' "$TARGET_DIR/formula-theory.html" | wc -l | tr -d ' ')" -eq 12
 test "$(grep -o 'data-type="formula-theory"' "$TARGET_DIR/formula-theory-es.html" | wc -l | tr -d ' ')" -eq 12
-grep -q 'href="formula-theory.html"' "$TARGET_DIR/index.html"
-grep -q 'href="formula-theory-es.html"' "$TARGET_DIR/index-es.html"
+grep -q 'href="formula-theory.html"' "$TARGET_DIR/formulas.html"
+grep -q 'href="formula-theory-es.html"' "$TARGET_DIR/formulas-es.html"
 
 echo "FORMULA COMPOSITION GROUP DEPLOYED OK"
 echo "English topics: 12"

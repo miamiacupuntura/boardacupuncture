@@ -5,7 +5,7 @@ SOURCE_DIR="${1:?Usage: deploy_formula_navigator.sh SOURCE_DIR TARGET_DIR}"
 TARGET_DIR="${2:?Usage: deploy_formula_navigator.sh SOURCE_DIR TARGET_DIR}"
 
 INDEXES=(
-  index formulas pathologies patterns families dui-yao name-traps herb-families
+  formulas pathologies patterns families dui-yao name-traps herb-families
   safety formula-name-traps misleading-formula-names advanced-name-traps
   supplemental-herb-families patterns-tips-maciocia most-important-formulas
   formula-theory herbal-incompatibilities secondary-actions formula-navigator
@@ -30,8 +30,8 @@ for base in "${INDEXES[@]}"; do
   install -m 0644 "$SOURCE_DIR/${base}.html" "$SOURCE_DIR/${base}-es.html" "$TARGET_DIR"/
 done
 
-grep -q 'href="formula-navigator.html"' "$TARGET_DIR/index.html"
-grep -q 'href="formula-navigator-es.html"' "$TARGET_DIR/index-es.html"
+grep -q 'href="formula-navigator.html"' "$TARGET_DIR/formulas.html"
+grep -q 'href="formula-navigator-es.html"' "$TARGET_DIR/formulas-es.html"
 grep -q '572' "$TARGET_DIR/formula-practice.html"
 grep -q '572' "$TARGET_DIR/formula-practice-data.json"
 

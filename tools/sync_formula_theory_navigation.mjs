@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../study-guide/comparisons');
 const indexes = [
-  'index',
   'formulas',
   'pathologies',
   'patterns',
