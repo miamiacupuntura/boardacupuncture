@@ -95,7 +95,7 @@ if ($audiotopic === 'exams') {
 
 """
 SIMULATION_MEDIA = 'herbology-simulation-audit'
-SIMULATION_DIGESTS = {'en': 'f23b0ac567e044728321a7105b929fa46094715b7d798d91560b83876b61339c', 'es': '704c7d68acf69c15e420f233eacb31a340382cd3c51f6f08c9bc2c90b3c4b0d9'}
+SIMULATION_DIGESTS = {'en': 'f23b0ac567e044728321a7105b929fa46094715b7d798d91560b83876b61339c', 'es': 'f21ac644c32ae06e180dfbcfff8b4915d10f197c676bbc6e9dfaf36ce8770b98'}
 SIMULATION_TRANSCRIPTS = {
     'en': [
         'In Simulation, both the linear and adaptive exams contain one hundred questions. Before you choose an exam, open Exam Profiles and Audit below the exam options.',
