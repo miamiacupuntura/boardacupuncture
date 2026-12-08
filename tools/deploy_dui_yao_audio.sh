@@ -2,7 +2,7 @@
 # Publish the Duì Yào indexes, individual chapters, and recordings to the active release.
 set -euo pipefail
 
-revision='1c3954e0c1020b2b564c309a2553574d218c514a'
+revision='fb9aeac5247a801f54076bb3116fe2b303bc58d8'
 source_url="https://raw.githubusercontent.com/miamiacupuntura/boardacupuncture/${revision}/study-guide/comparisons"
 guide=${1:-/var/www/acupuncturetests-study-guide/current}
 backups=${2:-/var/backups/acupuncturetests}
@@ -27,12 +27,16 @@ files=("${indexes[@]}")
 download() {
   local prefix=$1 directory=$2
   shift 2
-  local file pid failed=0
+  local file url pid failed=0
   local -a transfers=()
   for file in "${files[@]}"; do
+    url="$prefix/$file"
+    if [[ "$prefix" != "$source_url" && "$file" == audio-reviews/dui-yao-pair-*.mp3 ]]; then
+      url+='?v=pinyin'
+    fi
     (
       if ! curl --fail --silent --show-error --max-time 45 "$@" \
-        --output "$directory/$file" "$prefix/$file"; then
+        --output "$directory/$file" "$url"; then
         printf 'Falló la descarga de %s.\n' "$file" >&2
         exit 1
       fi
@@ -132,4 +136,4 @@ printf 'Comprobando las direcciones normales de Duì Yào.\n'
 verify 'Apache local' --noproxy 'www.acupuncturetests.com,127.0.0.1,localhost' \
   --resolve www.acupuncturetests.com:443:127.0.0.1
 verify 'La URL pública' --location
-printf 'Publicado y verificado. Las 51 parejas tienen audio en el índice y dentro de cada ficha, en ambos idiomas.\n'
+printf 'Publicado y verificado. Las 51 parejas tienen la pronunciación en pinyin en el índice y en las fichas, en ambos idiomas.\n'
