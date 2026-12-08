@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the audio reviews for the Single Herbs Comparisons indexes."""
+"""Publish the audio reviews for the Single Herbs Comparisons indexes and reader."""
 
 import argparse
 import os
@@ -13,6 +13,8 @@ from urllib.request import Request, urlopen
 
 PAGES = {'index.html': ('en', 247), 'index-es.html': ('es', 148)}
 PLAYER = ('herb-note-audio.css', 'herb-note-audio.js')
+READER = ('continuous-reader.js', 'continuous-reader.html')
+READER_VERSION = 'herb-note-audio-1'
 
 
 def reviews(page, html):
@@ -36,6 +38,13 @@ def fetch(base, relative):
         raise OSError(f'No se pudo descargar {url}. {error}') from error
 
 
+def has_recording(path):
+    if not path.is_file() or path.stat().st_size < 4000:
+        return False
+    with path.open('rb') as recording:
+        return recording.read(3) == b'ID3'
+
+
 def publish(args):
     release = args.guide.resolve(strict=True)
     destination = release / 'comparisons'
@@ -45,6 +54,7 @@ def publish(args):
         (stage / 'audio-reviews').mkdir()
         media = []
         samples = []
+        indexes_current = True
         for page in PAGES:
             html = fetch(args.source_url, page)
             if b'data-herb-note-audio' not in html or b'herb-note-audio.js?v=1' not in html:
@@ -55,6 +65,10 @@ def publish(args):
             media.extend(records)
             samples.extend((records[0], records[len(records) // 2], records[-1]))
             (stage / page).write_bytes(html)
+            indexes_current = indexes_current and html == active_pages[page]
+
+        if indexes_current:
+            media = [relative for relative in media if not has_recording(destination / relative)]
 
         def download(relative):
             data = fetch(args.source_url, relative)
@@ -62,15 +76,20 @@ def publish(args):
                 raise ValueError(f'La descarga de {relative} está incompleta.')
             (stage / relative).write_bytes(data)
 
-        print(f'Descargando el reproductor y {len(media)} audios.', flush=True)
+        print(f'Descargando el reproductor, el lector y {len(media)} audios.', flush=True)
         with ThreadPoolExecutor(max_workers=8) as executor:
-            list(executor.map(download, [*media, *PLAYER]))
+            list(executor.map(download, [*media, *PLAYER, *READER]))
+
+        script, reader = READER
+        if (f'{script}?v={READER_VERSION}'.encode() not in (stage / reader).read_bytes() or
+                b'function addHerbReview(' not in (stage / script).read_bytes()):
+            raise ValueError('El lector descargado no contiene el repaso de cada ficha.')
 
         if (args.guide.resolve(strict=True) != release or
                 any((destination / page).read_bytes() != html for page, html in active_pages.items())):
             raise ValueError('La versión activa cambió durante la descarga.')
 
-        files = [*media, *PLAYER, *PAGES]
+        files = [*media, *PLAYER, *PAGES, *READER]
         changed = [relative for relative in files if not (destination / relative).is_file() or
                    (stage / relative).read_bytes() != (destination / relative).read_bytes()]
         if changed:
@@ -92,10 +111,11 @@ def publish(args):
         else:
             print('Los archivos ya estaban instalados.', flush=True)
 
-    for relative in [*PAGES, *(f'{asset}?v=1' for asset in PLAYER), *samples]:
+    checks = [*PAGES, *(f'{asset}?v=1' for asset in PLAYER), reader, f'{script}?v={READER_VERSION}', *samples]
+    for relative in checks:
         if fetch(args.public_url, relative) != (destination / relative.split('?')[0]).read_bytes():
             raise ValueError(f'El servidor devuelve otra versión de {relative}.')
-    print('Publicado y verificado. 247 fichas en inglés y 148 en español tienen repaso individual.')
+    print('Publicado y verificado. El repaso está en el índice y dentro de cada ficha del lector.')
 
 
 if __name__ == '__main__':

@@ -15,6 +15,8 @@
   const indexUrl = `${group === 'families' ? 'family-catalog' : group}${suffix}.html`;
   let chapters = [];
   let current = Math.max(0, Number.parseInt(params.get('chapter') || '1', 10) - 1);
+  let chapterRequest;
+  let herbReviews = false;
 
   const el = id => document.getElementById(id);
   const ui = {
@@ -67,34 +69,64 @@
     ui.language.href = `continuous-reader.html?group=${encodeURIComponent(group)}&lang=${es ? 'en' : 'es'}&chapter=${current + 1}`;
   }
 
+  function addHerbReview(article, chapter) {
+    if (!herbReviews) return;
+    const name = chapter.url.match(/^([a-z0-9-]+)\.html$/);
+    const heading = article.querySelector('h1');
+    if (!name || !heading || name[1].endsWith('-es') !== es) return;
+
+    const slug = es ? name[1].slice(0, -3) : name[1];
+    const review = document.createElement('div');
+    review.className = 'reader-herb-review';
+    const label = document.createElement('strong');
+    label.textContent = es ? 'Repaso en audio' : 'Audio Review';
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.setAttribute('aria-label', `${label.textContent} · ${chapter.title}`);
+    audio.src = `audio-reviews/herb-note-${slug}-${language}.mp3`;
+    review.append(label, audio);
+    heading.after(review);
+  }
+
   async function loadChapter(position, scroll = true) {
     if (!chapters.length) return;
+    chapterRequest?.abort();
+    ui.chapter.querySelector('.reader-herb-review audio')?.pause();
     if (position < 0) position = 0;
     if (position >= chapters.length) {
       window.location.href = indexUrl;
       return;
     }
     current = position;
+    const chapter = chapters[position];
+    const request = new AbortController();
+    chapterRequest = request;
     updateControls();
     ui.error.classList.add('reader-hidden');
     ui.bottom.classList.add('reader-hidden');
     ui.chapter.replaceChildren();
     ui.loading.classList.remove('reader-hidden');
     try {
-      const response = await fetch(chapters[current].url, {cache: 'no-cache'});
+      const response = await fetch(chapter.url, {cache: 'no-cache', signal: request.signal});
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (request.signal.aborted) return;
       const article = doc.querySelector('article.study-note') || doc.querySelector('main article') || doc.querySelector('main');
       if (!article) throw new Error('chapter content not found');
       article.querySelectorAll('nav[aria-label="Chapter navigation"],nav[aria-label="Navegación entre capítulos"]').forEach(node => node.remove());
-      ui.chapter.append(document.importNode(article, true));
-      document.title = `${chapters[current].title} | ${es ? 'Lectura Continua' : 'Continuous Reading'} | AcupunctureTests`;
+      const content = document.importNode(article, true);
+      addHerbReview(content, chapter);
+      ui.chapter.append(content);
+      document.title = `${chapter.title} | ${es ? 'Lectura Continua' : 'Continuous Reading'} | AcupunctureTests`;
       ui.loading.classList.add('reader-hidden');
       ui.bottom.classList.remove('reader-hidden');
       if (scroll) window.scrollTo({top: 0, behavior: 'smooth'});
-      if (chapters[current + 1]) fetch(chapters[current + 1].url).catch(() => {});
+      if (chapters[position + 1]) fetch(chapters[position + 1].url).catch(() => {});
     } catch (error) {
-      setError(es ? `No se pudo cargar este capítulo: ${error.message}` : `This chapter could not be loaded: ${error.message}`);
+      if (!request.signal.aborted) {
+        setError(es ? `No se pudo cargar este capítulo: ${error.message}` : `This chapter could not be loaded: ${error.message}`);
+      }
     }
   }
 
@@ -123,6 +155,7 @@
       const response = await fetch(indexUrl, {cache: 'no-cache'});
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      herbReviews = group === 'index' && Boolean(doc.querySelector('[data-herb-note-audio]'));
       const groupTitle = doc.querySelector('.comparison-hero h1')?.textContent?.trim();
       if (groupTitle) ui.brand.textContent = groupTitle;
       chapters = [...doc.querySelectorAll('.comparison-card__open')]
@@ -142,6 +175,7 @@
   ui.next.addEventListener('click', () => move(1));
   ui.bottomNext.addEventListener('click', () => move(1));
   window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.target instanceof HTMLAudioElement) return;
     if (event.key === 'ArrowLeft' && current > 0) move(-1);
     if (event.key === 'ArrowRight') move(1);
   });
