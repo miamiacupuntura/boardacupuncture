@@ -45,13 +45,24 @@ for file in "${files[@]}"; do
   mv -fT "$stage/$file" "$destination/$file"
 done
 
-for file in "${files[@]}"; do
-  curl --fail --silent --show-error --max-time 15 \
-    --resolve www.acupuncturetests.com:443:127.0.0.1 \
-    "${site%/}/study-guide/comparisons/$file?rev=$revision" -o "$stage/served"
-  if ! cmp -s "$stage/served" "$destination/$file"; then
-    printf 'El sitio está sirviendo otra versión de %s.\n' "$file" >&2
-    exit 1
-  fi
-done
-printf 'Publicado y verificado. Se sirven las dos páginas y los dos audios nuevos.\n'
+verify() {
+  local route=$1
+  shift
+  local file
+  for file in "${files[@]}"; do
+    if ! curl --fail --silent --show-error --max-time 15 "$@" \
+      "${site%/}/study-guide/comparisons/$file" -o "$stage/served"; then
+      printf 'No se pudo consultar %s por %s.\n' "$file" "$route" >&2
+      return 1
+    fi
+    if ! cmp -s "$stage/served" "$destination/$file"; then
+      printf '%s devuelve una versión distinta de %s.\n' "$route" "$file" >&2
+      return 1
+    fi
+  done
+}
+
+verify 'Apache local' --noproxy www.acupuncturetests.com --resolve www.acupuncturetests.com:443:127.0.0.1
+printf 'Apache local sirve los cuatro archivos nuevos en sus direcciones normales.\n'
+verify 'La URL pública' --location
+printf 'Publicado y verificado. Las direcciones públicas sirven las dos páginas y los dos audios nuevos.\n'
