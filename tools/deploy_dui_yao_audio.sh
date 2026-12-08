@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Publish the two Duì Yào indexes and their recordings to the active release.
+# Publish the Duì Yào indexes, individual chapters, and recordings to the active release.
 set -euo pipefail
 
-revision='5e757ac0b6b35265c599099166d9f92b18de2877'
+revision='1c3954e0c1020b2b564c309a2553574d218c514a'
 source_url="https://raw.githubusercontent.com/miamiacupuntura/boardacupuncture/${revision}/study-guide/comparisons"
 guide=${1:-/var/www/acupuncturetests-study-guide/current}
 backups=${2:-/var/backups/acupuncturetests}
@@ -21,11 +21,8 @@ printf 'Versión activa: %s\n' "$release"
 stage=$(mktemp -d "$destination/.dui-yao-audio.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/audio-reviews"
-files=(
-  audio-reviews/dui-yao-clinical-blocks-{en,es}.mp3
-  audio-reviews/dui-yao-pair-{01..51}-{en,es}.mp3
-  dui-yao{,-es}.html
-)
+indexes=(dui-yao{,-es}.html)
+files=("${indexes[@]}")
 
 download() {
   local prefix=$1 directory=$2
@@ -59,14 +56,41 @@ download() {
   return "$failed"
 }
 
-printf 'Descargando las dos páginas y sus audios.\n'
-download "$source_url" "$stage" --location || die 'La descarga quedó incompleta.'
-for file in "${files[@]}"; do
-  chmod 644 "$stage/$file"
-done
-for page in dui-yao.html dui-yao-es.html; do
+printf 'Descargando los índices de Duì Yào.\n'
+download "$source_url" "$stage" --location || die 'La descarga de los índices quedó incompleta.'
+
+details=()
+for page in "${indexes[@]}"; do
   count=$(awk '{total += gsub(/class="dui-pair-audio"/, "")} END {print total + 0}' "$stage/$page")
   [ "$count" -eq 51 ] || die "Se esperaban 51 reproductores en $page. Se encontraron $count."
+  mapfile -t links < <(
+    grep -oE '<a class="comparison-card__open" href="[a-z0-9-]+-dui-yao(-es)?[.]html"' "$stage/$page" |
+      cut -d '"' -f 4 | sort -u
+  )
+  [ "${#links[@]}" -eq 51 ] || die "Se esperaban 51 fichas distintas en $page."
+  for link in "${links[@]}"; do
+    case "$page:$link" in
+      dui-yao.html:*-es.html|dui-yao-es.html:*-dui-yao.html) die "El idioma de $link no coincide con $page." ;;
+    esac
+    details+=("$link")
+  done
+done
+
+files=(
+  audio-reviews/dui-yao-clinical-blocks-{en,es}.mp3
+  audio-reviews/dui-yao-pair-{01..51}-{en,es}.mp3
+  "${details[@]}"
+)
+printf 'Descargando las fichas y sus audios.\n'
+download "$source_url" "$stage" --location || die 'La descarga de las fichas o los audios quedó incompleta.'
+for file in "${details[@]}"; do
+  count=$(awk '{total += gsub(/class="dui-pair-audio"/, "")} END {print total + 0}' "$stage/$file")
+  [ "$count" -eq 1 ] || die "Se esperaba un reproductor en $file."
+done
+
+files+=("${indexes[@]}")
+for file in "${files[@]}"; do
+  chmod 644 "$stage/$file"
 done
 
 mkdir -p "$backups"
@@ -108,4 +132,4 @@ printf 'Comprobando las direcciones normales de Duì Yào.\n'
 verify 'Apache local' --noproxy 'www.acupuncturetests.com,127.0.0.1,localhost' \
   --resolve www.acupuncturetests.com:443:127.0.0.1
 verify 'La URL pública' --location
-printf 'Publicado y verificado. Los 51 pares tienen su audio en cada idioma.\n'
+printf 'Publicado y verificado. Las 51 parejas tienen audio en el índice y dentro de cada ficha, en ambos idiomas.\n'
