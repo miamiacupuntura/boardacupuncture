@@ -17,8 +17,7 @@ const indexes = [
   'misleading-formula-names',
   'advanced-name-traps',
   'supplemental-herb-families',
-  'patterns-tips-maciocia',
-  'most-important-formulas'
+  'patterns-tips-maciocia'
 ];
 
 let updated = 0;
