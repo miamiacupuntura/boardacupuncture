@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the bilingual chart Audio Review to the active static Study Guide."""
+"""Publish the bilingual question and chart Audio Reviews to the active Study Guide."""
 
 import argparse
 import hashlib
@@ -13,6 +13,10 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 CHART_DIGEST = 'baeb8fc04b83186a9cf609d7af7349939853097bb8f46e699c56482f619e7c9f'
+QUESTION_DIGESTS = {
+    "herb-comparison-bank-data.json": "29f40e4c1a488714d1d419a7cea6008a4df4ac1c4478ff16575918cf808e21f1",
+    "herb-comparison-bank-translations-es.json": "fad981fee64839ce9c3cb329af6d891327b05d35cb7757780a5bb8d8d303e285"
+}
 PAGE_BASENAME = 'herb-comparison-bank'
 PAGES = [f'{PAGE_BASENAME}.html', f'{PAGE_BASENAME}-es.html']
 CODE = [f'{PAGE_BASENAME}.css', f'{PAGE_BASENAME}.js']
@@ -34,6 +38,23 @@ def read_figures(comparisons):
     return figures
 
 
+def read_questions(comparisons):
+    ids = None
+    for filename, digest in QUESTION_DIGESTS.items():
+        questions = json.loads((comparisons / filename).read_text())['questions']
+        relevant = [[item['id'], item['question'], item['answer']] for item in questions]
+        payload = json.dumps(relevant, ensure_ascii=False, separators=(',', ':')).encode()
+        if hashlib.sha256(payload).hexdigest() != digest:
+            raise ValueError(f'Las preguntas en {filename} difieren de las usadas para preparar el audio.')
+        current = [item['id'] for item in questions]
+        if len(set(current)) != 249 or any(not re.fullmatch(r'\d+-\d+', item) for item in current):
+            raise ValueError(f'No se identificaron las 249 preguntas en {filename}.')
+        if ids is not None and set(ids) != set(current):
+            raise ValueError('El banco en inglés y español tiene preguntas diferentes.')
+        ids = current
+    return ids
+
+
 def fetch(url):
     try:
         with urlopen(Request(url, headers={'Cache-Control': 'no-cache'}), timeout=40) as response:
@@ -42,14 +63,17 @@ def fetch(url):
         raise OSError(f'No se pudo descargar {url}. {error}') from error
 
 
-def verify_public(url, comparisons, figures):
-    samples = [
-        f'audio-reviews/herb-chart-{figure}-{lang}.mp3'
+def verify_public(url, comparisons, figures, questions):
+    charts = [
+        f'audio-reviews/herb-chart-{figure}-{lang}.mp3?v=interpretacion'
         for figure in ['guide', figures[0], figures[-1]] for lang in ('en', 'es')
     ]
-    versions = [f'{CODE[0]}?v=chart-audio', f'{CODE[1]}?v=interpretacion']
-    samples = [f'{file}?v=interpretacion' for file in samples]
-    for file in [*PAGES, *versions, *samples]:
+    questions = [
+        f'audio-reviews/herb-question-{ident}-{lang}.mp3'
+        for ident in [questions[0], questions[len(questions)//2], questions[-1]] for lang in ('en', 'es')
+    ]
+    versions = [f'{name}?v=question-audio' for name in CODE]
+    for file in [*PAGES, *versions, *charts, *questions]:
         installed = comparisons / file.split('?')[0]
         if fetch(f'{url.rstrip("/")}/{file}') != installed.read_bytes():
             raise ValueError(f'La instalación terminó, pero la dirección pública devuelve otra versión de {file}.')
@@ -59,10 +83,20 @@ def publish(args):
     release = args.guide.resolve(strict=True)
     comparisons = release / 'comparisons'
     figures = read_figures(comparisons)
+    questions = read_questions(comparisons)
     media = [
+        f'audio-reviews/herb-question-{ident}-{lang}.mp3'
+        for ident in questions for lang in ('en', 'es')
+    ]
+    chart_media = [
         f'audio-reviews/herb-chart-{figure}-{lang}.mp3'
         for figure in ['guide', *figures] for lang in ('en', 'es')
     ]
+    active_js = comparisons / CODE[1]
+    charts_ready = (active_js.is_file() and b'?v=interpretacion' in active_js.read_bytes()
+                    and all((comparisons / file).is_file() for file in chart_media))
+    if not charts_ready:
+        media.extend(chart_media)
     files = [*media, *CODE, *PAGES]
     backups = args.backups
     print(f'Descargando el reproductor y {len(media)} audios.', flush=True)
@@ -84,9 +118,11 @@ def publish(args):
 
         if any(b'class="herb-chart-audio-guide"' not in (stage / page).read_bytes() for page in PAGES):
             raise ValueError('No se encontró el repaso general en las dos páginas descargadas.')
-        if b'function chartAudio(' not in (stage / CODE[1]).read_bytes():
-            raise ValueError('No se encontró el reproductor por figura en el código descargado.')
-        if args.guide.resolve(strict=True) != release or read_figures(comparisons) != figures:
+        script = (stage / CODE[1]).read_bytes()
+        if b'function chartAudio(' not in script or b'herb-question-audio' not in script:
+            raise ValueError('No se encontraron los reproductores de preguntas y figuras en el código descargado.')
+        if (args.guide.resolve(strict=True) != release or read_figures(comparisons) != figures
+                or read_questions(comparisons) != questions):
             raise ValueError('La versión activa cambió durante la descarga.')
         changed = [
             relative for relative in files
@@ -109,8 +145,8 @@ def publish(args):
         else:
             print('Los archivos ya estaban instalados.', flush=True)
 
-    verify_public(args.public_url, comparisons, figures)
-    print('Publicado y verificado. El repaso general y las 117 figuras tienen audio en ambos idiomas.')
+    verify_public(args.public_url, comparisons, figures, questions)
+    print('Publicado y verificado. Las 249 preguntas tienen repaso propio en ambos idiomas.')
 
 
 if __name__ == '__main__':

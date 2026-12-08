@@ -8,7 +8,7 @@
     empty: 'No se encontraron resultados. Cambia el capítulo o la búsqueda.', noCharts: 'Este capítulo no contiene gráficos de barras.',
     loadingError: 'No se pudo cargar el banco comparativo. Intenta recargar la página.', strongest: 'Mayor fuerza relativa',
     weakest: 'Menor fuerza relativa', temperatures: 'Temperaturas', original: 'Explicación del texto', progress: 'Progreso',
-    chartAudio: 'Escuchar gráfico', highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
+    questionAudio: 'Repaso en audio', chartAudio: 'Escuchar gráfico', highestBar: 'Mayor valor del gráfico', lowestBar: 'Menor valor del gráfico',
     warmer: 'Más cálidas en la comparación', cooler: 'Más frías en la comparación',
     moreToxic: 'Mayor toxicidad relativa', lessToxic: 'Menor toxicidad relativa', noBar: 'Sin barra reconstruida',
     again: 'repetir', hard: 'difíciles', good: 'recordadas', unrated: 'sin evaluar'
@@ -18,7 +18,7 @@
     empty: 'No results found. Change the chapter or search.', noCharts: 'This chapter does not contain bar charts.',
     loadingError: 'The comparison bank could not be loaded. Please reload the page.', strongest: 'Highest relative strength',
     weakest: 'Lowest relative strength', temperatures: 'Temperatures', original: 'Source explanation', progress: 'Progress',
-    chartAudio: 'Listen to chart', highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
+    questionAudio: 'Audio review', chartAudio: 'Listen to chart', highestBar: 'Highest plotted value', lowestBar: 'Lowest plotted value',
     warmer: 'Warmer in this comparison', cooler: 'Colder in this comparison',
     moreToxic: 'Higher relative toxicity', lessToxic: 'Lower relative toxicity', noBar: 'No reconstructed bar',
     again: 'again', hard: 'hard', good: 'remembered', unrated: 'unrated'
@@ -29,7 +29,7 @@
   const els = {
     modes: qa('[data-bank-mode]'), views: qa('[data-bank-view]'), chapter: q('[data-bank-chapter]'), search: q('[data-bank-search]'),
     status: q('[data-bank-status]'), questionList: q('[data-question-list]'), questionCount: q('[data-question-count]'),
-    chartView: q('[data-bank-view="charts"]'), chartList: q('[data-chart-list]'), chartCount: q('[data-chart-count]'), flashLabel: q('[data-flash-label]'),
+    chartList: q('[data-chart-list]'), chartCount: q('[data-chart-count]'), flashLabel: q('[data-flash-label]'),
     flashQuestion: q('[data-flash-question]'), flashAnswer: q('[data-flash-answer]'), flashReveal: q('[data-flash-reveal]'),
     flashRating: q('[data-flash-rating]'), flashPosition: q('[data-flash-position]'), flashTotal: q('[data-flash-total]'),
     previous: q('[data-flash-previous]'), next: q('[data-flash-next]'), shuffle: q('[data-flash-shuffle]'),
@@ -39,7 +39,7 @@
   const state = { data: null, mode: 'questions', chapter: 1, search: '', deck: [], index: 0, revealed: false, reading: {} };
   const progressKey = 'herb-comparison-bank-progress-v1';
   let progress = readProgress();
-  let activeChartAudio = null;
+  let activeReviewAudio = null;
 
   function readProgress() {
     try { return JSON.parse(localStorage.getItem(progressKey)) || {}; } catch (_) { return {}; }
@@ -123,6 +123,7 @@
   function renderQuestions() {
     const items = filteredQuestions();
     els.questionCount.textContent = String(items.length);
+    pauseReview(els.questionList);
     els.questionList.replaceChildren();
     if (!items.length) return els.questionList.append(create('p', 'herb-bank-empty', copy.empty));
     const fragment = document.createDocumentFragment();
@@ -133,7 +134,21 @@
       article.append(create('p', 'comparison-eyebrow', questionLabel(item)), create('h3', '', item.question));
       const details = create('details');
       const summary = create('summary', '', copy.reveal);
-      details.addEventListener('toggle', () => { summary.textContent = details.open ? copy.hide : copy.reveal; });
+      let review;
+      details.addEventListener('toggle', () => {
+        summary.textContent = details.open ? copy.hide : copy.reveal;
+        if (details.open && !review) {
+          review = create('div', 'herb-question__audio-review');
+          review.append(create('strong', '', copy.questionAudio), audioPlayer(
+            'herb-question-audio',
+            `${copy.questionAudio} · ${questionLabel(item)}`,
+            `audio-reviews/herb-question-${item.id}-${es ? 'es' : 'en'}.mp3`
+          ));
+          summary.after(review);
+        } else if (!details.open) {
+          pauseReview(details);
+        }
+      });
       const answer = create('div', 'herb-question__answer');
       paragraphs(item.answer).forEach(value => answer.append(create('p', '', value)));
       details.append(summary, answer);
@@ -236,22 +251,32 @@
     const missing = missingNames.length ? ` ${copy.noBar}: ${missingNames.join(', ')}.` : '';
     return `${top}: ${strongest} (${max}). ${bottom}: ${weakest} (${min}). ${copy.temperatures}: ${groups}.${missing}`;
   }
-  function chartAudio(chart) {
-    const audio = create('audio', 'herb-chart-audio');
+  function audioPlayer(className, label, src) {
+    const audio = create('audio', className);
     audio.controls = true;
     audio.preload = 'none';
-    audio.setAttribute('aria-label', `${copy.chartAudio}: Fig. ${chart.figure}. ${chart.title}`);
+    audio.setAttribute('aria-label', label);
     const source = create('source');
-    source.src = `audio-reviews/herb-chart-${chart.figure}-${es ? 'es' : 'en'}.mp3?v=interpretacion`;
+    source.src = src;
     source.type = 'audio/mpeg';
     audio.append(source);
     return audio;
   }
-  function renderCharts() {
-    if (activeChartAudio && els.chartList.contains(activeChartAudio)) {
-      activeChartAudio.pause();
-      activeChartAudio = null;
+  function chartAudio(chart) {
+    return audioPlayer(
+      'herb-chart-audio',
+      `${copy.chartAudio}: Fig. ${chart.figure}. ${chart.title}`,
+      `audio-reviews/herb-chart-${chart.figure}-${es ? 'es' : 'en'}.mp3?v=interpretacion`
+    );
+  }
+  function pauseReview(container) {
+    if (activeReviewAudio && (!container || container.contains(activeReviewAudio))) {
+      activeReviewAudio.pause();
+      activeReviewAudio = null;
     }
+  }
+  function renderCharts() {
+    pauseReview(els.chartList);
     const items = filteredCharts();
     els.chartCount.textContent = String(items.length);
     els.chartList.replaceChildren();
@@ -357,16 +382,14 @@
     }));
   }
   function setMode(mode, update = true) {
-    state.mode = ['questions', 'flashcards', 'charts'].includes(mode) ? mode : 'questions';
+    const next = ['questions', 'flashcards', 'charts'].includes(mode) ? mode : 'questions';
+    if (state.mode !== next) pauseReview();
+    state.mode = next;
     state.reading = {};
     els.modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.bankMode === state.mode)));
     els.views.forEach(view => { view.hidden = view.dataset.bankView !== state.mode; });
     if (state.mode === 'flashcards') renderFlashcard();
     if (state.mode === 'charts') renderCharts();
-    else if (activeChartAudio) {
-      activeChartAudio.pause();
-      activeChartAudio = null;
-    }
     if (update) updateUrl();
   }
   function refresh() {
@@ -378,10 +401,10 @@
     updateUrl();
   }
   function bind() {
-    els.chartView.addEventListener('play', event => {
-      if (!event.target.matches('audio.herb-chart-audio')) return;
-      if (activeChartAudio && activeChartAudio !== event.target) activeChartAudio.pause();
-      activeChartAudio = event.target;
+    q('.herb-bank-page').addEventListener('play', event => {
+      if (!event.target.matches('audio.herb-chart-audio, audio.herb-question-audio')) return;
+      if (activeReviewAudio && activeReviewAudio !== event.target) activeReviewAudio.pause();
+      activeReviewAudio = event.target;
     }, true);
     els.modes.forEach(button => button.addEventListener('click', () => setMode(button.dataset.bankMode)));
     els.chapter.addEventListener('change', () => { state.chapter = Number(els.chapter.value); refresh(); });
