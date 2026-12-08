@@ -11,7 +11,8 @@ import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
-DIGESTS = {'en': 'f59ce8e3d92ae5d46f163b24104ecda2d35d3c38d84331b82a11ac0202e6bea8', 'es': '12735f0ec5e84d831540e43b2abef033acbacba05d89049b969e944b5901dcb2'}
+MEDIA = 'my-study-score-metrics'
+DIGESTS = {'en': 'f468a196a67bf55b0433ffa1111752ff2b9bb5e7fe12351c4decdbf892a8525e', 'es': '63e357afc19664708a9ea59d33cb65749a680966febd18f4b1fad2216ba06a85'}
 HEADER = re.compile(r'(?m)^(?P<indent>[ \t]*)echo[ \t]+\$OUTPUT->header\(\)[ \t]*;')
 PLAYER = r"""
 ?>
@@ -19,7 +20,7 @@ PLAYER = r"""
     <?php
     $scoreAudioLang = optional_param('lang', current_language(), PARAM_ALPHAEXT);
     $scoreAudioSpanish = $ises ?? $spanish ?? (strpos(strtolower($scoreAudioLang), 'es') === 0);
-    $scoreAudioUrl = new moodle_url('/blocks/myprogress/my-study-score-' . ($scoreAudioSpanish ? 'es' : 'en') . '.mp3');
+    $scoreAudioUrl = new moodle_url('/blocks/myprogress/my-study-score-metrics-' . ($scoreAudioSpanish ? 'es' : 'en') . '.mp3');
     ?>
     <button type="button" class="btn btn-outline-secondary"
         data-start="<?php echo $scoreAudioSpanish ? 'Escuchar repaso' : 'Listen to review'; ?>"
@@ -67,13 +68,18 @@ PLAYER = r"""
 
 def add_player(original):
     source = original.decode('utf-8')
-    if 'data-study-score-audio' in source:
+    block = PLAYER.replace('\n', '\r\n') if b'\r\n' in original else PLAYER
+    if block in source:
         return original
+    previous = block.replace(f'/myprogress/{MEDIA}-', '/myprogress/my-study-score-')
+    if previous in source:
+        return source.replace(previous, block, 1).encode('utf-8')
+    if 'data-study-score-audio' in source:
+        raise ValueError('No se identificó la versión instalada del botón de audio.')
     matches = list(HEADER.finditer(source))
     if len(matches) != 1:
         raise ValueError('No se identificó el encabezado de My Study Score.')
     point = matches[0].end()
-    block = PLAYER.replace('\n', '\r\n') if b'\r\n' in original else PLAYER
     return (source[:point] + block + source[point:]).encode('utf-8')
 
 
@@ -95,7 +101,7 @@ def install(args):
     updated = add_player(original)
     audio = {}
     for language, digest in DIGESTS.items():
-        dest = plugin / f'my-study-score-{language}.mp3'
+        dest = plugin / f'{MEDIA}-{language}.mp3'
         if not dest.exists():
             audio[dest] = load_audio(dest.name, digest, args)
         elif hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
