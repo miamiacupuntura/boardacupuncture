@@ -2,7 +2,7 @@
 # Publish the Duì Yào indexes, individual chapters, and recordings to the active release.
 set -euo pipefail
 
-revision='fb9aeac5247a801f54076bb3116fe2b303bc58d8'
+revision='76ed21c470d3b1735658e8a01c32ec9e22b0692d'
 source_url="https://raw.githubusercontent.com/miamiacupuntura/boardacupuncture/${revision}/study-guide/comparisons"
 guide=${1:-/var/www/acupuncturetests-study-guide/current}
 backups=${2:-/var/backups/acupuncturetests}
@@ -33,6 +33,7 @@ download() {
     url="$prefix/$file"
     if [[ "$prefix" != "$source_url" && "$file" == audio-reviews/dui-yao-pair-*.mp3 ]]; then
       url+='?v=pinyin'
+      [[ "$file" != audio-reviews/dui-yao-pair-01-*.mp3 ]] || url+='-guizhi'
     fi
     (
       if ! curl --fail --silent --show-error --max-time 45 "$@" \
