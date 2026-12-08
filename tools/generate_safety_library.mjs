@@ -222,10 +222,22 @@ function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function nav(es) {
-  const suffix = es ? '-es' : '';
-  return `<nav class="comparison-collection-links" aria-label="${es ? 'Grupos de estudio' : 'Study groups'}"><a href="index${suffix}.html">${es ? 'Comparaciones de Hierbas' : 'Single Herbs Comparisons'}</a><a href="formulas${suffix}.html">${es ? 'Comparaciones de Fórmulas' : 'Formula Comparisons'}</a><a href="pathologies${suffix}.html">${es ? 'Patologías' : 'Pathology Comparisons'}</a><a href="patterns${suffix}.html">${es ? 'Patrones' : 'Pattern Comparisons'}</a><a href="families${suffix}.html">${es ? 'Familias de Fórmulas' : 'Formula Families'}</a><a href="dui-yao${suffix}.html">${es ? 'Parejas Duì Yào' : 'Duì Yào Pairs'}</a><a href="name-traps${suffix}.html">${es ? 'Trampas de Nombres' : 'Name Traps'}</a><a href="herb-families${suffix}.html">${es ? 'Familias y Partes' : 'Herb Families &amp; Parts'}</a><a aria-current="page" href="safety${suffix}.html">${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</a><a href="formula-name-traps${es ? '-es' : ''}.html">${es ? 'Trampas de Fórmulas' : 'Formula Name Traps'}</a><a href="misleading-formula-names${es ? '-es' : ''}.html">${es ? 'Nombres Engañosos' : 'Misleading Formula Names'}</a><a href="advanced-name-traps${es ? '-es' : ''}.html">${es ? 'Trampas Avanzadas' : 'Advanced Name Traps'}</a><a href="supplemental-herb-families${es ? '-es' : ''}.html">${es ? 'Familias Adicionales' : 'Supplemental Herb Families'}</a><a href="patterns-tips-maciocia${es ? '-es' : ''}.html">Patterns Tips Maciocia</a><a href="most-important-formulas${es ? '-es' : ''}.html">${es ? 'Fórmulas Esenciales' : 'Most Important Formulas'}</a></nav>`;
+const indexStyle = `<style>
+.safety-library-index .comparison-hero {
+  margin: 16px 0 12px;
+  padding: clamp(14px, 2.5vw, 26px);
 }
+.safety-library-index .comparison-hero h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.12;
+}
+.safety-library-index .comparison-hero .study-guide-audio-review {
+  margin: 8px 0 0;
+  gap: 4px 12px;
+}
+.safety-library-index .comparison-tools { padding: 8px; margin-bottom: 12px; }
+.safety-library-index .comparison-summary { margin-bottom: 8px; }
+</style>`;
 
 function detailPage(topic, language) {
   const es = language === 'es';
@@ -248,11 +260,10 @@ function detailPage(topic, language) {
 function indexPage(language) {
   const es = language === 'es';
   const cards = topics.map(topic => `<article class="comparison-card" data-type="safety" data-sequence="${topic.number}" data-search="${esc(topic.search)}"><span class="comparison-card__type">${es ? `Seguridad ${topic.number}` : `Safety ${topic.number}`}</span><h3>${esc(topic.title[language])}</h3><p>${esc(topic.summary[language])}</p><div class="comparison-card__category"><strong>${es ? 'Regla:' : 'Rule:'}</strong><br>${esc(topic[language].rule)}</div><a class="comparison-card__open" href="${topic.slug}${es ? '-es' : ''}.html">${es ? 'Abrir Seguridad →' : 'Open Safety →'}</a></article>`).join('');
-  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Preparación, toxicidad, interacciones y regulación de medicina herbal china.' : 'Preparation, toxicity, interactions and regulation for Chinese herbal medicine.'}"><title>${es ? 'Biblioteca de Seguridad' : 'Safety Library'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="safety${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script></head><body>
+  return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${es ? 'Preparación, toxicidad, interacciones y regulación de medicina herbal china.' : 'Preparation, toxicity, interactions and regulation for Chinese herbal medicine.'}"><title>${es ? 'Biblioteca de Seguridad' : 'Safety Library'} | AcupunctureTests</title><link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="safety${es ? '' : '-es'}.html"><link rel="stylesheet" href="comparisons.css?v=${cssVersion}"><script defer src="comparisons.js?v=20261026-3"></script>${indexStyle}</head><body>
 <header class="comparison-topbar"><div class="comparison-shell comparison-topbar__inner"><span class="comparison-brand"><span class="comparison-brand__mark" aria-hidden="true">☯</span><span>AcupunctureTests</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="comparison-back" href="safety${es ? '' : '-es'}.html">${es ? 'English' : 'Español'}</a>${studyGuideReturn(es)}</span></div></header>
-<main class="comparison-shell"><section class="comparison-hero"><p class="comparison-eyebrow">${es ? 'Bloque D · Seguridad durante toda la ruta' : 'Block D · Safety throughout the route'}</p><h1>${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</h1><p>${es ? 'Consulta preparación, toxicidad, interacciones y regulación mientras estudias hierbas, parejas y fórmulas; no dejes seguridad para el final.' : 'Review preparation, toxicity, interactions and regulation while studying herbs, pairs and formulas; do not leave safety until the end.'}</p></section>
-${nav(es)}
-<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar seguridad' : 'Search safety'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar sustancia, riesgo o procedimiento' : 'Search substance, risk or procedure'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Secciones disponibles' : 'Available sections'}</h2><p><span data-visible-count>${topics.length}</span> ${es ? 'secciones de seguridad' : 'safety sections'}</p></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna sección coincide.' : 'No safety sections match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Preparación · Toxicidad · Embarazo · Interacciones · Regulación' : 'Preparation · Toxicity · Pregnancy · Interactions · Regulation'}</div></footer></body></html>`;
+<main class="comparison-shell safety-library-index"><section class="comparison-hero"><h1>${es ? 'Biblioteca de Seguridad' : 'Safety Library'}</h1><p>${es ? 'Abre un tema para leerlo y continuar con los capítulos.' : 'Open a topic to read it and continue through the chapters.'}</p></section>
+<section class="comparison-tools comparison-tools--search-only"><label><span class="sr-only">${es ? 'Buscar seguridad' : 'Search safety'}</span><input class="comparison-search" type="search" placeholder="${es ? 'Buscar sustancia, riesgo o procedimiento' : 'Search substance, risk or procedure'}" data-comparison-search></label></section><section><header class="comparison-summary"><h2>${es ? 'Temas de seguridad' : 'Safety topics'}</h2></header><div class="comparison-grid" data-comparison-grid>${cards}</div><p class="comparison-empty" data-comparison-empty hidden>${es ? 'Ninguna sección coincide.' : 'No safety sections match this search.'}</p></section></main><footer class="comparison-footer"><div class="comparison-shell">${es ? 'Preparación · Toxicidad · Embarazo · Interacciones · Regulación' : 'Preparation · Toxicity · Pregnancy · Interactions · Regulation'}</div></footer></body></html>`;
 }
 
 for (const topic of topics) {

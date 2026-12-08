@@ -11,7 +11,6 @@ const indexes = [
   'families',
   'name-traps',
   'herb-families',
-  'safety',
   'formula-name-traps',
   'misleading-formula-names',
   'advanced-name-traps',

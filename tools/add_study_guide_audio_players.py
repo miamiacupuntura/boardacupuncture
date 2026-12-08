@@ -40,7 +40,7 @@ PAGES = {
     'pathologies': 'pathology-comparisons',
     'patterns': 'pattern-comparisons',
     'patterns-tips-maciocia': 'pattern-comparison-maciocia',
-    'safety': 'safety-library',
+    'safety': 'safety-library-overview',
     'safety-herb-specific-cautions': 'cautions-contraindications',
     'safety-preparation': 'preparation-decoction',
     'secondary-actions': 'secondary-actions',
