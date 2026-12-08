@@ -94,19 +94,22 @@ if ($audiotopic === 'exams') {
 }
 
 """
-SIMULATION_DIGESTS = {'en': '38b7c5a560cb9cb3afe367a84cc49cdfbf1354f345046ee94f00b22306f8220e', 'es': 'd24349bfb048cb57cec1c76a03f02011345cac215ba47d2f8e522f76564e66e4'}
+SIMULATION_MEDIA = 'herbology-simulation-audit'
+SIMULATION_DIGESTS = {'en': 'f23b0ac567e044728321a7105b929fa46094715b7d798d91560b83876b61339c', 'es': '704c7d68acf69c15e420f233eacb31a340382cd3c51f6f08c9bc2c90b3c4b0d9'}
 SIMULATION_TRANSCRIPTS = {
     'en': [
-        'In Simulation, both the linear and adaptive exams contain one hundred questions. Check the time limit on screen before starting either mode.',
+        'In Simulation, both the linear and adaptive exams contain one hundred questions. Before you choose an exam, open Exam Profiles and Audit below the exam options.',
+        'Compare the published exams by topic and by the number of clinical cases. Open View All Topics to find the content you most need to practice. If your last report showed trouble with formula modifications, for example, look for an exam with more questions on that topic. The counts describe what each exam covers. If you study in Spanish, you can also check how many questions are fully translated.',
         'In the linear exam, the sequence is set when you begin and stays the same as you answer. Use this mode to practice keeping a steady pace through a fixed sequence of questions.',
         'In the adaptive exam, the simulator chooses the next question as the attempt progresses, so the order can vary. Use this mode to practice responding to a changing sequence. Focus on the question in front of you and check how much time you have left as you go.',
-        'After submitting either exam, read the report by domain. If your mistakes cluster in one domain, review the material. If you ran out of time, adjust your pace on the next attempt.',
+        'Check the time limit before you begin. After submitting, read the report by domain and use it with the audit to choose your next exam.',
     ],
     'es': [
-        'En Simulación, tanto el examen lineal como el adaptativo tienen cien preguntas. Antes de iniciar cualquiera de los dos, comprueba el tiempo límite que aparece en pantalla.',
+        'En Simulación, tanto el examen lineal como el adaptativo tienen cien preguntas. Antes de elegir, abre Perfil y auditoría de cada examen, debajo de las opciones de examen.',
+        'Compara los exámenes publicados por tema y por cantidad de casos clínicos. Abre Ver todos los temas para localizar lo que más necesitas practicar. Si tu último informe mostró dificultades con las modificaciones de fórmulas, por ejemplo, busca un examen con más preguntas de ese tema. Los recuentos indican qué contenido cubre cada examen. Si estudias en español, también puedes comprobar cuántas preguntas están completamente traducidas.',
         'En el examen lineal, el orden de las preguntas queda fijado al empezar y se mantiene mientras respondes. Usa esta modalidad para practicar un ritmo constante con una secuencia fija.',
         'En el examen adaptativo, el simulador selecciona la siguiente pregunta a medida que avanza el intento, por lo que el orden puede variar. Usa esta modalidad para practicar con una secuencia que puede cambiar. Concéntrate en la pregunta que tienes delante y revisa cuánto tiempo te queda.',
-        'Después de enviar cualquiera de los dos exámenes, revisa el informe por dominio. Si tus errores se concentran en un dominio, repasa ese contenido. Si te faltó tiempo, ajusta tu ritmo en el próximo intento.',
+        'Comprueba el tiempo límite antes de empezar. Al terminar, revisa el informe por dominio y úsalo junto con la auditoría para elegir tu próximo examen.',
     ],
 }
 PREVIOUS_SIMULATION_LESSON = """
@@ -122,7 +125,7 @@ if ($audiotopic === 'simulation') {
 }
 
 """
-SIMULATION_LESSON = (PREVIOUS_SIMULATION_LESSON
+SIMULATION_MODES_LESSON = (PREVIOUS_SIMULATION_LESSON
     .replace('Cómo practicar con tiempo límite', 'Simulación lineal y adaptativa')
     .replace('How to Practice Under a Time Limit', 'Linear and Adaptive Simulation')
     .replace('herbology-audio-simulation.php', 'herbology-audio-simulation-modes.php')
@@ -130,12 +133,18 @@ SIMULATION_LESSON = (PREVIOUS_SIMULATION_LESSON
              'Elige entre una secuencia fija y una selección que puede variar durante el examen.')
     .replace('Practice with the clock and review your pacing and results by domain.',
              'Choose between a fixed sequence and one that can vary during the exam.'))
+SIMULATION_LESSON = (SIMULATION_MODES_LESSON
+    .replace('herbology-audio-simulation-modes.php', 'herbology-audio-simulation-audit.php')
+    .replace('Elige entre una secuencia fija y una selección que puede variar durante el examen.',
+             'Compara los modos y usa la auditoría para elegir qué examen practicar.')
+    .replace('Choose between a fixed sequence and one that can vary during the exam.',
+             'Compare the modes and use the exam audit to choose what to practice.'))
 REVIEWS = {
     'quiz': ('Quiz', SLUG, 'herbology-audio-quiz.php', LESSON, TRANSCRIPTS, DIGESTS),
     'mock-exam': ('Mock Exam', 'herbology-mock-exam', 'herbology-audio-mock-exam.php', MOCK_LESSON,
                  MOCK_TRANSCRIPTS, MOCK_DIGESTS),
     'exams': ('Exams', 'herbology-exams', 'herbology-audio-exams.php', EXAMS_LESSON, EXAMS_TRANSCRIPTS, EXAMS_DIGESTS),
-    'simulation': ('Simulation', 'herbology-simulation', 'herbology-audio-simulation-modes.php', SIMULATION_LESSON,
+    'simulation': ('Simulation', 'herbology-simulation', 'herbology-audio-simulation-audit.php', SIMULATION_LESSON,
                    SIMULATION_TRANSCRIPTS, SIMULATION_DIGESTS),
 }
 
@@ -158,7 +167,7 @@ SIMULATION_SELECTOR = re.compile(
 )
 SIMULATION_SELECTOR_PLAYER = """
         <?php if (!$mixdomains):
-            $simulationModeAudio = new moodle_url('/blocks/myprogress/herbology-simulation-modes-' . ($ises ? 'es' : 'en') . '.mp3');
+            $simulationModeAudio = new moodle_url('/blocks/myprogress/herbology-simulation-audit-' . ($ises ? 'es' : 'en') . '.mp3');
             ?>
             <section class="border rounded p-3 mb-3" aria-labelledby="simulation-mode-audio-review">
                 <h4 class="h6 mb-2" id="simulation-mode-audio-review"><?php echo $ises
@@ -179,6 +188,9 @@ def add_simulation_selector_player(original):
     block = SIMULATION_SELECTOR_PLAYER.rstrip('\n').replace('\n', newline)
     if block in source:
         return original
+    previous_block = block.replace(SIMULATION_MEDIA, 'herbology-simulation-modes')
+    if previous_block in source:
+        return source.replace(previous_block, block, 1).encode('utf-8')
     matches = list(SIMULATION_SELECTOR.finditer(source))
     if len(matches) != 1 or 'simulation-mode-audio-review' in source:
         raise ValueError('No se identificó un selector único en la página de Simulation.')
@@ -186,15 +198,17 @@ def add_simulation_selector_player(original):
     return (source[:point] + block + source[point:]).encode('utf-8')
 
 
-def add_review(original, slug, lesson, media_slug=None, previous_lesson=None):
+def add_review(original, slug, lesson, media_slug=None, previous_versions=()):
     previous_player = NATIVE_PLAYER.replace(SLUG, slug)
     player_markup = previous_player.replace(f'/myprogress/{slug}-', f'/myprogress/{media_slug or slug}-')
     source = original.decode('utf-8').replace('\r\n', '\n')
     if lesson in source and player_markup in source:
         return original
-    if previous_lesson and previous_lesson in source and previous_player in source:
-        updated = source.replace(previous_lesson, lesson, 1).replace(previous_player, player_markup, 1)
-        return (updated.replace('\n', '\r\n') if b'\r\n' in original else updated).encode('utf-8')
+    for previous_lesson, previous_media in previous_versions:
+        old_player = previous_player.replace(f'/myprogress/{slug}-', f'/myprogress/{previous_media}-')
+        if previous_lesson in source and old_player in source:
+            updated = source.replace(previous_lesson, lesson, 1).replace(old_player, player_markup, 1)
+            return (updated.replace('\n', '\r\n') if b'\r\n' in original else updated).encode('utf-8')
     players = list(PLAYER.finditer(source))
     boundaries = list(re.finditer(r'(?m)^\?>\n<style>', source))
     if slug in source or len(players) != 1 or len(boundaries) != 1:
@@ -236,8 +250,11 @@ def install(args):
     layout = plugin / 'herbology-audio-layout.php'
     original = layout.read_bytes()
     label, slug, transcript_name, lesson, paragraphs, digests = REVIEWS[args.review]
-    media_slug = 'herbology-simulation-modes' if args.review == 'simulation' else slug
-    previous = PREVIOUS_SIMULATION_LESSON if args.review == 'simulation' else None
+    media_slug = SIMULATION_MEDIA if args.review == 'simulation' else slug
+    previous = (
+        (PREVIOUS_SIMULATION_LESSON, slug),
+        (SIMULATION_MODES_LESSON, 'herbology-simulation-modes'),
+    ) if args.review == 'simulation' else ()
     updated = add_review(original, slug, lesson, media_slug, previous)
     pages = {layout: original}
     changes = {layout: updated} if updated != original else {}
