@@ -391,6 +391,13 @@ echo $OUTPUT->header();
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
 .foundations-deck{max-width:42rem}
 .foundations-deck [hidden]{display:none}
+.foundations-deck:has(.foundations-deck__questions){max-width:none}
+.foundations-deck__questions{display:grid;gap:12px;align-items:start}
+.foundations-deck__questions details{padding:0;overflow:hidden}
+.foundations-deck__questions summary{background:#fff}
+.foundations-deck__questions details[open]>summary{background:#e5f4ef;border-bottom:1px solid #cee2dd}
+.foundations-deck__questions .foundations-deck__answer{margin:0;border-radius:0;padding:14px 20px}
+@media(min-width:761px){.foundations-deck__questions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foundations-deck__controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:10px}
 .foundations-deck__count{text-align:center;font-size:.92rem;font-weight:700}
 .foundations-deck__question{margin:0 0 14px;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35}
@@ -437,22 +444,32 @@ echo $OUTPUT->header();
         <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
             data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json', ['v' => 2]))->out(); ?>">
             <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
-            <div class="foundations-deck__controls" hidden>
-                <button type="button" data-previous><?php echo $spanish ? 'Anterior' : 'Previous'; ?></button>
-                <span class="foundations-deck__count" aria-live="polite"
-                    data-format="<?php echo $spanish ? 'Tarjeta {current} de {total}' : 'Card {current} of {total}'; ?>"></span>
-                <button type="button" data-next><?php echo $spanish ? 'Siguiente' : 'Next'; ?></button>
-            </div>
-            <section class="foundations-library__group" aria-labelledby="foundations-deck-question" hidden>
-                <h3 class="foundations-deck__question" id="foundations-deck-question" tabindex="-1"></h3>
-                <div class="foundations-deck__answer" id="foundations-deck-answer" hidden>
-                    <p></p>
-                    <cite hidden></cite>
+            <?php if ($chapter === 'yin-yang'): ?>
+                <div class="foundations-deck__questions" hidden></div>
+                <template>
+                    <details class="foundations-library__group">
+                        <summary class="foundations-theory__toggle"></summary>
+                        <div class="foundations-deck__answer"><p></p></div>
+                    </details>
+                </template>
+            <?php else: ?>
+                <div class="foundations-deck__controls" hidden>
+                    <button type="button" data-previous><?php echo $spanish ? 'Anterior' : 'Previous'; ?></button>
+                    <span class="foundations-deck__count" aria-live="polite"
+                        data-format="<?php echo $spanish ? 'Tarjeta {current} de {total}' : 'Card {current} of {total}'; ?>"></span>
+                    <button type="button" data-next><?php echo $spanish ? 'Siguiente' : 'Next'; ?></button>
                 </div>
-                <button type="button" data-flip aria-expanded="false" aria-controls="foundations-deck-answer"
-                    data-hide="<?php echo $spanish ? 'Ocultar respuesta' : 'Hide answer'; ?>"><?php
-                    echo $spanish ? 'Mostrar respuesta' : 'Show answer'; ?></button>
-            </section>
+                <section class="foundations-library__group" aria-labelledby="foundations-deck-question" hidden>
+                    <h3 class="foundations-deck__question" id="foundations-deck-question" tabindex="-1"></h3>
+                    <div class="foundations-deck__answer" id="foundations-deck-answer" hidden>
+                        <p></p>
+                        <cite hidden></cite>
+                    </div>
+                    <button type="button" data-flip aria-expanded="false" aria-controls="foundations-deck-answer"
+                        data-hide="<?php echo $spanish ? 'Ocultar respuesta' : 'Hide answer'; ?>"><?php
+                        echo $spanish ? 'Mostrar respuesta' : 'Show answer'; ?></button>
+                </section>
+            <?php endif; ?>
             <p class="mt-3"><a href="<?php echo $readingurl->out(); ?>#review"><?php
                 echo $spanish ? 'Ver el repaso del capítulo' : 'View the chapter review'; ?></a></p>
         </div>
@@ -460,17 +477,6 @@ echo $OUTPUT->header();
         (async () => {
             const deck = document.querySelector('.foundations-deck');
             const status = deck.querySelector('[data-deck-status]');
-            const controls = deck.querySelector('.foundations-deck__controls');
-            const card = deck.querySelector('section');
-            const previous = controls.querySelector('[data-previous]');
-            const next = controls.querySelector('[data-next]');
-            const count = controls.querySelector('.foundations-deck__count');
-            const question = card.querySelector('h3');
-            const answer = card.querySelector('.foundations-deck__answer');
-            const reply = answer.querySelector('p');
-            const citation = answer.querySelector('cite');
-            const flip = card.querySelector('[data-flip]');
-            const showLabel = flip.textContent;
             const language = deck.closest('main').lang;
             status.hidden = false;
 
@@ -491,6 +497,31 @@ echo $OUTPUT->header();
                 return;
             }
 
+            status.hidden = true;
+            const questions = deck.querySelector('.foundations-deck__questions');
+            if (questions) {
+                const template = deck.querySelector('template');
+                for (const [prompt, response] of cards) {
+                    const card = template.content.cloneNode(true);
+                    card.querySelector('summary').textContent = prompt;
+                    card.querySelector('p').textContent = response;
+                    questions.append(card);
+                }
+                questions.hidden = false;
+                return;
+            }
+
+            const controls = deck.querySelector('.foundations-deck__controls');
+            const card = deck.querySelector('section');
+            const previous = controls.querySelector('[data-previous]');
+            const next = controls.querySelector('[data-next]');
+            const count = controls.querySelector('.foundations-deck__count');
+            const question = card.querySelector('h3');
+            const answer = card.querySelector('.foundations-deck__answer');
+            const reply = answer.querySelector('p');
+            const citation = answer.querySelector('cite');
+            const flip = card.querySelector('[data-flip]');
+            const showLabel = flip.textContent;
             let index = 0;
             function reveal(show) {
                 answer.hidden = !show;
@@ -517,7 +548,6 @@ echo $OUTPUT->header();
             next.addEventListener('click', () => move(1));
             flip.addEventListener('click', () => reveal(answer.hidden));
             showCard();
-            status.hidden = true;
             controls.hidden = false;
             card.hidden = false;
         })();
