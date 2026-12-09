@@ -158,6 +158,12 @@ if ($introduction) {
                     : 'Transit, fluid reabsorption and the relationship with the Lungs',
                 new moodle_url("/study-guide/foundations/large-intestine-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones de la Vesícula Biliar' : 'Functions of the Gallbladder',
+                $spanish ? 'Bilis, toma de decisiones, tendones y relación con el Hígado'
+                    : 'Bile, decision-making, sinews and the relationship with the Liver',
+                new moodle_url("/study-guide/foundations/gallbladder-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
