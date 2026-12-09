@@ -257,13 +257,6 @@ if ($summaries) {
             $links[] = [$label, $description, $practice
                 ? new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))
                 : $chapterurl];
-            if ($practice && $slug === 'extraordinary-yang-organs') {
-                $links[] = [
-                    $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
-                    $spanish ? 'Tarjetas ilustradas de síntomas y puntos' : 'Illustrated cards on symptoms and points',
-                    new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"),
-                ];
-            }
         }
         $groups[$index]['links'] = $links;
     }
