@@ -13,8 +13,8 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=4"></script>'
-PREVIOUS_TAGS = [TAG.replace('?v=4', f'?v={version}') for version in (1, 2, 3)]
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=5"></script>'
+PREVIOUS_TAGS = [TAG.replace('?v=5', f'?v={version}') for version in (1, 2, 3, 4)]
 AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="formulas-categories"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 

@@ -47,3 +47,29 @@
 .formula-study-compact-options .formula-study-compact-original {
   display: none !important;
 }
+
+.formula-study-compact-playback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px 16px;
+  margin: 10px 0;
+}
+
+.formula-study-compact-options .formula-study-compact-start {
+  display: flex !important;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formula-study-compact-start > * {
+  width: auto;
+}
+
+.formula-study-compact-progress {
+  flex: 1 1 22rem;
+  min-width: 0;
+  margin: 0 !important;
+}

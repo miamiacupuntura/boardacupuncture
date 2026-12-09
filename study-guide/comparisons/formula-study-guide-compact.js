@@ -7,7 +7,7 @@
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=4', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=5', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -15,10 +15,12 @@
   const readerTitle = /(?:listen to (?:this|the) study guide|(?:escucha|escuche|escuchar)(?: a)? (?:esta|la) guia(?: de estudio)?)/;
   const selectControl = 'select,[role="combobox"]';
   const actionControl = 'button,[role="button"],input[type="button"]';
-  const playActions = /^(?:full page|read section|selection|visible text|pagina completa|leer (?:la )?seccion|(?:leer )?seleccion|(?:leer )?texto visible)$/;
+  const fullPage = /^(?:full page|full text|(?:leer )?pagina completa|texto completo)$/;
+  const selection = /^(?:selection|(?:leer )?seleccion)$/;
 
   function actionName(button) {
-    return normalize(button.textContent.trim() || button.value || button.getAttribute('aria-label') || '').replace(/^[^a-z]+/, '');
+    return normalize(button.textContent.trim() || button.value || button.getAttribute('aria-label') || '')
+      .replace(/^[^a-z]+|[^a-z]+$/g, '');
   }
 
   function hideOriginal(element) {
@@ -41,11 +43,58 @@
     }
   }
 
+  function placeReadingProgress(panel, full, selected) {
+    const range = panel.querySelector('input[type="range"],[role="slider"]');
+    if (!range || !full || !selected) return;
+
+    let progress;
+    let area = range.parentElement;
+    while (area && area !== panel && !area.contains(full) && !area.contains(selected)) {
+      if (/reading progress|progreso de lectura/.test(normalize(area.textContent))) {
+        progress ||= area;
+        const navigation = [...area.querySelectorAll(actionControl)].map(actionName);
+        if (navigation.some(name => /^(?:back|atras|retroceder)$/.test(name)) &&
+            navigation.some(name => /^(?:forward|adelante|avanzar)$/.test(name))) {
+          progress = area;
+          break;
+        }
+      }
+      area = area.parentElement;
+    }
+    if (!progress) return;
+
+    const previousActions = full.parentElement;
+    const canMoveActions = previousActions === selected.parentElement && !previousActions.contains(progress) &&
+      [...previousActions.children].every(child => child.matches(actionControl));
+    const row = document.createElement('div');
+    row.className = 'formula-study-compact-playback';
+    const controls = canMoveActions ? previousActions : document.createElement('div');
+    controls.classList.add('formula-study-compact-start');
+    let anchor = full;
+    while (!anchor.parentElement.contains(progress)) anchor = anchor.parentElement;
+    anchor.before(row);
+    if (!canMoveActions) controls.append(full, selected);
+    progress.classList.add('formula-study-compact-progress');
+    row.append(controls, progress);
+    if (!canMoveActions && previousActions !== panel && [...previousActions.children].every(child =>
+        child.classList.contains('formula-study-compact-original'))) hideOriginal(previousActions);
+  }
+
   function simplifyPlayback(panel) {
     const buttons = [...panel.querySelectorAll(actionControl)];
+    const full = buttons.find(button => fullPage.test(actionName(button)));
+    const selected = buttons.find(button => selection.test(actionName(button)));
+    buttons.filter(button => /^(?:read section|visible text|leer (?:la )?seccion|(?:leer )?texto visible)$/.test(actionName(button)))
+      .forEach(hideOriginal);
     const stop = buttons.find(button => /^(?:stop|detener|parar)(?: (?:reading|lectura))?$/.test(actionName(button)));
     const pause = buttons.find(button => /^(?:pause|pausa|pausar)(?: (?:reading|lectura))?$/.test(actionName(button)));
     if (pause) hideOriginal(pause);
+    for (const hint of panel.querySelectorAll('p,small,div')) {
+      if (!hint.childElementCount && /^(?:listen to the full page, one section|(?:escucha|escuchar|escuche) la pagina completa, una seccion)/.test(normalize(hint.textContent))) {
+        hideOriginal(hint);
+      }
+    }
+    placeReadingProgress(panel, full, selected);
     if (!stop) return;
     hideOriginal(stop);
 
@@ -55,7 +104,7 @@
     const help = spanish ? 'Pulsa de nuevo el mismo botón para detener la lectura.' : 'Press the same button again to stop reading.';
     panel.addEventListener('click', event => {
       const button = event.target.closest(actionControl);
-      if (!button || !playActions.test(actionName(button))) return;
+      if (!button || (button !== full && button !== selected)) return;
       if (button === active && isPlaying()) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -96,7 +145,7 @@
       while (panel && !panel.matches('body,main,#region-main') && !panel.querySelector('h1,audio,[data-study-guide-audio]')) {
         const caption = normalize(panel.textContent);
         const selectCount = panel.querySelectorAll(selectControl).length;
-        const playback = [...panel.querySelectorAll(actionControl)].some(button => playActions.test(actionName(button)));
+        const playback = [...panel.querySelectorAll(actionControl)].some(button => fullPage.test(actionName(button)));
         if (selectCount >= 2 && readerTitle.test(caption) && playback) {
           const options = document.createElement('details');
           options.className = 'formula-study-compact-options';
