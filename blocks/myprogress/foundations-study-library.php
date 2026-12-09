@@ -128,6 +128,18 @@ if ($introduction) {
                     : 'Organ, channel, Shen and Minister Fire',
                 new moodle_url("/study-guide/foundations/pericardium-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las relaciones entre los órganos Yin' : 'Relationships Between the Yin Organs',
+                $spanish ? 'Diez pares y su relación con el Qi, la Sangre, la Esencia y los líquidos'
+                    : 'Ten pairs and their relationships with Qi, Blood, Essence and fluids',
+                new moodle_url("/study-guide/foundations/yin-organ-relationships{$suffix}.html"),
+            ],
+            [
+                $spanish ? 'Introducción a los órganos Yang (Fu)' : 'Introduction to the Yang Organs (Fu)',
+                $spanish ? 'Funciones generales, parejas de canales y orden de estudio'
+                    : 'General functions, channel pairs and study order',
+                new moodle_url("/study-guide/foundations/yang-organs-introduction{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
