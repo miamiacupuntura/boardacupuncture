@@ -110,6 +110,12 @@ if ($introduction) {
                     : 'Qi and respiration, dispersing, descending and Water Passages',
                 new moodle_url("/study-guide/foundations/lung-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Bazo' : 'Functions of the Spleen',
+                $spanish ? 'Transformación, transporte, ascenso del Qi y contención de la Sangre'
+                    : 'Transformation, transport, ascent of Qi and holding Blood',
+                new moodle_url("/study-guide/foundations/spleen-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
