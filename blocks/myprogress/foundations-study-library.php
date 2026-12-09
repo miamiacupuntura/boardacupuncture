@@ -11,7 +11,7 @@ $view = optional_param('view', 'library', PARAM_ALPHA);
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $landing = !$introduction && !$practice;
-$practicetitle = $spanish ? 'Práctica de Foundations' : 'Foundation Practice';
+$practicetitle = $spanish ? 'Práctica de introducción' : 'Introduction Practice';
 $title = match (true) {
     $introduction => $spanish ? 'Introducción' : 'Introduction',
     $practice => $practicetitle,
@@ -280,8 +280,8 @@ echo $OUTPUT->header();
         <div>
             <h2 id="foundations-library-title"><?php echo s($title); ?></h2>
             <?php if ($landing): ?>
-                <p><?php echo $spanish ? 'Abre las lecciones introductorias y la práctica de Foundations.' :
-                    'Open the introductory lessons and Foundations practice.'; ?></p>
+                <p><?php echo $spanish ? 'Abre las lecciones introductorias y los recursos de práctica.' :
+                    'Open the introductory lessons and practice resources.'; ?></p>
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
