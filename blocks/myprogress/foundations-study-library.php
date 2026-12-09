@@ -27,11 +27,6 @@ $groups = [
                 $spanish ? 'Yin y Yang y las Cinco Fases' : 'Yin and Yang and the Five Elements',
                 $introductionurl,
             ],
-            [
-                $spanish ? 'Board Guideline de Foundations' : 'Foundations Board Guideline',
-                $spanish ? 'Dominios, pesos del examen y orden de estudio' : 'Exam domains, weights and study sequence',
-                new moodle_url("/study-guide/guidelines/foundations{$suffix}.html"),
-            ],
         ],
     ],
     [
