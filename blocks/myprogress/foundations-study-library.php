@@ -9,6 +9,7 @@ $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
 $chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
+$showallquestions = in_array($chapter, ['yin-yang', 'five-elements', 'qi-blood-body-fluids', 'qi-transformation'], true);
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
@@ -444,7 +445,7 @@ echo $OUTPUT->header();
         <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
             data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json', ['v' => 2]))->out(); ?>">
             <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
-            <?php if ($chapter === 'yin-yang'): ?>
+            <?php if ($showallquestions): ?>
                 <div class="foundations-deck__questions" hidden></div>
                 <template>
                     <details class="foundations-library__group">
