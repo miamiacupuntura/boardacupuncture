@@ -125,6 +125,8 @@ def install(args):
             ('foundations/large-intestine-functions-es.html', 'chapter-title'),
             ('foundations/gallbladder-functions.html', 'chapter-title'),
             ('foundations/gallbladder-functions-es.html', 'chapter-title'),
+            ('foundations/bladder-functions.html', 'chapter-title'),
+            ('foundations/bladder-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),

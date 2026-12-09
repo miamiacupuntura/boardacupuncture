@@ -164,6 +164,12 @@ if ($introduction) {
                     : 'Bile, decision-making, sinews and the relationship with the Liver',
                 new moodle_url("/study-guide/foundations/gallbladder-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones de la Vejiga' : 'Functions of the Bladder',
+                $spanish ? 'Transformación del Qi, Yang de Riñón y micción'
+                    : 'Qi transformation, Kidney Yang and urination',
+                new moodle_url("/study-guide/foundations/bladder-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
