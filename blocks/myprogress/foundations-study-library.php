@@ -268,10 +268,10 @@ $theorycards = [];
 if ($practice) {
     $theorycards = $spanish ? [
         ['Yin y Yang', [
-            'Exceso de Yin' => 'Frío por Exceso. El Yin aumenta y predomina.',
-            'Exceso de Yang' => 'Calor por Exceso. El Yang aumenta y predomina.',
-            'Insuficiencia de Yang' => 'Frío por Insuficiencia. Disminuye el Yang que aporta calor.',
-            'Insuficiencia de Yin' => 'Calor por Insuficiencia. Disminuye el Yin que modera al Yang.',
+            'Oposición' => 'Yin y Yang expresan tendencias opuestas de un mismo fenómeno. El frío es Yin y el calor es Yang.',
+            'Interdependencia' => 'Cada aspecto depende del otro. El reposo permite recuperar fuerzas para la actividad, y la actividad genera la necesidad de reposo.',
+            'Consumo mutuo' => 'Yin y Yang aumentan y disminuyen para mantener un equilibrio dinámico. Si aumenta el Yang, puede aparecer Calor por Exceso. Si disminuye el Yin, puede aparecer Calor por Insuficiencia.',
+            'Intertransformación' => 'En determinadas condiciones, Yin y Yang pueden transformarse el uno en el otro. Al amanecer, la noche (Yin) da paso al día (Yang).',
         ]],
         ['Los Cinco Elementos', [
             'Madera' => 'Expansión · primavera · verde e ira · sabor ácido, tendones y ojos.',
@@ -298,10 +298,10 @@ if ($practice) {
         ]],
     ] : [
         ['Yin and Yang', [
-            'Yin excess' => 'Cold from Excess. Yin increases and predominates.',
-            'Yang excess' => 'Heat from Excess. Yang increases and predominates.',
-            'Yang deficiency' => 'Cold from Deficiency. The Yang that provides warmth decreases.',
-            'Yin deficiency' => 'Heat from Deficiency. The Yin that moderates Yang decreases.',
+            'Opposition' => 'Yin and Yang express opposing tendencies within the same phenomenon. Cold is Yin and heat is Yang.',
+            'Interdependence' => 'Each aspect depends on the other. Rest restores energy for activity, and activity creates the need for rest.',
+            'Mutual consumption' => 'Yin and Yang increase and decrease to maintain a dynamic balance. An increase in Yang can lead to Heat from Excess. A decrease in Yin can lead to Heat from Deficiency.',
+            'Intertransformation' => 'Under certain conditions, Yin and Yang can transform into one another. At dawn, night (Yin) gives way to day (Yang).',
         ]],
         ['Five Elements', [
             'Wood' => 'Expansion · spring · green and anger · sour taste, sinews and eyes.',
