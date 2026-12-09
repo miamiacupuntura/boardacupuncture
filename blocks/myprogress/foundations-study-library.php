@@ -71,9 +71,9 @@ if ($introduction) {
                 new moodle_url("/study-guide/foundations/five-elements{$suffix}.html"),
             ],
             [
-                $spanish ? 'Qi, Sangre y líquidos corporales' : 'Qi, Blood and Body Fluids',
-                $spanish ? 'Funciones, relaciones y pistas para diferenciar patrones'
-                    : 'Functions, relationships and clues for pattern differentiation',
+                $spanish ? 'Las Sustancias Vitales' : 'The Vital Substances',
+                $spanish ? 'Esencia, Qi, Sangre, Líquidos Orgánicos y Mente'
+                    : 'Essence, Qi, Blood, Body Fluids and Mind',
                 new moodle_url("/study-guide/foundations/qi-blood-body-fluids{$suffix}.html"),
             ],
             [
