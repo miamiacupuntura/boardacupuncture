@@ -7,7 +7,7 @@
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=3', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=4', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -25,45 +25,7 @@
     element.classList.add('formula-study-compact-original');
   }
 
-  function combineSettings(panel, selectors) {
-    const groupNames = spanish ? ['Sección', 'Voz', 'Tipo de explicación'] : ['Section', 'Voice', 'Explanation type'];
-    const title = spanish ? 'Ajustes de lectura' : 'Reading settings';
-    const menu = document.createElement('select');
-    menu.className = 'formula-study-compact-settings';
-    menu.setAttribute('aria-label', title);
-
-    function refreshMenu() {
-      menu.replaceChildren(new Option(title, '', true, true));
-      menu.options[0].disabled = true;
-      selectors.forEach((control, groupIndex) => {
-        const group = document.createElement('optgroup');
-        group.label = groupNames[groupIndex];
-        group.disabled = control.disabled;
-        [...control.options].forEach((item, optionIndex) => {
-          const name = item.label || item.textContent;
-          const choice = new Option(item.selected ? `✓ ${name}` : name, `${groupIndex}:${optionIndex}`);
-          choice.disabled = item.disabled || Boolean(item.closest('optgroup')?.disabled);
-          group.append(choice);
-        });
-        menu.append(group);
-      });
-    }
-
-    menu.addEventListener('change', () => {
-      const [group, option] = menu.value.split(':').map(Number);
-      const control = selectors[group];
-      if (control && Number.isInteger(option) && option < control.options.length) {
-        control.selectedIndex = option;
-        control.dispatchEvent(new Event('input', {bubbles: true}));
-        control.dispatchEvent(new Event('change', {bubbles: true}));
-      }
-      refreshMenu();
-    });
-
-    let firstRow = selectors[0];
-    while (firstRow.parentElement !== panel) firstRow = firstRow.parentElement;
-    firstRow.before(menu);
-    const optionsObserver = new MutationObserver(refreshMenu);
+  function hideSettings(panel, selectors) {
     for (const control of selectors) {
       const labels = [...control.labels];
       const caption = control.previousElementSibling;
@@ -76,10 +38,7 @@
       }
       labels.forEach(hideOriginal);
       hideOriginal(control);
-      control.addEventListener('change', refreshMenu);
-      optionsObserver.observe(control, {childList: true, subtree: true, attributes: true});
     }
-    refreshMenu();
   }
 
   function simplifyPlayback(panel) {
@@ -146,7 +105,7 @@
           panel.before(options);
           options.append(summary, panel);
           const selectors = [...panel.querySelectorAll('select')];
-          if (selectors.length === 3) combineSettings(panel, selectors);
+          if (selectors.length === 3) hideSettings(panel, selectors);
           simplifyPlayback(panel);
           return true;
         }

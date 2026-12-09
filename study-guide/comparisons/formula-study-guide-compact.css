@@ -47,16 +47,3 @@
 .formula-study-compact-options .formula-study-compact-original {
   display: none !important;
 }
-
-.formula-study-compact-settings {
-  box-sizing: border-box;
-  width: min(100%, 28rem);
-  min-height: 42px;
-  margin: 8px 0 10px;
-  padding: 7px 10px;
-  border: 1px solid #aacdc8;
-  border-radius: 8px;
-  background: #fff;
-  color: #17324d;
-  font: inherit;
-}
