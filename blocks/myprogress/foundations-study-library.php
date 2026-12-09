@@ -77,6 +77,12 @@ if ($introduction) {
                 new moodle_url("/study-guide/foundations/qi-blood-body-fluids{$suffix}.html"),
             ],
             [
+                $spanish ? 'La transformación del Qi' : 'Qi Transformation',
+                $spanish ? 'Qi Original, Ming Men, dirección del Qi y San Jiao'
+                    : 'Original Qi, Ming Men, Qi movement and the San Jiao',
+                new moodle_url("/study-guide/foundations/qi-transformation{$suffix}.html"),
+            ],
+            [
                 $spanish ? 'Ocho Principios' : 'Eight Principles',
                 $spanish ? 'Exterior e Interior, Frío y Calor, Deficiencia y Exceso, Yin y Yang'
                     : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
