@@ -104,6 +104,12 @@ if ($introduction) {
                     : 'Storage of Blood, free flow of Qi and the Hun',
                 new moodle_url("/study-guide/foundations/liver-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones de los Pulmones' : 'Functions of the Lungs',
+                $spanish ? 'Qi y respiración, dispersión, descenso y Vías del Agua'
+                    : 'Qi and respiration, dispersing, descending and Water Passages',
+                new moodle_url("/study-guide/foundations/lung-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
