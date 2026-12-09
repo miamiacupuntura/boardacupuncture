@@ -10,7 +10,7 @@
   const reviewTopic = herbList ? 'single-herbs-list' : (singleHerbs ? 'single-herbs' : 'formulas-categories');
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=9', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=10', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -49,13 +49,13 @@
     }
   }
 
-  function placeReadingProgress(panel, full, selected) {
+  function findReadingProgress(panel, ...actions) {
     const range = panel.querySelector('input[type="range"],[role="slider"]');
-    if (!range || !full || !selected) return;
+    if (!range) return;
 
     let progress;
     let area = range.parentElement;
-    while (area && area !== panel && !area.contains(full) && !area.contains(selected)) {
+    while (area && area !== panel && !actions.some(action => area.contains(action))) {
       if (/reading progress|progreso de lectura/.test(normalize(area.textContent))) {
         progress ||= area;
         const navigation = [...area.querySelectorAll(actionControl)].map(actionName);
@@ -67,6 +67,12 @@
       }
       area = area.parentElement;
     }
+    return progress;
+  }
+
+  function placeReadingProgress(panel, full, selected) {
+    if (!full || !selected) return;
+    const progress = findReadingProgress(panel, full, selected);
     if (!progress) return;
 
     const previousActions = full.parentElement;
@@ -216,9 +222,63 @@
     const previous = options.parentElement;
     options.classList.add('herb-list-compact-reader');
     options.querySelector('summary').textContent = spanish ? 'Escuchar la lista' : 'Listen to the list';
+    const panel = options.querySelector(':scope > :not(summary)');
+    panel.classList.add('herb-list-reading-panel');
+    for (const title of panel.querySelectorAll('h2,h3,h4,h5,strong,div,span')) {
+      if (title.childElementCount <= 1 && readerTitle.test(normalize(title.textContent))) hideOriginal(title);
+    }
+    for (const hint of panel.querySelectorAll('p,small')) {
+      if (/^(?:choose where to begin|elige donde (?:comenzar|empezar)|selecciona donde (?:comenzar|empezar))/.test(normalize(hint.textContent))) {
+        hideOriginal(hint);
+      }
+    }
+    const buttons = [...panel.querySelectorAll(actionControl)];
+    const internalToggle = buttons.find(button => /^[+−–-]$/.test((button.textContent.trim() || button.value || '').trim()));
+    if (internalToggle) {
+      if (internalToggle.getAttribute('aria-expanded') === 'false' || internalToggle.textContent.trim() === '+') internalToggle.click();
+      hideOriginal(internalToggle);
+    }
+    const start = buttons.find(button => fullPage.test(actionName(button)));
+    const select = [...panel.querySelectorAll('select')].find(control => !control.classList.contains('formula-study-compact-original'));
+    if (start && select) {
+      start.classList.add('herb-list-reading-start');
+      let row = select.parentElement;
+      while (row !== panel && !row.contains(start)) row = row.parentElement;
+      if (row !== panel && !row.querySelector('input[type="range"],[role="slider"]')) {
+        row.classList.add('herb-list-reading-row');
+        cardChild(row, select).classList.add('herb-list-reading-field');
+        cardChild(row, start).classList.add('herb-list-reading-action');
+      }
+      findReadingProgress(panel, start)?.classList.add('herb-list-reading-progress');
+    }
     card.append(options);
     if (!previous.childElementCount && !previous.textContent.trim() && !previous.matches('main,#region-main,[role="main"]')) {
       previous.hidden = true;
+    }
+  }
+
+  function compactHerbListSearch() {
+    const scope = root.querySelector('#region-main,main,[role="main"]') || root;
+    const countType = element => normalize(element.textContent).match(
+      /^(guideline|guia|displayed|mostradas|mostrados|visibles|categories|categorias)\s*\d+$/)?.[1];
+    for (const row of scope.querySelectorAll('div,dl,section')) {
+      if (row.children.length !== 3) continue;
+      const types = [...row.children].map(countType);
+      if (types.every(Boolean) && types.some(type => /^(?:guideline|guia)$/.test(type)) &&
+          types.some(type => /^(?:categories|categorias)$/.test(type)) && !row.querySelector('button,input,select,a')) {
+        row.classList.add('herb-list-obsolete-counts');
+        break;
+      }
+    }
+    for (const input of scope.querySelectorAll('input[type="search"],input[type="text"]')) {
+      let panel = input.parentElement;
+      while (panel && panel !== scope && !panel.querySelector('h1,audio,table')) {
+        if (panel.querySelector('select') && /search and organize herbs|buscar y (?:organizar|ordenar) hierbas/.test(normalize(panel.textContent))) {
+          panel.classList.add('herb-list-compact-search');
+          return;
+        }
+        panel = panel.parentElement;
+      }
     }
   }
 
@@ -328,7 +388,10 @@
   function update() {
     if (!reviewReady) reviewReady = compactReview();
     if (!readerReady) readerReady = collapseReader();
-    if (herbList) attachHerbListReader();
+    if (herbList) {
+      attachHerbListReader();
+      compactHerbListSearch();
+    }
     if (reviewReady && readerReady) observer.disconnect();
   }
   observer.observe(root, {childList: true, subtree: true});

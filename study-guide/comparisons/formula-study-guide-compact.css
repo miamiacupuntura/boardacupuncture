@@ -88,7 +88,8 @@
 }
 
 .herb-list-compact-header [hidden],
-.herb-list-duplicate-title {
+.herb-list-duplicate-title,
+.herb-list-obsolete-counts {
   display: none !important;
 }
 
@@ -107,8 +108,90 @@
 }
 
 .herb-list-compact-header > .herb-list-compact-reader[open] {
-  grid-area: auto / 1 / auto / -1;
   justify-self: stretch;
+}
+
+.herb-list-compact-header .formula-study-compact-review-slot {
+  align-self: start;
+}
+
+.herb-list-reading-panel {
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: .875rem;
+}
+
+.herb-list-reading-row {
+  display: flex !important;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 6px 8px !important;
+}
+
+.herb-list-reading-field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.herb-list-reading-action {
+  flex: 0 0 auto;
+}
+
+.herb-list-reading-panel select {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #b3ccce;
+  border-radius: 6px;
+  background: #fff;
+  color: #17324d;
+  font: inherit;
+}
+
+.herb-list-reading-panel .herb-list-reading-start {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid #087c72;
+  border-radius: 6px;
+  background: #087c72;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+
+.herb-list-reading-progress {
+  max-width: 20rem;
+  margin: 6px 0 0 !important;
+  font-size: .75rem;
+}
+
+.herb-list-reading-progress button,
+.herb-list-reading-progress [role="button"],
+.herb-list-reading-progress input[type="button"] {
+  min-height: 25px;
+  padding: 2px 6px;
+  border: 1px solid #b3ccce;
+  border-radius: 5px;
+  background: transparent;
+  color: #075d50;
+  font: inherit;
+}
+
+.herb-list-reading-progress button:disabled,
+.herb-list-reading-progress input:disabled {
+  opacity: .55;
+}
+
+.herb-list-compact-search {
+  padding: 10px 14px !important;
 }
 
 .herb-list-compact-eyebrow {
