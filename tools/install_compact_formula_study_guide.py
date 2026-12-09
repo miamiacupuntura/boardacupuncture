@@ -13,9 +13,9 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=12"></script>'
-PREVIOUS_TAGS = [TAG.replace('?v=12', f'?v={version}') for version in range(1, 12)]
-MOODLE_TAG = TAG.replace('/study-guide/comparisons/', '/blocks/myprogress/')
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=13"></script>'
+PREVIOUS_TAGS = [TAG.replace('?v=13', f'?v={version}') for version in range(1, 13)]
+MOODLE_TAG = PREVIOUS_TAGS[-1].replace('/study-guide/comparisons/', '/blocks/myprogress/')
 HERB_STYLE = """<style id="single-herbs-short-header">
 .single-herbs-guide { margin-top: 12px !important; }
 .single-herbs-guide__overview[aria-labelledby="single-herbs-categories-title"] {

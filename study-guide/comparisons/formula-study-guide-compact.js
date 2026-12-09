@@ -6,6 +6,7 @@
   const params = new URLSearchParams(location.search);
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const singleHerbs = location.pathname.endsWith('/single-herbs-study-guide.php');
+  const formulaGuide = location.pathname.endsWith('/formulas-study-guide.php');
   const herbList = location.pathname.endsWith('/single-herbs-list.php');
   const inlineHerbReader = singleHerbs && script.hasAttribute('data-compact-herb-reader');
   const reviewTopic = herbList ? 'single-herbs-list' : (singleHerbs ? 'single-herbs' : 'formulas-categories');
@@ -111,8 +112,9 @@
         hideOriginal(hint);
       }
     }
-    placeReadingProgress(panel, full, selected, inlineHerbReader ? stop : undefined);
-    if (!stop || inlineHerbReader) return;
+    const keepStop = formulaGuide || inlineHerbReader;
+    placeReadingProgress(panel, full, selected, keepStop ? stop : undefined);
+    if (!stop || keepStop) return;
     hideOriginal(stop);
 
     let active;
