@@ -101,6 +101,8 @@ def install(args):
             ('foundations/eight-principles-es.html', 'chapter-title'),
             ('foundations/zang-fu.html', 'chapter-title'),
             ('foundations/zang-fu-es.html', 'chapter-title'),
+            ('foundations/heart-functions.html', 'chapter-title'),
+            ('foundations/heart-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),

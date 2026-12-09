@@ -92,6 +92,12 @@ if ($introduction) {
                     : 'Functions, channel pairs and distinctions between digestive patterns',
                 new moodle_url("/study-guide/foundations/zang-fu{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Corazón' : 'Functions of the Heart',
+                $spanish ? 'Sangre, vasos, Mente (Shen), lengua y sudoración'
+                    : 'Blood, vessels, Mind (Shen), tongue and sweating',
+                new moodle_url("/study-guide/foundations/heart-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
