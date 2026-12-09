@@ -35,12 +35,12 @@ $groups = [
             [
                 $spanish ? 'Comparaciones de patrones' : 'Pattern Comparisons',
                 $spanish ? 'Distingue patrones parecidos por sus hallazgos' : 'Distinguish similar patterns by their findings',
-                new moodle_url("/study-guide/comparisons/patterns{$suffix}.html"),
+                null,
             ],
             [
                 $spanish ? 'Comparaciones de patologías' : 'Pathology Comparisons',
                 $spanish ? 'Compara presentaciones clínicas' : 'Compare clinical presentations',
-                new moodle_url("/study-guide/comparisons/pathologies{$suffix}.html"),
+                null,
             ],
         ],
     ],
@@ -95,6 +95,7 @@ echo $OUTPUT->header();
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .foundations-library__resource{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 10px;background:#f5f8fa}
+.foundations-library__resource:disabled{width:100%;font:inherit;text-align:start;opacity:.72}
 .foundations-library__resource small{grid-column:1;color:#48637a;font-size:.88em}
 .foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
@@ -106,8 +107,8 @@ echo $OUTPUT->header();
         <div>
             <h2 id="foundations-library-title"><?php echo s($title); ?></h2>
             <?php if (!$introduction): ?>
-                <p><?php echo $spanish ? 'Consulta el temario, compara patrones y practica con preguntas.' :
-                    'Review the exam outline, compare patterns, and practice with questions.'; ?></p>
+                <p><?php echo $spanish ? 'Abre las lecciones introductorias y la práctica de Foundations.' :
+                    'Open the introductory lessons and Foundations practice.'; ?></p>
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
@@ -126,11 +127,21 @@ echo $OUTPUT->header();
                 <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>
                 <ul>
                     <?php foreach ($group['links'] as [$label, $description, $url]): ?>
-                        <li><a class="foundations-library__resource" href="<?php echo $url->out(); ?>">
-                            <strong><?php echo s($label); ?></strong>
-                            <small><?php echo s($description); ?></small>
-                            <span aria-hidden="true">›</span>
-                        </a></li>
+                        <li>
+                            <?php if ($url): ?>
+                                <a class="foundations-library__resource" href="<?php echo $url->out(); ?>">
+                            <?php else: ?>
+                                <button class="foundations-library__resource" type="button" disabled>
+                            <?php endif; ?>
+                                <strong><?php echo s($label); ?></strong>
+                                <small><?php echo s($description); ?></small>
+                                <span aria-hidden="true">›</span>
+                            <?php if ($url): ?>
+                                </a>
+                            <?php else: ?>
+                                </button>
+                            <?php endif; ?>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             </section>
