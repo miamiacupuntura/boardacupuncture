@@ -92,7 +92,7 @@ def install(args):
     tag = TAG
     if single_herbs:
         script, css = (assets[name].decode('utf-8') for name in ASSETS)
-        tag = HERB_STYLE + f'<style>{css}</style><script id="single-herbs-short-reader" data-single-herbs-reader>{script}</script>'
+        tag = HERB_STYLE + f'<style>{css}</style><script id="single-herbs-short-reader" data-compact-herb-reader>{script}</script>'
     updated = update_page(previous.decode('utf-8'), tag).encode('utf-8')
     release = None if single_herbs else args.guide.resolve(strict=True)
     changes = {}
