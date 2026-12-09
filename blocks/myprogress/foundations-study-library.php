@@ -24,7 +24,6 @@ $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'int
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
 $yinyangurl = new moodle_url("/study-guide/foundations/yin-yang{$suffix}.html");
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
-$boardurl = new moodle_url('/blocks/menu/board.php', ['board' => 'foundations']);
 
 $groups = [
     [
@@ -42,7 +41,7 @@ $groups = [
         'links' => [
             [
                 $spanish ? 'Abrir práctica' : 'Open practice',
-                $spanish ? 'Preguntas y simulación de Foundations' : 'Foundations questions and simulation',
+                $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
                 $practiceurl,
             ],
         ],
@@ -89,9 +88,9 @@ if ($practice) {
         'title' => $spanish ? 'Recursos de práctica' : 'Practice resources',
         'links' => [
             [
-                $spanish ? 'Preguntas y simulación de Foundations' : 'Foundations Questions and Simulation',
-                $spanish ? 'Accede a la práctica disponible en Moodle' : 'Open available Board practice in Moodle',
-                $boardurl,
+                $spanish ? 'Flashcards · Los Cuatro Mares' : 'Flashcards · The Four Seas',
+                $spanish ? 'Cuatro tarjetas de síntomas y puntos' : 'Four cards on symptoms and points',
+                new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"),
             ],
         ],
     ]];

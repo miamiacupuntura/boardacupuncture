@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Los Cuatro Mares | Foundation Practice | AcupunctureTests</title>
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    [hidden] {display:none!important}
+    .sea-deck {max-width:820px;margin:0 auto;padding:22px 14px 28px}
+    .sea-deck h1 {font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;margin:0 0 6px}
+    .sea-instructions,.sea-source {margin:0;color:#496176}
+    .sea-controls {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:15px 0 10px}
+    .sea-count {text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+    .sea-control,.sea-flip {font:inherit;font-weight:700;cursor:pointer}
+    .sea-control {min-height:40px;padding:6px 13px;border:1px solid #a9c7ca;border-radius:8px;background:#fff;color:#15534f}
+    .sea-control:disabled {opacity:.5;cursor:default}
+    .sea-control:focus-visible,.sea-face:focus-visible .sea-flip {outline:2px solid #185cca;outline-offset:3px}
+    .sea-card {--sea-accent:#13776d;margin:10px 0 0;border:1px solid #bfd4df;border-top:4px solid var(--sea-accent);
+      border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 9px 24px rgba(20,57,75,.08)}
+    .sea-card[data-sea="blood"] {--sea-accent:#a14639}
+    .sea-card[data-sea="food"] {--sea-accent:#9c6419}
+    .sea-card[data-sea="marrow"] {--sea-accent:#315f79}
+    .sea-face {min-height:306px;padding:18px;display:grid;cursor:pointer;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+    .sea-topic,.sea-answer h2 {font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.2;margin:0 0 4px;color:#102d43}
+    .sea-topic,.sea-cue,.sea-flip {display:block}
+    .sea-cue {color:#496176;margin:0 0 15px}
+    .sea-illustration {width:100%;max-width:320px;aspect-ratio:1;margin:auto;border-radius:10px;
+      background:#f6f3ed url("four-seas-illustrations.png") 0 0 / 200% 200% no-repeat}
+    .sea-card[data-sea="blood"] .sea-illustration {background-position:100% 0}
+    .sea-card[data-sea="food"] .sea-illustration {background-position:0 100%}
+    .sea-card[data-sea="marrow"] .sea-illustration {background-position:100% 100%}
+    .sea-flip {width:max-content;max-width:100%;padding:8px 13px;border:1px solid var(--sea-accent);
+      border-radius:8px;color:#fff;background:var(--sea-accent);list-style:none}
+    .sea-flip::-webkit-details-marker {display:none}
+    .sea-card:not([open]) .sea-return,.sea-card[open] .sea-reveal,.sea-card[open] .sea-face .sea-cue,
+    .sea-card[open] .sea-illustration,.sea-card[open] .sea-topic {display:none}
+    .sea-card[open] .sea-face {min-height:0;display:block;padding:13px 18px 0}
+    .sea-answer {padding:14px 18px 18px}
+    .sea-answer-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .sea-answer h3 {font-size:1rem;margin:12px 0 6px}
+    .sea-answer dl {margin:0}
+    .sea-answer dt {font-weight:700;color:var(--sea-accent)}
+    .sea-answer dd {margin:0 0 8px}
+    .sea-source {font-size:.88rem;margin:14px 0 0}
+    @media(max-width:540px) {
+      .sea-deck {padding:14px 12px 20px}
+      .sea-face {grid-template-columns:minmax(0,1fr);gap:10px;min-height:0;padding:12px}
+      .sea-illustration {max-width:245px}
+      .sea-cue {margin-bottom:8px}
+      .sea-answer-grid {grid-template-columns:minmax(0,1fr);gap:2px}
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <nav class="guide-shell guide-topbar__inner" aria-label="Foundation Practice">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=practice&amp;lang=es">← Práctica de Foundations</a>
+      <a class="guide-button guide-button--outline" href="four-seas-flashcards.html" lang="en">English</a>
+    </nav>
+  </header>
+  <main class="sea-deck" aria-labelledby="deck-title">
+    <h1 id="deck-title">Los Cuatro Mares</h1>
+    <p class="sea-instructions">Recuerda los síntomas y los puntos de cada Mar. Voltea la tarjeta para comprobar tu respuesta.</p>
+    <div class="sea-controls" hidden>
+      <button type="button" class="sea-control" data-previous>Anterior</button>
+      <span class="sea-count" aria-live="polite" data-format="Tarjeta {current} de {total}"></span>
+      <button type="button" class="sea-control" data-next>Siguiente</button>
+    </div>
+    <details class="sea-card" data-sea="qi">
+      <summary class="sea-face">
+        <span class="sea-front-copy">
+          <strong class="sea-topic">Mar del Qi</strong>
+          <span class="sea-cue">Centro del tórax · Zong Qi</span>
+          <span class="sea-flip sea-reveal">Mostrar respuesta</span>
+          <span class="sea-flip sea-return">Volver al frente</span>
+        </span>
+        <span class="sea-illustration" role="img" aria-label="Vistas anterior y posterior con el tórax superior y el cuello resaltados."></span>
+      </summary>
+      <div class="sea-answer">
+        <h2>Mar del Qi</h2>
+        <div class="sea-answer-grid">
+          <section><h3>Síntomas en el cuadro 19.10</h3><dl><dt>Exceso</dt><dd>Plenitud torácica, cara roja y falta de aliento.</dd><dt>Insuficiencia</dt><dd>Falta de aliento y desgana al hablar.</dd><dt>Qi rebelde</dt><dd>Falta de aliento, plenitud torácica y cara roja.</dd></dl></section>
+          <section><h3>Puntos de la nota clínica</h3><dl><dt>Superiores</dt><dd>Du-15 Yamen y Du-14 Dazhui</dd><dt>Anterior</dt><dd>E-9 Renying</dd><dt>Añadido por Maciocia</dt><dd>Ren-17 Shanzhong</dd></dl></section>
+        </div>
+      </div>
+    </details>
+    <details class="sea-card" data-sea="blood">
+      <summary class="sea-face">
+        <span class="sea-front-copy">
+          <strong class="sea-topic">Mar de la Sangre</strong>
+          <span class="sea-cue">Chong Mai · Vaso Penetrante</span>
+          <span class="sea-flip sea-reveal">Mostrar respuesta</span>
+          <span class="sea-flip sea-return">Volver al frente</span>
+        </span>
+        <span class="sea-illustration" role="img" aria-label="Parte alta de la espalda y piernas resaltadas junto a una gota."></span>
+      </summary>
+      <div class="sea-answer">
+        <h2>Mar de la Sangre</h2>
+        <div class="sea-answer-grid">
+          <section><h3>Síntomas en el cuadro 19.10</h3><dl><dt>Exceso</dt><dd>Sensación de que el cuerpo se agranda.</dd><dt>Insuficiencia</dt><dd>Sensación de que el cuerpo se hace pequeño.</dd></dl></section>
+          <section><h3>Puntos de la nota clínica</h3><dl><dt>Superior</dt><dd>V-11 Dashu</dd><dt>Inferiores</dt><dd>E-37 Shangjuxu y E-39 Xiajuxu</dd></dl></section>
+        </div>
+      </div>
+    </details>
+    <details class="sea-card" data-sea="food">
+      <summary class="sea-face">
+        <span class="sea-front-copy">
+          <strong class="sea-topic">Mar de los Alimentos</strong>
+          <span class="sea-cue">Estómago</span>
+          <span class="sea-flip sea-reveal">Mostrar respuesta</span>
+          <span class="sea-flip sea-return">Volver al frente</span>
+        </span>
+        <span class="sea-illustration" role="img" aria-label="Estómago ilustrado junto a un cuenco de grano."></span>
+      </summary>
+      <div class="sea-answer">
+        <h2>Mar de los Alimentos</h2>
+        <div class="sea-answer-grid">
+          <section><h3>Síntomas en el cuadro 19.10</h3><dl><dt>Exceso</dt><dd>Plenitud abdominal.</dd><dt>Insuficiencia</dt><dd>Hambre sin ganas de comer.</dd></dl></section>
+          <section><h3>Puntos de la nota clínica</h3><dl><dt>Superior</dt><dd>E-30 Qichong</dd><dt>Inferior</dt><dd>E-36 Zusanli</dd></dl></section>
+        </div>
+      </div>
+    </details>
+    <details class="sea-card" data-sea="marrow">
+      <summary class="sea-face">
+        <span class="sea-front-copy">
+          <strong class="sea-topic">Mar de la Médula</strong>
+          <span class="sea-cue">Cerebro · Du Mai</span>
+          <span class="sea-flip sea-reveal">Mostrar respuesta</span>
+          <span class="sea-flip sea-return">Volver al frente</span>
+        </span>
+        <span class="sea-illustration" role="img" aria-label="Vista lateral de la cabeza con cerebro y médula espinal resaltados."></span>
+      </summary>
+      <div class="sea-answer">
+        <h2>Mar de la Médula</h2>
+        <div class="sea-answer-grid">
+          <section><h3>Síntomas en el cuadro 19.10</h3><dl><dt>Exceso</dt><dd>Extremidades ligeras y sensación de fortaleza.</dd><dt>Insuficiencia</dt><dd>Mareos, acúfenos, visión borrosa, piernas débiles y deseo de tumbarse.</dd></dl></section>
+          <section><h3>Puntos de la nota clínica</h3><dl><dt>Superior</dt><dd>Du-20 Baihui</dd><dt>Inferior</dt><dd>Du-16 Fengfu</dd></dl></section>
+        </div>
+      </div>
+    </details>
+    <p class="sea-source">Giovanni Maciocia, <cite>Los fundamentos de la medicina china</cite>, capítulo 19. Nota clínica, p. 289. Cuadro 19.10, p. 290.</p>
+  </main>
+  <script>
+    (() => {
+      const deck = document.querySelector('.sea-deck');
+      const cards = Array.from(deck.querySelectorAll('.sea-card'));
+      const controls = deck.querySelector('.sea-controls');
+      const previous = controls.querySelector('[data-previous]');
+      const next = controls.querySelector('[data-next]');
+      const count = controls.querySelector('.sea-count');
+      let index = 0;
+
+      function showCard() {
+        cards.forEach((card, position) => {
+          card.hidden = position !== index;
+          card.open = false;
+        });
+        count.textContent = count.dataset.format.replace('{current}', index + 1).replace('{total}', cards.length);
+        previous.disabled = index === 0;
+        next.disabled = index === cards.length - 1;
+      }
+
+      previous.addEventListener('click', () => {
+        index -= 1;
+        showCard();
+        if (previous.disabled) next.focus();
+      });
+      next.addEventListener('click', () => {
+        index += 1;
+        showCard();
+        if (next.disabled) previous.focus();
+      });
+      showCard();
+      controls.hidden = false;
+    })();
+  </script>
+</body>
+</html>

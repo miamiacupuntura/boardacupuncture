@@ -131,11 +131,20 @@ def install(args):
             ('foundations/san-jiao-functions-es.html', 'chapter-title'),
             ('foundations/extraordinary-yang-organs.html', 'chapter-title'),
             ('foundations/extraordinary-yang-organs-es.html', 'chapter-title'),
+            ('foundations/four-seas-flashcards.html', 'deck-title'),
+            ('foundations/four-seas-flashcards-es.html', 'deck-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),
             ('guidelines/foundations-es.html', 'exam-domains'),
         ])
+        illustration = 'foundations/four-seas-illustrations.png'
+        content = download(args.source_url, f'study-guide/{illustration}')
+        if not content.startswith(b'\x89PNG\r\n\x1a\n'):
+            raise ValueError('El archivo de ilustraciones de los Cuatro Mares no es un PNG válido.')
+        target = release / illustration
+        if not target.is_file() or target.read_bytes() != content:
+            changes[target] = content
     else:
         updated = insert_chapter(source, template).encode('utf-8')
     for page, marker in pages:
