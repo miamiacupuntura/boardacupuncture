@@ -18,6 +18,9 @@ PREVIOUS_TAGS = [TAG.replace('?v=12', f'?v={version}') for version in range(1, 1
 MOODLE_TAG = TAG.replace('/study-guide/comparisons/', '/blocks/myprogress/')
 HERB_STYLE = """<style id="single-herbs-short-header">
 .single-herbs-guide { margin-top: 12px !important; }
+.single-herbs-guide__overview[aria-labelledby="single-herbs-categories-title"] {
+    display: none !important;
+}
 .single-herbs-guide__top {
     padding: 12px 16px !important;
     margin-bottom: 10px !important;
