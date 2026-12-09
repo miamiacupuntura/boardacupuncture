@@ -24,7 +24,7 @@ $groups = [
         'links' => [
             [
                 $spanish ? 'Introducción' : 'Introduction',
-                $spanish ? 'Teoría básica y diferenciación de patrones' : 'Core theory and pattern differentiation',
+                $spanish ? 'Conceptos de base para estudiar los dominios' : 'Core concepts for studying the exam domains',
                 $introductionurl,
             ],
         ],
@@ -58,7 +58,7 @@ $groups = [
 
 if ($introduction) {
     $groups = [[
-        'title' => $spanish ? 'Lecciones' : 'Lessons',
+        'title' => $spanish ? 'Lecciones introductorias' : 'Introductory Lessons',
         'links' => [
             [
                 $spanish ? 'Yin y Yang' : 'Yin and Yang',
@@ -110,6 +110,7 @@ echo $OUTPUT->header();
 .foundations-library__header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}
 .foundations-library__header h2{margin:0 0 4px;font-size:clamp(1.25rem,2.5vw,1.55rem);line-height:1.2}
 .foundations-library__header p{margin:0;color:#48637a}
+.foundations-library__intro-note{max-width:42rem;margin:0 0 14px;color:#48637a}
 .foundations-library__nav{display:flex;flex-wrap:wrap;gap:7px}
 .foundations-library__nav a,.foundations-library__resource{border:1px solid #c9d8e1;border-radius:8px;color:#17364a;text-decoration:none}
 .foundations-library__nav a{display:inline-block;padding:.55rem .75rem;background:white;font-weight:700}
@@ -144,6 +145,12 @@ echo $OUTPUT->header();
             <a href="<?php echo (new moodle_url('/my/'))->out(); ?>"><?php echo $spanish ? 'Panel principal' : 'Dashboard'; ?></a>
         </nav>
     </header>
+
+    <?php if ($introduction): ?>
+        <p class="foundations-library__intro-note"><?php echo $spanish
+            ? 'Estas lecciones presentan los conceptos de base. En los dominios del examen aplicarás esa base a la evaluación del paciente, la diferenciación de patrones y la planificación del tratamiento.'
+            : 'These lessons introduce the core concepts. In the exam domains, you apply them to patient assessment, pattern differentiation and treatment planning.'; ?></p>
+    <?php endif; ?>
 
     <div class="foundations-library__grid<?php echo $introduction ? ' foundations-library__grid--introduction' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
