@@ -88,6 +88,12 @@ if ($introduction) {
                     : 'Functions, channel pairs and distinctions between digestive patterns',
                 new moodle_url("/study-guide/foundations/zang-fu{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Cuatro métodos de evaluación' : 'Four Methods of Assessment',
+                $spanish ? 'Observación, escucha y olfacción, interrogatorio y palpación'
+                    : 'Observation, listening and smelling, inquiry, and palpation',
+                new moodle_url("/study-guide/foundations/four-examinations{$suffix}.html"),
+            ],
         ],
     ]];
 }
