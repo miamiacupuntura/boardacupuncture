@@ -41,8 +41,8 @@
   grid-area: audio;
 }
 
-.formula-study-compact-unified > .formula-study-compact-navigation {
-  grid-area: navigation;
+.formula-study-compact-unified > .formula-study-compact-navigation,
+.formula-study-compact-navigation .formula-study-compact-nav-shell {
   display: flex !important;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -55,14 +55,22 @@
   box-shadow: none !important;
 }
 
+.formula-study-compact-unified > .formula-study-compact-navigation {
+  grid-area: navigation;
+}
+
 @media (max-width: 800px) {
   .formula-study-compact-unified {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'title' 'audio' 'navigation';
   }
 
-  .formula-study-compact-unified > .formula-study-compact-navigation {
+  .formula-study-compact-unified > .formula-study-compact-navigation,
+  .formula-study-compact-navigation .formula-study-compact-nav-shell {
     justify-content: flex-start;
+  }
+
+  .formula-study-compact-unified > .formula-study-compact-navigation {
     margin-top: 4px !important;
   }
 }

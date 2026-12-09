@@ -7,7 +7,7 @@
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=6', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=7', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -122,26 +122,37 @@
   }
 
   function mergeNavigation(card) {
-    if (card.querySelector('.formula-study-compact-navigation')) return;
-    let section = card;
-    while (section && !section.matches('body,main,#region-main,[role="main"]')) {
-      let previous = section.previousElementSibling;
-      while (previous?.matches('script,style,link')) previous = previous.previousElementSibling;
-      if (previous && !previous.querySelector('h1,h2,audio,select,table')) {
-        const links = [...previous.querySelectorAll('a[href]')];
-        const studyGuide = links.some(link => /\/study-guide\.php$/.test(link.pathname) ||
-          /main study guide|guia principal de estudio/.test(normalize(link.textContent)));
-        const formulaList = links.some(link => /\/formula-list\.php$/.test(link.pathname) ||
-          /formula list|lista de formulas/.test(normalize(link.textContent)));
-        if (links.length <= 6 && studyGuide && formulaList) {
-          previous.classList.add('formula-study-compact-navigation');
-          card.classList.add('formula-study-compact-unified');
-          card.append(previous);
-          return;
+    if (card.querySelector('.formula-study-compact-navigation')) return true;
+    const scope = card.closest('#region-main,main,[role="main"]') || root;
+    const precedesCard = element => Boolean(element.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const formulaLists = [...scope.querySelectorAll('a[href]')].filter(link => precedesCard(link) &&
+      (/\/formula-list\.php$/.test(link.pathname) || /formula list|lista de formulas/.test(normalize(link.textContent))));
+    for (const link of formulaLists.reverse()) {
+      let candidate = link.parentElement;
+      let navigation;
+      let linksContainer;
+      while (candidate && candidate !== scope && !candidate.contains(card) &&
+          !candidate.querySelector('h1,h2,h3,audio,select,table')) {
+        const links = [...candidate.querySelectorAll('a[href]')];
+        if (links.length > 6) break;
+        if (links.some(anchor => /\/study-guide\.php$/.test(anchor.pathname) ||
+            /main study guide|guia principal de estudio/.test(normalize(anchor.textContent)))) {
+          linksContainer ||= candidate;
+          navigation = candidate;
         }
+        candidate = candidate.parentElement;
       }
-      section = section.parentElement;
+      if (navigation) {
+        navigation.classList.add('formula-study-compact-navigation');
+        for (let shell = linksContainer; shell !== navigation; shell = shell.parentElement) {
+          shell.classList.add('formula-study-compact-nav-shell');
+        }
+        card.classList.add('formula-study-compact-unified');
+        card.append(navigation);
+        return true;
+      }
     }
+    return false;
   }
 
   function cardChild(card, element) {
@@ -154,23 +165,37 @@
     const audio = source?.closest('audio');
     const review = root.querySelector('[data-study-guide-audio="formulas-categories"]') ||
       audio?.closest('.study-guide-audio-review') || audio?.parentElement;
-    if (!review) return false;
-    review.classList.add('formula-study-compact-review');
-    let card = review.parentElement;
-    while (card && !card.matches('body,main,#region-main,[role="main"]') && !card.querySelector('select,article,table')) {
-      const title = [...card.querySelectorAll('h1,h2')].find(heading =>
-        /^(?:formula study guide|guia de estudio de formulas|guia de formulas)$/.test(normalize(heading.textContent)));
-      if (title && !review.contains(title)) {
-        card.classList.add('formula-study-compact-header');
-        title.classList.add('formula-study-compact-title');
-        cardChild(card, title).classList.add('formula-study-compact-title-slot');
-        cardChild(card, review).classList.add('formula-study-compact-review-slot');
-        mergeNavigation(card);
-        break;
+    const titles = [...root.querySelectorAll('h1,h2,h3,[role="heading"]')].filter(heading =>
+      /^(?:formula study guide|guia de estudio de formulas|guia de formulas)$/.test(normalize(heading.textContent)));
+    for (const title of titles) {
+      let card = title.parentElement;
+      while (card && !card.matches('body,main,#region-main,[role="main"]') && !card.querySelector('select,article,table')) {
+        const player = review && card.contains(review) ? review :
+          [...card.querySelectorAll('audio')].find(control => /audio review|repaso en audio/.test(normalize(
+            `${control.getAttribute('aria-label') || ''} ${control.parentElement.textContent}`)))?.parentElement;
+        if (player && (player === card || !player.contains(title))) {
+          card.classList.add('formula-study-compact-header');
+          title.classList.add('formula-study-compact-title');
+          cardChild(card, title).classList.add('formula-study-compact-title-slot');
+          let playerNode = player;
+          if (player === card) {
+            const control = player.querySelector('audio');
+            const label = control.previousElementSibling;
+            playerNode = document.createElement('div');
+            control.before(playerNode);
+            if (label?.matches('strong,p,label,span') && /^(?:audio review|repaso en audio)$/.test(normalize(label.textContent))) {
+              playerNode.append(label);
+            }
+            playerNode.append(control);
+          }
+          playerNode.classList.add('formula-study-compact-review');
+          cardChild(card, playerNode).classList.add('formula-study-compact-review-slot');
+          return mergeNavigation(card);
+        }
+        card = card.parentElement;
       }
-      card = card.parentElement;
     }
-    return true;
+    return false;
   }
 
   function collapseReader() {
