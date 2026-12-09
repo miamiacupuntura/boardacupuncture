@@ -66,7 +66,7 @@ if ($introduction) {
                 $yinyangurl,
             ],
             [
-                $spanish ? 'Cinco Fases' : 'Five Elements',
+                $spanish ? 'Los Cinco Elementos' : 'Five Elements',
                 $spanish ? 'Correspondencias y ciclos de generación y control' : 'Correspondences and the generating and controlling cycles',
                 new moodle_url("/study-guide/foundations/five-elements{$suffix}.html"),
             ],
