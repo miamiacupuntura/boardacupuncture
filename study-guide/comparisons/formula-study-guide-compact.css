@@ -65,6 +65,15 @@
   margin: 0 !important;
 }
 
+.formula-study-compact-unified.herb-study-compact-header {
+  padding: 12px 16px !important;
+  gap: 4px 16px;
+}
+
+.herb-study-compact-header .herb-study-compact-empty-nav {
+  display: none !important;
+}
+
 .formula-study-compact-unified.herb-list-compact-header {
   padding: 10px 16px !important;
   grid-template-areas: 'eyebrow navigation' 'title navigation' 'description navigation' 'audio reader';

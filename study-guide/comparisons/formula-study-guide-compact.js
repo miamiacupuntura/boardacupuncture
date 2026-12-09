@@ -10,7 +10,7 @@
   const reviewTopic = herbList ? 'single-herbs-list' : (singleHerbs ? 'single-herbs' : 'formulas-categories');
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=10', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=11', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -140,9 +140,16 @@
     const listPath = herbList ? '/single-herbs-study-guide.php' : (singleHerbs ? '/single-herbs-list.php' : '/formula-list.php');
     const listLabel = herbList ? /single herbs|hierbas individuales/ :
       (singleHerbs ? /single herbs list|lista de hierbas/ : /formula list|lista de formulas/);
-    const lists = [...scope.querySelectorAll('a[href]')].filter(link => precedesCard(link) &&
-      (link.pathname.endsWith(listPath) || listLabel.test(normalize(link.textContent))));
-    for (const link of lists.reverse()) {
+    const isMainGuide = link => /\/study-guide\.php$/.test(link.pathname) ||
+      /main study guide|guia principal de estudio/.test(normalize(link.textContent));
+    const precedingLinks = [...scope.querySelectorAll('a[href]')].filter(precedesCard);
+    const lists = precedingLinks.filter(link => link.pathname.endsWith(listPath) || listLabel.test(normalize(link.textContent)));
+    const heroLinks = singleHerbs ? [...card.querySelectorAll('a[href]')].filter(link =>
+      /^(?:single herbs list|hierbas individuales list|lista de hierbas(?: individuales)?|panel principal|main panel)$/
+        .test(normalize(link.textContent).replace(/^[^a-z]+/, ''))) : [];
+    const anchors = lists.reverse();
+    if (heroLinks.length) anchors.push(...precedingLinks.filter(isMainGuide).reverse());
+    for (const link of anchors) {
       let candidate = link.parentElement;
       let navigation;
       let linksContainer;
@@ -150,8 +157,7 @@
           !candidate.querySelector('h1,h2,h3,audio,select,table')) {
         const links = [...candidate.querySelectorAll('a[href]')];
         if (links.length > 6) break;
-        if (links.some(anchor => /\/study-guide\.php$/.test(anchor.pathname) ||
-            /main study guide|guia principal de estudio/.test(normalize(anchor.textContent)))) {
+        if (links.length >= 2 && links.some(isMainGuide)) {
           linksContainer ||= candidate;
           navigation = candidate;
         }
@@ -164,6 +170,19 @@
         }
         card.classList.add('formula-study-compact-unified');
         card.append(navigation);
+        for (const heroLink of heroLinks) {
+          const originalSlot = cardChild(card, heroLink);
+          const duplicate = [...linksContainer.querySelectorAll('a[href]')].some(link => link.href === heroLink.href);
+          if (duplicate) {
+            heroLink.remove();
+          } else {
+            if (normalize(heroLink.textContent) === 'hierbas individuales list') heroLink.textContent = 'Lista de hierbas';
+            linksContainer.append(heroLink);
+          }
+          if (originalSlot !== heroLink && !originalSlot.textContent.trim() && !originalSlot.querySelector('a,button,input,select')) {
+            originalSlot.classList.add('herb-study-compact-empty-nav');
+          }
+        }
         return true;
       }
     }
@@ -283,9 +302,10 @@
   }
 
   function compactHerbCategory(card) {
+    card.classList.add('herb-study-compact-header');
     const scope = card.closest('#region-main,main,[role="main"]') || root;
     const guideline = [...card.querySelectorAll('a[href]')].find(link =>
-      /current guideline|guia vigente|guia actual|directriz vigente/.test(normalize(link.textContent)));
+      /current guideline|guideline vigente|guia vigente|guia actual|directriz vigente/.test(normalize(link.textContent)));
     if (guideline) cardChild(card, guideline).classList.add('herb-study-compact-guideline');
 
     const category = [...scope.querySelectorAll('select')].find(select =>
