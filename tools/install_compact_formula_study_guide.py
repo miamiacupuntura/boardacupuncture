@@ -50,6 +50,56 @@ HERB_STYLE = """<style id="single-herbs-short-header">
     .single-herbs-guide__top { padding: 10px 12px !important; }
 }
 </style>"""
+HERB_READER = """<script id="single-herbs-short-reader">
+(() => {
+    function foldReader() {
+        const main = document.getElementById("region-main") || document.body;
+        const title = [...main.querySelectorAll("h2,h3,h4,strong,span,div")].find(node =>
+            /^(Escuchar esta guía|Listen to this (Study )?Guide)$/i.test(node.textContent.trim()));
+        if (!title) return false;
+        const details = title.closest("details");
+        if (details && title.closest("summary")) {
+            details.open = false;
+            return true;
+        }
+
+        for (let panel = title.parentElement; panel && panel !== main; panel = panel.parentElement) {
+            const buttons = [...panel.querySelectorAll("button")];
+            const toggle = buttons.find(button =>
+                button.hasAttribute("aria-expanded") ||
+                /^[+−–-]$/.test(button.textContent.trim()));
+            if (!toggle || panel.querySelectorAll("select").length < 2) continue;
+
+            const expanded = () => toggle.hasAttribute("aria-expanded") ?
+                toggle.getAttribute("aria-expanded") === "true" : /^[−–-]$/.test(toggle.textContent.trim());
+            if (expanded()) toggle.click();
+            return !expanded();
+        }
+        return false;
+    }
+
+    function start() {
+        let folded = false;
+        const observer = new MutationObserver(update);
+        function update() {
+            if (!folded && foldReader()) {
+                folded = true;
+                observer.disconnect();
+            }
+        }
+        observer.observe(document.body, {childList: true, subtree: true});
+        update();
+        window.addEventListener("load", update, {once: true});
+        setTimeout(() => observer.disconnect(), 5000);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start, {once: true});
+    } else {
+        start();
+    }
+})();
+</script>"""
 AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs(?:-list)?)"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
@@ -57,7 +107,7 @@ HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 def update_page(source, tag):
     if f"echo '{tag}';" in source:
         return source
-    for previous in (*PREVIOUS_TAGS, TAG, MOODLE_TAG):
+    for previous in (*PREVIOUS_TAGS, TAG, MOODLE_TAG, HERB_STYLE):
         if source.count(f"echo '{previous}';") == 1:
             return source.replace(previous, tag, 1)
     if ASSETS[0] in source:
@@ -74,7 +124,8 @@ def install(args):
     page = args.moodle / 'blocks/myprogress' / filename
     previous = page.read_bytes()
     single_herbs = filename == 'single-herbs-study-guide.php'
-    updated = update_page(previous.decode('utf-8'), HERB_STYLE if single_herbs else TAG).encode('utf-8')
+    tag = HERB_STYLE + HERB_READER if single_herbs else TAG
+    updated = update_page(previous.decode('utf-8'), tag).encode('utf-8')
     if not single_herbs and not args.source_url:
         raise ValueError('Indica --source-url para descargar los archivos de diseño.')
     release = None if single_herbs else args.guide.resolve(strict=True)
@@ -129,7 +180,7 @@ def install(args):
                     target.unlink()
             raise
     if single_herbs:
-        print('Espaciado compacto aplicado directamente en single-herbs-study-guide.php.')
+        print('Espaciado compacto instalado. El panel de lectura empieza plegado.')
     else:
         print('Instalado. El título, el audio y los enlaces de la guía comparten una cabecera compacta.')
     print(f'Respaldo en {backup}')
