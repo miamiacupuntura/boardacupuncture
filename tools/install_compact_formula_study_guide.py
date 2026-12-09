@@ -13,34 +13,36 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=11"></script>'
-PREVIOUS_TAGS = [TAG.replace('?v=11', f'?v={version}') for version in range(1, 11)]
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=12"></script>'
+PREVIOUS_TAGS = [TAG.replace('?v=12', f'?v={version}') for version in range(1, 12)]
+MOODLE_TAG = TAG.replace('/study-guide/comparisons/', '/blocks/myprogress/')
 AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs(?:-list)?)"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
 
-def update_page(source):
-    if f"echo '{TAG}';" in source:
+def update_page(source, tag):
+    if f"echo '{tag}';" in source:
         return source
-    for previous in PREVIOUS_TAGS:
+    for previous in (*PREVIOUS_TAGS, TAG, MOODLE_TAG):
         if source.count(f"echo '{previous}';") == 1:
-            return source.replace(previous, TAG, 1)
+            return source.replace(previous, tag, 1)
     if ASSETS[0] in source:
         raise ValueError('La página ya incluye otra versión del diseño compacto.')
     locations = list(AUDIO.finditer(source)) or list(HEADER.finditer(source))
     if len(locations) != 1:
         raise ValueError('No se pudo identificar un punto único para cargar el diseño en la guía.')
     position = locations[0].end()
-    return source[:position] + f"\necho '{TAG}';\n" + source[position:]
+    return source[:position] + f"\necho '{tag}';\n" + source[position:]
 
 
 def install(args):
     filename = args.page
     page = args.moodle / 'blocks/myprogress' / filename
     previous = page.read_bytes()
-    updated = update_page(previous.decode('utf-8')).encode('utf-8')
-    release = args.guide.resolve(strict=True)
-    directory = release / 'comparisons'
+    single_herbs = filename == 'single-herbs-study-guide.php'
+    updated = update_page(previous.decode('utf-8'), MOODLE_TAG if single_herbs else TAG).encode('utf-8')
+    release = None if single_herbs else args.guide.resolve(strict=True)
+    directory = page.parent if single_herbs else release / 'comparisons'
     changes = {}
     for name in ASSETS:
         with urlopen(f'{args.source_url.rstrip("/")}/{name}', timeout=40) as response:
@@ -71,7 +73,7 @@ def install(args):
             print('El diseño compacto ya estaba instalado.')
             return
 
-        if page.read_bytes() != previous or args.guide.resolve(strict=True) != release:
+        if page.read_bytes() != previous or (release is not None and args.guide.resolve(strict=True) != release):
             raise ValueError('La página activa cambió durante la instalación.')
         args.backups.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix='formula-study-guide-compact-', dir=args.backups))
@@ -92,6 +94,8 @@ def install(args):
                     target.unlink()
             raise
     print('Instalado. El título, el audio y los enlaces de la guía comparten una cabecera compacta.')
+    if single_herbs:
+        print('Archivos de diseño en /blocks/myprogress/ · versión 12.')
     print(f'Respaldo en {backup}')
 
 
