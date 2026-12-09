@@ -10,20 +10,25 @@ $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
-$landing = !$introduction && !$practice;
+$flashcards = $view === 'flashcards';
+$landing = !$introduction && !$practice && !$flashcards;
 $practicetitle = $spanish ? 'Práctica de introducción' : 'Introduction Practice';
 $title = match (true) {
     $introduction => $spanish ? 'Introducción' : 'Introduction',
     $practice => $practicetitle,
+    $flashcards => 'Flashcards',
     default => $spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide',
 };
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
-$libraryurl = new moodle_url($route, array_replace($params, ['view' => 'library']));
+$libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
-$yinyangurl = new moodle_url("/study-guide/foundations/yin-yang{$suffix}.html");
-$languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
+$chapter = '';
+if ($flashcards) {
+    $chapter = optional_param('chapter', '', PARAM_ALPHANUMEXT);
+    $params['chapter'] = $chapter;
+}
 
 $groups = [
     [
@@ -83,44 +88,32 @@ $groups = [
     ],
 ];
 
-if ($practice) {
-    $groups = [[
-        'title' => $spanish ? 'Recursos de práctica' : 'Practice resources',
-        'links' => [
-            [
-                $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
-                $spanish ? 'Cuatro tarjetas de síntomas y puntos' : 'Four cards on symptoms and points',
-                new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"),
-            ],
-        ],
-    ]];
-}
-
-if ($introduction) {
+$readingurl = null;
+if (!$landing) {
     $groups = [[
         'title' => $spanish ? 'Teoría general' : 'General Theory',
         'links' => [
             [
                 $spanish ? 'Yin y Yang' : 'Yin and Yang',
                 $spanish ? 'Relaciones de Yin y Yang y comparación de patrones' : 'Yin–Yang relationships and pattern comparison',
-                $yinyangurl,
+                'yin-yang',
             ],
             [
                 $spanish ? 'Los Cinco Elementos' : 'Five Elements',
                 $spanish ? 'Correspondencias y ciclos de generación y control' : 'Correspondences and the generating and controlling cycles',
-                new moodle_url("/study-guide/foundations/five-elements{$suffix}.html"),
+                'five-elements',
             ],
             [
                 $spanish ? 'Las Sustancias Vitales' : 'The Vital Substances',
                 $spanish ? 'Esencia, Qi, Sangre, Líquidos Orgánicos y Mente'
                     : 'Essence, Qi, Blood, Body Fluids and Mind',
-                new moodle_url("/study-guide/foundations/qi-blood-body-fluids{$suffix}.html"),
+                'qi-blood-body-fluids',
             ],
             [
                 $spanish ? 'La transformación del Qi' : 'Qi Transformation',
                 $spanish ? 'Qi Original, Ming Men, dirección del Qi y San Jiao'
                     : 'Original Qi, Ming Men, Qi movement and the San Jiao',
-                new moodle_url("/study-guide/foundations/qi-transformation{$suffix}.html"),
+                'qi-transformation',
             ],
         ],
     ], [
@@ -130,98 +123,98 @@ if ($introduction) {
                 $spanish ? 'Órganos Zang Fu' : 'Zang Fu Organs',
                 $spanish ? 'Funciones, parejas de canales y diferencias entre patrones digestivos'
                     : 'Functions, channel pairs and distinctions between digestive patterns',
-                new moodle_url("/study-guide/foundations/zang-fu{$suffix}.html"),
+                'zang-fu',
             ],
             [
                 $spanish ? 'Las funciones del Corazón' : 'Functions of the Heart',
                 $spanish ? 'Sangre, vasos, Mente (Shen), lengua y sudoración'
                     : 'Blood, vessels, Mind (Shen), tongue and sweating',
-                new moodle_url("/study-guide/foundations/heart-functions{$suffix}.html"),
+                'heart-functions',
             ],
             [
                 $spanish ? 'Las funciones del Hígado' : 'Functions of the Liver',
                 $spanish ? 'Almacenamiento de Sangre, libre circulación del Qi y Hun'
                     : 'Storage of Blood, free flow of Qi and the Hun',
-                new moodle_url("/study-guide/foundations/liver-functions{$suffix}.html"),
+                'liver-functions',
             ],
             [
                 $spanish ? 'Las funciones de los Pulmones' : 'Functions of the Lungs',
                 $spanish ? 'Qi y respiración, dispersión, descenso y Vías del Agua'
                     : 'Qi and respiration, dispersing, descending and Water Passages',
-                new moodle_url("/study-guide/foundations/lung-functions{$suffix}.html"),
+                'lung-functions',
             ],
             [
                 $spanish ? 'Las funciones del Bazo' : 'Functions of the Spleen',
                 $spanish ? 'Transformación, transporte, ascenso del Qi y contención de la Sangre'
                     : 'Transformation, transport, ascent of Qi and holding Blood',
-                new moodle_url("/study-guide/foundations/spleen-functions{$suffix}.html"),
+                'spleen-functions',
             ],
             [
                 $spanish ? 'Las funciones de los Riñones' : 'Functions of the Kidneys',
                 $spanish ? 'Esencia, Médula, Agua, recepción del Qi y Ming Men'
                     : 'Essence, Marrow, Water, reception of Qi and Ming Men',
-                new moodle_url("/study-guide/foundations/kidney-functions{$suffix}.html"),
+                'kidney-functions',
             ],
             [
                 $spanish ? 'Las funciones del Pericardio' : 'Functions of the Pericardium',
                 $spanish ? 'Órgano, canal, Shen y Fuego Ministerial'
                     : 'Organ, channel, Shen and Minister Fire',
-                new moodle_url("/study-guide/foundations/pericardium-functions{$suffix}.html"),
+                'pericardium-functions',
             ],
             [
                 $spanish ? 'Las relaciones entre los órganos Yin' : 'Relationships Between the Yin Organs',
                 $spanish ? 'Diez pares y su relación con el Qi, la Sangre, la Esencia y los líquidos'
                     : 'Ten pairs and their relationships with Qi, Blood, Essence and fluids',
-                new moodle_url("/study-guide/foundations/yin-organ-relationships{$suffix}.html"),
+                'yin-organ-relationships',
             ],
             [
                 $spanish ? 'Introducción a los órganos Yang (Fu)' : 'Introduction to the Yang Organs (Fu)',
                 $spanish ? 'Funciones generales, parejas de canales y orden de estudio'
                     : 'General functions, channel pairs and study order',
-                new moodle_url("/study-guide/foundations/yang-organs-introduction{$suffix}.html"),
+                'yang-organs-introduction',
             ],
             [
                 $spanish ? 'Las funciones del Estómago' : 'Functions of the Stomach',
                 $spanish ? 'Recepción, descenso del Qi, líquidos y relación con el Bazo'
                     : 'Receiving, descending Qi, fluids and the relationship with the Spleen',
-                new moodle_url("/study-guide/foundations/stomach-functions{$suffix}.html"),
+                'stomach-functions',
             ],
             [
                 $spanish ? 'Las funciones del Intestino Delgado' : 'Functions of the Small Intestine',
                 $spanish ? 'Separación de lo claro y lo turbio, líquidos y discernimiento'
                     : 'Separating clear and turbid portions, fluids and discernment',
-                new moodle_url("/study-guide/foundations/small-intestine-functions{$suffix}.html"),
+                'small-intestine-functions',
             ],
             [
                 $spanish ? 'Las funciones del Intestino Grueso' : 'Functions of the Large Intestine',
                 $spanish ? 'Tránsito, reabsorción de líquidos y relación con los Pulmones'
                     : 'Transit, fluid reabsorption and the relationship with the Lungs',
-                new moodle_url("/study-guide/foundations/large-intestine-functions{$suffix}.html"),
+                'large-intestine-functions',
             ],
             [
                 $spanish ? 'Las funciones de la Vesícula Biliar' : 'Functions of the Gallbladder',
                 $spanish ? 'Bilis, toma de decisiones, tendones y relación con el Hígado'
                     : 'Bile, decision-making, sinews and the relationship with the Liver',
-                new moodle_url("/study-guide/foundations/gallbladder-functions{$suffix}.html"),
+                'gallbladder-functions',
             ],
             [
                 $spanish ? 'Las funciones de la Vejiga' : 'Functions of the Bladder',
                 $spanish ? 'Transformación del Qi, Yang de Riñón y micción'
                     : 'Qi transformation, Kidney Yang and urination',
-                new moodle_url("/study-guide/foundations/bladder-functions{$suffix}.html"),
+                'bladder-functions',
             ],
             [
                 $spanish ? 'Las funciones del San Jiao' : 'Functions of the San Jiao',
                 $spanish ? 'Yuan Qi, mecanismo del Qi, vías del Agua y los tres Jiaos'
                     : 'Yuan Qi, the Qi mechanism, water passages and the three Jiaos',
-                new moodle_url("/study-guide/foundations/san-jiao-functions{$suffix}.html"),
+                'san-jiao-functions',
             ],
             [
                 $spanish ? 'Los seis órganos Yang extraordinarios y los Cuatro Mares'
                     : 'The Six Extraordinary Yang Organs and the Four Seas',
                 $spanish ? 'Útero, Cerebro, Médula, Huesos, Vasos Sanguíneos y Vesícula Biliar'
                     : 'Uterus, Brain, Marrow, Bones, Blood Vessels and Gallbladder',
-                new moodle_url("/study-guide/foundations/extraordinary-yang-organs{$suffix}.html"),
+                'extraordinary-yang-organs',
             ],
         ],
     ], [
@@ -231,18 +224,41 @@ if ($introduction) {
                 $spanish ? 'Ocho Principios' : 'Eight Principles',
                 $spanish ? 'Exterior e Interior, Frío y Calor, Deficiencia y Exceso, Yin y Yang'
                     : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
-                new moodle_url("/study-guide/foundations/eight-principles{$suffix}.html"),
+                'eight-principles',
             ],
             [
                 $spanish ? 'Cuatro métodos de evaluación' : 'Four Methods of Assessment',
                 $spanish ? 'Observación, escucha y olfacción, interrogatorio y palpación'
                     : 'Observation, listening and smelling, inquiry, and palpation',
-                new moodle_url("/study-guide/foundations/four-examinations{$suffix}.html"),
+                'four-examinations',
             ],
         ],
     ]];
+
+    foreach ($groups as $index => $group) {
+        $links = [];
+        foreach ($group['links'] as [$label, $description, $slug]) {
+            $chapterurl = new moodle_url("/study-guide/foundations/{$slug}{$suffix}.html");
+            if ($flashcards && $chapter === $slug) {
+                $title = $label;
+                $readingurl = $chapterurl;
+            }
+            $links[] = [$label, $description, $practice
+                ? new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))
+                : $chapterurl];
+            if ($practice && $slug === 'extraordinary-yang-organs') {
+                $links[] = [
+                    $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
+                    $spanish ? 'Tarjetas ilustradas de síntomas y puntos' : 'Illustrated cards on symptoms and points',
+                    new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"),
+                ];
+            }
+        }
+        $groups[$index]['links'] = $links;
+    }
 }
 
+$languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $PAGE->set_url(new moodle_url($route, $params));
 $PAGE->set_context(context_system::instance());
 $PAGE->set_pagelayout('standard');
@@ -270,6 +286,18 @@ echo $OUTPUT->header();
 .foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
+.foundations-deck{max-width:42rem}
+.foundations-deck [hidden]{display:none}
+.foundations-deck__controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:10px}
+.foundations-deck__count{text-align:center;font-size:.92rem;font-weight:700}
+.foundations-deck__question{margin:0 0 14px;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35}
+.foundations-deck__answer{margin:0 0 14px;padding:12px;border-radius:8px;background:#edf7f5}
+.foundations-deck__answer p{margin:0}
+.foundations-deck__answer cite{display:block;margin-top:6px;color:#48637a;font-size:.86rem}
+.foundations-deck button{min-height:40px;padding:6px 12px;border:1px solid #a9c7ca;border-radius:8px;background:#fff;color:#15534f;font:inherit;font-weight:700}
+.foundations-deck button[data-flip]{background:#087d75;color:white;border-color:#087d75}
+.foundations-deck button:disabled{opacity:.55}
+.foundations-deck button:focus-visible{outline:2px solid #185cca;outline-offset:2px}
 @media(min-width:761px){
     .foundations-library__grid--landing{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
     .foundations-library__grid--landing .foundations-library__group:nth-child(2){grid-column:1;grid-row:2}
@@ -285,7 +313,9 @@ echo $OUTPUT->header();
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
-            <?php if (!$landing): ?>
+            <?php if ($flashcards): ?>
+                <a href="<?php echo $practiceurl->out(); ?>">← <?php echo s($practicetitle); ?></a>
+            <?php elseif (!$landing): ?>
                 <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
@@ -300,6 +330,97 @@ echo $OUTPUT->header();
             : 'These lessons introduce the core concepts. In the exam domains, you apply them to patient assessment, pattern differentiation and treatment planning.'; ?></p>
     <?php endif; ?>
 
+    <?php if ($flashcards && $readingurl): ?>
+        <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
+            data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json'))->out(); ?>">
+            <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
+            <div class="foundations-deck__controls" hidden>
+                <button type="button" data-previous><?php echo $spanish ? 'Anterior' : 'Previous'; ?></button>
+                <span class="foundations-deck__count" aria-live="polite"
+                    data-format="<?php echo $spanish ? 'Tarjeta {current} de {total}' : 'Card {current} of {total}'; ?>"></span>
+                <button type="button" data-next><?php echo $spanish ? 'Siguiente' : 'Next'; ?></button>
+            </div>
+            <section class="foundations-library__group" aria-labelledby="foundations-deck-question" hidden>
+                <h3 class="foundations-deck__question" id="foundations-deck-question" tabindex="-1"></h3>
+                <div class="foundations-deck__answer" id="foundations-deck-answer" hidden>
+                    <p></p>
+                    <cite></cite>
+                </div>
+                <button type="button" data-flip aria-expanded="false" aria-controls="foundations-deck-answer"
+                    data-hide="<?php echo $spanish ? 'Ocultar respuesta' : 'Hide answer'; ?>"><?php
+                    echo $spanish ? 'Mostrar respuesta' : 'Show answer'; ?></button>
+            </section>
+            <p class="mt-3"><a href="<?php echo $readingurl->out(); ?>#review"><?php
+                echo $spanish ? 'Ver el repaso del capítulo' : 'View the chapter review'; ?></a></p>
+        </div>
+        <script>
+        (async () => {
+            const deck = document.querySelector('.foundations-deck');
+            const status = deck.querySelector('[data-deck-status]');
+            const controls = deck.querySelector('.foundations-deck__controls');
+            const card = deck.querySelector('section');
+            const previous = controls.querySelector('[data-previous]');
+            const next = controls.querySelector('[data-next]');
+            const count = controls.querySelector('.foundations-deck__count');
+            const question = card.querySelector('h3');
+            const answer = card.querySelector('.foundations-deck__answer');
+            const reply = answer.querySelector('p');
+            const citation = answer.querySelector('cite');
+            const flip = card.querySelector('[data-flip]');
+            const showLabel = flip.textContent;
+            const language = deck.closest('main').lang;
+            status.hidden = false;
+
+            let cards;
+            try {
+                const response = await fetch(deck.dataset.deckUrl);
+                if (!response.ok) {
+                    throw new Error('Deck unavailable');
+                }
+                const catalog = await response.json();
+                cards = catalog[language]?.[deck.dataset.chapter];
+                if (!Array.isArray(cards) || !cards.length) {
+                    throw new Error('Deck unavailable');
+                }
+            } catch {
+                status.textContent = language === 'es'
+                    ? 'No se pudieron cargar las tarjetas.' : 'The flashcards could not be loaded.';
+                return;
+            }
+
+            let index = 0;
+            function reveal(show) {
+                answer.hidden = !show;
+                flip.setAttribute('aria-expanded', String(show));
+                flip.textContent = show ? flip.dataset.hide : showLabel;
+            }
+            function showCard() {
+                const [prompt, response, reference] = cards[index];
+                question.textContent = prompt;
+                reply.textContent = response;
+                citation.textContent = reference;
+                count.textContent = count.dataset.format.replace('{current}', index + 1).replace('{total}', cards.length);
+                previous.disabled = index === 0;
+                next.disabled = index === cards.length - 1;
+                reveal(false);
+            }
+            function move(offset) {
+                index += offset;
+                showCard();
+                question.focus();
+            }
+            previous.addEventListener('click', () => move(-1));
+            next.addEventListener('click', () => move(1));
+            flip.addEventListener('click', () => reveal(answer.hidden));
+            showCard();
+            status.hidden = true;
+            controls.hidden = false;
+            card.hidden = false;
+        })();
+        </script>
+    <?php elseif ($flashcards): ?>
+        <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
+    <?php else: ?>
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
@@ -332,6 +453,7 @@ echo $OUTPUT->header();
             </section>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 </main>
 <?php
 echo $OUTPUT->footer();

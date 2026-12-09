@@ -2,6 +2,7 @@
 """Publish the bilingual Foundations modules and link them from Moodle."""
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -143,6 +144,28 @@ def install(args):
         if not content.startswith(b'\x89PNG\r\n\x1a\n'):
             raise ValueError('El archivo de ilustraciones de los Cuatro Mares no es un PNG válido.')
         target = release / illustration
+        if not target.is_file() or target.read_bytes() != content:
+            changes[target] = content
+        flashcards = 'foundations/introduction-flashcards.json'
+        content = download(args.source_url, f'study-guide/{flashcards}')
+        decks = json.loads(content)
+        chapters = {
+            Path(page).stem
+            for page, marker in pages
+            if page.startswith('foundations/') and marker == 'chapter-title' and not page.endswith('-es.html')
+        }
+        for language in ('en', 'es'):
+            localized = decks.get(language, {}) if isinstance(decks, dict) else {}
+            if not isinstance(localized, dict) or set(localized) != chapters or any(
+                not isinstance(cards, list) or not cards or any(
+                    not isinstance(card, list) or len(card) != 3
+                    or not all(isinstance(value, str) and value.strip() for value in card)
+                    for card in cards
+                )
+                for cards in localized.values()
+            ):
+                raise ValueError(f'El catálogo de tarjetas de Introduction no coincide con los capítulos ({language}).')
+        target = release / flashcards
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     else:

@@ -1,0 +1,1104 @@
+{
+  "es": {
+    "yin-yang": [
+      [
+        "¿Qué cambio describe el consumo mutuo del Yin y el Yang?",
+        "Cuando uno aumenta o se debilita, cambia el equilibrio relativo entre ambos.",
+        "Maciocia · Cuadro 1.1"
+      ],
+      [
+        "Si predomina el Yang, ¿qué cualidad térmica aparece?",
+        "Calor. Puede deberse a exceso de Yang o a insuficiencia de Yin.",
+        "Maciocia · Cuadro 1.1"
+      ],
+      [
+        "Si predomina el Yin, ¿qué dos mecanismos explican el Frío?",
+        "El exceso de Yin y la insuficiencia de Yang.",
+        "Maciocia · Cuadro 1.1"
+      ],
+      [
+        "¿Qué distingue el Calor por insuficiencia de Yin del Calor por exceso de Yang?",
+        "En el primero disminuye el Yin que modera el Yang. En el segundo aumenta el Yang.",
+        "Maciocia · Cuadro 1.1"
+      ]
+    ],
+    "five-elements": [
+      [
+        "¿Qué movimientos caracterizan a la Madera, el Fuego y el Metal?",
+        "La Madera se expande, el Fuego asciende y el Metal se contrae.",
+        "Maciocia · Cuadro 2.3"
+      ],
+      [
+        "¿Qué elementos corresponden a la primavera, verano, otoño e invierno?",
+        "Madera, Fuego, Metal y Agua, respectivamente. La Tierra se asocia con las transiciones estacionales.",
+        "Maciocia · Cuadro 2.4"
+      ],
+      [
+        "¿Qué color y emoción se asocian con Madera y Agua?",
+        "Madera: verde e ira. Agua: negro y miedo.",
+        "Maciocia · Cuadros 2.6–2.9"
+      ],
+      [
+        "¿Qué sabor, tejido y órgano sensorial se asocian con la Madera?",
+        "Ácido, tendones y ojos.",
+        "Maciocia · Cuadros 2.10–2.12"
+      ]
+    ],
+    "qi-blood-body-fluids": [
+      [
+        "¿Qué tres tipos de Esencia distingue Maciocia?",
+        "Esencia del Cielo Anterior, del Cielo Posterior y de Riñón.",
+        "Maciocia · Cuadros 3.1–3.2"
+      ],
+      [
+        "¿Cómo se relacionan Gu Qi, Zong Qi y Zhen Qi?",
+        "El Gu Qi de los alimentos se une al Qi del aire para formar Zong Qi. El Yuan Qi facilita su transformación en Zhen Qi.",
+        "Maciocia · Cuadros 3.4–3.6"
+      ],
+      [
+        "¿Qué diferencia al Ying Qi del Wei Qi?",
+        "El Ying Qi nutre y circula en los canales y vasos. El Wei Qi protege y regula la superficie.",
+        "Maciocia · Cuadros 3.7–3.8"
+      ],
+      [
+        "¿Qué cuatro alteraciones del Qi resume el capítulo?",
+        "Insuficiencia, hundimiento, estancamiento y Qi rebelde.",
+        "Maciocia · Cuadro 3.14"
+      ],
+      [
+        "¿Qué funciones de la Sangre conviene recordar antes de estudiar sus patrones?",
+        "Nutrir y humedecer los tejidos, y proporcionar una base material al Shen.",
+        "Maciocia · Cuadros 3.15–3.17"
+      ],
+      [
+        "¿Cómo se distinguen Jin y Ye y a qué se refiere Shen en este capítulo?",
+        "Jin son los líquidos más claros y móviles. Ye son más densos y nutritivos. Shen se refiere a la Mente.",
+        "Maciocia · Cuadros 3.18, 3.20"
+      ]
+    ],
+    "qi-transformation": [
+      [
+        "¿Qué aportan el Yuan Qi y el Ming Men a la transformación?",
+        "El Yuan Qi aporta la fuerza motriz y el Ming Men el calor fisiológico.",
+        "Maciocia · Cuadros 4.1–4.2"
+      ],
+      [
+        "¿Qué cuatro direcciones componen el mecanismo del Qi?",
+        "Ascenso, descenso, entrada y salida.",
+        "Maciocia · Cuadro 4.4"
+      ],
+      [
+        "¿Qué papel cumple el San Jiao en la transformación del Qi?",
+        "Mantiene abiertas las vías del Qi y de los líquidos y coordina su paso.",
+        "Maciocia · Cuadro 4.5"
+      ],
+      [
+        "¿En qué se distingue el hundimiento de Qi del descenso fisiológico?",
+        "El hundimiento implica pérdida de sostén. El descenso fisiológico permite funciones como el paso de los alimentos.",
+        "Maciocia · Cuadro 4.6"
+      ],
+      [
+        "¿Qué punto menciona Maciocia al tratar el concepto de hundimiento del Qi de Bazo?",
+        "Du-20 Baihui.",
+        "Maciocia · Nota clínica, cap. 4"
+      ]
+    ],
+    "zang-fu": [
+      [
+        "¿Qué tejidos se relacionan con el Hígado, el Corazón y los Riñones?",
+        "Tendones, vasos y huesos, respectivamente.",
+        "Maciocia · Cuadros 5.2–5.3"
+      ],
+      [
+        "¿Qué órgano se abre en la boca y qué aspecto espiritual alberga?",
+        "El Bazo se abre en la boca y alberga el Yi, el Intelecto.",
+        "Maciocia · Cuadros 5.4–5.6"
+      ],
+      [
+        "¿Qué distingue a los Zang de los Fu en su función general?",
+        "Los Zang conservan sustancias refinadas. Los Fu reciben, transforman, transportan o eliminan el contenido que pasa por ellos.",
+        "Maciocia · Cuadros 5.14–5.15"
+      ],
+      [
+        "¿Qué órganos agrupa la nota clínica al hablar de nutrir Sangre, fortalecer Qi y sostener Esencia?",
+        "Sangre: Hígado y Corazón. Qi: Pulmones y Bazo. Esencia: Riñones.",
+        "Maciocia · Nota clínica, cap. 5"
+      ]
+    ],
+    "heart-functions": [
+      [
+        "¿Cómo se relacionan la Sangre, los vasos y la tez con el Corazón?",
+        "El Corazón gobierna la Sangre y los vasos. La tez es una manifestación externa de su función.",
+        "Maciocia · Cuadros 6.1–6.4"
+      ],
+      [
+        "¿Qué alberga el Corazón y cómo se distingue del Hun?",
+        "Alberga el Shen, la Mente. El Hun se asocia con el Hígado.",
+        "Maciocia · Cuadros 6.5–6.6"
+      ],
+      [
+        "¿Con qué emoción y órgano sensorial se relaciona el Corazón?",
+        "Con la alegría y la lengua.",
+        "Maciocia · Cuadros 6.7–6.8"
+      ],
+      [
+        "¿Qué observación lingual vincula Maciocia con la constitución del Corazón?",
+        "Una fisura delgada y larga en la línea media de la lengua.",
+        "Maciocia · Nota clínica, cap. 6"
+      ],
+      [
+        "¿Cuál es la correspondencia de los cinco puntos de la rama externa de Vejiga en la nota?",
+        "V-42 Pohu–Po, V-44 Shentang–Shen, V-47 Hunmen–Hun, V-49 Yishe–Yi y V-52 Zhishi–Zhi.",
+        "Maciocia · Nota clínica, cap. 6"
+      ]
+    ],
+    "liver-functions": [
+      [
+        "¿Qué dos aspectos del almacenamiento de Sangre del Hígado destaca el capítulo?",
+        "Regula la disponibilidad de Sangre según la actividad y aporta Sangre al Útero en el modelo menstrual.",
+        "Maciocia · Cuadros 7.1–7.3"
+      ],
+      [
+        "¿Cómo apoya el libre fluir del Qi de Hígado al Jiao Medio?",
+        "Facilita el descenso de Estómago y el ascenso y transporte de Bazo.",
+        "Maciocia · Cuadro 7.4"
+      ],
+      [
+        "¿Qué estructuras se relacionan con la nutrición por Sangre de Hígado?",
+        "Tendones y ojos. Las uñas se consideran una manifestación externa.",
+        "Maciocia · Cuadros 7.5–7.7"
+      ],
+      [
+        "¿Qué punto vincula la nota clínica con la menstruación y el Chong Mai?",
+        "H-3 Taichong.",
+        "Maciocia · Nota clínica, cap. 7"
+      ]
+    ],
+    "lung-functions": [
+      [
+        "¿Qué direcciones distinguen la difusión y el descenso del Qi de Pulmón?",
+        "La difusión lleva Qi y líquidos hacia la superficie. El descenso los dirige hacia abajo.",
+        "Maciocia · Cuadros 8.2, 8.4–8.6"
+      ],
+      [
+        "¿Cómo conecta Maciocia las vías del Agua con la piel y los músculos?",
+        "Los Pulmones distribuyen líquidos hacia la superficie y también los hacen descender. En la superficie coordinan el espacio entre la piel y los músculos.",
+        "Maciocia · Cuadros 8.8–8.9"
+      ],
+      [
+        "¿Dónde se abren los Pulmones y qué aspecto espiritual albergan?",
+        "Se abren en la nariz y albergan el Po, el Alma Corpórea.",
+        "Maciocia · Cuadros 8.11–8.14"
+      ],
+      [
+        "¿Qué contraste hace la nota sobre el espacio Cou Li?",
+        "Cuando Qi y líquidos están armonizados, se regula la sudoración. Si el espacio está demasiado abierto, la sudoración puede alterarse.",
+        "Maciocia · Nota clínica, cap. 8"
+      ],
+      [
+        "¿Qué hallazgos nasales usa la nota para ilustrar Qi de Pulmón débil, Viento y Humedad?",
+        "Olfato débil, rinorrea y obstrucción nasal, respectivamente.",
+        "Maciocia · Nota clínica, cap. 8"
+      ]
+    ],
+    "spleen-functions": [
+      [
+        "¿Cómo se conectan transformación, transporte y ascenso del Bazo?",
+        "El Bazo extrae los productos refinados, los transporta y eleva el Qi claro hacia arriba.",
+        "Maciocia · Cuadros 9.2–9.3"
+      ],
+      [
+        "¿Qué funciones distingue Maciocia al hablar de contener y elevar?",
+        "Contener se refiere a mantener la Sangre en los vasos. Elevar ayuda a sostener los órganos en posición.",
+        "Maciocia · Cuadros 9.4, 9.8"
+      ],
+      [
+        "¿Qué tejidos y aspecto mental relaciona el capítulo con el Bazo?",
+        "Músculos y extremidades, y el Yi o Intelecto.",
+        "Maciocia · Cuadros 9.5–9.9"
+      ],
+      [
+        "¿Qué combinación aparece en la nota sobre Qi de Bazo y problemas digestivos?",
+        "E-36 Zusanli y B-6 Sanyinjiao.",
+        "Maciocia · Nota clínica, cap. 9"
+      ],
+      [
+        "¿Qué dos puntos se añaden a Zusanli y Sanyinjiao en la nota sobre cansancio persistente?",
+        "V-20 Pishu y V-21 Weishu.",
+        "Maciocia · Nota clínica, cap. 9"
+      ]
+    ],
+    "kidney-functions": [
+      [
+        "¿Cómo relaciona el capítulo la Esencia con el Cerebro y los huesos?",
+        "La Esencia origina la Médula. La Médula llena y nutre el Cerebro y los huesos.",
+        "Maciocia · Cuadros 10.2–10.3"
+      ],
+      [
+        "¿Cómo se distinguen gobernar el Agua y recibir el Qi?",
+        "Gobernar el Agua se refiere a líquidos. Recibir el Qi se refiere a sujetar el Qi que hacen descender los Pulmones.",
+        "Maciocia · Cuadros 10.4–10.5"
+      ],
+      [
+        "¿Qué relación tienen los Riñones con Zhi y Ming Men?",
+        "Albergan el Zhi, la fuerza de voluntad. Ming Men expresa el calor fisiológico asociado con el Yang de Riñón.",
+        "Maciocia · Cuadros 10.10–10.11"
+      ],
+      [
+        "¿Qué puntos asocia Maciocia con las manifestaciones Yang y Yin de la Esencia?",
+        "Du-4 Mingmen con Yang y Ren-4 Guanyuan con Yin.",
+        "Maciocia · Nota clínica, cap. 10"
+      ],
+      [
+        "¿Qué distinción hace la nota sobre Yin y Yang de Riñón en fitoterapia?",
+        "Considera ambos aspectos y describe que su proporción cambia según el patrón.",
+        "Maciocia · Nota clínica, cap. 10"
+      ]
+    ],
+    "pericardium-functions": [
+      [
+        "¿Qué distingue al Pericardio como órgano y como canal?",
+        "Como órgano se vincula con el Corazón. Como canal forma pareja interior–exterior con San Jiao y se relaciona con el centro del tórax.",
+        "Maciocia · Cuadros 11.1–11.2"
+      ],
+      [
+        "¿Cómo se relaciona el Pericardio con el Shen y el Fuego Ministerial?",
+        "Comparte con el Corazón la relación con el Shen. Su canal se asocia con el Fuego Ministerial, cuya raíz se sitúa en Ming Men.",
+        "Maciocia · Cuadros 11.3–11.4"
+      ],
+      [
+        "¿Qué vínculo une al Útero con el Corazón y el Pericardio?",
+        "El Bao Mai lo vincula con el Corazón y se relaciona estrechamente con el Pericardio.",
+        "Maciocia · Cuadro 11.5"
+      ],
+      [
+        "¿Qué tres puntos identifica la nota del apartado dedicado a la Mente?",
+        "PC-6 Neiguan, PC-7 Daling y PC-5 Jianshi.",
+        "Maciocia · Nota clínica, cap. 11"
+      ]
+    ],
+    "yin-organ-relationships": [
+      [
+        "¿Qué comparte el Corazón con Pulmones y con Hígado en estos cuadros?",
+        "Con Pulmones, la cooperación de Qi y Sangre. Con Hígado, el gobierno y almacenamiento de Sangre y la relación Shen–Hun.",
+        "Maciocia · Cuadros 12.1–12.2"
+      ],
+      [
+        "¿Qué movimientos se contraponen en Corazón–Riñones y en Hígado–Pulmones?",
+        "Desciende el Yang de Corazón y asciende el Yin de Riñón. Asciende el Qi de Hígado y desciende el Qi de Pulmón.",
+        "Maciocia · Cuadros 12.3–12.4"
+      ],
+      [
+        "¿Qué intercambia el Hígado con Bazo y Riñones?",
+        "Con el Bazo, libre circulación y transformación vinculadas a la Sangre. Con Riñones, apoyo mutuo entre Sangre y Esencia.",
+        "Maciocia · Cuadros 12.5–12.6"
+      ],
+      [
+        "¿Cómo se distinguen Bazo–Pulmones y Bazo–Riñones?",
+        "Los Pulmones reciben Gu Qi del Bazo. Los Riñones aportan Yang para la transformación y reciben apoyo del Bazo en el manejo de líquidos.",
+        "Maciocia · Cuadros 12.7–12.8"
+      ],
+      [
+        "¿Qué reciben los Riñones de los Pulmones y qué recibe el Corazón del Bazo?",
+        "Los Riñones reciben Qi y líquidos. El Corazón recibe Gu Qi que contribuye a formar Sangre.",
+        "Maciocia · Cuadros 12.9–12.10"
+      ]
+    ],
+    "yang-organs-introduction": [
+      [
+        "¿Cuáles son los seis Fu?",
+        "Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar, Vejiga y San Jiao.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Qué distingue una pareja de canales de una influencia funcional?",
+        "La pareja interior–exterior del Intestino Grueso son los Pulmones. El Bazo y el Hígado también influyen en su función digestiva.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Qué ocurre con el contenido que reciben y procesan los Fu?",
+        "Avanza a medida que se transforma, se transporta o se elimina. Los Fu se llenan y se vacían.",
+        "Repaso de la guía de Foundations"
+      ]
+    ],
+    "stomach-functions": [
+      [
+        "¿Qué significan recepción y descomposición y maduración?",
+        "Recepción es admitir la comida y bebida y mantenerlas abajo. Descomposición y maduración prepara el contenido para la separación del Bazo.",
+        "Maciocia · Cuadros 13.1–13.3"
+      ],
+      [
+        "¿Cómo se distinguen transportar esencias, hacer descender el Qi y originar líquidos?",
+        "Las esencias refinadas se distribuyen para nutrir. El Qi desciende para pasar el contenido al Intestino Delgado. Los líquidos se originan a partir de lo ingerido.",
+        "Maciocia · Cuadros 13.4–13.6"
+      ],
+      [
+        "¿Cómo se complementan Estómago y Bazo?",
+        "El Qi de Estómago desciende y el Qi de Bazo asciende. Su coordinación sostiene la transformación y el transporte.",
+        "Maciocia · Cuadro 13.7"
+      ],
+      [
+        "¿Qué cualidades de la saburra y el pulso asocia Maciocia con Qi de Estómago conservado?",
+        "Saburra fina, blanca y con raíz, y pulso suave y regular.",
+        "Maciocia · Nota clínica, cap. 13"
+      ],
+      [
+        "¿Qué puntos menciona la nota sobre cansancio relacionado con Qi de Estómago y Bazo?",
+        "E-36 Zusanli y B-6 Sanyinjiao.",
+        "Maciocia · Nota clínica, cap. 13"
+      ]
+    ],
+    "small-intestine-functions": [
+      [
+        "En el esquema general, ¿quién recibe la parte clara de alimentos y bebidas?",
+        "El Bazo la transporta para nutrir los tejidos.",
+        "Maciocia · Cuadros 14.1–14.2"
+      ],
+      [
+        "Al seguir solo los líquidos, ¿qué destinos tienen lo claro y lo turbio?",
+        "Lo claro va a la Vejiga. Lo turbio va al Intestino Grueso, que reabsorbe una parte y elimina otra.",
+        "Maciocia · Cuadro 14.3"
+      ],
+      [
+        "¿Cómo se distingue el discernimiento del Intestino Delgado de la función de la Vesícula Biliar?",
+        "El Intestino Delgado compara y discrimina opciones. La Vesícula Biliar decide y da valor para actuar.",
+        "Maciocia · Cuadro 14.4"
+      ],
+      [
+        "¿Qué relación funcional con la Vejiga destaca la nota sobre micción?",
+        "El Intestino Delgado separa el líquido que se dirige a la Vejiga.",
+        "Maciocia · Nota clínica, cap. 14, p. 246"
+      ],
+      [
+        "¿Qué punto menciona la nota sobre juicio y claridad?",
+        "ID-5 Yanggu.",
+        "Maciocia · Nota clínica, cap. 14, p. 248"
+      ]
+    ],
+    "large-intestine-functions": [
+      [
+        "¿Qué significa controlar el tránsito y el pasaje?",
+        "El Qi de Intestino Grueso desciende y conduce el contenido hacia la evacuación.",
+        "Maciocia · Cuadros 15.1–15.2"
+      ],
+      [
+        "¿Cómo se relaciona la reabsorción de líquidos con la consistencia de las heces?",
+        "Maciocia relaciona reabsorción excesiva con heces secas y reabsorción insuficiente con heces sueltas.",
+        "Maciocia · Cuadro 15.3"
+      ],
+      [
+        "¿Cómo se apoyan los Pulmones y el Intestino Grueso?",
+        "El descenso del Qi de Pulmón favorece la evacuación y la eliminación de residuos facilita el descenso de Pulmón.",
+        "Maciocia · Cuadro 15.4"
+      ],
+      [
+        "¿Qué punto relaciona el autor con la capacidad de «soltar» y calmar la Mente?",
+        "IG-4 Hegu.",
+        "Maciocia · Nota clínica, cap. 15, p. 250"
+      ]
+    ],
+    "gallbladder-functions": [
+      [
+        "¿Qué órgano produce la bilis y qué hace la Vesícula Biliar con ella?",
+        "El Hígado la produce. La Vesícula Biliar la almacena y la libera hacia los intestinos.",
+        "Maciocia · Cuadros 16.1–16.2"
+      ],
+      [
+        "¿Qué diferencia la planificación de la decisión en este capítulo?",
+        "El Hígado organiza y planifica. La Vesícula Biliar decide y aporta iniciativa para actuar.",
+        "Maciocia · Cuadro 16.3"
+      ],
+      [
+        "¿Qué aporta cada órgano a los tendones y qué punto Hui se menciona?",
+        "El Hígado aporta Sangre y la Vesícula Biliar aporta Qi. VB-34 Yanglingquan es el punto Hui de los tendones.",
+        "Maciocia · Cuadro 16.4"
+      ],
+      [
+        "¿Cómo se relaciona el Qi de Vesícula Biliar con el Qi de Hígado?",
+        "Ayuda al ascenso y libre fluir del Qi de Hígado. La libre circulación del Hígado favorece la liberación de bilis.",
+        "Maciocia · Cuadro 16.5"
+      ],
+      [
+        "¿Qué papel atribuye el recuadro al Fuego Ministerial?",
+        "Aporta calor fisiológico a través de la Vesícula Biliar para apoyar la digestión.",
+        "Maciocia · Recuadro destacado, cap. 16, p. 254"
+      ]
+    ],
+    "bladder-functions": [
+      [
+        "¿Qué hace la Vejiga mediante la transformación del Qi?",
+        "Transforma los líquidos que recibe, almacena la orina y la excreta.",
+        "Maciocia · Cuadros 17.1–17.2"
+      ],
+      [
+        "¿Qué aportan los Riñones y qué devuelve la Vejiga en esa relación?",
+        "El Yang de Riñón aporta Qi y calor. La Vejiga facilita la excreción de los líquidos destinados a salir.",
+        "Maciocia · Cuadros 17.2–17.3"
+      ],
+      [
+        "¿Qué cinco órganos colaboran con la Vejiga además de los Riñones?",
+        "Intestino Delgado, Corazón, San Jiao, Hígado y Pulmones.",
+        "Maciocia · Recuadro destacado, cap. 17, p. 260"
+      ],
+      [
+        "¿Cómo se distinguen los aportes de Intestino Delgado y San Jiao?",
+        "El Intestino Delgado separa la fracción que llega a la Vejiga. El Jiao Inferior facilita su paso y eliminación.",
+        "Maciocia · Cuadro 17.2"
+      ]
+    ],
+    "san-jiao-functions": [
+      [
+        "¿Qué tres funciones principales desarrolla el capítulo?",
+        "Movilizar Yuan Qi, coordinar el paso del Qi y regular las vías del Agua y la excreción de líquidos.",
+        "Maciocia · Cuadros 18.1–18.4"
+      ],
+      [
+        "¿Cuáles son las cuatro perspectivas del San Jiao?",
+        "Órgano Fu, movilizador del Yuan Qi, tres divisiones corporales y sistema de cavidades.",
+        "Maciocia · Cuadros 18.5–18.8"
+      ],
+      [
+        "¿Con qué imágenes se recuerdan las funciones de los Jiaos Superior, Medio e Inferior?",
+        "Niebla para difusión, cámara de maceración para transformación y zanja para separación y drenaje.",
+        "Maciocia · Cuadro 18.7"
+      ],
+      [
+        "¿Qué parejas de canales destacan los recuadros sobre Fuego y Madera?",
+        "Pericardio–San Jiao en la relación interior–exterior de Fuego, y Vesícula Biliar–San Jiao por el nivel Shao Yang.",
+        "Maciocia · Cuadros 18.9–18.10"
+      ],
+      [
+        "¿Qué punto destaca la nota sobre el libre paso del Qi del San Jiao?",
+        "SJ-6 Zhigou.",
+        "Maciocia · Nota clínica, cap. 18, p. 265"
+      ],
+      [
+        "¿Qué puntos del Ren Mai relaciona Maciocia con los tres Jiaos?",
+        "Ren-17 Shanzhong para el Superior, Ren-9 Shuifen para el Medio y Ren-5 Shimen para el Inferior.",
+        "Maciocia · Nota clínica, cap. 18, p. 266"
+      ]
+    ],
+    "extraordinary-yang-organs": [
+      [
+        "¿Cuáles son los seis órganos Yang extraordinarios?",
+        "Útero, Cerebro, Médula, Huesos, Vasos Sanguíneos y Vesícula Biliar.",
+        "Maciocia · Cuadro 19.1"
+      ],
+      [
+        "¿Qué aportan Ren Mai y Chong Mai al Útero y qué funciones cumple el Útero?",
+        "Ren Mai aporta Qi, Yin y Esencia. Chong Mai aporta Sangre. El Útero regula la menstruación y acoge al feto.",
+        "Maciocia · Cuadros 19.2–19.4"
+      ],
+      [
+        "¿Qué relación señala la nota entre Corazón y transiciones del ciclo menstrual?",
+        "El descenso del Qi y la Sangre de Corazón apoya las transiciones de Yin y Yang vinculadas a la menstruación y la ovulación en este modelo.",
+        "Maciocia · Nota clínica, cap. 19, p. 282"
+      ],
+      [
+        "¿Cómo se enlazan Riñones, Médula, Cerebro y Huesos?",
+        "La Esencia de Riñón origina la Médula, que nutre el Cerebro. Los Huesos alojan la Médula y dan sostén.",
+        "Maciocia · Cuadros 19.5–19.7 y nota clínica, p. 288"
+      ],
+      [
+        "¿Qué contienen los vasos y qué almacena la Vesícula Biliar?",
+        "Los vasos contienen y conducen la Sangre. La Vesícula Biliar almacena bilis, un líquido refinado en esta clasificación.",
+        "Maciocia · Cuadros 19.8–19.9"
+      ],
+      [
+        "¿Qué hallazgos distinguen la Insuficiencia del Mar del Qi de la del Mar de la Médula?",
+        "En el Mar del Qi destacan falta de aliento y desgana al hablar. En el Mar de la Médula destacan mareos, acúfenos, visión borrosa y piernas débiles.",
+        "Maciocia · Cuadro 19.10"
+      ],
+      [
+        "¿Qué punto añade Maciocia al Mar del Qi y por qué?",
+        "Ren-17 Shanzhong, por su ubicación en el centro del tórax.",
+        "Maciocia · Nota clínica, cap. 19, p. 289"
+      ]
+    ],
+    "eight-principles": [
+      [
+        "¿Cuáles son los cuatro pares de los Ocho Principios?",
+        "Exterior–Interior, Frío–Calor, Deficiencia–Exceso y Yin–Yang.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Qué pregunta responde cada uno de los tres primeros pares?",
+        "Exterior–Interior indica localización. Frío–Calor indica naturaleza térmica. Deficiencia–Exceso indica la relación entre debilidad del organismo y factor patógeno.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Qué distinción debes hacer al identificar un hallazgo de Calor?",
+        "Valorar si se asocia a Exceso o a Deficiencia, por ejemplo, insuficiencia de Yin.",
+        "Repaso de la guía de Foundations"
+      ]
+    ],
+    "four-examinations": [
+      [
+        "¿Cuáles son los cuatro métodos de evaluación?",
+        "Observación, escucha y olfacción, interrogatorio y palpación.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Qué método aporta el color de la lengua, cuál aprecia la voz y cuál examina el pulso?",
+        "Observación, escucha y palpación, respectivamente.",
+        "Repaso de la guía de Foundations"
+      ],
+      [
+        "¿Por qué se combinan los hallazgos de los cuatro métodos?",
+        "Un hallazgo aislado puede tener varias interpretaciones. Se reúnen los datos antes de formular un patrón.",
+        "Repaso de la guía de Foundations"
+      ]
+    ]
+  },
+  "en": {
+    "yin-yang": [
+      [
+        "What does the mutual consumption of Yin and Yang describe?",
+        "When one increases or weakens, their relative balance changes.",
+        "Maciocia · Box 1.1"
+      ],
+      [
+        "If Yang predominates, what thermal quality appears?",
+        "Heat. It can arise from Yang excess or Yin deficiency.",
+        "Maciocia · Box 1.1"
+      ],
+      [
+        "If Yin predominates, what two mechanisms explain Cold?",
+        "Yin excess and Yang deficiency.",
+        "Maciocia · Box 1.1"
+      ],
+      [
+        "How does Heat from Yin deficiency differ from Heat from Yang excess?",
+        "In the first, the Yin that moderates Yang declines. In the second, Yang increases.",
+        "Maciocia · Box 1.1"
+      ]
+    ],
+    "five-elements": [
+      [
+        "Which movements characterize Wood, Fire and Metal?",
+        "Wood expands, Fire rises and Metal contracts.",
+        "Maciocia · Box 2.3"
+      ],
+      [
+        "Which elements correspond to spring, summer, autumn and winter?",
+        "Wood, Fire, Metal and Water, respectively. Earth is associated with the seasonal transitions.",
+        "Maciocia · Box 2.4"
+      ],
+      [
+        "Which color and emotion are associated with Wood and Water?",
+        "Wood: green and anger. Water: black and fear.",
+        "Maciocia · Boxes 2.6–2.9"
+      ],
+      [
+        "What flavor, tissue and sense organ are associated with Wood?",
+        "Sour, sinews and eyes.",
+        "Maciocia · Boxes 2.10–2.12"
+      ]
+    ],
+    "qi-blood-body-fluids": [
+      [
+        "Which three types of Essence does Maciocia distinguish?",
+        "Pre-Heaven Essence, Post-Heaven Essence and Kidney Essence.",
+        "Maciocia · Boxes 3.1–3.2"
+      ],
+      [
+        "How do Gu Qi, Zong Qi and Zhen Qi relate?",
+        "Food Qi combines with Qi from the air to form Gathering Qi. Original Qi supports its transformation into True Qi.",
+        "Maciocia · Boxes 3.4–3.6"
+      ],
+      [
+        "What distinguishes Ying Qi from Wei Qi?",
+        "Ying Qi nourishes and circulates in channels and vessels. Wei Qi defends and regulates the exterior.",
+        "Maciocia · Boxes 3.7–3.8"
+      ],
+      [
+        "Which four Qi disturbances does the chapter summarize?",
+        "Deficiency, sinking, stagnation and rebellious Qi.",
+        "Maciocia · Box 3.14"
+      ],
+      [
+        "Which functions of Blood should you recall before studying its patterns?",
+        "It nourishes and moistens tissues and provides a material basis for Shen.",
+        "Maciocia · Boxes 3.15–3.17"
+      ],
+      [
+        "How do Jin and Ye differ, and what does Shen refer to in this chapter?",
+        "Jin are clearer and more mobile. Ye are denser and more nourishing. Shen refers to the Mind.",
+        "Maciocia · Boxes 3.18, 3.20"
+      ]
+    ],
+    "qi-transformation": [
+      [
+        "What do Yuan Qi and Ming Men contribute to transformation?",
+        "Yuan Qi provides the motive force and Ming Men provides physiological warmth.",
+        "Maciocia · Boxes 4.1–4.2"
+      ],
+      [
+        "Which four directions make up the Qi mechanism?",
+        "Ascending, descending, entering and exiting.",
+        "Maciocia · Box 4.4"
+      ],
+      [
+        "What role does the San Jiao play in Qi transformation?",
+        "It keeps the passages for Qi and fluids open and coordinates their movement.",
+        "Maciocia · Box 4.5"
+      ],
+      [
+        "How does Qi sinking differ from physiological descent?",
+        "Sinking involves loss of support. Physiological descent enables functions such as passage of food.",
+        "Maciocia · Box 4.6"
+      ],
+      [
+        "Which point does Maciocia mention in his discussion of sinking Spleen Qi?",
+        "Du-20 Baihui.",
+        "Maciocia · Clinical note, ch. 4"
+      ]
+    ],
+    "zang-fu": [
+      [
+        "Which tissues correspond to the Liver, Heart and Kidneys?",
+        "Sinews, vessels and bones, respectively.",
+        "Maciocia · Boxes 5.2–5.3"
+      ],
+      [
+        "Which organ opens into the mouth, and what spiritual aspect does it house?",
+        "The Spleen opens into the mouth and houses Yi, the Intellect.",
+        "Maciocia · Boxes 5.4–5.6"
+      ],
+      [
+        "What distinguishes the general role of the Zang from that of the Fu?",
+        "The Zang preserve refined substances. The Fu receive, transform, transport or eliminate passing contents.",
+        "Maciocia · Boxes 5.14–5.15"
+      ],
+      [
+        "Which organs does the clinical note associate with nourishing Blood, strengthening Qi and supporting Essence?",
+        "Blood: Liver and Heart. Qi: Lungs and Spleen. Essence: Kidneys.",
+        "Maciocia · Clinical note, ch. 5"
+      ]
+    ],
+    "heart-functions": [
+      [
+        "How do Blood, vessels and the complexion relate to the Heart?",
+        "The Heart governs Blood and the vessels. The complexion is an outward manifestation of its function.",
+        "Maciocia · Boxes 6.1–6.4"
+      ],
+      [
+        "What does the Heart house, and how does it differ from the Hun?",
+        "It houses Shen, the Mind. The Hun is associated with the Liver.",
+        "Maciocia · Boxes 6.5–6.6"
+      ],
+      [
+        "Which emotion and sense organ are associated with the Heart?",
+        "Joy and the tongue.",
+        "Maciocia · Boxes 6.7–6.8"
+      ],
+      [
+        "Which tongue observation does Maciocia associate with the Heart constitution?",
+        "A long, thin fissure along the tongue’s midline.",
+        "Maciocia · Clinical note, ch. 6"
+      ],
+      [
+        "How does the clinical note map the five points on the outer Bladder channel?",
+        "BL-42 Pohu–Po, BL-44 Shentang–Shen, BL-47 Hunmen–Hun, BL-49 Yishe–Yi and BL-52 Zhishi–Zhi.",
+        "Maciocia · Clinical note, ch. 6"
+      ]
+    ],
+    "liver-functions": [
+      [
+        "Which two aspects of the Liver’s storage of Blood does the chapter emphasize?",
+        "It regulates Blood availability according to activity and supplies Blood to the Uterus in the menstrual model.",
+        "Maciocia · Boxes 7.1–7.3"
+      ],
+      [
+        "How does the free flow of Liver Qi support the Middle Jiao?",
+        "It supports Stomach descent and Spleen ascent and transportation.",
+        "Maciocia · Box 7.4"
+      ],
+      [
+        "Which structures are associated with nourishment by Liver Blood?",
+        "Sinews and eyes. The nails are an external manifestation.",
+        "Maciocia · Boxes 7.5–7.7"
+      ],
+      [
+        "Which point does the clinical note link with menstruation and the Chong Mai?",
+        "LR-3 Taichong.",
+        "Maciocia · Clinical note, ch. 7"
+      ]
+    ],
+    "lung-functions": [
+      [
+        "Which directions distinguish Lung Qi dispersing and descending?",
+        "Dispersing carries Qi and fluids toward the surface. Descending directs them downward.",
+        "Maciocia · Boxes 8.2, 8.4–8.6"
+      ],
+      [
+        "How does Maciocia connect the Water Passages to the skin and muscles?",
+        "The Lungs distribute fluids toward the surface and also descend them. At the surface they regulate the space between skin and muscles.",
+        "Maciocia · Boxes 8.8–8.9"
+      ],
+      [
+        "Where do the Lungs open, and what spiritual aspect do they house?",
+        "They open into the nose and house the Po, the Corporeal Soul.",
+        "Maciocia · Boxes 8.11–8.14"
+      ],
+      [
+        "What contrast does the clinical note make about the Cou Li space?",
+        "When Qi and fluids are in harmony, sweating is regulated. If the space is excessively open, sweating can be disturbed.",
+        "Maciocia · Clinical note, ch. 8"
+      ],
+      [
+        "Which nasal findings illustrate weak Lung Qi, Wind and Dampness in the note?",
+        "Weak sense of smell, runny nose and nasal obstruction, respectively.",
+        "Maciocia · Clinical note, ch. 8"
+      ]
+    ],
+    "spleen-functions": [
+      [
+        "How do the Spleen’s transformation, transportation and ascent connect?",
+        "The Spleen extracts and transports refined products and raises clear Qi.",
+        "Maciocia · Boxes 9.2–9.3"
+      ],
+      [
+        "How does Maciocia distinguish containing and raising?",
+        "Containing refers to keeping Blood in the vessels. Raising helps support the organs in position.",
+        "Maciocia · Boxes 9.4, 9.8"
+      ],
+      [
+        "Which tissues and mental aspect does the chapter associate with the Spleen?",
+        "Muscles and limbs, and Yi or Intellect.",
+        "Maciocia · Boxes 9.5–9.9"
+      ],
+      [
+        "Which combination appears in the note on Spleen Qi and digestive difficulties?",
+        "ST-36 Zusanli and SP-6 Sanyinjiao.",
+        "Maciocia · Clinical note, ch. 9"
+      ],
+      [
+        "Which points are added to Zusanli and Sanyinjiao in the note on persistent fatigue?",
+        "BL-20 Pishu and BL-21 Weishu.",
+        "Maciocia · Clinical note, ch. 9"
+      ]
+    ],
+    "kidney-functions": [
+      [
+        "How does the chapter relate Essence to the Brain and Bones?",
+        "Essence produces Marrow. Marrow fills and nourishes the Brain and Bones.",
+        "Maciocia · Boxes 10.2–10.3"
+      ],
+      [
+        "How does governing Water differ from receiving Qi?",
+        "Governing Water concerns fluids. Receiving Qi concerns holding the Qi descended by the Lungs.",
+        "Maciocia · Boxes 10.4–10.5"
+      ],
+      [
+        "How do the Kidneys relate to Zhi and Ming Men?",
+        "They house Zhi, willpower. Ming Men expresses physiological warmth associated with Kidney Yang.",
+        "Maciocia · Boxes 10.10–10.11"
+      ],
+      [
+        "Which points does Maciocia associate with the Yang and Yin manifestations of Essence?",
+        "Du-4 Mingmen with Yang and Ren-4 Guanyuan with Yin.",
+        "Maciocia · Clinical note, ch. 10"
+      ],
+      [
+        "What distinction does the note make about Kidney Yin and Yang in herbal medicine?",
+        "It considers both aspects and describes that their proportions vary with the pattern.",
+        "Maciocia · Clinical note, ch. 10"
+      ]
+    ],
+    "pericardium-functions": [
+      [
+        "How does the Pericardium differ as an organ and as a channel?",
+        "As an organ it relates to the Heart. As a channel it pairs interior–exterior with the San Jiao and relates to the center of the chest.",
+        "Maciocia · Boxes 11.1–11.2"
+      ],
+      [
+        "How does the Pericardium relate to Shen and Minister Fire?",
+        "It shares the Heart’s relationship with Shen. Its channel is associated with Minister Fire, rooted in Ming Men.",
+        "Maciocia · Boxes 11.3–11.4"
+      ],
+      [
+        "What links the Uterus to the Heart and Pericardium?",
+        "The Bao Mai links it to the Heart and is closely associated with the Pericardium.",
+        "Maciocia · Box 11.5"
+      ],
+      [
+        "Which three points does the note on the Mind identify?",
+        "PC-6 Neiguan, PC-7 Daling and PC-5 Jianshi.",
+        "Maciocia · Clinical note, ch. 11"
+      ]
+    ],
+    "yin-organ-relationships": [
+      [
+        "What does the Heart share with the Lungs and Liver in these boxes?",
+        "With the Lungs, cooperation of Qi and Blood. With the Liver, governing and storing Blood and the Shen–Hun relationship.",
+        "Maciocia · Boxes 12.1–12.2"
+      ],
+      [
+        "Which directions are paired in Heart–Kidneys and Liver–Lungs?",
+        "Heart Yang descends and Kidney Yin rises. Liver Qi rises and Lung Qi descends.",
+        "Maciocia · Boxes 12.3–12.4"
+      ],
+      [
+        "What links the Liver with the Spleen and Kidneys?",
+        "With the Spleen, free flow and transformation related to Blood. With the Kidneys, mutual support of Blood and Essence.",
+        "Maciocia · Boxes 12.5–12.6"
+      ],
+      [
+        "How do Spleen–Lungs and Spleen–Kidneys differ?",
+        "The Lungs receive Food Qi from the Spleen. The Kidneys supply Yang for transformation and receive Spleen support with fluids.",
+        "Maciocia · Boxes 12.7–12.8"
+      ],
+      [
+        "What do the Kidneys receive from the Lungs, and what does the Heart receive from the Spleen?",
+        "The Kidneys receive Qi and fluids. The Heart receives Food Qi that helps form Blood.",
+        "Maciocia · Boxes 12.9–12.10"
+      ]
+    ],
+    "yang-organs-introduction": [
+      [
+        "What are the six Fu?",
+        "Stomach, Small Intestine, Large Intestine, Gallbladder, Bladder and San Jiao.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "What distinguishes a channel pair from a functional influence?",
+        "The Large Intestine pairs interior–exterior with the Lungs. The Spleen and Liver also influence its digestive function.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "What happens to the contents the Fu receive and process?",
+        "They move along as they are transformed, transported or eliminated. The Fu fill and empty.",
+        "Foundations Study Guide review"
+      ]
+    ],
+    "stomach-functions": [
+      [
+        "What do receiving and rotting and ripening mean?",
+        "Receiving takes in food and drink and keeps them down. Rotting and ripening prepares the contents for the Spleen’s separation.",
+        "Maciocia · Boxes 13.1–13.3"
+      ],
+      [
+        "How do transporting essences, descending Qi and originating fluids differ?",
+        "Refined essences are distributed for nourishment. Qi descends to pass contents to the Small Intestine. Fluids originate from what is taken in.",
+        "Maciocia · Boxes 13.4–13.6"
+      ],
+      [
+        "How do the Stomach and Spleen complement each other?",
+        "Stomach Qi descends and Spleen Qi ascends. Together they support transformation and transportation.",
+        "Maciocia · Box 13.7"
+      ],
+      [
+        "What qualities of the tongue coat and pulse does Maciocia associate with maintained Stomach Qi?",
+        "A thin, white, rooted coat and an even, gentle pulse.",
+        "Maciocia · Clinical note, ch. 13"
+      ],
+      [
+        "Which points does the note on fatigue associated with Stomach and Spleen Qi mention?",
+        "ST-36 Zusanli and SP-6 Sanyinjiao.",
+        "Maciocia · Clinical note, ch. 13"
+      ]
+    ],
+    "small-intestine-functions": [
+      [
+        "In the overall account, who receives the clear portion of food and drink?",
+        "The Spleen transports it to nourish the tissues.",
+        "Maciocia · Boxes 14.1–14.2"
+      ],
+      [
+        "When tracing fluids alone, where do the clear and turbid portions go?",
+        "The clear portion goes to the Bladder. The turbid portion goes to the Large Intestine, which reabsorbs some and eliminates the rest.",
+        "Maciocia · Box 14.3"
+      ],
+      [
+        "How does Small Intestine discernment differ from the Gallbladder’s role?",
+        "The Small Intestine compares and distinguishes options. The Gallbladder supports decision and courage to act.",
+        "Maciocia · Box 14.4"
+      ],
+      [
+        "Which functional link with the Bladder does the note on urination emphasize?",
+        "The Small Intestine separates the fluid that goes to the Bladder.",
+        "Maciocia · Clinical note, ch. 14, p. 246"
+      ],
+      [
+        "Which point does the note on judgment and clarity mention?",
+        "SI-5 Yanggu.",
+        "Maciocia · Clinical note, ch. 14, p. 248"
+      ]
+    ],
+    "large-intestine-functions": [
+      [
+        "What does controlling transit and passage mean?",
+        "Large Intestine Qi descends and moves contents toward evacuation.",
+        "Maciocia · Boxes 15.1–15.2"
+      ],
+      [
+        "How does fluid reabsorption relate to stool consistency?",
+        "Maciocia links excessive reabsorption with dry stools and insufficient reabsorption with loose stools.",
+        "Maciocia · Box 15.3"
+      ],
+      [
+        "How do the Lungs and Large Intestine support each other?",
+        "Descending Lung Qi supports evacuation, and waste elimination supports Lung descent.",
+        "Maciocia · Box 15.4"
+      ],
+      [
+        "Which point does the author associate with “letting go” and calming the Mind?",
+        "LI-4 Hegu.",
+        "Maciocia · Clinical note, ch. 15, p. 250"
+      ]
+    ],
+    "gallbladder-functions": [
+      [
+        "Which organ produces bile, and what does the Gallbladder do with it?",
+        "The Liver produces it. The Gallbladder stores it and releases it into the intestines.",
+        "Maciocia · Boxes 16.1–16.2"
+      ],
+      [
+        "How does the chapter distinguish planning from deciding?",
+        "The Liver organizes and plans. The Gallbladder decides and contributes initiative to act.",
+        "Maciocia · Box 16.3"
+      ],
+      [
+        "What does each organ contribute to the sinews, and which Hui point is named?",
+        "The Liver supplies Blood and the Gallbladder supplies Qi. GB-34 Yanglingquan is the Hui point of the sinews.",
+        "Maciocia · Box 16.4"
+      ],
+      [
+        "How does Gallbladder Qi relate to Liver Qi?",
+        "It supports the ascent and free flow of Liver Qi. Liver free flow supports bile release.",
+        "Maciocia · Box 16.5"
+      ],
+      [
+        "What role does the highlighted note assign to Minister Fire?",
+        "It supplies physiological warmth through the Gallbladder to support digestion.",
+        "Maciocia · Highlighted note, ch. 16, p. 254"
+      ]
+    ],
+    "bladder-functions": [
+      [
+        "What does the Bladder do through Qi transformation?",
+        "It transforms received fluids, stores urine and excretes it.",
+        "Maciocia · Boxes 17.1–17.2"
+      ],
+      [
+        "What do the Kidneys supply, and how does the Bladder support them?",
+        "Kidney Yang supplies Qi and warmth. The Bladder excretes the fluids destined for elimination.",
+        "Maciocia · Boxes 17.2–17.3"
+      ],
+      [
+        "Which five organs support the Bladder in addition to the Kidneys?",
+        "Small Intestine, Heart, San Jiao, Liver and Lungs.",
+        "Maciocia · Highlighted note, ch. 17, p. 260"
+      ],
+      [
+        "How do the Small Intestine and San Jiao contribute differently?",
+        "The Small Intestine separates the portion that reaches the Bladder. The Lower Jiao supports its passage and release.",
+        "Maciocia · Box 17.2"
+      ]
+    ],
+    "san-jiao-functions": [
+      [
+        "Which three main functions does the chapter develop?",
+        "Mobilizing Yuan Qi, coordinating the movement of Qi, and regulating the water passages and fluid excretion.",
+        "Maciocia · Boxes 18.1–18.4"
+      ],
+      [
+        "What are the four perspectives on the San Jiao?",
+        "Fu organ, mobilizer of Yuan Qi, three body divisions and a system of cavities.",
+        "Maciocia · Boxes 18.5–18.8"
+      ],
+      [
+        "Which images recall the functions of the Upper, Middle and Lower Jiaos?",
+        "Mist for dispersion, a maceration chamber for transformation and a drainage ditch for separation and drainage.",
+        "Maciocia · Box 18.7"
+      ],
+      [
+        "Which channel relationships do the boxes on Fire and Wood emphasize?",
+        "Pericardium–San Jiao as the Fire interior–exterior pair, and Gallbladder–San Jiao through Shao Yang.",
+        "Maciocia · Boxes 18.9–18.10"
+      ],
+      [
+        "Which point does the note highlight for the free passage of San Jiao Qi?",
+        "SJ-6 Zhigou.",
+        "Maciocia · Clinical note, ch. 18, p. 265"
+      ],
+      [
+        "Which Ren Mai points does Maciocia associate with the three Jiaos?",
+        "Ren-17 Shanzhong for Upper, Ren-9 Shuifen for Middle and Ren-5 Shimen for Lower.",
+        "Maciocia · Clinical note, ch. 18, p. 266"
+      ]
+    ],
+    "extraordinary-yang-organs": [
+      [
+        "What are the six Extraordinary Yang Organs?",
+        "Uterus, Brain, Marrow, Bones, Blood Vessels and Gallbladder.",
+        "Maciocia · Box 19.1"
+      ],
+      [
+        "What do Ren Mai and Chong Mai supply to the Uterus, and what does the Uterus do?",
+        "Ren Mai supplies Qi, Yin and Essence. Chong Mai supplies Blood. The Uterus regulates menstruation and houses the fetus.",
+        "Maciocia · Boxes 19.2–19.4"
+      ],
+      [
+        "How does the note relate the Heart to menstrual-cycle transitions?",
+        "The descent of Heart Qi and Blood supports the Yin–Yang transitions associated with menstruation and ovulation in this model.",
+        "Maciocia · Clinical note, ch. 19, p. 282"
+      ],
+      [
+        "How do the Kidneys, Marrow, Brain and Bones connect?",
+        "Kidney Essence produces Marrow, which nourishes the Brain. The Bones house Marrow and provide support.",
+        "Maciocia · Boxes 19.5–19.7 and clinical note, p. 288"
+      ],
+      [
+        "What do the vessels contain, and what does the Gallbladder store?",
+        "The vessels contain and carry Blood. The Gallbladder stores bile, a refined fluid in this classification.",
+        "Maciocia · Boxes 19.8–19.9"
+      ],
+      [
+        "Which findings distinguish deficiency of the Sea of Qi from deficiency of the Sea of Marrow?",
+        "In the Sea of Qi, shortness of breath and reluctance to speak stand out. In the Sea of Marrow, dizziness, tinnitus, blurred vision and weak legs stand out.",
+        "Maciocia · Box 19.10"
+      ],
+      [
+        "Which point does Maciocia add to the Sea of Qi, and why?",
+        "Ren-17 Shanzhong, because it lies in the center of the chest.",
+        "Maciocia · Clinical note, ch. 19, p. 289"
+      ]
+    ],
+    "eight-principles": [
+      [
+        "What are the four pairs of the Eight Principles?",
+        "Exterior–Interior, Cold–Heat, Deficiency–Excess and Yin–Yang.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "What does each of the first three pairs describe?",
+        "Exterior–Interior describes location. Cold–Heat describes thermal nature. Deficiency–Excess describes the relationship between weakness and the pathogenic factor.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "What distinction must you make after identifying a Heat finding?",
+        "Determine whether it reflects Excess or Deficiency, for example Yin deficiency.",
+        "Foundations Study Guide review"
+      ]
+    ],
+    "four-examinations": [
+      [
+        "What are the Four Methods of Assessment?",
+        "Observation, listening and smelling, inquiry, and palpation.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "Which methods provide tongue color, voice quality and pulse findings?",
+        "Observation, listening and palpation, respectively.",
+        "Foundations Study Guide review"
+      ],
+      [
+        "Why combine the findings from all four methods?",
+        "An isolated finding can have multiple interpretations. Findings are combined before forming a pattern.",
+        "Foundations Study Guide review"
+      ]
+    ]
+  }
+}
