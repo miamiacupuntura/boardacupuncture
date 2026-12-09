@@ -13,9 +13,9 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=7"></script>'
-PREVIOUS_TAGS = [TAG.replace('?v=7', f'?v={version}') for version in (1, 2, 3, 4, 5, 6)]
-AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="formulas-categories"[^\n]*?</script>[\'\"][ \t]*;')
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=8"></script>'
+PREVIOUS_TAGS = [TAG.replace('?v=8', f'?v={version}') for version in range(1, 8)]
+AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs)"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
 
@@ -29,13 +29,14 @@ def update_page(source):
         raise ValueError('La página ya incluye otra versión del diseño compacto.')
     locations = list(AUDIO.finditer(source)) or list(HEADER.finditer(source))
     if len(locations) != 1:
-        raise ValueError('No se pudo identificar un punto único para cargar el diseño en la página de fórmulas.')
+        raise ValueError('No se pudo identificar un punto único para cargar el diseño en la guía.')
     position = locations[0].end()
     return source[:position] + f"\necho '{TAG}';\n" + source[position:]
 
 
 def install(args):
-    page = args.moodle / 'blocks/myprogress/formulas-study-guide.php'
+    filename = 'single-herbs-study-guide.php' if args.single_herbs else 'formulas-study-guide.php'
+    page = args.moodle / 'blocks/myprogress' / filename
     previous = page.read_bytes()
     updated = update_page(previous.decode('utf-8')).encode('utf-8')
     release = args.guide.resolve(strict=True)
@@ -90,13 +91,14 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    print('Instalado. El repaso queda visible y las opciones de lectura se abren con un desplegable.')
+    print('Instalado. El título, el audio y los enlaces de la guía comparten una cabecera compacta.')
     print(f'Respaldo en {backup}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-url', required=True)
+    parser.add_argument('--single-herbs', action='store_true', help='Aplicar el diseño a la guía de hierbas individuales.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')

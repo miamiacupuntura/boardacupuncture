@@ -59,6 +59,20 @@
   grid-area: navigation;
 }
 
+.formula-study-compact-unified > .herb-study-compact-guideline,
+.formula-study-compact-unified > .herb-study-compact-picker {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+}
+
+.formula-study-compact-unified > .herb-study-compact-picker {
+  padding: 8px 0 0 !important;
+  border: 0 !important;
+  border-top: 1px solid #d8e6e5 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 @media (max-width: 800px) {
   .formula-study-compact-unified {
     grid-template-columns: minmax(0, 1fr);

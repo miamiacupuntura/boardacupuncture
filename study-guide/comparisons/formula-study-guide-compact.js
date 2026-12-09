@@ -5,9 +5,11 @@
 
   const params = new URLSearchParams(location.search);
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
+  const singleHerbs = location.pathname.endsWith('/single-herbs-study-guide.php');
+  const reviewTopic = singleHerbs ? 'single-herbs' : 'formulas-categories';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=7', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=8', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -125,9 +127,11 @@
     if (card.querySelector('.formula-study-compact-navigation')) return true;
     const scope = card.closest('#region-main,main,[role="main"]') || root;
     const precedesCard = element => Boolean(element.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const formulaLists = [...scope.querySelectorAll('a[href]')].filter(link => precedesCard(link) &&
-      (/\/formula-list\.php$/.test(link.pathname) || /formula list|lista de formulas/.test(normalize(link.textContent))));
-    for (const link of formulaLists.reverse()) {
+    const listPath = singleHerbs ? '/single-herbs-list.php' : '/formula-list.php';
+    const listLabel = singleHerbs ? /single herbs list|lista de hierbas/ : /formula list|lista de formulas/;
+    const lists = [...scope.querySelectorAll('a[href]')].filter(link => precedesCard(link) &&
+      (link.pathname.endsWith(listPath) || listLabel.test(normalize(link.textContent))));
+    for (const link of lists.reverse()) {
       let candidate = link.parentElement;
       let navigation;
       let linksContainer;
@@ -160,13 +164,41 @@
     return element;
   }
 
+  function compactHerbCategory(card) {
+    const scope = card.closest('#region-main,main,[role="main"]') || root;
+    const guideline = [...card.querySelectorAll('a[href]')].find(link =>
+      /current guideline|guia vigente|guia actual|directriz vigente/.test(normalize(link.textContent)));
+    if (guideline) cardChild(card, guideline).classList.add('herb-study-compact-guideline');
+
+    const category = [...scope.querySelectorAll('select')].find(select =>
+      Boolean(card.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      /(?:select|elige|selecciona|seleccione).*categor/.test(normalize(select.options[0]?.textContent || '')));
+    if (!category || card.contains(category)) return;
+    let wrapper = category.parentElement;
+    let picker;
+    while (wrapper && wrapper !== scope && !wrapper.contains(card) &&
+        !wrapper.querySelector('h1,h2,h3,audio,table') && wrapper.querySelectorAll('select').length === 1) {
+      if ([...wrapper.querySelectorAll(`${actionControl},a[href]`)].some(button => /^(?:open|abrir)$/.test(actionName(button)))) {
+        picker = wrapper;
+      }
+      wrapper = wrapper.parentElement;
+    }
+    if (picker && !(card.closest('form') && (picker.matches('form') || picker.querySelector('form')))) {
+      picker.classList.add('herb-study-compact-picker');
+      card.append(picker);
+    }
+  }
+
   function compactReview() {
-    const source = root.querySelector('audio[src*="formulas-categories-"],audio source[src*="formulas-categories-"]');
+    const source = root.querySelector(`audio[src*="${reviewTopic}-"],audio source[src*="${reviewTopic}-"]`);
     const audio = source?.closest('audio');
-    const review = root.querySelector('[data-study-guide-audio="formulas-categories"]') ||
+    const review = root.querySelector(`[data-study-guide-audio="${reviewTopic}"]`) ||
       audio?.closest('.study-guide-audio-review') || audio?.parentElement;
+    const titleLabel = singleHerbs
+      ? /^(?:single herbs(?: study guide)?|hierbas individuales|guia de estudio de hierbas individuales)$/
+      : /^(?:formula study guide|guia de estudio de formulas|guia de formulas)$/;
     const titles = [...root.querySelectorAll('h1,h2,h3,[role="heading"]')].filter(heading =>
-      /^(?:formula study guide|guia de estudio de formulas|guia de formulas)$/.test(normalize(heading.textContent)));
+      titleLabel.test(normalize(heading.textContent)));
     for (const title of titles) {
       let card = title.parentElement;
       while (card && !card.matches('body,main,#region-main,[role="main"]') && !card.querySelector('select,article,table')) {
@@ -190,7 +222,9 @@
           }
           playerNode.classList.add('formula-study-compact-review');
           cardChild(card, playerNode).classList.add('formula-study-compact-review-slot');
-          return mergeNavigation(card);
+          const merged = mergeNavigation(card);
+          if (singleHerbs && merged) compactHerbCategory(card);
+          return merged;
         }
         card = card.parentElement;
       }
@@ -226,7 +260,7 @@
   }
 
   let reviewReady = false;
-  let readerReady = false;
+  let readerReady = singleHerbs;
   const observer = new MutationObserver(update);
   function update() {
     if (!reviewReady) reviewReady = compactReview();
