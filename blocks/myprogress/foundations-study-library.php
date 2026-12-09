@@ -374,7 +374,7 @@ echo $OUTPUT->header();
 .foundations-theory__card dd{margin:0}
 .foundations-theory--summaries{margin:0}
 .foundations-theory--summaries>h3{margin:0 0 14px;color:#365d61;font-size:1rem}
-.foundations-theory--summaries .foundations-theory__cards{grid-template-columns:minmax(0,1fr);gap:10px}
+.foundations-theory--summaries .foundations-theory__cards{gap:16px;align-items:start}
 .foundations-theory--summaries .foundations-theory__card{overflow:hidden;padding:0;border:1px solid #c4dcd7;border-radius:16px;box-shadow:0 4px 12px #17364a0d}
 .foundations-theory__toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;list-style:none;background:#e5f4ef;color:#164d47;font-size:1.125rem;font-weight:700;line-height:1.3;cursor:pointer}
 .foundations-theory__toggle::-webkit-details-marker{display:none}
