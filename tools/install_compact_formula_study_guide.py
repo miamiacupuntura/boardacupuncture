@@ -46,6 +46,26 @@ HERB_STYLE = """<style id="single-herbs-short-header">
     padding-block: 5px !important;
     margin-bottom: 8px !important;
 }
+section.single-herbs-reader[data-single-herbs-reader] {
+    padding: 10px 14px !important;
+}
+.single-herbs-reader [data-compact-herb-extra],
+.single-herbs-reader [data-compact-herb-stop]:disabled,
+.single-herbs-reader label:has(select),
+.single-herbs-reader :is(div,span):has(> select),
+.single-herbs-reader select {
+    display: none !important;
+}
+.single-herbs-reader :is(div,section):has(> button[data-read-aloud-visible]) {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+    margin-block: 4px !important;
+}
+.single-herbs-reader :is(div,section):has(> button[data-read-aloud-visible]) > button {
+    flex: 0 1 auto !important;
+    width: auto !important;
+}
 @media (max-width: 720px) {
     .single-herbs-guide__top { padding: 10px 12px !important; }
 }
@@ -75,6 +95,37 @@ def update_page(source, tag):
     return source[:position] + f"\n{statement}\n" + source[position:]
 
 
+READER_OPEN = re.compile(r'<section\b[^>]*class="[^"]*\bsingle-herbs-reader\b[^"]*"[^>]*data-single-herbs-reader', re.IGNORECASE)
+BUTTON = re.compile(r'<button\b.*?</button>', re.IGNORECASE | re.DOTALL)
+EXTRA_BUTTON = re.compile(r'data-read-aloud-visible|Escuchar secci[oó]n|Read Section|Flash de hierbas|Herb Flash|Pausar|Pause', re.IGNORECASE)
+STOP_BUTTON = re.compile(r'Detener|Stop', re.IGNORECASE)
+
+
+def compact_herb_markup(source):
+    reader = READER_OPEN.search(source)
+    if not reader:
+        raise ValueError('No se encontró la sección original del lector de hierbas.')
+    end = source.find('</section>', reader.end())
+    if end == -1:
+        raise ValueError('No se encontró el cierre de la sección del lector.')
+    markup = source[reader.start():end]
+    if 'data-read-aloud-visible' not in markup:
+        raise ValueError('No se encontró el control Texto visible en el lector original.')
+
+    def mark_button(match):
+        button = match[0]
+        if 'data-compact-herb-' in button:
+            return button
+        if EXTRA_BUTTON.search(button):
+            return button.replace('<button', '<button data-compact-herb-extra', 1)
+        if STOP_BUTTON.search(button):
+            return button.replace('<button', '<button data-compact-herb-stop', 1)
+        return button
+
+    markup = BUTTON.sub(mark_button, markup)
+    return source[:reader.start()] + markup + source[end:]
+
+
 def install(args):
     filename = args.page
     page = args.moodle / 'blocks/myprogress' / filename
@@ -93,7 +144,10 @@ def install(args):
     if single_herbs:
         script, css = (assets[name].decode('utf-8') for name in ASSETS)
         tag = HERB_STYLE + f'<style>{css}</style><script id="single-herbs-short-reader" data-compact-herb-reader>{script}</script>'
-    updated = update_page(previous.decode('utf-8'), tag).encode('utf-8')
+    source = previous.decode('utf-8')
+    if single_herbs:
+        source = compact_herb_markup(source)
+    updated = update_page(source, tag).encode('utf-8')
     release = None if single_herbs else args.guide.resolve(strict=True)
     changes = {}
     for name, content in (() if single_herbs else assets.items()):
