@@ -9,7 +9,6 @@ $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
 $chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
-$showallquestions = in_array($chapter, ['yin-yang', 'five-elements', 'qi-blood-body-fluids', 'qi-transformation'], true);
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
@@ -390,25 +389,14 @@ echo $OUTPUT->header();
 .foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
-.foundations-deck{max-width:42rem}
 .foundations-deck [hidden]{display:none}
-.foundations-deck:has(.foundations-deck__questions){max-width:none}
 .foundations-deck__questions{display:grid;gap:12px;align-items:start}
 .foundations-deck__questions details{padding:0;overflow:hidden}
 .foundations-deck__questions summary{background:#fff}
 .foundations-deck__questions details[open]>summary{background:#e5f4ef;border-bottom:1px solid #cee2dd}
-.foundations-deck__questions .foundations-deck__answer{margin:0;border-radius:0;padding:14px 20px}
+.foundations-deck__answer{padding:14px 20px;background:#edf7f5}
 @media(min-width:761px){.foundations-deck__questions{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.foundations-deck__controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:10px}
-.foundations-deck__count{text-align:center;font-size:.92rem;font-weight:700}
-.foundations-deck__question{margin:0 0 14px;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35}
-.foundations-deck__answer{margin:0 0 14px;padding:12px;border-radius:8px;background:#edf7f5}
 .foundations-deck__answer p{margin:0}
-.foundations-deck__answer cite{display:block;margin-top:6px;color:#48637a;font-size:.86rem}
-.foundations-deck button{min-height:40px;padding:6px 12px;border:1px solid #a9c7ca;border-radius:8px;background:#fff;color:#15534f;font:inherit;font-weight:700}
-.foundations-deck button[data-flip]{background:#087d75;color:white;border-color:#087d75}
-.foundations-deck button:disabled{opacity:.55}
-.foundations-deck button:focus-visible{outline:2px solid #185cca;outline-offset:2px}
 @media(min-width:761px){
     .foundations-library__grid--landing{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
     .foundations-library__grid--landing .foundations-library__group:nth-child(2){grid-column:1;grid-row:2}
@@ -445,32 +433,13 @@ echo $OUTPUT->header();
         <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
             data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json', ['v' => 2]))->out(); ?>">
             <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
-            <?php if ($showallquestions): ?>
-                <div class="foundations-deck__questions" hidden></div>
-                <template>
-                    <details class="foundations-library__group">
-                        <summary class="foundations-theory__toggle"></summary>
-                        <div class="foundations-deck__answer"><p></p></div>
-                    </details>
-                </template>
-            <?php else: ?>
-                <div class="foundations-deck__controls" hidden>
-                    <button type="button" data-previous><?php echo $spanish ? 'Anterior' : 'Previous'; ?></button>
-                    <span class="foundations-deck__count" aria-live="polite"
-                        data-format="<?php echo $spanish ? 'Tarjeta {current} de {total}' : 'Card {current} of {total}'; ?>"></span>
-                    <button type="button" data-next><?php echo $spanish ? 'Siguiente' : 'Next'; ?></button>
-                </div>
-                <section class="foundations-library__group" aria-labelledby="foundations-deck-question" hidden>
-                    <h3 class="foundations-deck__question" id="foundations-deck-question" tabindex="-1"></h3>
-                    <div class="foundations-deck__answer" id="foundations-deck-answer" hidden>
-                        <p></p>
-                        <cite hidden></cite>
-                    </div>
-                    <button type="button" data-flip aria-expanded="false" aria-controls="foundations-deck-answer"
-                        data-hide="<?php echo $spanish ? 'Ocultar respuesta' : 'Hide answer'; ?>"><?php
-                        echo $spanish ? 'Mostrar respuesta' : 'Show answer'; ?></button>
-                </section>
-            <?php endif; ?>
+            <div class="foundations-deck__questions" hidden></div>
+            <template>
+                <details class="foundations-library__group">
+                    <summary class="foundations-theory__toggle"></summary>
+                    <div class="foundations-deck__answer"><p></p></div>
+                </details>
+            </template>
             <p class="mt-3"><a href="<?php echo $readingurl->out(); ?>#review"><?php
                 echo $spanish ? 'Ver el repaso del capítulo' : 'View the chapter review'; ?></a></p>
         </div>
@@ -498,59 +467,16 @@ echo $OUTPUT->header();
                 return;
             }
 
-            status.hidden = true;
             const questions = deck.querySelector('.foundations-deck__questions');
-            if (questions) {
-                const template = deck.querySelector('template');
-                for (const [prompt, response] of cards) {
-                    const card = template.content.cloneNode(true);
-                    card.querySelector('summary').textContent = prompt;
-                    card.querySelector('p').textContent = response;
-                    questions.append(card);
-                }
-                questions.hidden = false;
-                return;
+            const template = deck.querySelector('template');
+            for (const [prompt, response] of cards) {
+                const card = template.content.cloneNode(true);
+                card.querySelector('summary').textContent = prompt;
+                card.querySelector('p').textContent = response;
+                questions.append(card);
             }
-
-            const controls = deck.querySelector('.foundations-deck__controls');
-            const card = deck.querySelector('section');
-            const previous = controls.querySelector('[data-previous]');
-            const next = controls.querySelector('[data-next]');
-            const count = controls.querySelector('.foundations-deck__count');
-            const question = card.querySelector('h3');
-            const answer = card.querySelector('.foundations-deck__answer');
-            const reply = answer.querySelector('p');
-            const citation = answer.querySelector('cite');
-            const flip = card.querySelector('[data-flip]');
-            const showLabel = flip.textContent;
-            let index = 0;
-            function reveal(show) {
-                answer.hidden = !show;
-                flip.setAttribute('aria-expanded', String(show));
-                flip.textContent = show ? flip.dataset.hide : showLabel;
-            }
-            function showCard() {
-                const [prompt, response, reference] = cards[index];
-                question.textContent = prompt;
-                reply.textContent = response;
-                citation.textContent = reference ?? '';
-                citation.hidden = !reference;
-                count.textContent = count.dataset.format.replace('{current}', index + 1).replace('{total}', cards.length);
-                previous.disabled = index === 0;
-                next.disabled = index === cards.length - 1;
-                reveal(false);
-            }
-            function move(offset) {
-                index += offset;
-                showCard();
-                question.focus();
-            }
-            previous.addEventListener('click', () => move(-1));
-            next.addEventListener('click', () => move(1));
-            flip.addEventListener('click', () => reveal(answer.hidden));
-            showCard();
-            controls.hidden = false;
-            card.hidden = false;
+            status.hidden = true;
+            questions.hidden = false;
         })();
         </script>
     <?php elseif ($flashcards): ?>
