@@ -122,6 +122,12 @@ if ($introduction) {
                     : 'Essence, Marrow, Water, reception of Qi and Ming Men',
                 new moodle_url("/study-guide/foundations/kidney-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Pericardio' : 'Functions of the Pericardium',
+                $spanish ? 'Órgano, canal, Shen y Fuego Ministerial'
+                    : 'Organ, channel, Shen and Minister Fire',
+                new moodle_url("/study-guide/foundations/pericardium-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',

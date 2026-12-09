@@ -111,6 +111,8 @@ def install(args):
             ('foundations/spleen-functions-es.html', 'chapter-title'),
             ('foundations/kidney-functions.html', 'chapter-title'),
             ('foundations/kidney-functions-es.html', 'chapter-title'),
+            ('foundations/pericardium-functions.html', 'chapter-title'),
+            ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),
