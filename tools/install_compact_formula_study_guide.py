@@ -50,7 +50,6 @@ section.single-herbs-reader[data-single-herbs-reader] {
     padding: 10px 14px !important;
 }
 .single-herbs-reader [data-compact-herb-extra],
-.single-herbs-reader [data-compact-herb-stop]:disabled,
 .single-herbs-reader label:has(select),
 .single-herbs-reader :is(div,span):has(> select),
 .single-herbs-reader select {
@@ -98,7 +97,6 @@ def update_page(source, tag):
 READER_OPEN = re.compile(r'<section\b[^>]*class="[^"]*\bsingle-herbs-reader\b[^"]*"[^>]*data-single-herbs-reader', re.IGNORECASE)
 BUTTON = re.compile(r'<button\b.*?</button>', re.IGNORECASE | re.DOTALL)
 EXTRA_BUTTON = re.compile(r'data-read-aloud-visible|Escuchar secci[oó]n|Read Section|Flash de hierbas|Herb Flash|Pausar|Pause', re.IGNORECASE)
-STOP_BUTTON = re.compile(r'Detener|Stop', re.IGNORECASE)
 
 
 def compact_herb_markup(source):
@@ -113,13 +111,11 @@ def compact_herb_markup(source):
         raise ValueError('No se encontró el control Texto visible en el lector original.')
 
     def mark_button(match):
-        button = match[0]
+        button = match[0].replace('<button data-compact-herb-stop', '<button', 1)
         if 'data-compact-herb-' in button:
             return button
         if EXTRA_BUTTON.search(button):
             return button.replace('<button', '<button data-compact-herb-extra', 1)
-        if STOP_BUTTON.search(button):
-            return button.replace('<button', '<button data-compact-herb-stop', 1)
         return button
 
     markup = BUTTON.sub(mark_button, markup)

@@ -73,13 +73,15 @@
     return progress;
   }
 
-  function placeReadingProgress(panel, full, selected) {
+  function placeReadingProgress(panel, full, selected, stop) {
     if (!full || !selected) return;
-    const progress = findReadingProgress(panel, full, selected);
+    const actions = stop ? [full, selected, stop] : [full, selected];
+    const progress = findReadingProgress(panel, ...actions);
     if (!progress) return;
 
     const previousActions = full.parentElement;
-    const canMoveActions = previousActions === selected.parentElement && !previousActions.contains(progress) &&
+    const canMoveActions = actions.every(button => button.parentElement === previousActions) &&
+      !previousActions.contains(progress) &&
       [...previousActions.children].every(child => child.matches(actionControl));
     const row = document.createElement('div');
     row.className = 'formula-study-compact-playback';
@@ -88,7 +90,7 @@
     let anchor = full;
     while (!anchor.parentElement.contains(progress)) anchor = anchor.parentElement;
     anchor.before(row);
-    if (!canMoveActions) controls.append(full, selected);
+    if (!canMoveActions) controls.append(...actions);
     progress.classList.add('formula-study-compact-progress');
     row.append(controls, progress);
     if (!canMoveActions && previousActions !== panel && [...previousActions.children].every(child =>
@@ -109,8 +111,8 @@
         hideOriginal(hint);
       }
     }
-    placeReadingProgress(panel, full, selected);
-    if (!stop) return;
+    placeReadingProgress(panel, full, selected, inlineHerbReader ? stop : undefined);
+    if (!stop || inlineHerbReader) return;
     hideOriginal(stop);
 
     let active;
