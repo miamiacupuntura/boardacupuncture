@@ -8,8 +8,18 @@ require_login();
 $areas = [
     'foundations' => [
         'title' => 'Foundations',
-        'description' => 'Study Guide chapters for the foundations of Oriental medicine.',
-        'chapters' => [],
+        'description' => 'Study core concepts, diagnostic methods, patterns and treatment principles.',
+        'chapters' => [
+            [
+                'title' => 'Yin and Yang',
+                'description' => 'Compare Yin and Yang, explain their four relationships and apply the theory to short practice questions. Available in English and Spanish.',
+                'objectives' => 3,
+                'guide_status' => 'Ready',
+                'board_practice' => '4 review questions',
+                'path' => '/study-guide/foundations/yin-yang.html',
+                'anchor' => '',
+            ],
+        ],
     ],
     'pointlocation' => [
         'title' => 'Acupuncture & Point Location',
