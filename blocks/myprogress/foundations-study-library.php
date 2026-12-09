@@ -58,7 +58,7 @@ $groups = [
 
 if ($introduction) {
     $groups = [[
-        'title' => $spanish ? 'Lecciones introductorias' : 'Introductory Lessons',
+        'title' => $spanish ? 'Teoría general' : 'General Theory',
         'links' => [
             [
                 $spanish ? 'Yin y Yang' : 'Yin and Yang',
@@ -82,17 +82,25 @@ if ($introduction) {
                     : 'Original Qi, Ming Men, Qi movement and the San Jiao',
                 new moodle_url("/study-guide/foundations/qi-transformation{$suffix}.html"),
             ],
-            [
-                $spanish ? 'Ocho Principios' : 'Eight Principles',
-                $spanish ? 'Exterior e Interior, Frío y Calor, Deficiencia y Exceso, Yin y Yang'
-                    : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
-                new moodle_url("/study-guide/foundations/eight-principles{$suffix}.html"),
-            ],
+        ],
+    ], [
+        'title' => $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',
+        'links' => [
             [
                 $spanish ? 'Órganos Zang Fu' : 'Zang Fu Organs',
                 $spanish ? 'Funciones, parejas de canales y diferencias entre patrones digestivos'
                     : 'Functions, channel pairs and distinctions between digestive patterns',
                 new moodle_url("/study-guide/foundations/zang-fu{$suffix}.html"),
+            ],
+        ],
+    ], [
+        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
+        'links' => [
+            [
+                $spanish ? 'Ocho Principios' : 'Eight Principles',
+                $spanish ? 'Exterior e Interior, Frío y Calor, Deficiencia y Exceso, Yin y Yang'
+                    : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
+                new moodle_url("/study-guide/foundations/eight-principles{$suffix}.html"),
             ],
             [
                 $spanish ? 'Cuatro métodos de evaluación' : 'Four Methods of Assessment',
