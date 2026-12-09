@@ -176,6 +176,13 @@ if ($introduction) {
                     : 'Yuan Qi, the Qi mechanism, water passages and the three Jiaos',
                 new moodle_url("/study-guide/foundations/san-jiao-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Los seis órganos Yang extraordinarios y los Cuatro Mares'
+                    : 'The Six Extraordinary Yang Organs and the Four Seas',
+                $spanish ? 'Útero, Cerebro, Médula, Huesos, Vasos Sanguíneos y Vesícula Biliar'
+                    : 'Uterus, Brain, Marrow, Bones, Blood Vessels and Gallbladder',
+                new moodle_url("/study-guide/foundations/extraordinary-yang-organs{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',

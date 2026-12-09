@@ -129,6 +129,8 @@ def install(args):
             ('foundations/bladder-functions-es.html', 'chapter-title'),
             ('foundations/san-jiao-functions.html', 'chapter-title'),
             ('foundations/san-jiao-functions-es.html', 'chapter-title'),
+            ('foundations/extraordinary-yang-organs.html', 'chapter-title'),
+            ('foundations/extraordinary-yang-organs-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),
