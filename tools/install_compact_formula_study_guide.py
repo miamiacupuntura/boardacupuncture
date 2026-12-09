@@ -16,6 +16,40 @@ ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
 TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=12"></script>'
 PREVIOUS_TAGS = [TAG.replace('?v=12', f'?v={version}') for version in range(1, 12)]
 MOODLE_TAG = TAG.replace('/study-guide/comparisons/', '/blocks/myprogress/')
+HERB_STYLE = """<style id="single-herbs-short-header">
+.single-herbs-guide { margin-top: 12px !important; }
+.single-herbs-guide__top {
+    padding: 12px 16px !important;
+    margin-bottom: 10px !important;
+    gap: 8px 16px !important;
+}
+.single-herbs-guide__top :is(h1,h2) {
+    font-size: clamp(1.4rem, 3vw, 2rem) !important;
+    margin: 0 0 4px !important;
+}
+.single-herbs-guide__top .single-herbs-guide__actions {
+    gap: 6px !important;
+    margin-top: 6px !important;
+}
+.single-herbs-guide__top [data-study-guide-audio="single-herbs"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 4px 0 !important;
+}
+.single-herbs-guide__top audio {
+    max-width: 100%;
+    height: 36px;
+}
+:where(div,nav):has(> #herbology-resource-toolbar:only-child) {
+    padding-block: 5px !important;
+    margin-bottom: 8px !important;
+}
+@media (max-width: 720px) {
+    .single-herbs-guide__top { padding: 10px 12px !important; }
+}
+</style>"""
 AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs(?:-list)?)"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
@@ -40,16 +74,17 @@ def install(args):
     page = args.moodle / 'blocks/myprogress' / filename
     previous = page.read_bytes()
     single_herbs = filename == 'single-herbs-study-guide.php'
-    updated = update_page(previous.decode('utf-8'), MOODLE_TAG if single_herbs else TAG).encode('utf-8')
+    updated = update_page(previous.decode('utf-8'), HERB_STYLE if single_herbs else TAG).encode('utf-8')
+    if not single_herbs and not args.source_url:
+        raise ValueError('Indica --source-url para descargar los archivos de diseño.')
     release = None if single_herbs else args.guide.resolve(strict=True)
-    directory = page.parent if single_herbs else release / 'comparisons'
     changes = {}
-    for name in ASSETS:
+    for name in (() if single_herbs else ASSETS):
         with urlopen(f'{args.source_url.rstrip("/")}/{name}', timeout=40) as response:
             content = response.read(128 * 1024)
         if b'formula-study-compact-options' not in content:
             raise ValueError(f'El archivo descargado no contiene el diseño esperado: {name}.')
-        target = directory / name
+        target = release / 'comparisons' / name
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     if previous != updated:
@@ -93,15 +128,16 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    print('Instalado. El título, el audio y los enlaces de la guía comparten una cabecera compacta.')
     if single_herbs:
-        print('Archivos de diseño en /blocks/myprogress/ · versión 12.')
+        print('Espaciado compacto aplicado directamente en single-herbs-study-guide.php.')
+    else:
+        print('Instalado. El título, el audio y los enlaces de la guía comparten una cabecera compacta.')
     print(f'Respaldo en {backup}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-url', required=True)
+    parser.add_argument('--source-url')
     parser.set_defaults(page='formulas-study-guide.php')
     pages = parser.add_mutually_exclusive_group()
     pages.add_argument('--single-herbs', dest='page', action='store_const', const='single-herbs-study-guide.php',
