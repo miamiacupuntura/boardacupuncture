@@ -13,9 +13,9 @@ from urllib.request import urlopen
 
 
 ASSETS = ('formula-study-guide-compact.js', 'formula-study-guide-compact.css')
-TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=8"></script>'
-PREVIOUS_TAGS = [TAG.replace('?v=8', f'?v={version}') for version in range(1, 8)]
-AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs)"[^\n]*?</script>[\'\"][ \t]*;')
+TAG = '<script defer src="/study-guide/comparisons/formula-study-guide-compact.js?v=9"></script>'
+PREVIOUS_TAGS = [TAG.replace('?v=9', f'?v={version}') for version in range(1, 9)]
+AUDIO = re.compile(r'echo[ \t]+[\'\"][^\n]*data-study-guide-review="(?:formulas-categories|single-herbs(?:-list)?)"[^\n]*?</script>[\'\"][ \t]*;')
 HEADER = re.compile(r'\becho\s+\$OUTPUT->header\(\)\s*;')
 
 
@@ -35,7 +35,7 @@ def update_page(source):
 
 
 def install(args):
-    filename = 'single-herbs-study-guide.php' if args.single_herbs else 'formulas-study-guide.php'
+    filename = args.page
     page = args.moodle / 'blocks/myprogress' / filename
     previous = page.read_bytes()
     updated = update_page(previous.decode('utf-8')).encode('utf-8')
@@ -98,7 +98,12 @@ def install(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-url', required=True)
-    parser.add_argument('--single-herbs', action='store_true', help='Aplicar el diseño a la guía de hierbas individuales.')
+    parser.set_defaults(page='formulas-study-guide.php')
+    pages = parser.add_mutually_exclusive_group()
+    pages.add_argument('--single-herbs', dest='page', action='store_const', const='single-herbs-study-guide.php',
+                       help='Aplicar el diseño a la guía de hierbas individuales.')
+    pages.add_argument('--single-herbs-list', dest='page', action='store_const', const='single-herbs-list.php',
+                       help='Aplicar el diseño a la lista de hierbas individuales.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')

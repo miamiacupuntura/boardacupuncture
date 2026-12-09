@@ -65,6 +65,62 @@
   margin: 0 !important;
 }
 
+.formula-study-compact-unified.herb-list-compact-header {
+  padding: 10px 16px !important;
+  grid-template-areas: 'eyebrow navigation' 'title navigation' 'description navigation' 'audio reader';
+  gap: 4px 14px;
+}
+
+.formula-study-compact-unified.herb-list-compact-summary {
+  grid-template-areas: 'title navigation' 'audio reader';
+}
+
+.herb-list-compact-header .formula-study-compact-title-slot {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+
+.herb-list-compact-meta {
+  color: #466475;
+  font-size: .85rem;
+}
+
+.herb-list-compact-header [hidden],
+.herb-list-duplicate-title {
+  display: none !important;
+}
+
+.herb-list-compact-header .formula-study-compact-review audio {
+  height: 36px;
+}
+
+.herb-list-compact-header > .herb-list-compact-reader {
+  grid-area: reader;
+  justify-self: end;
+  margin: 0;
+}
+
+.herb-list-compact-header .herb-list-compact-reader > summary {
+  padding: 7px 12px;
+}
+
+.herb-list-compact-header > .herb-list-compact-reader[open] {
+  grid-area: auto / 1 / auto / -1;
+  justify-self: stretch;
+}
+
+.herb-list-compact-eyebrow {
+  grid-area: eyebrow;
+  margin: 0;
+}
+
+.herb-list-compact-description {
+  grid-area: description;
+  margin: 0;
+}
+
 .formula-study-compact-unified > .herb-study-compact-picker {
   padding: 8px 0 0 !important;
   border: 0 !important;
@@ -77,6 +133,18 @@
   .formula-study-compact-unified {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'title' 'audio' 'navigation';
+  }
+
+  .formula-study-compact-unified.herb-list-compact-header {
+    grid-template-areas: 'eyebrow' 'title' 'description' 'navigation' 'audio' 'reader';
+  }
+
+  .formula-study-compact-unified.herb-list-compact-summary {
+    grid-template-areas: 'title' 'navigation' 'audio' 'reader';
+  }
+
+  .herb-list-compact-header > .herb-list-compact-reader {
+    justify-self: start;
   }
 
   .formula-study-compact-unified > .formula-study-compact-navigation,
