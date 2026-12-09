@@ -109,6 +109,8 @@ def install(args):
             ('foundations/lung-functions-es.html', 'chapter-title'),
             ('foundations/spleen-functions.html', 'chapter-title'),
             ('foundations/spleen-functions-es.html', 'chapter-title'),
+            ('foundations/kidney-functions.html', 'chapter-title'),
+            ('foundations/kidney-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),

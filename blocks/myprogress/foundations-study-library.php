@@ -116,6 +116,12 @@ if ($introduction) {
                     : 'Transformation, transport, ascent of Qi and holding Blood',
                 new moodle_url("/study-guide/foundations/spleen-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones de los Riñones' : 'Functions of the Kidneys',
+                $spanish ? 'Esencia, Médula, Agua, recepción del Qi y Ming Men'
+                    : 'Essence, Marrow, Water, reception of Qi and Ming Men',
+                new moodle_url("/study-guide/foundations/kidney-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
