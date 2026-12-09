@@ -7,13 +7,21 @@ $requestedlang = optional_param('lang', current_language(), PARAM_ALPHANUMEXT);
 $spanish = preg_match('/^es(?:[_-]|$)/i', $requestedlang) === 1;
 $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
-$introduction = optional_param('view', '', PARAM_ALPHA) === 'introduction';
-$title = $introduction ? ($spanish ? 'Introducción' : 'Introduction')
-    : ($spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide');
+$view = optional_param('view', 'library', PARAM_ALPHA);
+$introduction = $view === 'introduction';
+$practice = $view === 'practice';
+$landing = !$introduction && !$practice;
+$practicetitle = $spanish ? 'Práctica de Foundations' : 'Foundation Practice';
+$title = match (true) {
+    $introduction => $spanish ? 'Introducción' : 'Introduction',
+    $practice => $practicetitle,
+    default => $spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide',
+};
 $route = '/blocks/myprogress/study-guide.php';
-$params = ['area' => 'foundations', 'view' => $introduction ? 'introduction' : 'library', 'lang' => $language];
+$params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
 $libraryurl = new moodle_url($route, array_replace($params, ['view' => 'library']));
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
 $yinyangurl = new moodle_url("/study-guide/foundations/yin-yang{$suffix}.html");
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $boardurl = new moodle_url('/blocks/menu/board.php', ['board' => 'foundations']);
@@ -26,6 +34,16 @@ $groups = [
                 $spanish ? 'Introducción' : 'Introduction',
                 $spanish ? 'Conceptos de base para estudiar los dominios' : 'Core concepts for studying the exam domains',
                 $introductionurl,
+            ],
+        ],
+    ],
+    [
+        'title' => $practicetitle,
+        'links' => [
+            [
+                $spanish ? 'Abrir práctica' : 'Open practice',
+                $spanish ? 'Preguntas y simulación de Foundations' : 'Foundations questions and simulation',
+                $practiceurl,
             ],
         ],
     ],
@@ -44,8 +62,11 @@ $groups = [
             ],
         ],
     ],
-    [
-        'title' => $spanish ? 'Práctica' : 'Practice',
+];
+
+if ($practice) {
+    $groups = [[
+        'title' => $spanish ? 'Recursos de práctica' : 'Practice resources',
         'links' => [
             [
                 $spanish ? 'Preguntas y simulación de Foundations' : 'Foundations Questions and Simulation',
@@ -53,8 +74,8 @@ $groups = [
                 $boardurl,
             ],
         ],
-    ],
-];
+    ]];
+}
 
 if ($introduction) {
     $groups = [[
@@ -219,8 +240,7 @@ echo $OUTPUT->header();
 .foundations-library__nav{display:flex;flex-wrap:wrap;gap:7px}
 .foundations-library__nav a,.foundations-library__resource{border:1px solid #c9d8e1;border-radius:8px;color:#17364a;text-decoration:none}
 .foundations-library__nav a{display:inline-block;padding:.55rem .75rem;background:white;font-weight:700}
-.foundations-library__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.foundations-library__grid--introduction{grid-template-columns:minmax(0,1fr);max-width:42rem}
+.foundations-library__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:42rem}
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
@@ -230,19 +250,23 @@ echo $OUTPUT->header();
 .foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
-@media(max-width:760px){.foundations-library__grid{grid-template-columns:1fr}}
+@media(min-width:761px){
+    .foundations-library__grid--landing{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
+    .foundations-library__grid--landing .foundations-library__group:nth-child(2){grid-column:1;grid-row:2}
+    .foundations-library__grid--landing .foundations-library__group:nth-child(3){grid-column:2;grid-row:1 / span 2}
+}
 </style>
 <main class="foundations-library" lang="<?php echo s($language); ?>" aria-labelledby="foundations-library-title">
     <header class="foundations-library__header">
         <div>
             <h2 id="foundations-library-title"><?php echo s($title); ?></h2>
-            <?php if (!$introduction): ?>
+            <?php if ($landing): ?>
                 <p><?php echo $spanish ? 'Abre las lecciones introductorias y la práctica de Foundations.' :
                     'Open the introductory lessons and Foundations practice.'; ?></p>
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
-            <?php if ($introduction): ?>
+            <?php if (!$landing): ?>
                 <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
@@ -257,7 +281,7 @@ echo $OUTPUT->header();
             : 'These lessons introduce the core concepts. In the exam domains, you apply them to patient assessment, pattern differentiation and treatment planning.'; ?></p>
     <?php endif; ?>
 
-    <div class="foundations-library__grid<?php echo $introduction ? ' foundations-library__grid--introduction' : ''; ?>">
+    <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
                 <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>
