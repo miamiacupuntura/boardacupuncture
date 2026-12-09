@@ -62,6 +62,26 @@ $groups = [
             ],
         ],
     ],
+    [
+        'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
+        'links' => [],
+    ],
+    [
+        'title' => $spanish ? 'Cuestionarios' : 'Quiz',
+        'links' => [],
+    ],
+    [
+        'title' => $spanish ? 'Exámenes de práctica' : 'Mock Exam',
+        'links' => [],
+    ],
+    [
+        'title' => $spanish ? 'Exámenes' : 'Exams',
+        'links' => [],
+    ],
+    [
+        'title' => $spanish ? 'Simulaciones' : 'Simulation',
+        'links' => [],
+    ],
 ];
 
 if ($practice) {
@@ -243,6 +263,7 @@ echo $OUTPUT->header();
 .foundations-library__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:42rem}
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
+.foundations-library__status{margin:0;color:#48637a;font-size:.88em}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .foundations-library__resource{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 10px;background:#f5f8fa}
 .foundations-library__resource:disabled{width:100%;font:inherit;text-align:start;opacity:.72}
@@ -251,9 +272,8 @@ echo $OUTPUT->header();
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
 @media(min-width:761px){
-    .foundations-library__grid--landing{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
+    .foundations-library__grid--landing{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
     .foundations-library__grid--landing .foundations-library__group:nth-child(2){grid-column:1;grid-row:2}
-    .foundations-library__grid--landing .foundations-library__group:nth-child(3){grid-column:2;grid-row:1 / span 2}
 }
 </style>
 <main class="foundations-library" lang="<?php echo s($language); ?>" aria-labelledby="foundations-library-title">
@@ -285,25 +305,29 @@ echo $OUTPUT->header();
         <?php foreach ($groups as $index => $group): ?>
             <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
                 <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>
-                <ul>
-                    <?php foreach ($group['links'] as [$label, $description, $url]): ?>
-                        <li>
-                            <?php if ($url): ?>
-                                <a class="foundations-library__resource" href="<?php echo $url->out(); ?>">
-                            <?php else: ?>
-                                <button class="foundations-library__resource" type="button" disabled>
-                            <?php endif; ?>
-                                <strong><?php echo s($label); ?></strong>
-                                <small><?php echo s($description); ?></small>
-                                <span aria-hidden="true">›</span>
-                            <?php if ($url): ?>
-                                </a>
-                            <?php else: ?>
-                                </button>
-                            <?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
+                <?php if (!$group['links']): ?>
+                    <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>
+                <?php else: ?>
+                    <ul>
+                        <?php foreach ($group['links'] as [$label, $description, $url]): ?>
+                            <li>
+                                <?php if ($url): ?>
+                                    <a class="foundations-library__resource" href="<?php echo $url->out(); ?>">
+                                <?php else: ?>
+                                    <button class="foundations-library__resource" type="button" disabled>
+                                <?php endif; ?>
+                                    <strong><?php echo s($label); ?></strong>
+                                    <small><?php echo s($description); ?></small>
+                                    <span aria-hidden="true">›</span>
+                                <?php if ($url): ?>
+                                    </a>
+                                <?php else: ?>
+                                    </button>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </section>
         <?php endforeach; ?>
     </div>
