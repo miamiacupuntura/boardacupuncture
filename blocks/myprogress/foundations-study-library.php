@@ -113,7 +113,7 @@ echo $OUTPUT->header();
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
             <?php if ($introduction): ?>
-                <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Biblioteca' : '← Library'; ?></a>
+                <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
                 echo $spanish ? 'English' : 'Español'; ?></a>
