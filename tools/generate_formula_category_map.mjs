@@ -43,7 +43,7 @@ ${links}
   <title>${title} | AcupunctureTests</title>
   <link rel="alternate" hreflang="${es ? 'en' : 'es'}" href="${alternate}">
   <link rel="stylesheet" href="comparisons.css?v=20261026-2">
-  <link rel="stylesheet" href="formula-category-map.css?v=1">
+  <link rel="stylesheet" href="formula-category-map.css?v=2">
   <script defer src="formula-category-map.js?v=1"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@ ${links}
   </div>
 </header>
 <main class="comparison-shell">
-  <section class="comparison-hero">
+  <section class="comparison-hero category-map__hero">
     <p class="comparison-eyebrow">${es ? 'NCBAHM 2026 · Apéndice C' : 'NCBAHM 2026 · Appendix C'}</p>
     <h1>${title}</h1>
     <p>${es ? 'Abre una categoría o busca una fórmula por su nombre. Selecciona la fórmula para abrir su ficha.' : 'Open a category or search for a formula by name. Select a formula to open its study card.'}</p>
