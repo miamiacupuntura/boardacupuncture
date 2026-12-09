@@ -103,6 +103,8 @@ def install(args):
             ('foundations/zang-fu-es.html', 'chapter-title'),
             ('foundations/heart-functions.html', 'chapter-title'),
             ('foundations/heart-functions-es.html', 'chapter-title'),
+            ('foundations/liver-functions.html', 'chapter-title'),
+            ('foundations/liver-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),

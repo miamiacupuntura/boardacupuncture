@@ -98,6 +98,12 @@ if ($introduction) {
                     : 'Blood, vessels, Mind (Shen), tongue and sweating',
                 new moodle_url("/study-guide/foundations/heart-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Hígado' : 'Functions of the Liver',
+                $spanish ? 'Almacenamiento de Sangre, libre circulación del Qi y Hun'
+                    : 'Storage of Blood, free flow of Qi and the Hun',
+                new moodle_url("/study-guide/foundations/liver-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
