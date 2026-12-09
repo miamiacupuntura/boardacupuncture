@@ -170,6 +170,12 @@ if ($introduction) {
                     : 'Qi transformation, Kidney Yang and urination',
                 new moodle_url("/study-guide/foundations/bladder-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del San Jiao' : 'Functions of the San Jiao',
+                $spanish ? 'Yuan Qi, mecanismo del Qi, vías del Agua y los tres Jiaos'
+                    : 'Yuan Qi, the Qi mechanism, water passages and the three Jiaos',
+                new moodle_url("/study-guide/foundations/san-jiao-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
