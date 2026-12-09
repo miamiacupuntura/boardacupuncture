@@ -7,6 +7,10 @@ OUT = ROOT / "study-guide" / "guidelines"
 OFFICIAL = "https://www.ncbahm.org/"
 ACPL = "https://www.ncbahm.org/wp-content/uploads/pdf/NCBAHM_ACPL_Exam_Content_Outline-w-Bibliography_Jan_2026.pdf"
 CH = "https://www.ncbahm.org/wp-content/uploads/pdf/NCBAHM_CH_Exam_Content_Outline-w-Bibliography_Jan_2026.pdf"
+FOUNDATIONS_OUTLINE = (
+    "https://raw.githubusercontent.com/guot-beep/acuting-os/342040855c8ab4d594dba4407bf102269ebd4259/"
+    "curriculum/board/NCBAHM_FOM_Exam_Content_Outline-w-Bibliography_Jan_2026.pdf"
+)
 APPENDIX_A_HERBS_FILE = ROOT / "tools" / "data" / "ncbahm_2026_appendix_a_herbs.txt"
 
 BOARDS = [
@@ -126,7 +130,114 @@ def appendix_a_roster(es=False):
         items.append(f'<li><strong>{escape(pinyin)}</strong><span>{escape(latin[:-1])}</span></li>')
     return f'''<section class="guide-section guide-section--annex" id="appendix-a-current-roster"><p class="guide-eyebrow">{'Anexo · Apéndice A vigente' if es else 'Annex · Current Appendix A'}</p><h2>{'Listado oficial de 304 hierbas individuales' if es else 'Official roster of 304 individual herbs'}</h2><p>{'Transcripción de Appendix A del Chinese Herbology Content Outline de NCBAHM, efectivo el 1 de septiembre de 2026. El Board indica que el examen se concentra en esta lista, pero puede mencionar otras hierbas y usarlas como distractores.' if es else 'Transcribed from Appendix A of the NCBAHM Chinese Herbology Content Outline, effective September 1, 2026. The Board states that the exam focuses on this roster, but other herbs may still be mentioned and used as distractors.'}</p><ol class="guide-herb-roster">{''.join(items)}</ol><div class="guide-annex-source"><strong>{'Fuente oficial:' if es else 'Official source:'}</strong> <a href="{CH}" target="_blank" rel="noopener">NCBAHM · Chinese Herbology Content Outline 2026 ↗</a> · <a href="#appendix-a-study">{'Volver a la sección de estudio ↑' if es else 'Back to the study section ↑'}</a></div></section>'''
 
+def foundations_page(board, lang):
+    es = lang == "es"
+
+    def localized(en, es_text):
+        return es_text if es else en
+
+    def cells(headers, rows):
+        headings = "".join(f'<th scope="col">{escape(header)}</th>' for header in headers)
+        body = "".join(
+            f'<tr><th scope="row">{escape(label)}</th>' +
+            "".join(f'<td>{escape(value)}</td>' for value in values) + '</tr>'
+            for label, *values in rows
+        )
+        return f'<div class="guide-table-wrap"><table class="guide-table"><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></div>'
+
+    def paragraph(en, es_text):
+        return f'<p>{escape(localized(en, es_text))}</p>'
+
+    concepts = [
+        (localized("Finding", "Hallazgo"), localized("An observation, symptom or examination result that can support a pattern.", "Observación, síntoma o resultado de la exploración que puede apoyar un patrón.")),
+        (localized("Pathomechanism", "Mecanismo patológico"), localized("The process that explains how the findings are related within a Chinese medicine framework.", "Proceso que explica cómo se relacionan los hallazgos dentro de un marco de medicina china.")),
+        (localized("Pattern", "Patrón"), localized("An interpretation supported by a group of findings.", "Interpretación respaldada por un conjunto de hallazgos.")),
+        (localized("Treatment principle", "Principio de tratamiento"), localized("The therapeutic objective that follows from the pattern and the priorities of the case.", "Objetivo terapéutico que se deriva del patrón y de las prioridades del caso.")),
+    ]
+    domains = [
+        (localized("I. Patient Assessment Methods", "I. Métodos de evaluación del paciente"), "28%", localized("Choose the appropriate examination and interpret what it reveals.", "Elige el método de evaluación adecuado e interpreta lo que revela.")),
+        (localized("II. Pathomechanisms and Pattern Differentiation", "II. Mecanismos patológicos y diferenciación de patrones"), "38%", localized("Combine findings, identify a pattern and explain the underlying process.", "Combina los hallazgos, identifica el patrón y explica el proceso que lo sustenta.")),
+        (localized("III. Treatment Planning", "III. Planificación del tratamiento"), "34%", localized("Choose and prioritize a principle, explain the plan and adapt it to the patient’s response.", "Elige y prioriza un principio, explica el plan y adáptalo a la respuesta del paciente.")),
+    ]
+    examinations = [
+        (localized("Observation", "Observación"), "6%", localized("Shen, appearance, tongue body and coating, movement and visible excretions.", "Shen, aspecto general, cuerpo y saburra de la lengua, movimiento y excreciones visibles.")),
+        (localized("Listening and smelling", "Escucha y olfacción"), "3%", localized("Breathing sounds, voice, speech and odors.", "Ruidos respiratorios, voz, habla y olores.")),
+        (localized("Inquiry", "Interrogatorio"), "10%", localized("Main complaint, follow-up questions, review of systems, relevant causes and medical history.", "Motivo de consulta, preguntas de seguimiento, revisión por sistemas, causas pertinentes y antecedentes.")),
+        (localized("Palpation", "Palpación"), "9%", localized("Rate, depth and strength of the radial pulse, plus findings from tissues and channels.", "Frecuencia, profundidad y fuerza del pulso radial, además de hallazgos en tejidos y canales.")),
+    ]
+    frameworks = [
+        localized("Yin and Yang, Five Elements, Eight Principles, Qi, Blood and Body Fluids.", "Yin y Yang, Cinco Fases, Ocho Principios, Qi, Sangre y líquidos corporales."),
+        localized("Channels and collaterals, Zang Fu and the Chinese organ clock.", "Canales y colaterales, Zang Fu y reloj de órganos de la medicina china."),
+        localized("Six Stages, Four Levels and Triple Burner.", "Seis Etapas, Cuatro Niveles y Triple Recalentador."),
+        localized("Internal, external and miscellaneous causes, including emotions, climate, diet, lifestyle and trauma.", "Causas internas, externas y diversas, como emociones, clima, dieta, estilo de vida y traumatismos."),
+    ]
+    framework_list = '<ul>' + ''.join(f'<li>{escape(item)}</li>' for item in frameworks) + '</ul>'
+    practice = [
+        (localized("Build the foundation", "Construye la base"), localized("Review core theory with the Yin and Yang chapter, then practice identifying which findings come from each of the four examinations.", "Repasa la teoría con el capítulo de Yin y Yang y practica identificar de cuál de los cuatro exámenes procede cada hallazgo.")),
+        (localized("Distinguish nearby patterns", "Distingue patrones parecidos"), localized("Choose two patterns with overlapping signs. List their shared clues and the findings that separate them.", "Elige dos patrones con signos compartidos. Anota las coincidencias y los hallazgos que los distinguen.")),
+        (localized("Practice the full decision", "Practica la decisión completa"), localized("Work through a mixed set. For each missed question, record whether the problem was gathering evidence, differentiating patterns or selecting a principle.", "Resuelve un bloque mixto. En cada error, anota si faltó recoger evidencia, diferenciar patrones o elegir el principio de tratamiento.")),
+    ]
+    resources = [
+        (localized("Yin and Yang chapter", "Capítulo de Yin y Yang"), localized("../foundations/yin-yang.html", "../foundations/yin-yang-es.html")),
+        (localized("Pattern comparisons", "Comparaciones de patrones"), localized("../comparisons/patterns.html", "../comparisons/patterns-es.html")),
+        (localized("Pathology comparisons", "Comparaciones de patologías"), localized("../comparisons/pathologies.html", "../comparisons/pathologies-es.html")),
+        (localized("Foundations course and simulation", "Curso y simulación de Foundations"), "/blocks/menu/board.php?board=foundations"),
+        (localized("Foundations Study Guide", "Guía de estudio de Foundations"), "/blocks/myprogress/study-guide.php?area=foundations"),
+    ]
+    resource_links = '<div class="guide-resource-list">' + ''.join(
+        f'<a class="guide-resource" href="{escape(url)}"><span>{escape(label)}</span><strong aria-hidden="true">→</strong></a>'
+        for label, url in resources
+    ) + '</div>'
+    steps = [
+        ("starting-point", localized("Identify four different types of information", "Distingue cuatro tipos de información"),
+         cells((localized("Concept", "Concepto"), localized("What it means", "Qué significa")), concepts)),
+        ("exam-domains", localized("Exam domains and weights", "Dominios del examen y sus pesos"),
+         cells((localized("Domain", "Dominio"), localized("Weight", "Peso"), localized("What to practice", "Qué debes practicar")), domains)),
+        ("patient-assessment", localized("Domain I · Collect the findings", "Dominio I · Recoge los hallazgos"),
+         cells((localized("Examination", "Examen"), localized("Weight", "Peso"), localized("Focus", "Enfoque")), examinations) +
+         paragraph("Practice choosing the next question or examination finding that would help separate two plausible patterns.", "Practica elegir la siguiente pregunta o hallazgo de la exploración que ayudaría a distinguir entre dos patrones plausibles.")),
+        ("pattern-differentiation", localized("Domain II · Explain and differentiate", "Dominio II · Explica y diferencia"),
+         paragraph("Connect the findings before settling on a pattern. Compare an alternative and name the evidence that tips the balance.", "Relaciona los hallazgos antes de decidir el patrón. Compara una alternativa y señala la evidencia que inclina la decisión.") + framework_list),
+        ("treatment-planning", localized("Domain III · Set the treatment priorities", "Dominio III · Fija las prioridades de tratamiento"),
+         paragraph("State a treatment principle that follows from the pattern. Distinguish the root from the branch, establish what takes priority and explain which changes would prompt you to revise the plan.", "Formula un principio de tratamiento que se derive del patrón. Distingue la raíz de la rama, establece qué tiene prioridad y explica qué cambios te harían revisar el plan.") +
+         paragraph("Practice explaining the plan in plain language. The outline also covers self-care and dietary counseling within Chinese medicine.", "Practica explicar el plan en lenguaje claro. El temario también incluye orientación sobre autocuidado y alimentación en medicina china.")),
+        ("worked-example", localized("Worked example · Two Heat patterns", "Ejemplo guiado · Dos patrones de Calor"),
+         paragraph("A study case gives afternoon warmth, night sweats, a red tongue with scant coating and a thin rapid pulse. These findings together support Heat from Yin deficiency. A thick yellow coating and a forceful rapid pulse would shift the comparison toward Excess Heat.", "Un caso de estudio presenta calor vespertino, sudoración nocturna, lengua roja con escasa saburra y pulso rápido y fino. En conjunto, los hallazgos apoyan Calor por Deficiencia de Yin. Una saburra amarilla gruesa y un pulso rápido y fuerte orientarían la comparación hacia Calor por Exceso.") +
+         paragraph("For the first cluster, explain the principle of nourishing Yin and clearing deficiency Heat. Name the tongue or pulse finding you used to distinguish the two patterns.", "Para el primer conjunto, explica el principio de nutrir el Yin y aclarar el Calor por Deficiencia. Señala qué hallazgo de la lengua o del pulso te permitió distinguir los dos patrones.")),
+        ("study-route", localized("Put the study sequence into practice", "Pon en práctica la ruta de estudio"),
+         cells((localized("Step", "Paso"), localized("Activity", "Actividad")), practice) + resource_links),
+        ("readiness", localized("Check your readiness", "Comprueba tu preparación"),
+         paragraph("Take one unfamiliar question and identify which findings matter, which pattern they support, which alternative they weaken, and which treatment principle follows. Then check your performance in each of the three domains.", "Toma una pregunta nueva e identifica qué hallazgos importan, qué patrón apoyan, qué alternativa debilitan y qué principio de tratamiento se deriva. Después revisa tu desempeño en los tres dominios.")),
+    ]
+    title = board["es" if es else "en"]
+    alternate = localized("foundations-es.html", "foundations.html")
+    summary = localized(
+        "Study the three exam domains in order, from patient findings to pattern differentiation and treatment planning.",
+        "Estudia los tres dominios del examen en orden, desde los hallazgos del paciente hasta la diferenciación de patrones y la planificación del tratamiento.",
+    )
+    html = top(lang, title, alternate)
+    html += f'<section class="guide-hero" style="padding-block:clamp(16px,3vw,26px)"><p class="guide-eyebrow">{localized("Board guideline", "Guía de Board")}</p><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{escape(title)}</h1><p>{escape(summary)}</p></section>'
+    html += f'<p class="guide-alert">{localized("Continuous reading based on the NCBAHM outline effective September 1, 2026.", "Lectura continua basada en el temario de NCBAHM vigente desde el 1 de septiembre de 2026.")}</p>'
+    html += '<section class="guide-reading-flow" aria-label="' + localized("Study sequence", "Ruta de estudio") + '">'
+    for number, (slug, heading, content) in enumerate(steps, 1):
+        last = " guide-reading-step--last" if number == len(steps) else ""
+        html += f'<article class="guide-reading-step{last}" id="{slug}"><div class="guide-reading-step__number" aria-hidden="true">{number}</div><div><h2>{escape(heading)}</h2>{content}</div></article>'
+    html += '</section>'
+    html += f'<section class="guide-section"><h2>{localized("Source", "Fuente")}</h2>'
+    html += paragraph(
+        "NCBAHM, Foundations of Oriental Medicine Content Outline, pages 1–3. Effective September 1, 2026.",
+        "NCBAHM, Foundations of Oriental Medicine Content Outline, páginas 1–3. Vigente desde el 1 de septiembre de 2026.",
+    )
+    html += f'<a href="{FOUNDATIONS_OUTLINE}">{localized("Read the outline PDF (archived copy)", "Leer el temario en PDF (copia archivada)")}</a> · <a href="{OFFICIAL}">NCBAHM</a></section>'
+    return html + foot(es).replace(
+        localized("Reviewed October 27, 2026", "Revisado el 27 de octubre de 2026"),
+        localized("Reviewed December 8, 2026", "Revisado el 8 de diciembre de 2026"),
+    )
+
+
 def board_page(board, lang):
+    if board["slug"] == "foundations":
+        return foundations_page(board, lang)
     es = lang == "es"
     title = board["es" if es else "en"]
     summary = board["summary_es" if es else "summary_en"]
