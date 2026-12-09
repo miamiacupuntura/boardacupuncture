@@ -82,6 +82,12 @@ if ($introduction) {
                     : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
                 new moodle_url("/study-guide/foundations/eight-principles{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Órganos Zang Fu' : 'Zang Fu Organs',
+                $spanish ? 'Funciones, parejas de canales y diferencias entre patrones digestivos'
+                    : 'Functions, channel pairs and distinctions between digestive patterns',
+                new moodle_url("/study-guide/foundations/zang-fu{$suffix}.html"),
+            ],
         ],
     ]];
 }
