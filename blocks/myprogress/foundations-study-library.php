@@ -8,6 +8,11 @@ $spanish = preg_match('/^es(?:[_-]|$)/i', $requestedlang) === 1;
 $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
+$chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
+$theorychapters = ['yin-yang', 'five-elements', 'qi-blood-body-fluids', 'qi-transformation'];
+if (in_array($chapter, $theorychapters, true)) {
+    $view = 'practice';
+}
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
@@ -24,9 +29,7 @@ $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lan
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
-$chapter = '';
 if ($flashcards) {
-    $chapter = optional_param('chapter', '', PARAM_ALPHANUMEXT);
     $params['chapter'] = $chapter;
 }
 
@@ -235,6 +238,9 @@ if (!$landing) {
         ],
     ]];
 
+    if ($practice) {
+        unset($groups[0]);
+    }
     foreach ($groups as $index => $group) {
         $links = [];
         foreach ($group['links'] as [$label, $description, $slug]) {
@@ -258,6 +264,71 @@ if (!$landing) {
     }
 }
 
+$theorycards = [];
+if ($practice) {
+    $theorycards = $spanish ? [
+        ['Yin y Yang', [
+            'Exceso de Yin' => 'Frío por Exceso. El Yin aumenta y predomina.',
+            'Exceso de Yang' => 'Calor por Exceso. El Yang aumenta y predomina.',
+            'Insuficiencia de Yang' => 'Frío por Insuficiencia. Disminuye el Yang que aporta calor.',
+            'Insuficiencia de Yin' => 'Calor por Insuficiencia. Disminuye el Yin que modera al Yang.',
+        ]],
+        ['Los Cinco Elementos', [
+            'Madera' => 'Expansión · primavera · verde e ira · sabor ácido, tendones y ojos.',
+            'Fuego' => 'Ascenso · verano · rojo y alegría · sabor amargo, vasos y lengua.',
+            'Tierra' => 'Centro y estabilidad · transiciones estacionales · amarillo y reflexión · sabor dulce, músculos y boca.',
+            'Metal' => 'Contracción · otoño · blanco y tristeza · sabor picante, piel y nariz.',
+            'Agua' => 'Descenso · invierno · negro y miedo · sabor salado, huesos y oídos.',
+            'Generación' => 'Madera → Fuego → Tierra → Metal → Agua → Madera.',
+            'Control' => 'Madera → Tierra → Agua → Fuego → Metal → Madera. La explotación intensifica el control. La oposición invierte su dirección.',
+        ]],
+        ['Las Sustancias Vitales', [
+            'Esencia (Jing)' => 'Cielo Anterior: heredada. Cielo Posterior: procede de la alimentación. Esencia de Riñón: integra ambas contribuciones.',
+            'Formación del Qi' => 'El Gu Qi de los alimentos se une al Qi del aire para formar Zong Qi. El Yuan Qi favorece su transformación en Zhen Qi.',
+            'Ying Qi y Wei Qi' => 'El Ying Qi nutre y circula en canales y vasos. El Wei Qi protege y regula la superficie.',
+            'Sangre y Shen' => 'La Sangre nutre y humedece los tejidos y da una base material al Shen, la Mente.',
+            'Líquidos (Jin y Ye)' => 'Los Jin son claros y móviles. Los Ye son más densos y nutren estructuras como las articulaciones y la Médula.',
+        ]],
+        ['La transformación del Qi', [
+            'Yuan Qi y Ming Men' => 'El Yuan Qi aporta la fuerza motriz. Ming Men aporta el calor fisiológico.',
+            'Los cuatro movimientos' => 'Ascenso, descenso, entrada y salida. En el Jiao Medio, el Qi de Bazo asciende y el de Estómago desciende.',
+            'San Jiao' => 'Mantiene abiertas las vías del Qi y los líquidos y coordina su paso.',
+            'Alteraciones del Qi' => 'Insuficiencia, hundimiento, estancamiento y Qi rebelde. El hundimiento implica pérdida de sostén. El descenso fisiológico permite que avance el contenido digestivo.',
+            'Punto asociado' => 'Du-20 Baihui se relaciona con el hundimiento del Qi de Bazo.',
+        ]],
+    ] : [
+        ['Yin and Yang', [
+            'Yin excess' => 'Cold from Excess. Yin increases and predominates.',
+            'Yang excess' => 'Heat from Excess. Yang increases and predominates.',
+            'Yang deficiency' => 'Cold from Deficiency. The Yang that provides warmth decreases.',
+            'Yin deficiency' => 'Heat from Deficiency. The Yin that moderates Yang decreases.',
+        ]],
+        ['Five Elements', [
+            'Wood' => 'Expansion · spring · green and anger · sour taste, sinews and eyes.',
+            'Fire' => 'Ascent · summer · red and joy · bitter taste, vessels and tongue.',
+            'Earth' => 'Center and stability · seasonal transitions · yellow and reflection · sweet taste, muscles and mouth.',
+            'Metal' => 'Contraction · autumn · white and grief · pungent taste, skin and nose.',
+            'Water' => 'Descent · winter · black and fear · salty taste, bones and ears.',
+            'Generation' => 'Wood → Fire → Earth → Metal → Water → Wood.',
+            'Control' => 'Wood → Earth → Water → Fire → Metal → Wood. Overacting intensifies control. Opposition reverses its direction.',
+        ]],
+        ['The Vital Substances', [
+            'Essence (Jing)' => 'Pre-Heaven Essence is inherited. Post-Heaven Essence comes from nourishment. Kidney Essence integrates both contributions.',
+            'Formation of Qi' => 'Food Qi (Gu Qi) combines with Qi from the air to form Gathering Qi (Zong Qi). Original Qi supports its transformation into True Qi (Zhen Qi).',
+            'Ying Qi and Wei Qi' => 'Ying Qi nourishes and circulates in channels and vessels. Wei Qi defends and regulates the exterior.',
+            'Blood and Shen' => 'Blood nourishes and moistens tissues and provides a material basis for Shen, the Mind.',
+            'Fluids (Jin and Ye)' => 'Jin are clear and mobile. Ye are denser and nourish structures such as the joints and Marrow.',
+        ]],
+        ['Qi Transformation', [
+            'Yuan Qi and Ming Men' => 'Original Qi provides the motive force. Ming Men provides physiological warmth.',
+            'Four movements' => 'Ascending, descending, entering and exiting. In the Middle Jiao, Spleen Qi ascends and Stomach Qi descends.',
+            'San Jiao' => 'Keeps the passages for Qi and fluids open and coordinates their movement.',
+            'Qi disturbances' => 'Deficiency, sinking, stagnation and rebellious Qi. Sinking involves loss of support. Physiological descent moves digestive contents onward.',
+            'Associated point' => 'Du-20 Baihui is associated with sinking Spleen Qi.',
+        ]],
+    ];
+}
+
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $PAGE->set_url(new moodle_url($route, $params));
 $PAGE->set_context(context_system::instance());
@@ -279,6 +350,18 @@ echo $OUTPUT->header();
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 .foundations-library__status{margin:0;color:#48637a;font-size:.88em}
+.foundations-theory{margin:0 0 12px}
+.foundations-theory>h3{font-size:1.05rem;margin:0 0 9px}
+.foundations-theory__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.foundations-theory__card{padding:12px;border:1px solid #bfd4df;border-top:3px solid #087d75;border-radius:10px;background:#fff}
+.foundations-theory__card h4{margin:0 0 6px;font-size:1.02rem;color:#125957}
+.foundations-theory__card dl{margin:0}
+.foundations-theory__card dl>div{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:6px;padding:6px 0}
+.foundations-theory__card dl>div+div{border-top:1px solid #e1ebee}
+.foundations-theory__card dt{font-weight:700}
+.foundations-theory__card dd{margin:0}
+@media(max-width:760px){.foundations-theory__cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:0}}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .foundations-library__resource{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 10px;background:#f5f8fa}
 .foundations-library__resource:disabled{width:100%;font:inherit;text-align:start;opacity:.72}
@@ -421,6 +504,23 @@ echo $OUTPUT->header();
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
     <?php else: ?>
+    <?php if ($theorycards): ?>
+        <section class="foundations-theory" aria-labelledby="foundations-theory-title">
+            <h3 id="foundations-theory-title"><?php echo $spanish ? 'Teoría general' : 'General Theory'; ?></h3>
+            <div class="foundations-theory__cards">
+                <?php foreach ($theorycards as [$heading, $items]): ?>
+                    <article class="foundations-theory__card">
+                        <h4><?php echo s($heading); ?></h4>
+                        <dl>
+                            <?php foreach ($items as $term => $explanation): ?>
+                                <div><dt><?php echo s($term); ?></dt><dd><?php echo s($explanation); ?></dd></div>
+                            <?php endforeach; ?>
+                        </dl>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
