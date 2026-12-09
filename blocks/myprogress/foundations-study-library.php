@@ -24,7 +24,7 @@ $groups = [
         'links' => [
             [
                 $spanish ? 'Introducción' : 'Introduction',
-                $spanish ? 'Yin y Yang, Cinco Fases y sustancias vitales' : 'Yin and Yang, Five Elements, and vital substances',
+                $spanish ? 'Teoría básica y diferenciación de patrones' : 'Core theory and pattern differentiation',
                 $introductionurl,
             ],
         ],
@@ -75,6 +75,12 @@ if ($introduction) {
                 $spanish ? 'Funciones, relaciones y pistas para diferenciar patrones'
                     : 'Functions, relationships and clues for pattern differentiation',
                 new moodle_url("/study-guide/foundations/qi-blood-body-fluids{$suffix}.html"),
+            ],
+            [
+                $spanish ? 'Ocho Principios' : 'Eight Principles',
+                $spanish ? 'Exterior e Interior, Frío y Calor, Deficiencia y Exceso, Yin y Yang'
+                    : 'Exterior and Interior, Cold and Heat, Deficiency and Excess, Yin and Yang',
+                new moodle_url("/study-guide/foundations/eight-principles{$suffix}.html"),
             ],
         ],
     ]];

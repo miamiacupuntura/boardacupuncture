@@ -95,6 +95,8 @@ def install(args):
             ('foundations/five-elements-es.html', 'chapter-title'),
             ('foundations/qi-blood-body-fluids.html', 'chapter-title'),
             ('foundations/qi-blood-body-fluids-es.html', 'chapter-title'),
+            ('foundations/eight-principles.html', 'chapter-title'),
+            ('foundations/eight-principles-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),
             ('guidelines/foundations-es.html', 'exam-domains'),
         ])
