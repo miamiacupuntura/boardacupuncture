@@ -146,6 +146,12 @@ if ($introduction) {
                     : 'Receiving, descending Qi, fluids and the relationship with the Spleen',
                 new moodle_url("/study-guide/foundations/stomach-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Intestino Delgado' : 'Functions of the Small Intestine',
+                $spanish ? 'Separación de lo claro y lo turbio, líquidos y discernimiento'
+                    : 'Separating clear and turbid portions, fluids and discernment',
+                new moodle_url("/study-guide/foundations/small-intestine-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
