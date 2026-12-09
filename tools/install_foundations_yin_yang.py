@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the bilingual Yin and Yang chapter and add its Moodle catalog card."""
+"""Publish the bilingual Foundations modules and link them from Moodle."""
 
 import argparse
 import os
@@ -12,6 +12,11 @@ from pathlib import Path
 from urllib.request import urlopen
 
 CATALOG = 'blocks/myprogress/study-guide.php'
+LIBRARY = 'blocks/myprogress/foundations-study-library.php'
+LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
+DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
+                      r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
+                      r"    require\(__DIR__ \. '/foundations-study-library\.php'\);\n    return;\n\}")
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
 FOUNDATIONS = re.compile(
@@ -48,6 +53,22 @@ def insert_chapter(source, template):
     return source[:offset] + newline + newline.join(lines) + tail
 
 
+def add_library_route(source, template):
+    if 'foundations-study-library.php' in source:
+        if DISPATCH.search(source.replace('\r\n', '\n')):
+            return source
+        raise ValueError('El catálogo ya contiene una ruta de biblioteca diferente.')
+    route = DISPATCH.search(template)
+    login = list(LOGIN.finditer(source.replace('\r\n', '\n')))
+    if route is None or len(login) != 1:
+        raise ValueError('No se encontró dónde enlazar la biblioteca de Foundations.')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    lines = source.splitlines(keepends=True)
+    index = source.replace('\r\n', '\n').count('\n', 0, login[0].start()) + 1
+    lines[index:index] = [newline + route[0].replace('\n', newline) + newline]
+    return ''.join(lines)
+
+
 def download(base, path):
     with urlopen(f'{base.rstrip("/")}/{path}', timeout=40) as response:
         return response.read()
@@ -58,26 +79,44 @@ def install(args):
     catalog = (args.moodle / CATALOG).resolve(strict=True)
     original = catalog.read_bytes()
     template = download(args.source_url, CATALOG).decode('utf-8')
-    updated = insert_chapter(original.decode('utf-8'), template).encode('utf-8')
-    directory = release / 'foundations'
+    source = original.decode('utf-8')
     changes = {}
-    for filename, language in zip(PAGE_FILES, ('en', 'es')):
-        content = download(args.source_url, f'study-guide/foundations/{filename}')
-        if f'<html lang="{language}">'.encode() not in content or b'id="chapter-title"' not in content:
-            raise ValueError(f'El archivo descargado no contiene el capítulo esperado: {filename}.')
-        target = directory / filename
+    pages = [(f'foundations/{name}', 'chapter-title') for name in PAGE_FILES]
+    if args.library:
+        updated = add_library_route(source, template).encode('utf-8')
+        library = download(args.source_url, LIBRARY)
+        if b'foundations-library-title' not in library:
+            raise ValueError('El archivo descargado no contiene la biblioteca de Foundations.')
+        target = args.moodle / LIBRARY
+        if not target.is_file() or target.read_bytes() != library:
+            changes[target] = library
+        pages.extend([
+            ('foundations/five-elements.html', 'chapter-title'),
+            ('foundations/five-elements-es.html', 'chapter-title'),
+            ('guidelines/foundations.html', 'exam-domains'),
+            ('guidelines/foundations-es.html', 'exam-domains'),
+        ])
+    else:
+        updated = insert_chapter(source, template).encode('utf-8')
+    for page, marker in pages:
+        language = 'es' if page.endswith('-es.html') else 'en'
+        content = download(args.source_url, f'study-guide/{page}')
+        if f'<html lang="{language}">'.encode() not in content or f'id="{marker}"'.encode() not in content:
+            raise ValueError(f'El archivo descargado no contiene la página esperada: {page}.')
+        target = release / page
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     if updated != original:
         changes[catalog] = updated
     if not changes:
-        print('El capítulo de Yin y Yang ya está publicado en Foundations.')
+        print('La biblioteca de Foundations ya está publicada.' if args.library else
+              'El capítulo de Yin y Yang ya está publicado en Foundations.')
         return
 
     with ExitStack() as stack:
         drafts = {}
-        directory.mkdir(exist_ok=True)
         for target, content in changes.items():
+            target.parent.mkdir(exist_ok=True)
             workspace = stack.enter_context(tempfile.TemporaryDirectory(prefix='.foundations-', dir=target.parent))
             draft = Path(workspace) / target.name
             draft.write_bytes(content)
@@ -88,7 +127,9 @@ def install(args):
             else:
                 draft.chmod(0o644)
             drafts[target] = draft
-        subprocess.run(['php', '-l', str(drafts.get(catalog, catalog))], check=True)
+        for target, draft in drafts.items():
+            if target.suffix == '.php':
+                subprocess.run(['php', '-l', str(draft)], check=True)
         if args.guide.resolve(strict=True) != release or catalog.read_bytes() != original:
             raise ValueError('El catálogo o la publicación activa cambiaron durante la instalación.')
 
@@ -110,13 +151,15 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    print('Publicado. Abre Foundations → Study Guide → Yin and Yang.')
+    print('Publicado. Abre Foundations → Study Guide → Introduction.' if args.library else
+          'Publicado. Abre Foundations → Study Guide → Yin and Yang.')
     print(f'Respaldo en {backup}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-url', required=True)
+    parser.add_argument('--library', action='store_true')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')

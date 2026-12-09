@@ -1,0 +1,146 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+$requestedlang = optional_param('lang', current_language(), PARAM_ALPHANUMEXT);
+$spanish = preg_match('/^es(?:[_-]|$)/i', $requestedlang) === 1;
+$language = $spanish ? 'es' : 'en';
+$suffix = $spanish ? '-es' : '';
+$introduction = optional_param('view', '', PARAM_ALPHA) === 'introduction';
+$title = $introduction ? ($spanish ? 'Introducción' : 'Introduction')
+    : ($spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide');
+$route = '/blocks/myprogress/study-guide.php';
+$params = ['area' => 'foundations', 'view' => $introduction ? 'introduction' : 'library', 'lang' => $language];
+$libraryurl = new moodle_url($route, array_replace($params, ['view' => 'library']));
+$introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$yinyangurl = new moodle_url("/study-guide/foundations/yin-yang{$suffix}.html");
+$languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
+$boardurl = new moodle_url('/blocks/menu/board.php', ['board' => 'foundations']);
+
+$groups = [
+    [
+        'title' => $spanish ? 'Guía principal' : 'Main Study Guide',
+        'links' => [
+            [
+                $spanish ? 'Introducción' : 'Introduction',
+                $spanish ? 'Yin y Yang y las Cinco Fases' : 'Yin and Yang and the Five Elements',
+                $introductionurl,
+            ],
+            [
+                $spanish ? 'Board Guideline de Foundations' : 'Foundations Board Guideline',
+                $spanish ? 'Dominios, pesos del examen y orden de estudio' : 'Exam domains, weights and study sequence',
+                new moodle_url("/study-guide/guidelines/foundations{$suffix}.html"),
+            ],
+        ],
+    ],
+    [
+        'title' => $spanish ? 'Comparaciones' : 'Comparison',
+        'links' => [
+            [
+                $spanish ? 'Comparaciones de patrones' : 'Pattern Comparisons',
+                $spanish ? 'Distingue patrones parecidos por sus hallazgos' : 'Distinguish similar patterns by their findings',
+                new moodle_url("/study-guide/comparisons/patterns{$suffix}.html"),
+            ],
+            [
+                $spanish ? 'Comparaciones de patologías' : 'Pathology Comparisons',
+                $spanish ? 'Compara presentaciones clínicas' : 'Compare clinical presentations',
+                new moodle_url("/study-guide/comparisons/pathologies{$suffix}.html"),
+            ],
+        ],
+    ],
+    [
+        'title' => $spanish ? 'Práctica' : 'Practice',
+        'links' => [
+            [
+                $spanish ? 'Preguntas y simulación de Foundations' : 'Foundations Questions and Simulation',
+                $spanish ? 'Accede a la práctica disponible en Moodle' : 'Open available Board practice in Moodle',
+                $boardurl,
+            ],
+        ],
+    ],
+];
+
+if ($introduction) {
+    $groups = [[
+        'title' => $spanish ? 'Lecciones' : 'Lessons',
+        'links' => [
+            [
+                $spanish ? 'Yin y Yang' : 'Yin and Yang',
+                $spanish ? 'Relaciones de Yin y Yang y comparación de patrones' : 'Yin–Yang relationships and pattern comparison',
+                $yinyangurl,
+            ],
+            [
+                $spanish ? 'Cinco Fases' : 'Five Elements',
+                $spanish ? 'Correspondencias y ciclos de generación y control' : 'Correspondences and the generating and controlling cycles',
+                new moodle_url("/study-guide/foundations/five-elements{$suffix}.html"),
+            ],
+        ],
+    ]];
+}
+
+$PAGE->set_url(new moodle_url($route, $params));
+$PAGE->set_context(context_system::instance());
+$PAGE->set_pagelayout('standard');
+$PAGE->set_title($title);
+$PAGE->set_heading($title);
+echo $OUTPUT->header();
+?>
+<style>
+.foundations-library{max-width:1120px;margin:20px auto;padding:clamp(12px,2vw,22px);border:1px solid #b6d7d2;border-radius:14px;background:#f4faf9;color:#17364a}
+.foundations-library__header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}
+.foundations-library__header h2{margin:0 0 4px;font-size:clamp(1.25rem,2.5vw,1.55rem);line-height:1.2}
+.foundations-library__header p{margin:0;color:#48637a}
+.foundations-library__nav{display:flex;flex-wrap:wrap;gap:7px}
+.foundations-library__nav a,.foundations-library__resource{border:1px solid #c9d8e1;border-radius:8px;color:#17364a;text-decoration:none}
+.foundations-library__nav a{display:inline-block;padding:.55rem .75rem;background:white;font-weight:700}
+.foundations-library__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.foundations-library__grid--introduction{grid-template-columns:minmax(0,1fr);max-width:42rem}
+.foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
+.foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
+.foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.foundations-library__resource{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 10px;background:#f5f8fa}
+.foundations-library__resource small{grid-column:1;color:#48637a;font-size:.88em}
+.foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
+.foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
+.foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
+@media(max-width:760px){.foundations-library__grid{grid-template-columns:1fr}}
+</style>
+<main class="foundations-library" lang="<?php echo s($language); ?>" aria-labelledby="foundations-library-title">
+    <header class="foundations-library__header">
+        <div>
+            <h2 id="foundations-library-title"><?php echo s($title); ?></h2>
+            <?php if (!$introduction): ?>
+                <p><?php echo $spanish ? 'Consulta el temario, compara patrones y practica con preguntas.' :
+                    'Review the exam outline, compare patterns, and practice with questions.'; ?></p>
+            <?php endif; ?>
+        </div>
+        <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
+            <?php if ($introduction): ?>
+                <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Biblioteca' : '← Library'; ?></a>
+            <?php endif; ?>
+            <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
+                echo $spanish ? 'English' : 'Español'; ?></a>
+            <a href="<?php echo (new moodle_url('/my/'))->out(); ?>"><?php echo $spanish ? 'Panel principal' : 'Dashboard'; ?></a>
+        </nav>
+    </header>
+
+    <div class="foundations-library__grid<?php echo $introduction ? ' foundations-library__grid--introduction' : ''; ?>">
+        <?php foreach ($groups as $index => $group): ?>
+            <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
+                <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>
+                <ul>
+                    <?php foreach ($group['links'] as [$label, $description, $url]): ?>
+                        <li><a class="foundations-library__resource" href="<?php echo $url->out(); ?>">
+                            <strong><?php echo s($label); ?></strong>
+                            <small><?php echo s($description); ?></small>
+                            <span aria-hidden="true">›</span>
+                        </a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endforeach; ?>
+    </div>
+</main>
+<?php
+echo $OUTPUT->footer();

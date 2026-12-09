@@ -5,6 +5,12 @@ require_once(__DIR__ . '/../../config.php');
 
 require_login();
 
+if (optional_param('area', '', PARAM_ALPHA) === 'foundations' &&
+        optional_param('view', '', PARAM_ALPHA) !== 'construction') {
+    require(__DIR__ . '/foundations-study-library.php');
+    return;
+}
+
 $areas = [
     'foundations' => [
         'title' => 'Foundations',
