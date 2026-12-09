@@ -272,7 +272,7 @@
   display: none !important;
 }
 
-.formula-study-compact-options .formula-study-compact-original {
+:is(.formula-study-compact-options, .single-herbs-compact-reader) .formula-study-compact-original {
   display: none !important;
 }
 
@@ -285,7 +285,7 @@
   margin: 10px 0;
 }
 
-.formula-study-compact-options .formula-study-compact-start {
+:is(.formula-study-compact-options, .single-herbs-compact-reader) .formula-study-compact-start {
   display: flex !important;
   flex: 0 1 auto;
   flex-wrap: wrap;

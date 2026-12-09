@@ -7,11 +7,14 @@
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const singleHerbs = location.pathname.endsWith('/single-herbs-study-guide.php');
   const herbList = location.pathname.endsWith('/single-herbs-list.php');
+  const inlineHerbReader = singleHerbs && script.hasAttribute('data-single-herbs-reader');
   const reviewTopic = herbList ? 'single-herbs-list' : (singleHerbs ? 'single-herbs' : 'formulas-categories');
-  const style = document.createElement('link');
-  style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=12', script.src).href;
-  document.head.append(style);
+  if (!inlineHerbReader) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('formula-study-guide-compact.css?v=12', script.src).href;
+    document.head.append(style);
+  }
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ').trim().toLowerCase();
@@ -37,7 +40,7 @@
     for (const control of selectors) {
       const labels = [...control.labels];
       const caption = control.previousElementSibling;
-      if (caption?.matches('div,span,strong') && /^(?:section|voice|tables, cards, and formulas explanation|seccion|voz|explicacion de tablas, tarjetas y formulas)$/.test(normalize(caption.textContent))) {
+      if (caption?.matches('div,span,strong') && /^(?:section|voice|tables, cards, and formulas explanation|seccion|voz|explicacion de tablas, tarjetas y formulas|explicacion de tablas y recuadros)$/.test(normalize(caption.textContent))) {
         labels.push(caption);
       }
       const field = control.parentElement;
@@ -96,7 +99,7 @@
     const buttons = [...panel.querySelectorAll(actionControl)];
     const full = buttons.find(button => fullPage.test(actionName(button)));
     const selected = buttons.find(button => selection.test(actionName(button)));
-    buttons.filter(button => /^(?:read section|visible text|leer (?:la )?seccion|(?:leer )?texto visible)$/.test(actionName(button)))
+    buttons.filter(button => /^(?:read section|visible text|(?:leer|escuchar) (?:la )?seccion|(?:leer )?texto visible)$/.test(actionName(button)))
       .forEach(hideOriginal);
     const stop = buttons.find(button => /^(?:stop|detener|parar)(?: (?:reading|lectura))?$/.test(actionName(button)));
     const pause = buttons.find(button => /^(?:pause|pausa|pausar)(?: (?:reading|lectura))?$/.test(actionName(button)));
@@ -410,12 +413,43 @@
     return false;
   }
 
-  let reviewReady = false;
-  let readerReady = singleHerbs;
+  function compactSingleHerbsReader() {
+    for (const control of root.querySelectorAll('select')) {
+      let panel = control.parentElement;
+      while (panel && !panel.matches('body,main,#region-main') && !panel.querySelector('audio,h1')) {
+        const buttons = [...panel.querySelectorAll(actionControl)];
+        const names = buttons.map(actionName);
+        if (names.some(name => fullPage.test(name)) && names.some(name => selection.test(name)) &&
+            panel.querySelectorAll('select').length >= 3 && panel.querySelector('input[type="range"],[role="slider"]')) {
+          panel.classList.add('single-herbs-compact-reader');
+          hideSettings(panel, [...panel.querySelectorAll('select')]);
+          buttons.filter(button => /^(?:flash de hierbas|herb flash)$/.test(actionName(button))).forEach(hideOriginal);
+          simplifyPlayback(panel);
+          const collapse = () => {
+            const toggle = [...panel.parentElement.querySelectorAll('button')].find(button =>
+              /^[−–-]$/.test(button.textContent.trim()) ||
+              (button.getAttribute('aria-expanded') === 'true' &&
+                /collapse|contraer|plegar/i.test(button.getAttribute('aria-label') || button.title)));
+            toggle?.click();
+          };
+          if (document.readyState === 'complete') collapse();
+          else window.addEventListener('load', collapse, {once: true});
+          return true;
+        }
+        panel = panel.parentElement;
+      }
+    }
+    return false;
+  }
+
+  let reviewReady = inlineHerbReader;
+  let readerReady = singleHerbs && !inlineHerbReader;
   const observer = new MutationObserver(update);
   function update() {
     if (!reviewReady) reviewReady = compactReview();
-    if (!readerReady) readerReady = collapseReader();
+    if (!readerReady && (!inlineHerbReader || document.readyState !== 'loading')) {
+      readerReady = inlineHerbReader ? compactSingleHerbsReader() : collapseReader();
+    }
     if (herbList) {
       attachHerbListReader();
       compactHerbListSearch();
@@ -424,5 +458,9 @@
   }
   observer.observe(root, {childList: true, subtree: true});
   update();
+  if (inlineHerbReader) {
+    document.addEventListener('DOMContentLoaded', update, {once: true});
+    setTimeout(() => observer.disconnect(), 10000);
+  }
   window.addEventListener('load', update, {once: true});
 })();
