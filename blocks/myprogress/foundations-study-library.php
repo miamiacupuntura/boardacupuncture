@@ -152,6 +152,12 @@ if ($introduction) {
                     : 'Separating clear and turbid portions, fluids and discernment',
                 new moodle_url("/study-guide/foundations/small-intestine-functions{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Intestino Grueso' : 'Functions of the Large Intestine',
+                $spanish ? 'Tránsito, reabsorción de líquidos y relación con los Pulmones'
+                    : 'Transit, fluid reabsorption and the relationship with the Lungs',
+                new moodle_url("/study-guide/foundations/large-intestine-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
