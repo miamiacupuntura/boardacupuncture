@@ -7,7 +7,7 @@
   const spanish = /^es(?:-|$)/i.test(params.get('ui') || params.get('lang') || document.documentElement.lang);
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('formula-study-guide-compact.css?v=5', script.src).href;
+  style.href = new URL('formula-study-guide-compact.css?v=6', script.src).href;
   document.head.append(style);
 
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -121,6 +121,34 @@
     }, true);
   }
 
+  function mergeNavigation(card) {
+    if (card.querySelector('.formula-study-compact-navigation')) return;
+    let section = card;
+    while (section && !section.matches('body,main,#region-main,[role="main"]')) {
+      let previous = section.previousElementSibling;
+      while (previous?.matches('script,style,link')) previous = previous.previousElementSibling;
+      if (previous && !previous.querySelector('h1,h2,audio,select,table')) {
+        const links = [...previous.querySelectorAll('a[href]')];
+        const studyGuide = links.some(link => /\/study-guide\.php$/.test(link.pathname) ||
+          /main study guide|guia principal de estudio/.test(normalize(link.textContent)));
+        const formulaList = links.some(link => /\/formula-list\.php$/.test(link.pathname) ||
+          /formula list|lista de formulas/.test(normalize(link.textContent)));
+        if (links.length <= 6 && studyGuide && formulaList) {
+          previous.classList.add('formula-study-compact-navigation');
+          card.classList.add('formula-study-compact-unified');
+          card.append(previous);
+          return;
+        }
+      }
+      section = section.parentElement;
+    }
+  }
+
+  function cardChild(card, element) {
+    while (element.parentElement !== card) element = element.parentElement;
+    return element;
+  }
+
   function compactReview() {
     const source = root.querySelector('audio[src*="formulas-categories-"],audio source[src*="formulas-categories-"]');
     const audio = source?.closest('audio');
@@ -128,11 +156,19 @@
       audio?.closest('.study-guide-audio-review') || audio?.parentElement;
     if (!review) return false;
     review.classList.add('formula-study-compact-review');
-    const card = review.parentElement;
-    const title = card.querySelector(':scope > h1, :scope > h2');
-    if (!card.matches('body,main,#region-main') && title && card.children.length <= 5 && !card.querySelector('select, article, table')) {
-      card.classList.add('formula-study-compact-header');
-      title.classList.add('formula-study-compact-title');
+    let card = review.parentElement;
+    while (card && !card.matches('body,main,#region-main,[role="main"]') && !card.querySelector('select,article,table')) {
+      const title = [...card.querySelectorAll('h1,h2')].find(heading =>
+        /^(?:formula study guide|guia de estudio de formulas|guia de formulas)$/.test(normalize(heading.textContent)));
+      if (title && !review.contains(title)) {
+        card.classList.add('formula-study-compact-header');
+        title.classList.add('formula-study-compact-title');
+        cardChild(card, title).classList.add('formula-study-compact-title-slot');
+        cardChild(card, review).classList.add('formula-study-compact-review-slot');
+        mergeNavigation(card);
+        break;
+      }
+      card = card.parentElement;
     }
     return true;
   }

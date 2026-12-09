@@ -8,7 +8,7 @@
   line-height: 1.2;
 }
 
-.formula-study-compact-review.study-guide-audio-review {
+.formula-study-compact-review {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -19,6 +19,52 @@
 .formula-study-compact-review audio {
   width: min(100%, 22rem);
   height: 42px;
+}
+
+.formula-study-compact-unified {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'title navigation' 'audio navigation';
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.formula-study-compact-unified > .formula-study-compact-title-slot {
+  grid-area: title;
+}
+
+.formula-study-compact-unified .formula-study-compact-title {
+  margin: 0;
+}
+
+.formula-study-compact-unified > .formula-study-compact-review-slot {
+  grid-area: audio;
+}
+
+.formula-study-compact-unified > .formula-study-compact-navigation {
+  grid-area: navigation;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 800px) {
+  .formula-study-compact-unified {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'audio' 'navigation';
+  }
+
+  .formula-study-compact-unified > .formula-study-compact-navigation {
+    justify-content: flex-start;
+    margin-top: 4px !important;
+  }
 }
 
 .formula-study-compact-options {
