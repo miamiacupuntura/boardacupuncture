@@ -93,6 +93,8 @@ def install(args):
         pages.extend([
             ('foundations/five-elements.html', 'chapter-title'),
             ('foundations/five-elements-es.html', 'chapter-title'),
+            ('foundations/qi-blood-body-fluids.html', 'chapter-title'),
+            ('foundations/qi-blood-body-fluids-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),
             ('guidelines/foundations-es.html', 'exam-domains'),
         ])
