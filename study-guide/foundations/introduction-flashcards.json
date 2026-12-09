@@ -1,5 +1,97 @@
 {
   "es": {
+    "yin-yang": [
+      [
+        "¿Qué significa que el Yin y el Yang están en oposición?",
+        "Yin y Yang expresan tendencias opuestas de un mismo fenómeno. El frío es Yin y el calor es Yang."
+      ],
+      [
+        "¿Cómo ilustran el reposo y la actividad la interdependencia del Yin y el Yang?",
+        "Cada aspecto depende del otro. El reposo permite recuperar fuerzas para la actividad, y la actividad genera la necesidad de reposo."
+      ],
+      [
+        "¿Cómo explica el consumo mutuo el Calor por Exceso y el Calor por Insuficiencia?",
+        "Yin y Yang aumentan y disminuyen para mantener un equilibrio dinámico. Si aumenta el Yang, puede aparecer Calor por Exceso. Si disminuye el Yin, puede aparecer Calor por Insuficiencia."
+      ],
+      [
+        "¿Qué principio ilustra el paso de la noche al día y en qué consiste?",
+        "En determinadas condiciones, Yin y Yang pueden transformarse el uno en el otro. Al amanecer, la noche (Yin) da paso al día (Yang)."
+      ]
+    ],
+    "five-elements": [
+      [
+        "¿Qué movimiento, estación, color, emoción, sabor, tejido y órgano se asocian con la Madera?",
+        "Expansión · primavera · verde e ira · sabor ácido, tendones y ojos."
+      ],
+      [
+        "¿Qué movimiento, estación, color, emoción, sabor, tejido y órgano se asocian con el Fuego?",
+        "Ascenso · verano · rojo y alegría · sabor amargo, vasos y lengua."
+      ],
+      [
+        "¿Qué movimiento, estación, color, emoción, sabor, tejido y órgano se asocian con la Tierra?",
+        "Centro y estabilidad · transiciones estacionales · amarillo y reflexión · sabor dulce, músculos y boca."
+      ],
+      [
+        "¿Qué movimiento, estación, color, emoción, sabor, tejido y órgano se asocian con el Metal?",
+        "Contracción · otoño · blanco y tristeza · sabor picante, piel y nariz."
+      ],
+      [
+        "¿Qué movimiento, estación, color, emoción, sabor, tejido y órgano se asocian con el Agua?",
+        "Descenso · invierno · negro y miedo · sabor salado, huesos y oídos."
+      ],
+      [
+        "¿En qué orden se suceden los Cinco Elementos en el ciclo de generación?",
+        "Madera → Fuego → Tierra → Metal → Agua → Madera."
+      ],
+      [
+        "¿Cuál es el orden del ciclo de control y cómo se distinguen la explotación y la oposición?",
+        "Madera → Tierra → Agua → Fuego → Metal → Madera. La explotación intensifica el control. La oposición invierte su dirección."
+      ]
+    ],
+    "qi-blood-body-fluids": [
+      [
+        "¿De dónde procede la Esencia del Cielo Anterior y la del Cielo Posterior, y cómo se relacionan con la Esencia de Riñón?",
+        "Cielo Anterior: heredada. Cielo Posterior: procede de la alimentación. Esencia de Riñón: integra ambas contribuciones."
+      ],
+      [
+        "¿Cómo se forma el Zong Qi y qué papel cumple el Yuan Qi en la formación del Zhen Qi?",
+        "El Gu Qi de los alimentos se une al Qi del aire para formar Zong Qi. El Yuan Qi favorece su transformación en Zhen Qi."
+      ],
+      [
+        "¿En qué se diferencian el Ying Qi y el Wei Qi?",
+        "El Ying Qi nutre y circula en canales y vasos. El Wei Qi protege y regula la superficie."
+      ],
+      [
+        "¿Qué hace la Sangre por los tejidos y qué aporta al Shen?",
+        "La Sangre nutre y humedece los tejidos y da una base material al Shen, la Mente."
+      ],
+      [
+        "¿Cómo se distinguen los líquidos Jin y Ye?",
+        "Los Jin son claros y móviles. Los Ye son más densos y nutren estructuras como las articulaciones y la Médula."
+      ]
+    ],
+    "qi-transformation": [
+      [
+        "¿Qué aportan el Yuan Qi y el Ming Men a la transformación del Qi?",
+        "El Yuan Qi aporta la fuerza motriz. Ming Men aporta el calor fisiológico."
+      ],
+      [
+        "¿Cuáles son los cuatro movimientos del Qi y cómo se manifiestan en el Jiao Medio?",
+        "Ascenso, descenso, entrada y salida. En el Jiao Medio, el Qi de Bazo asciende y el de Estómago desciende."
+      ],
+      [
+        "¿Qué función cumple el San Jiao en el movimiento del Qi y los líquidos?",
+        "Mantiene abiertas las vías del Qi y los líquidos y coordina su paso."
+      ],
+      [
+        "¿Cuáles son las cuatro alteraciones del Qi y cómo se distingue el hundimiento del descenso normal?",
+        "Insuficiencia, hundimiento, estancamiento y Qi rebelde. El hundimiento implica pérdida de sostén. El descenso fisiológico permite que avance el contenido digestivo."
+      ],
+      [
+        "¿Qué punto se asocia con el hundimiento del Qi de Bazo?",
+        "Du-20 Baihui se relaciona con el hundimiento del Qi de Bazo."
+      ]
+    ],
     "zang-fu": [
       [
         "¿Qué tejidos se relacionan con el Hígado, el Corazón y los Riñones?",
@@ -448,6 +540,98 @@
     ]
   },
   "en": {
+    "yin-yang": [
+      [
+        "What does it mean that Yin and Yang are in opposition?",
+        "Yin and Yang express opposing tendencies within the same phenomenon. Cold is Yin and heat is Yang."
+      ],
+      [
+        "How do rest and activity illustrate the interdependence of Yin and Yang?",
+        "Each aspect depends on the other. Rest restores energy for activity, and activity creates the need for rest."
+      ],
+      [
+        "How does mutual consumption explain Heat from Excess and Heat from Deficiency?",
+        "Yin and Yang increase and decrease to maintain a dynamic balance. An increase in Yang can lead to Heat from Excess. A decrease in Yin can lead to Heat from Deficiency."
+      ],
+      [
+        "Which principle does the change from night to day illustrate, and what does it mean?",
+        "Under certain conditions, Yin and Yang can transform into one another. At dawn, night (Yin) gives way to day (Yang)."
+      ]
+    ],
+    "five-elements": [
+      [
+        "Which movement, season, color, emotion, flavor, tissue and sense organ correspond to Wood?",
+        "Expansion · spring · green and anger · sour taste, sinews and eyes."
+      ],
+      [
+        "Which movement, season, color, emotion, flavor, tissue and sense organ correspond to Fire?",
+        "Ascent · summer · red and joy · bitter taste, vessels and tongue."
+      ],
+      [
+        "Which movement, seasonal phase, color, emotion, flavor, tissue and sense organ correspond to Earth?",
+        "Center and stability · seasonal transitions · yellow and reflection · sweet taste, muscles and mouth."
+      ],
+      [
+        "Which movement, season, color, emotion, flavor, tissue and sense organ correspond to Metal?",
+        "Contraction · autumn · white and grief · pungent taste, skin and nose."
+      ],
+      [
+        "Which movement, season, color, emotion, flavor, tissue and sense organ correspond to Water?",
+        "Descent · winter · black and fear · salty taste, bones and ears."
+      ],
+      [
+        "In what order do the Five Elements generate one another?",
+        "Wood → Fire → Earth → Metal → Water → Wood."
+      ],
+      [
+        "What is the order of the controlling cycle, and how do overacting and opposition differ?",
+        "Wood → Earth → Water → Fire → Metal → Wood. Overacting intensifies control. Opposition reverses its direction."
+      ]
+    ],
+    "qi-blood-body-fluids": [
+      [
+        "Where do Pre-Heaven and Post-Heaven Essence come from, and how do they relate to Kidney Essence?",
+        "Pre-Heaven Essence is inherited. Post-Heaven Essence comes from nourishment. Kidney Essence integrates both contributions."
+      ],
+      [
+        "How is Gathering Qi formed, and what role does Original Qi play in forming True Qi?",
+        "Food Qi (Gu Qi) combines with Qi from the air to form Gathering Qi (Zong Qi). Original Qi supports its transformation into True Qi (Zhen Qi)."
+      ],
+      [
+        "How do Ying Qi and Wei Qi differ?",
+        "Ying Qi nourishes and circulates in channels and vessels. Wei Qi defends and regulates the exterior."
+      ],
+      [
+        "What does Blood do for the tissues, and how does it support Shen?",
+        "Blood nourishes and moistens tissues and provides a material basis for Shen, the Mind."
+      ],
+      [
+        "How do Jin and Ye fluids differ?",
+        "Jin are clear and mobile. Ye are denser and nourish structures such as the joints and Marrow."
+      ]
+    ],
+    "qi-transformation": [
+      [
+        "What do Yuan Qi and Ming Men contribute to Qi transformation?",
+        "Original Qi provides the motive force. Ming Men provides physiological warmth."
+      ],
+      [
+        "What are the four movements of Qi, and how do they appear in the Middle Jiao?",
+        "Ascending, descending, entering and exiting. In the Middle Jiao, Spleen Qi ascends and Stomach Qi descends."
+      ],
+      [
+        "How does the San Jiao support the movement of Qi and fluids?",
+        "Keeps the passages for Qi and fluids open and coordinates their movement."
+      ],
+      [
+        "What are the four Qi disturbances, and how does sinking differ from normal descent?",
+        "Deficiency, sinking, stagnation and rebellious Qi. Sinking involves loss of support. Physiological descent moves digestive contents onward."
+      ],
+      [
+        "Which point is associated with sinking Spleen Qi?",
+        "Du-20 Baihui is associated with sinking Spleen Qi."
+      ]
+    ],
     "zang-fu": [
       [
         "Which tissues correspond to the Liver, Heart and Kidneys?",

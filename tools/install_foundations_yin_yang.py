@@ -154,12 +154,11 @@ def install(args):
             for page, marker in pages
             if page.startswith('foundations/') and marker == 'chapter-title' and not page.endswith('-es.html')
         }
-        chapters -= {'yin-yang', 'five-elements', 'qi-blood-body-fluids', 'qi-transformation'}
         for language in ('en', 'es'):
             localized = decks.get(language, {}) if isinstance(decks, dict) else {}
             if not isinstance(localized, dict) or set(localized) != chapters or any(
                 not isinstance(cards, list) or not cards or any(
-                    not isinstance(card, list) or len(card) != 3
+                    not isinstance(card, list) or len(card) not in (2, 3)
                     or not all(isinstance(value, str) and value.strip() for value in card)
                     for card in cards
                 )

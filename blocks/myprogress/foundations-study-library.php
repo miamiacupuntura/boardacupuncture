@@ -9,10 +9,6 @@ $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
 $chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
-$theorychapters = ['yin-yang', 'five-elements', 'qi-blood-body-fluids', 'qi-transformation'];
-if (in_array($chapter, $theorychapters, true)) {
-    $view = 'practice';
-}
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
@@ -250,9 +246,6 @@ if ($summaries) {
         ],
     ]];
 
-    if ($practice) {
-        unset($groups[0]);
-    }
     foreach ($groups as $index => $group) {
         $links = [];
         foreach ($group['links'] as [$label, $description, $slug]) {
@@ -277,7 +270,7 @@ if ($summaries) {
 }
 
 $theorycards = [];
-if ($practice || $summaries) {
+if ($summaries) {
     $theorycards = $spanish ? [
         ['Yin y Yang', [
             'Oposición' => 'Yin y Yang expresan tendencias opuestas de un mismo fenómeno. El frío es Yin y el calor es Yang.',
@@ -442,7 +435,7 @@ echo $OUTPUT->header();
 
     <?php if ($flashcards && $readingurl): ?>
         <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
-            data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json'))->out(); ?>">
+            data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json', ['v' => 2]))->out(); ?>">
             <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
             <div class="foundations-deck__controls" hidden>
                 <button type="button" data-previous><?php echo $spanish ? 'Anterior' : 'Previous'; ?></button>
@@ -454,7 +447,7 @@ echo $OUTPUT->header();
                 <h3 class="foundations-deck__question" id="foundations-deck-question" tabindex="-1"></h3>
                 <div class="foundations-deck__answer" id="foundations-deck-answer" hidden>
                     <p></p>
-                    <cite></cite>
+                    <cite hidden></cite>
                 </div>
                 <button type="button" data-flip aria-expanded="false" aria-controls="foundations-deck-answer"
                     data-hide="<?php echo $spanish ? 'Ocultar respuesta' : 'Hide answer'; ?>"><?php
@@ -508,7 +501,8 @@ echo $OUTPUT->header();
                 const [prompt, response, reference] = cards[index];
                 question.textContent = prompt;
                 reply.textContent = response;
-                citation.textContent = reference;
+                citation.textContent = reference ?? '';
+                citation.hidden = !reference;
                 count.textContent = count.dataset.format.replace('{current}', index + 1).replace('{total}', cards.length);
                 previous.disabled = index === 0;
                 next.disabled = index === cards.length - 1;
@@ -532,28 +526,18 @@ echo $OUTPUT->header();
         <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
     <?php else: ?>
     <?php if ($theorycards): ?>
-        <section class="foundations-theory<?php echo $summaries ? ' foundations-theory--summaries' : ''; ?>"
-            aria-labelledby="foundations-theory-title">
+        <section class="foundations-theory foundations-theory--summaries" aria-labelledby="foundations-theory-title">
             <h3 id="foundations-theory-title"><?php echo $spanish ? 'Teoría general' : 'General Theory'; ?></h3>
             <div class="foundations-theory__cards">
                 <?php foreach ($theorycards as [$heading, $items]): ?>
-                    <?php if ($summaries): ?>
-                        <details class="foundations-theory__card">
-                            <summary class="foundations-theory__toggle"><?php echo s($heading); ?></summary>
-                    <?php else: ?>
-                        <article class="foundations-theory__card">
-                            <h4><?php echo s($heading); ?></h4>
-                    <?php endif; ?>
+                    <details class="foundations-theory__card">
+                        <summary class="foundations-theory__toggle"><?php echo s($heading); ?></summary>
                         <dl>
                             <?php foreach ($items as $term => $explanation): ?>
                                 <div><dt><?php echo s($term); ?></dt><dd><?php echo s($explanation); ?></dd></div>
                             <?php endforeach; ?>
                         </dl>
-                    <?php if ($summaries): ?>
-                        </details>
-                    <?php else: ?>
-                        </article>
-                    <?php endif; ?>
+                    </details>
                 <?php endforeach; ?>
             </div>
         </section>
