@@ -374,9 +374,15 @@ echo $OUTPUT->header();
 .foundations-theory__card dd{margin:0}
 .foundations-theory--summaries{margin:0}
 .foundations-theory--summaries>h3{margin:0 0 14px;color:#365d61;font-size:1rem}
-.foundations-theory--summaries .foundations-theory__cards{gap:16px;align-items:start}
+.foundations-theory--summaries .foundations-theory__cards{grid-template-columns:minmax(0,1fr);gap:10px}
 .foundations-theory--summaries .foundations-theory__card{overflow:hidden;padding:0;border:1px solid #c4dcd7;border-radius:16px;box-shadow:0 4px 12px #17364a0d}
-.foundations-theory--summaries .foundations-theory__card h4{margin:0;padding:16px 20px;border-bottom:1px solid #cee2dd;background:#e5f4ef;color:#164d47;font-size:1.2rem;line-height:1.3}
+.foundations-theory__toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;list-style:none;background:#e5f4ef;color:#164d47;font-size:1.125rem;font-weight:700;line-height:1.3;cursor:pointer}
+.foundations-theory__toggle::-webkit-details-marker{display:none}
+.foundations-theory__toggle::after{content:'';flex:none;width:.55rem;height:.55rem;margin-inline-end:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.foundations-theory__toggle:hover{background:#d6eee6}
+.foundations-theory__toggle:focus-visible{outline:2px solid #185cca;outline-offset:-4px}
+.foundations-theory__card[open]>.foundations-theory__toggle{border-bottom:1px solid #cee2dd}
+.foundations-theory__card[open]>.foundations-theory__toggle::after{transform:rotate(225deg)}
 .foundations-theory--summaries .foundations-theory__card dl{padding:4px 20px}
 .foundations-theory--summaries .foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 0}
 .foundations-theory--summaries .foundations-theory__card dt{color:#16665c;font-size:.92rem}
@@ -531,14 +537,23 @@ echo $OUTPUT->header();
             <h3 id="foundations-theory-title"><?php echo $spanish ? 'Teoría general' : 'General Theory'; ?></h3>
             <div class="foundations-theory__cards">
                 <?php foreach ($theorycards as [$heading, $items]): ?>
-                    <article class="foundations-theory__card">
-                        <h4><?php echo s($heading); ?></h4>
+                    <?php if ($summaries): ?>
+                        <details class="foundations-theory__card">
+                            <summary class="foundations-theory__toggle"><?php echo s($heading); ?></summary>
+                    <?php else: ?>
+                        <article class="foundations-theory__card">
+                            <h4><?php echo s($heading); ?></h4>
+                    <?php endif; ?>
                         <dl>
                             <?php foreach ($items as $term => $explanation): ?>
                                 <div><dt><?php echo s($term); ?></dt><dd><?php echo s($explanation); ?></dd></div>
                             <?php endforeach; ?>
                         </dl>
-                    </article>
+                    <?php if ($summaries): ?>
+                        </details>
+                    <?php else: ?>
+                        </article>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             </div>
         </section>
