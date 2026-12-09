@@ -16,12 +16,15 @@ if (in_array($chapter, $theorychapters, true)) {
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
-$landing = !$introduction && !$practice && !$flashcards;
+$summaries = $view === 'summaries';
+$landing = !$introduction && !$practice && !$flashcards && !$summaries;
 $practicetitle = $spanish ? 'Práctica de introducción' : 'Introduction Practice';
+$summariestitle = $spanish ? 'Resúmenes de introducción' : 'Introduction Summaries';
 $title = match (true) {
     $introduction => $spanish ? 'Introducción' : 'Introduction',
     $practice => $practicetitle,
     $flashcards => 'Flashcards',
+    $summaries => $summariestitle,
     default => $spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide',
 };
 $route = '/blocks/myprogress/study-guide.php';
@@ -29,6 +32,7 @@ $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lan
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
+$summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
 }
@@ -71,7 +75,13 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
-        'links' => [],
+        'links' => [
+            [
+                $summariestitle,
+                $spanish ? 'Tarjetas de teoría general' : 'General Theory summary cards',
+                $summariesurl,
+            ],
+        ],
     ],
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
@@ -92,7 +102,9 @@ $groups = [
 ];
 
 $readingurl = null;
-if (!$landing) {
+if ($summaries) {
+    $groups = [];
+} else if (!$landing) {
     $groups = [[
         'title' => $spanish ? 'Teoría general' : 'General Theory',
         'links' => [
@@ -265,7 +277,7 @@ if (!$landing) {
 }
 
 $theorycards = [];
-if ($practice) {
+if ($practice || $summaries) {
     $theorycards = $spanish ? [
         ['Yin y Yang', [
             'Oposición' => 'Yin y Yang expresan tendencias opuestas de un mismo fenómeno. El frío es Yin y el calor es Yang.',
@@ -360,6 +372,15 @@ echo $OUTPUT->header();
 .foundations-theory__card dl>div+div{border-top:1px solid #e1ebee}
 .foundations-theory__card dt{font-weight:700}
 .foundations-theory__card dd{margin:0}
+.foundations-theory--summaries{margin:0}
+.foundations-theory--summaries>h3{margin:0 0 14px;color:#365d61;font-size:1rem}
+.foundations-theory--summaries .foundations-theory__cards{gap:16px;align-items:start}
+.foundations-theory--summaries .foundations-theory__card{overflow:hidden;padding:0;border:1px solid #c4dcd7;border-radius:16px;box-shadow:0 4px 12px #17364a0d}
+.foundations-theory--summaries .foundations-theory__card h4{margin:0;padding:16px 20px;border-bottom:1px solid #cee2dd;background:#e5f4ef;color:#164d47;font-size:1.2rem;line-height:1.3}
+.foundations-theory--summaries .foundations-theory__card dl{padding:4px 20px}
+.foundations-theory--summaries .foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 0}
+.foundations-theory--summaries .foundations-theory__card dt{color:#16665c;font-size:.92rem}
+.foundations-theory--summaries .foundations-theory__card dd{line-height:1.5}
 @media(max-width:760px){.foundations-theory__cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:0}}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
@@ -505,7 +526,8 @@ echo $OUTPUT->header();
         <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
     <?php else: ?>
     <?php if ($theorycards): ?>
-        <section class="foundations-theory" aria-labelledby="foundations-theory-title">
+        <section class="foundations-theory<?php echo $summaries ? ' foundations-theory--summaries' : ''; ?>"
+            aria-labelledby="foundations-theory-title">
             <h3 id="foundations-theory-title"><?php echo $spanish ? 'Teoría general' : 'General Theory'; ?></h3>
             <div class="foundations-theory__cards">
                 <?php foreach ($theorycards as [$heading, $items]): ?>
@@ -521,6 +543,7 @@ echo $OUTPUT->header();
             </div>
         </section>
     <?php endif; ?>
+    <?php if ($groups): ?>
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
@@ -553,6 +576,7 @@ echo $OUTPUT->header();
             </section>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
     <?php endif; ?>
 </main>
 <?php
