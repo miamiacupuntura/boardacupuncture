@@ -117,6 +117,8 @@ def install(args):
             ('foundations/yin-organ-relationships-es.html', 'chapter-title'),
             ('foundations/yang-organs-introduction.html', 'chapter-title'),
             ('foundations/yang-organs-introduction-es.html', 'chapter-title'),
+            ('foundations/stomach-functions.html', 'chapter-title'),
+            ('foundations/stomach-functions-es.html', 'chapter-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
             ('foundations/four-examinations-es.html', 'chapter-title'),
             ('guidelines/foundations.html', 'exam-domains'),

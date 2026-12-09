@@ -140,6 +140,12 @@ if ($introduction) {
                     : 'General functions, channel pairs and study order',
                 new moodle_url("/study-guide/foundations/yang-organs-introduction{$suffix}.html"),
             ],
+            [
+                $spanish ? 'Las funciones del Estómago' : 'Functions of the Stomach',
+                $spanish ? 'Recepción, descenso del Qi, líquidos y relación con el Bazo'
+                    : 'Receiving, descending Qi, fluids and the relationship with the Spleen',
+                new moodle_url("/study-guide/foundations/stomach-functions{$suffix}.html"),
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
