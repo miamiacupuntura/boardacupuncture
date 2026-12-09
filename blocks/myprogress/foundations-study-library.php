@@ -37,11 +37,11 @@ $groups = [
         ],
     ],
     [
-        'title' => $practicetitle,
+        'title' => $spanish ? 'Práctica de Foundations' : 'Foundation Practice',
         'links' => [
             [
-                $spanish ? 'Abrir práctica' : 'Open practice',
-                $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
+                $practicetitle,
+                '',
                 $practiceurl,
             ],
         ],
@@ -88,7 +88,7 @@ if ($practice) {
         'title' => $spanish ? 'Recursos de práctica' : 'Practice resources',
         'links' => [
             [
-                $spanish ? 'Flashcards · Los Cuatro Mares' : 'Flashcards · The Four Seas',
+                $spanish ? 'Flashcards de los Cuatro Mares' : 'Four Seas flashcards',
                 $spanish ? 'Cuatro tarjetas de síntomas y puntos' : 'Four cards on symptoms and points',
                 new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"),
             ],
@@ -316,7 +316,9 @@ echo $OUTPUT->header();
                                     <button class="foundations-library__resource" type="button" disabled>
                                 <?php endif; ?>
                                     <strong><?php echo s($label); ?></strong>
-                                    <small><?php echo s($description); ?></small>
+                                    <?php if ($description !== ''): ?>
+                                        <small><?php echo s($description); ?></small>
+                                    <?php endif; ?>
                                     <span aria-hidden="true">›</span>
                                 <?php if ($url): ?>
                                     </a>
