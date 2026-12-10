@@ -294,6 +294,12 @@ if ($summaries || $zangfutips) {
                     : 'Constitutional traits, Shen, face, tongue, and channels',
                 'diagnosis-by-observation',
             ],
+            [
+                $spanish ? 'Diagnóstico por interrogatorio' : 'Diagnosis by Interrogation',
+                $spanish ? 'Entrevista clínica, 16 áreas de preguntas y autoevaluación'
+                    : 'Clinical interviewing, 16 areas of inquiry, and self-assessment',
+                'diagnosis-by-interrogation',
+            ],
         ],
     ]];
 

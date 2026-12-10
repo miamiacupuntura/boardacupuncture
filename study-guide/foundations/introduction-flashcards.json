@@ -751,6 +751,108 @@
         "¿Qué significado tiene la flacidez muscular a lo largo de un canal?",
         "En este modelo sugiere Deficiencia local con nutrición insuficiente de Qi y Sangre."
       ]
+    ],
+    "diagnosis-by-interrogation": [
+      [
+        "¿Cuáles son las 16 áreas de interrogatorio en el orden propuesto?",
+        "Dolor, Alimentación y sabor, Heces y orina, Sed y bebidas, Nivel de energía, Cabeza, cara y cuerpo, Tórax y abdomen, Extremidades, Sueño, Sudoración, Oídos y ojos, Sensación de frío, calor y fiebre, Síntomas emocionales, Síntomas sexuales, Síntomas ginecológicos y obstétricos, Síntomas infantiles."
+      ],
+      [
+        "¿Por qué se empezaba tradicionalmente por aversión al frío y fiebre?",
+        "Por la influencia del Shang Han Lun y la importancia de reconocer cuadros agudos de origen Exterior."
+      ],
+      [
+        "¿Qué mecanismo explica el dolor por Plenitud en este modelo?",
+        "La obstrucción de la circulación de Qi en los canales."
+      ],
+      [
+        "¿Qué caracteriza al dolor por estasis de Sangre?",
+        "Dolor intenso, punzante o perforante, fijo y bien localizado."
+      ],
+      [
+        "¿Qué sugiere que una molestia empeore al comer?",
+        "En términos generales, un patrón de Plenitud."
+      ],
+      [
+        "¿Qué indica un sabor amargo constante según el capítulo?",
+        "Fuego de Hígado. El amargor matutino tras una mala noche puede orientar a Fuego de Corazón."
+      ],
+      [
+        "¿Qué patrón general sugiere el empeoramiento después de evacuar?",
+        "Un patrón de Insuficiencia."
+      ],
+      [
+        "¿Qué orientan a pensar las heces sueltas con alimentos sin digerir?",
+        "Insuficiencia de Qi de Bazo."
+      ],
+      [
+        "¿Qué patrón considera el capítulo ante dificultad para orinar en una persona mayor?",
+        "Insuficiencia de Riñón. La Humedad en Vejiga es otra posibilidad en el diagnóstico diferencial tradicional."
+      ],
+      [
+        "¿Qué patrón general sugiere la ausencia de sed?",
+        "Frío."
+      ],
+      [
+        "¿Qué patrón sugiere cansancio crónico con tensión, ansiedad y pulso de cuerda?",
+        "Estancamiento de Qi de Hígado."
+      ],
+      [
+        "¿Qué patrón se asocia con una cefalea sorda en el vértice?",
+        "Insuficiencia de Sangre de Hígado, en el trayecto de Jue Yin."
+      ],
+      [
+        "¿Qué patrón sugiere una secreción nasal crónica, espesa, pegajosa y amarilla?",
+        "Humedad-Calor en el canal de Estómago."
+      ],
+      [
+        "¿Qué indican las aftas en la encía inferior según el capítulo?",
+        "Calor de Estómago. Un borde rojo y mucho dolor orientan a Plenitud, mientras que un borde pálido y menos dolor orientan a Calor por Insuficiencia."
+      ],
+      [
+        "¿Qué factores considera el capítulo ante entumecimiento unilateral de dedos, codo y brazo?",
+        "Viento Interno y Flema, en el marco tradicional. Si aparece de forma súbita, requiere valoración médica urgente."
+      ],
+      [
+        "¿Qué patrones se asocian con plenitud o distensión epigástrica?",
+        "La plenitud orienta a Humedad o a insuficiencia leve de Qi de Bazo. La distensión orienta a estancamiento de Qi de Hígado."
+      ],
+      [
+        "¿Cuáles son los tres patrones que pueden causar manos frías?",
+        "Insuficiencia de Yang, insuficiencia de Sangre y estancamiento de Qi."
+      ],
+      [
+        "¿Qué patrón suele sugerir despertarse muchas veces por la noche?",
+        "Insuficiencia de Yin de Corazón, Hígado o Riñón, según los demás hallazgos. También se valoran causas de Plenitud."
+      ],
+      [
+        "¿Qué órganos se consideran si el sudor aparece solo en las manos?",
+        "Pulmón y Corazón, por posible insuficiencia de Qi."
+      ],
+      [
+        "¿Qué sugiere un acúfeno grave parecido al agua corriente?",
+        "Insuficiencia de Riñón."
+      ],
+      [
+        "¿Cuáles son tres manifestaciones del Frío por Plenitud?",
+        "Frío intenso con escalofríos, cuerpo claramente frío y relativamente firme al tacto, y dolor. También pueden observarse inicio brusco y pulso lleno."
+      ],
+      [
+        "¿Qué significa «fiebre» (fa re) en los cuadros de Exterior del capítulo?",
+        "Calor perceptible al tacto, sobre todo en frente y dorso de las manos. Puede ocurrir con o sin elevación de la temperatura medida."
+      ],
+      [
+        "¿Qué patrón orienta ante ansiedad que empeora por la tarde, insomnio, palpitaciones y sudor nocturno?",
+        "Insuficiencia de Yin de Corazón con Calor por Insuficiencia. Los hallazgos adicionales ayudan a reconocer si también participa Riñón."
+      ],
+      [
+        "¿Qué dos órganos se consideran primero ante disfunción eréctil en un hombre joven?",
+        "Corazón y Riñón. El autor destaca la frecuencia de patrones de Corazón en los hombres jóvenes."
+      ],
+      [
+        "¿Qué patrón sugiere dolor después de la menstruación?",
+        "Insuficiencia de Sangre."
+      ]
     ]
   },
   "en": {
@@ -1504,6 +1606,108 @@
       [
         "What does muscle flaccidity along a channel suggest?",
         "Local Deficiency with inadequate nourishment by Qi and Blood in this model."
+      ]
+    ],
+    "diagnosis-by-interrogation": [
+      [
+        "What are the 16 areas of inquiry in the proposed order?",
+        "Pain, Food and taste, Stools and urine, Thirst and drink, Energy levels, Head, face, and body, Chest and abdomen, Limbs, Sleep, Sweating, Ears and eyes, Feelings of cold, heat, and fever, Emotional symptoms, Sexual symptoms, Gynaecological and obstetric symptoms, Children’s symptoms."
+      ],
+      [
+        "Why did traditional inquiry begin with aversion to cold and fever?",
+        "The Shang Han Lun influenced the order, and those findings helped identify acute Exterior conditions."
+      ],
+      [
+        "What mechanism explains Full-type pain in this model?",
+        "Obstructed circulation of Qi in the channels."
+      ],
+      [
+        "What characterizes pain from Blood stasis?",
+        "Severe, stabbing or boring pain in a fixed, well-defined location."
+      ],
+      [
+        "What does a symptom worsening after eating suggest?",
+        "In general, a Full pattern."
+      ],
+      [
+        "What does a persistent bitter taste suggest in this chapter?",
+        "Liver-Fire. Bitterness in the morning after poor sleep may suggest Heart-Fire."
+      ],
+      [
+        "What general pattern is suggested by worsening after a bowel movement?",
+        "An Empty pattern."
+      ],
+      [
+        "What do loose stools containing undigested food suggest?",
+        "Spleen-Qi deficiency."
+      ],
+      [
+        "What pattern does the chapter consider when an older person has difficulty urinating?",
+        "Kidney deficiency. Dampness in the Bladder is another possibility in the traditional differential."
+      ],
+      [
+        "What general pattern does absence of thirst suggest?",
+        "Cold."
+      ],
+      [
+        "What pattern does chronic fatigue with tension, anxiety, and a Wiry pulse suggest?",
+        "Liver-Qi stagnation."
+      ],
+      [
+        "What pattern is associated with a dull headache at the vertex?",
+        "Liver-Blood deficiency, along the Jue Yin pathway."
+      ],
+      [
+        "What does chronic thick, sticky, yellow nasal discharge suggest?",
+        "Damp-Heat in the Stomach channel."
+      ],
+      [
+        "What may ulcers on the lower gum indicate in this chapter?",
+        "Stomach Heat. Marked pain with a red rim suggests Full-Heat, while less pain with a pale rim suggests Empty-Heat."
+      ],
+      [
+        "What factors does the chapter consider with unilateral numbness of the fingers, elbow, and arm?",
+        "Interior Wind and Phlegm in the traditional framework. Sudden onset requires urgent medical assessment."
+      ],
+      [
+        "What patterns are associated with epigastric fullness or distension?",
+        "Fullness suggests Dampness or mild Spleen-Qi deficiency. Distension suggests Liver-Qi stagnation."
+      ],
+      [
+        "What three patterns can cause cold hands?",
+        "Yang deficiency, Blood deficiency, and Qi stagnation."
+      ],
+      [
+        "What pattern is often suggested by repeated waking during the night?",
+        "Yin deficiency of the Heart, Liver, or Kidneys, depending on other findings. Full patterns are also considered."
+      ],
+      [
+        "Which organs are considered when sweating occurs only in the hands?",
+        "The Lung and Heart, for possible Qi deficiency."
+      ],
+      [
+        "What does low-pitched tinnitus that sounds like rushing water suggest?",
+        "Kidney deficiency."
+      ],
+      [
+        "What are three signs of Full-Cold?",
+        "Intense cold with shivering, a noticeably cold and relatively firm body on palpation, and pain. Sudden onset and a Full pulse may also occur."
+      ],
+      [
+        "What does “fever” (fa re) mean in the chapter’s discussion of Exterior conditions?",
+        "Palpable warmth, especially at the forehead and backs of the hands. It may occur with or without an elevated measured temperature."
+      ],
+      [
+        "What pattern is suggested by anxiety worsening later in the day, insomnia, palpitations, and night sweating?",
+        "Heart-Yin deficiency with Empty-Heat. Additional findings help determine whether the Kidneys are also involved."
+      ],
+      [
+        "Which two organs are considered first in a young man with erectile dysfunction?",
+        "The Heart and Kidneys. The author highlights frequent Heart patterns in younger men."
+      ],
+      [
+        "What pattern does pain after menstruation suggest?",
+        "Blood deficiency."
       ]
     ]
   }
