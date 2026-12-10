@@ -50,7 +50,7 @@ BLADDER_FILES = ('bladder-functions.html', 'bladder-functions-es.html')
 SAN_JIAO_FILES = ('san-jiao-functions.html', 'san-jiao-functions-es.html')
 EXTRAORDINARY_ORGANS_FILES = ('extraordinary-yang-organs.html', 'extraordinary-yang-organs-es.html')
 CAUSES_LESSON = 'Causes of Disease'
-CAUSES_SLUGS = ('causes-of-disease-introduction', 'internal-causes-of-disease')
+CAUSES_SLUGS = ('causes-of-disease-introduction', 'internal-causes-of-disease', 'external-causes-of-disease')
 CAUSES_FILES = tuple(f'{slug}{suffix}.html' for slug in CAUSES_SLUGS for suffix in ('', '-es'))
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -207,16 +207,36 @@ def stage_causes_navigation(args, release, changes):
     source = original.decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
+    if normalized.count(DIAGNOSTIC_GROUP) != 1 or normalized.count(CAUSES_GROUP) > 1:
+        raise ValueError('No se pudo localizar el grupo de causas en el índice de Introduction.')
+    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
+    start = template.index(CAUSES_GROUP)
+    end = template.index(DIAGNOSTIC_GROUP, start)
+    source_group = template[start:end]
     if CAUSES_GROUP not in normalized:
-        template = download(args.source_url, LIBRARY).decode('utf-8')
-        start = template.index(CAUSES_GROUP)
-        end = template.index(DIAGNOSTIC_GROUP, start)
-        if normalized.count(DIAGNOSTIC_GROUP) != 1 or any(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
-            raise ValueError('No se pudo incorporar el grupo de causas al índice de Introduction.')
-        updated = normalized.replace(DIAGNOSTIC_GROUP, template[start:end] + DIAGNOSTIC_GROUP, 1)
+        if any(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
+            raise ValueError('Ya hay enlaces de causas fuera del grupo esperado.')
+        updated = normalized.replace(DIAGNOSTIC_GROUP, source_group + DIAGNOSTIC_GROUP, 1)
+    else:
+        start = normalized.index(CAUSES_GROUP)
+        end = normalized.index(DIAGNOSTIC_GROUP, start)
+        group = normalized[start:end]
+        closing = '        ],\n'
+        if not group.endswith(closing):
+            raise ValueError('No se encontró el final de los enlaces del grupo de causas.')
+        entries = re.findall(r"(?ms)^            \[\n.*?^            \],\n", source_group)
+        new_entries = []
+        for slug in CAUSES_SLUGS:
+            slug_line = f"                '{slug}',\n"
+            if slug_line in group:
+                continue
+            matches = [entry for entry in entries if slug_line in entry]
+            if slug_line in normalized or len(matches) != 1:
+                raise ValueError(f'No se pudo añadir el enlace de Introduction: {slug}.')
+            new_entries.append(matches[0])
+        updated = normalized[:end - len(closing)] + ''.join(new_entries) + normalized[end - len(closing):]
+    if updated != normalized:
         changes[library] = updated.replace('\n', newline).encode('utf-8')
-    elif not all(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
-        raise ValueError('El grupo de causas del índice no contiene las dos lecciones.')
 
     flashcards = release / INTRO_FLASHCARDS
     previous = flashcards.read_bytes() if flashcards.is_file() else None
@@ -447,7 +467,7 @@ if __name__ == '__main__':
                        const='The Six Extraordinary Yang Organs and the Four Seas',
                        help='Publica la lección de los órganos Yang extraordinarios y los Cuatro Mares en ambos idiomas.')
     scope.add_argument('--causes-of-disease', dest='lesson', action='store_const', const=CAUSES_LESSON,
-                       help='Publica la introducción y las causas internas de la enfermedad en ambos idiomas.')
+                       help='Publica las lecciones de causas de la enfermedad y actualiza sus enlaces y tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

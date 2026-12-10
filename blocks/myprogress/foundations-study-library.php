@@ -260,6 +260,12 @@ if ($summaries || $zangfutips) {
                 $spanish ? 'Emociones, órganos internos y efectos sobre el Qi' : 'Emotions, internal organs, and effects on Qi',
                 'internal-causes-of-disease',
             ],
+            [
+                $spanish ? 'Causas externas de la enfermedad' : 'External Causes of Disease',
+                $spanish ? 'Factores climáticos, patrones exteriores y escuelas clásicas'
+                    : 'Climatic factors, exterior patterns, and classical schools',
+                'external-causes-of-disease',
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',

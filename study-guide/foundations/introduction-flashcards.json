@@ -593,6 +593,48 @@
         "¿Qué cualidad del pulso menciona Maciocia en el sobresalto?",
         "Un pulso Móvil, que describe como corto, rápido y con sensación de vibración."
       ]
+    ],
+    "external-causes-of-disease": [
+      [
+        "¿Cómo puede verse afectada una persona cuyo Qi Defensivo es fuerte?",
+        "Si el factor climático es todavía más intenso en relación con su Qi o el clima cambia con tanta rapidez que el cuerpo no alcanza a adaptarse."
+      ],
+      [
+        "¿Qué estación y órgano se asocian con la Sequedad?",
+        "Otoño y Pulmones."
+      ],
+      [
+        "¿Cuáles son los Cuatro Niveles de Ye Tian Shi y cómo se ubican?",
+        "Wei (Qi Defensivo) corresponde al Exterior. Qi, Ying (Qi Nutritivo) y Xue (Sangre) corresponden al Interior."
+      ],
+      [
+        "¿Qué patrón podría mostrar en invierno una persona con tendencia al Calor tras exponerse a viento y lluvia?",
+        "En el ejemplo de Maciocia, puede presentar Viento-Calor. La clasificación se basa en los signos, teniendo en cuenta la condición de la persona."
+      ],
+      [
+        "¿Por dónde se dice que entran el Viento-Frío y el Viento-Calor?",
+        "En los modelos tradicionales descritos, el Viento-Frío suele entrar por la piel y el Viento-Calor por la nariz y la boca."
+      ],
+      [
+        "¿Qué define a un patrón Exterior?",
+        "La localización del factor en el Exterior, descrito como el espacio entre la piel y los músculos y los canales."
+      ],
+      [
+        "¿Cómo distingue el capítulo la aversión al frío exterior del frío por deficiencia de Yang?",
+        "La aversión exterior empieza de repente y persiste al abrigarse. El frío por deficiencia de Yang suele ser crónico y mejora al cubrirse."
+      ],
+      [
+        "¿Cómo se identifica la emisión de calor o fa re?",
+        "Por calor al tacto, sobre todo en la frente y el dorso de las manos. Puede sentirse incluso cuando la temperatura medida no está elevada."
+      ],
+      [
+        "¿Qué tres signos menciona el capítulo cuando el Viento afecta el Exterior y el Qi Defensivo de Pulmón?",
+        "Por ejemplo, aversión al frío, estornudos y secreción nasal. También cita dolor de garganta y rigidez occipital."
+      ],
+      [
+        "¿Cuáles son tres ejemplos de penetración directa del Frío sin fase exterior típica?",
+        "El Frío puede alcanzar el Estómago, los Intestinos o el Útero. El capítulo cita dolor epigástrico con vómitos, dolor abdominal con diarrea y dolor menstrual agudo."
+      ]
     ]
   },
   "en": {
@@ -1188,6 +1230,48 @@
       [
         "Which pulse quality does Maciocia mention in shock?",
         "A Moving pulse, which he describes as short and rapid with a vibrating quality."
+      ]
+    ],
+    "external-causes-of-disease": [
+      [
+        "How can a person with strong Defensive Qi still be affected?",
+        "If the climatic factor is still stronger in relation to their Qi, or if the weather changes too quickly for the body to adapt."
+      ],
+      [
+        "Which season and organ are associated with Dryness?",
+        "Autumn and the Lungs."
+      ],
+      [
+        "What are Ye Tian Shi’s Four Levels, and where are they located?",
+        "Wei (Defensive Qi) is Exterior. Qi, Ying (Nutritive Qi), and Xue (Blood) are Interior."
+      ],
+      [
+        "What pattern might a person with a tendency to Heat show in winter after exposure to wind and rain?",
+        "Maciocia’s example allows for Wind-Heat. Classification rests on the findings, with the person’s underlying condition taken into account."
+      ],
+      [
+        "How are Wind-Cold and Wind-Heat said to enter the body?",
+        "In the traditional models described, Wind-Cold typically enters through the skin and Wind-Heat through the nose and mouth."
+      ],
+      [
+        "What defines an Exterior pattern?",
+        "The factor is located in the Exterior, described as the space between the skin and muscles and the channels."
+      ],
+      [
+        "How does the chapter distinguish exterior aversion to cold from coldness due to Yang deficiency?",
+        "Exterior aversion begins suddenly and persists despite covering up. Coldness due to Yang deficiency tends to be chronic and relieved by warmth."
+      ],
+      [
+        "How is emission of heat or fa re identified?",
+        "By palpable warmth, especially on the forehead and backs of the hands. It can be present even without an elevated measured temperature."
+      ],
+      [
+        "What three signs does the chapter mention when Wind affects the Exterior and the Lungs’ Defensive Qi?",
+        "For example, aversion to cold, sneezing, and a runny nose. It also mentions a sore throat and occipital stiffness."
+      ],
+      [
+        "What are three examples of direct penetration by Cold without a typical exterior phase?",
+        "Cold may reach the Stomach, Intestines, or Uterus. The chapter gives epigastric pain with vomiting, abdominal pain with diarrhea, and acute menstrual pain as examples."
       ]
     ]
   }
