@@ -75,8 +75,11 @@ DIAGNOSTIC_LESSON_SLUGS = {
     PALPATION_LESSON: PALPATION_SLUG,
     HEARING_AND_SMELLING_LESSON: HEARING_AND_SMELLING_SLUG,
 }
+YIN_YANG_IMBALANCE_LESSON = 'The Pathology of Yin–Yang Imbalance'
+YIN_YANG_IMBALANCE_SLUG = 'pathology-of-yin-yang-imbalance'
+YIN_YANG_IMBALANCE_FILES = (f'{YIN_YANG_IMBALANCE_SLUG}.html', f'{YIN_YANG_IMBALANCE_SLUG}-es.html')
 PATHOLOGY_LESSON = 'Pathology'
-PATHOLOGY_SLUGS = ('pathology-introduction', 'pathology-of-full-and-empty-conditions')
+PATHOLOGY_SLUGS = ('pathology-introduction', 'pathology-of-full-and-empty-conditions', YIN_YANG_IMBALANCE_SLUG)
 PATHOLOGY_FILES = tuple(f'{slug}{suffix}.html' for slug in PATHOLOGY_SLUGS for suffix in ('', '-es'))
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -303,6 +306,8 @@ def install(args):
     source = original.decode('utf-8')
     changes = {}
     chapterfiles = LESSON_FILES.get(args.lesson, PAGE_FILES)
+    if args.lesson == YIN_YANG_IMBALANCE_LESSON:
+        chapterfiles = YIN_YANG_IMBALANCE_FILES
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     if lesson_only:
         updated = original
@@ -412,6 +417,10 @@ def install(args):
     elif args.lesson == PATHOLOGY_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, PATHOLOGY_GROUP, PATHOLOGY_SLUGS, insert_before=INTRODUCTION_GROUPS_END
+        )
+    elif args.lesson == YIN_YANG_IMBALANCE_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, PATHOLOGY_GROUP, (YIN_YANG_IMBALANCE_SLUG,)
         )
     elif args.lesson in DIAGNOSTIC_LESSON_SLUGS:
         slug = DIAGNOSTIC_LESSON_SLUGS[args.lesson]
@@ -530,7 +539,9 @@ if __name__ == '__main__':
     scope.add_argument('--hearing-and-smelling', dest='lesson', action='store_const', const=HEARING_AND_SMELLING_LESSON,
                        help='Publica Diagnóstico por escucha y olfacción en ambos idiomas con su entrada y tarjetas.')
     scope.add_argument('--pathology', dest='lesson', action='store_const', const=PATHOLOGY_LESSON,
-                       help='Publica la introducción a Patología y el capítulo de Plenitud e Insuficiencia con sus tarjetas.')
+                       help='Publica el bloque completo de Patología con sus tarjetas.')
+    scope.add_argument('--yin-yang-imbalance', dest='lesson', action='store_const', const=YIN_YANG_IMBALANCE_LESSON,
+                       help='Añade el capítulo sobre el desequilibrio de Yin y Yang al bloque de Patología instalado.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

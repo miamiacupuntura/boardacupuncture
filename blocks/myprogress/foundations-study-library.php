@@ -329,6 +329,13 @@ if ($summaries || $zangfutips) {
                     : 'Pathogenic factors, Upright Qi, and six combinations of relative strength',
                 'pathology-of-full-and-empty-conditions',
             ],
+            [
+                $spanish ? 'Patología del desequilibrio de Yin y Yang'
+                    : 'The Pathology of Yin–Yang Imbalance',
+                $spanish ? 'Cuatro desequilibrios, Frío y Calor, y principios de tratamiento'
+                    : 'Four imbalances, Cold and Heat, and treatment principles',
+                'pathology-of-yin-yang-imbalance',
+            ],
         ],
     ]];
 

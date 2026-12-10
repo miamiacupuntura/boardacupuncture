@@ -1013,6 +1013,36 @@
         "¿Cómo lesiona el Calor al Qi Correcto?",
         "Consume los Líquidos Corporales y puede lesionar el Yin. La insuficiencia de Yin resultante puede dar lugar a Calor por Insuficiencia."
       ]
+    ],
+    "pathology-of-yin-yang-imbalance": [
+      [
+        "¿Cuáles son las cuatro situaciones básicas que relacionan Yin y Yang con Frío, Calor, Plenitud e Insuficiencia?",
+        "Exceso de Yang → Calor por Plenitud. Insuficiencia de Yang → Frío por Insuficiencia. Exceso de Yin → Frío por Plenitud cuando predomina el Frío. Insuficiencia de Yin → puede dar lugar a Calor por Insuficiencia."
+      ],
+      [
+        "Completa la secuencia. Frío por Plenitud → efecto sobre el Qi Yang → desequilibrio resultante → tipo de Frío.",
+        "El Frío por Plenitud obstruye y acaba debilitando el Qi Yang. Puede seguir una insuficiencia de Yang y, con ella, Frío por Insuficiencia."
+      ],
+      [
+        "¿Cuáles son las tres vías por las que surge el exceso de Yang?",
+        "Un factor Yang externo, como Viento-Calor o Calor de Verano. Calor generado en el Interior, como Fuego de Corazón o Hígado. Calor que resulta de la transformación de otro factor patógeno, como Viento externo."
+      ],
+      [
+        "Menciona tres posibles causas de insuficiencia de Yang según el capítulo.",
+        "Consumo excesivo de alimentos fríos, esfuerzo físico excesivo o sobrecarga de trabajo, y Frío por Plenitud persistente que acaba debilitando el Yang."
+      ],
+      [
+        "¿Cuál es la causa principal de insuficiencia de Yin en los pacientes occidentales que destaca el autor?",
+        "El exceso de trabajo. El capítulo también describe una vía rápida cuando el Calor febril consume líquidos y Yin."
+      ],
+      [
+        "¿Cuál es la manifestación clínica característica de la insuficiencia de Yin?",
+        "La sequedad, por ejemplo de boca, piel u ojos. Una lengua sin capa y de color normal orienta a insuficiencia de Yin. Si además está roja, orienta a Calor por Insuficiencia."
+      ],
+      [
+        "Completa los cuatro principios de tratamiento. Exceso de Yang, insuficiencia de Yang, exceso de Yin e insuficiencia de Yin.",
+        "Aclarar el Calor, tonificar el Yang, dispersar el Frío cuando este es el factor Yin presente, y nutrir el Yin, respectivamente."
+      ]
     ]
   },
   "en": {
@@ -2028,6 +2058,36 @@
       [
         "How does Heat injure Upright Qi?",
         "It dries Body Fluids and can damage Yin. The resulting Yin deficiency may lead to Empty-Heat."
+      ]
+    ],
+    "pathology-of-yin-yang-imbalance": [
+      [
+        "What are the four basic patterns relating Yin and Yang to Cold, Heat, Fullness, and Emptiness?",
+        "Excess of Yang → Full-Heat. Yang deficiency → Empty-Cold. Excess of Yin → Full-Cold when Cold predominates. Yin deficiency → may give rise to Empty-Heat."
+      ],
+      [
+        "Complete the sequence. Full-Cold → effect on Yang Qi → resulting imbalance → type of Cold.",
+        "Full-Cold obstructs and can eventually weaken Yang Qi. Yang deficiency may follow, leading to Empty-Cold."
+      ],
+      [
+        "What are the three ways Excess of Yang can arise?",
+        "An exterior Yang factor, such as Wind-Heat or Summer-Heat. Internally generated Heat, such as Heart-Fire or Liver-Fire. Heat that results from the transformation of another pathogenic factor, such as exterior Wind."
+      ],
+      [
+        "Give three possible causes of Yang deficiency according to the chapter.",
+        "Excessive consumption of cold foods, excessive physical work or overwork, and persistent Full-Cold that eventually weakens Yang."
+      ],
+      [
+        "What does the author emphasize as the main cause of Yin deficiency in Western patients?",
+        "Overwork. The chapter also describes a rapid route when febrile Heat consumes fluids and Yin."
+      ],
+      [
+        "What is the characteristic clinical manifestation of Yin deficiency?",
+        "Dryness, for example of the mouth, skin, or eyes. A tongue without coating but of normal colour suggests Yin deficiency. If it is also red, it suggests Empty-Heat."
+      ],
+      [
+        "Complete the four treatment principles for Excess of Yang, Yang deficiency, Excess of Yin, and Yin deficiency.",
+        "Clear Heat, tonify Yang, expel Cold when Cold is the Yin factor present, and nourish Yin, respectively."
       ]
     ]
   }
