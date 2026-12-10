@@ -8,6 +8,10 @@ $spanish = preg_match('/^es(?:[_-]|$)/i', $requestedlang) === 1;
 $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
+if ($view === 'quiz') {
+    require(__DIR__ . '/foundations-quiz.php');
+    return;
+}
 $chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
@@ -81,7 +85,11 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
-        'links' => [],
+        'links' => [[
+            $spanish ? 'Quiz de Foundations' : 'Foundations Quiz',
+            '',
+            new moodle_url($route, array_replace($params, ['view' => 'quiz'])),
+        ]],
     ],
     [
         'title' => $spanish ? 'Exámenes de práctica' : 'Mock Exam',

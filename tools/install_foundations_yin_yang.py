@@ -8,12 +8,15 @@ import re
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from contextlib import ExitStack
 from pathlib import Path
 from urllib.request import urlopen
 
 CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
+QUIZ = 'blocks/myprogress/foundations-quiz.php'
+QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
 DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
                       r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
@@ -75,6 +78,32 @@ def download(base, path):
         return response.read()
 
 
+def read_quiz_bank(path):
+    root = ET.parse(path).getroot()
+    groups = {}
+    group = None
+    if root.tag != 'quiz':
+        raise ValueError('El banco debe usar el formato Moodle XML.')
+    for question in root.findall('question'):
+        if question.get('type') == 'category':
+            group = question.findtext('category/text', '').rsplit('/', 1)[-1].strip()
+            continue
+        prompt = question.findtext('questiontext/text', '').strip()
+        answers = question.findall('answer')
+        options = [answer.findtext('text', '').strip() for answer in answers]
+        correct = [i for i, answer in enumerate(answers) if float(answer.get('fraction', '0')) == 100]
+        if (question.get('type') != 'multichoice' or question.findtext('single') != 'true'
+                or not group or not prompt or len(options) < 2 or not all(options) or len(correct) != 1
+                or any(float(answer.get('fraction', '0')) not in (0, 100) for answer in answers)):
+            raise ValueError(f'Pregunta incompatible con el quiz: {question.findtext("name/text", prompt)}')
+        groups.setdefault(group, []).append([prompt, options, correct[0]])
+    if not groups:
+        raise ValueError('No se encontraron preguntas en el banco.')
+    data = json.dumps([{'name': group, 'questions': questions} for group, questions in groups.items()], ensure_ascii=True)
+    return ("<?php\ndefined('MOODLE_INTERNAL') || die();\nreturn <<<'FOUNDATIONS_BANK'\n"
+            + data + '\nFOUNDATIONS_BANK;\n').encode('utf-8')
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -91,6 +120,17 @@ def install(args):
         target = args.moodle / LIBRARY
         if not target.is_file() or target.read_bytes() != library:
             changes[target] = library
+        quiz = download(args.source_url, QUIZ)
+        if b'foundations-quiz-title' not in quiz:
+            raise ValueError('El archivo descargado no contiene el quiz de Foundations.')
+        target = args.moodle / QUIZ
+        if not target.is_file() or target.read_bytes() != quiz:
+            changes[target] = quiz
+        if args.quiz_bank:
+            bank = read_quiz_bank(args.quiz_bank)
+            target = args.moodle / QUIZ_BANK
+            if not target.is_file() or target.read_bytes() != bank:
+                changes[target] = bank
         pages.extend([
             ('foundations/five-elements.html', 'chapter-title'),
             ('foundations/five-elements-es.html', 'chapter-title'),
@@ -232,10 +272,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-url', required=True)
     parser.add_argument('--library', action='store_true')
+    parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
     try:
-        install(parser.parse_args())
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        args = parser.parse_args()
+        if args.quiz_bank and not args.library:
+            parser.error('--quiz-bank requiere --library')
+        install(args)
+    except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
         raise SystemExit(f'No se pudo publicar Yin y Yang. {error}') from error

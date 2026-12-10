@@ -1,0 +1,291 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+$title = $spanish ? 'Quiz de Foundations' : 'Foundations Quiz';
+$route = '/blocks/myprogress/study-guide.php';
+$params = ['area' => 'foundations', 'view' => 'quiz', 'lang' => $language];
+$guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
+$languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
+$bankpath = __DIR__ . '/foundations-quiz-bank.php';
+$bank = is_readable($bankpath) ? json_decode(require($bankpath), true) : [];
+$copy = $spanish ? [
+    'available' => '{count} preguntas disponibles',
+    'all' => 'Todas',
+    'progress' => '{answered} de {total} respondidas',
+    'result' => '{correct} de {total} correctas · {percent}%',
+    'unanswered' => 'Sin responder: {count}',
+    'correct' => 'Correcto',
+    'incorrect' => 'Respuesta correcta: {answer}',
+] : [
+    'available' => '{count} questions available',
+    'all' => 'All',
+    'progress' => '{answered} of {total} answered',
+    'result' => '{correct} of {total} correct · {percent}%',
+    'unanswered' => 'Unanswered: {count}',
+    'correct' => 'Correct',
+    'incorrect' => 'Correct answer: {answer}',
+];
+
+$PAGE->set_url(new moodle_url($route, $params));
+$PAGE->set_context(context_system::instance());
+$PAGE->set_pagelayout('standard');
+$PAGE->set_title($title);
+$PAGE->set_heading($title);
+echo $OUTPUT->header();
+?>
+<style>
+.foundations-quiz{--ink:#17364a;--muted:#48637a;--teal:#087d75;--line:#c7d9df;--orange:#ad4a11;
+    width:min(1040px,calc(100% - 24px));margin:24px auto 48px;color:var(--ink)}
+.foundations-quiz [hidden]{display:none!important}
+.foundations-quiz__panel{padding:clamp(16px,3vw,28px);margin:0 0 16px;border:1px solid var(--line);
+    border-radius:14px;background:#fff;box-shadow:0 3px 12px #193d5310}
+.foundations-quiz__header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    border-top:5px solid var(--teal);background:#f4faf9}
+.foundations-quiz__header h2{margin:0;font-size:clamp(1.5rem,4vw,2rem)}
+.foundations-quiz__actions,.foundations-quiz__choices{display:flex;flex-wrap:wrap;gap:8px}
+.foundations-quiz__actions a,.foundations-quiz button{display:inline-flex;align-items:center;justify-content:center;
+    min-height:42px;padding:8px 13px;border:1px solid #b7cbd6;border-radius:8px;background:#fff;color:var(--ink);
+    font:inherit;font-weight:700;text-decoration:none}
+.foundations-quiz [aria-pressed]{min-width:58px;border-radius:999px}
+.foundations-quiz [aria-pressed="true"]{border-color:var(--teal);background:var(--teal);color:#fff}
+.foundations-quiz button:disabled{opacity:.42}
+.foundations-quiz :is(a,button,select,input):focus-visible{outline:2px solid #1759b1;outline-offset:3px}
+.foundations-quiz fieldset{min-width:0;margin:0;padding:0;border:0}
+.foundations-quiz fieldset+fieldset{margin-top:18px}
+.foundations-quiz legend{margin:0 0 8px;font-size:1rem;font-weight:750}
+.foundations-quiz__select{display:grid;max-width:34rem;gap:5px;margin-top:14px}
+.foundations-quiz select{width:100%;min-height:44px;padding:8px;border:1px solid #b7cbd6;border-radius:8px;font:inherit}
+.foundations-quiz__availability{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.foundations-quiz__availability p{margin:0;color:var(--muted)}
+.foundations-quiz .foundations-quiz__primary{border-color:var(--orange);background:var(--orange);color:white}
+.foundations-quiz__questions{display:grid;gap:16px;margin:20px 0}
+.foundations-quiz .foundations-quiz__question{padding:16px;border:1px solid var(--line);border-radius:10px;background:#f7fafc}
+.foundations-quiz__question h3{font-size:1.1rem;line-height:1.4}
+.foundations-quiz__option{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:8px 10px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;font-weight:400;cursor:pointer}
+.foundations-quiz__option input{margin-top:.3em;accent-color:var(--teal)}
+.foundations-quiz__feedback{margin:8px 0 0;font-weight:700}
+.foundations-quiz__score{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}
+</style>
+<main class="foundations-quiz" lang="<?php echo s($language); ?>" aria-labelledby="foundations-quiz-title">
+    <header class="foundations-quiz__panel foundations-quiz__header">
+        <h2 id="foundations-quiz-title"><?php echo s($title); ?></h2>
+        <nav class="foundations-quiz__actions" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
+            <a href="<?php echo $guideurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
+            <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
+                <?php echo $spanish ? 'English' : 'Español'; ?>
+            </a>
+        </nav>
+    </header>
+
+    <?php if (!$bank): ?>
+        <p class="foundations-quiz__panel"><?php
+            echo $spanish ? 'El banco del quiz está pendiente de cargar.' : 'The quiz question bank has not been loaded.';
+        ?></p>
+    <?php else: ?>
+        <section class="foundations-quiz__panel" data-quiz-setup aria-label="<?php echo $spanish ? 'Configurar quiz' : 'Set up quiz'; ?>">
+            <fieldset>
+                <legend><?php echo $spanish ? 'Qué quieres practicar' : 'Practice focus'; ?></legend>
+                <div class="foundations-quiz__choices">
+                    <button type="button" data-quiz-focus="all" aria-pressed="true"><?php
+                        echo $spanish ? 'Banco completo' : 'Full bank';
+                    ?></button>
+                    <button type="button" data-quiz-focus="group" aria-pressed="false"><?php
+                        echo $spanish ? 'Por grupo' : 'By group';
+                    ?></button>
+                </div>
+                <label class="foundations-quiz__select" data-quiz-group-field hidden>
+                    <?php echo $spanish ? 'Grupo de Exams List' : 'Exams List group'; ?>
+                    <select data-quiz-group>
+                        <?php foreach ($bank as $index => $group): ?>
+                            <option value="<?php echo (int) $index; ?>"><?php
+                                echo s($group['name']) . ' (' . count($group['questions']) . ')';
+                            ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            </fieldset>
+            <fieldset>
+                <legend><?php echo $spanish ? 'Número de preguntas' : 'Number of questions'; ?></legend>
+                <div class="foundations-quiz__choices">
+                    <?php foreach ([10, 25, 50, 100] as $size): ?>
+                        <button type="button" data-quiz-size="<?php echo $size; ?>" aria-pressed="false"><?php echo $size; ?></button>
+                    <?php endforeach; ?>
+                    <button type="button" data-quiz-size="all" aria-pressed="false"><?php echo s($copy['all']); ?></button>
+                </div>
+            </fieldset>
+            <div class="foundations-quiz__availability">
+                <p data-quiz-available role="status"></p>
+                <button class="foundations-quiz__primary" type="button" data-quiz-start><?php
+                    echo $spanish ? 'Iniciar quiz' : 'Start Quiz';
+                ?></button>
+            </div>
+        </section>
+
+        <form class="foundations-quiz__panel" data-quiz-session hidden>
+            <div class="foundations-quiz__actions">
+                <button type="button" data-quiz-change><?php echo $spanish ? '← Cambiar filtros' : '← Change filters'; ?></button>
+            </div>
+            <p data-quiz-progress aria-live="polite"></p>
+            <div class="foundations-quiz__questions" data-quiz-questions lang="en"></div>
+            <button class="foundations-quiz__primary" type="submit" data-quiz-finish><?php
+                echo $spanish ? 'Finalizar quiz' : 'Finish Quiz';
+            ?></button>
+        </form>
+
+        <section class="foundations-quiz__panel" data-quiz-results hidden aria-labelledby="foundations-quiz-results-title">
+            <h3 id="foundations-quiz-results-title" tabindex="-1"><?php echo $spanish ? 'Resultado' : 'Result'; ?></h3>
+            <p class="foundations-quiz__score" data-quiz-score></p>
+            <p data-quiz-unanswered></p>
+            <button type="button" data-quiz-repeat><?php echo $spanish ? 'Repetir con estos filtros' : 'Repeat with same filters'; ?></button>
+        </section>
+
+        <template data-quiz-card>
+            <section class="foundations-quiz__question">
+                <h3 tabindex="-1"></h3>
+                <fieldset></fieldset>
+                <p class="foundations-quiz__feedback" hidden></p>
+            </section>
+        </template>
+        <script type="application/json" id="foundations-quiz-data"><?php
+            echo json_encode(['bank' => $bank, 'copy' => $copy], JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
+        ?></script>
+        <script>
+        (() => {
+            const root = document.querySelector('.foundations-quiz');
+            const {bank, copy} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
+            const fullBank = bank.flatMap(group => group.questions);
+            const setup = root.querySelector('[data-quiz-setup]');
+            const session = root.querySelector('[data-quiz-session]');
+            const results = root.querySelector('[data-quiz-results]');
+            const groupField = root.querySelector('[data-quiz-group-field]');
+            const groups = root.querySelector('[data-quiz-group]');
+            const topics = [...root.querySelectorAll('[data-quiz-focus]')];
+            const sizes = [...root.querySelectorAll('[data-quiz-size]')];
+            const start = root.querySelector('[data-quiz-start]');
+            const finish = root.querySelector('[data-quiz-finish]');
+            const questionList = root.querySelector('[data-quiz-questions]');
+            const template = root.querySelector('[data-quiz-card]');
+            const progress = root.querySelector('[data-quiz-progress]');
+            let focus = 'all';
+            let size = '25';
+            let active = [];
+
+            function selectedBank() {
+                return focus === 'all' ? fullBank : bank[Number(groups.value)].questions;
+            }
+
+            function updateFilters() {
+                const available = selectedBank().length;
+                if (size !== 'all' && Number(size) > available) {
+                    size = 'all';
+                }
+                groupField.hidden = focus === 'all';
+                topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
+                for (const button of sizes) {
+                    const value = button.dataset.quizSize;
+                    button.disabled = value !== 'all' && Number(value) > available;
+                    button.setAttribute('aria-pressed', String(value === size));
+                }
+                root.querySelector('[data-quiz-available]').textContent = copy.available.replace('{count}', available);
+            }
+
+            function updateProgress() {
+                const answered = questionList.querySelectorAll('input:checked').length;
+                progress.textContent = copy.progress.replace('{answered}', answered).replace('{total}', active.length);
+            }
+
+            function startQuiz() {
+                active = [...selectedBank()];
+                for (let i = active.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [active[i], active[j]] = [active[j], active[i]];
+                }
+                if (size !== 'all') {
+                    active = active.slice(0, Number(size));
+                }
+
+                questionList.replaceChildren();
+                for (const [index, [prompt, options]] of active.entries()) {
+                    const card = template.content.cloneNode(true);
+                    const heading = card.querySelector('h3');
+                    const optionsGroup = card.querySelector('fieldset');
+                    heading.id = 'foundations-quiz-question-' + index;
+                    heading.textContent = (index + 1) + '. ' + prompt;
+                    optionsGroup.setAttribute('aria-labelledby', heading.id);
+                    for (const [position, option] of options.entries()) {
+                        const label = document.createElement('label');
+                        label.className = 'foundations-quiz__option';
+                        const input = document.createElement('input');
+                        input.type = 'radio';
+                        input.name = heading.id;
+                        input.value = position;
+                        label.append(input, option);
+                        optionsGroup.append(label);
+                    }
+                    questionList.append(card);
+                }
+
+                setup.hidden = true;
+                results.hidden = true;
+                session.hidden = false;
+                finish.hidden = false;
+                updateProgress();
+                questionList.querySelector('h3').focus();
+            }
+
+            topics.forEach(button => button.addEventListener('click', () => {
+                focus = button.dataset.quizFocus;
+                updateFilters();
+            }));
+            sizes.forEach(button => button.addEventListener('click', () => {
+                size = button.dataset.quizSize;
+                updateFilters();
+            }));
+            groups.addEventListener('change', updateFilters);
+            start.addEventListener('click', startQuiz);
+            root.querySelector('[data-quiz-repeat]').addEventListener('click', startQuiz);
+            root.querySelector('[data-quiz-change]').addEventListener('click', () => {
+                session.hidden = true;
+                results.hidden = true;
+                setup.hidden = false;
+                start.focus();
+            });
+            questionList.addEventListener('change', updateProgress);
+
+            session.addEventListener('submit', event => {
+                event.preventDefault();
+                if (finish.hidden) {
+                    return;
+                }
+                let score = 0;
+                let unanswered = 0;
+                for (const [index, card] of [...questionList.children].entries()) {
+                    const [, options, correct] = active[index];
+                    const chosen = card.querySelector('input:checked');
+                    const matches = chosen && Number(chosen.value) === correct;
+                    score += Number(Boolean(matches));
+                    unanswered += Number(!chosen);
+                    card.querySelector('fieldset').disabled = true;
+                    const feedback = card.querySelector('.foundations-quiz__feedback');
+                    feedback.textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', options[correct]);
+                    feedback.hidden = false;
+                }
+                root.querySelector('[data-quiz-score]').textContent = copy.result.replace('{correct}', score)
+                    .replace('{total}', active.length).replace('{percent}', Math.round(score / active.length * 100));
+                root.querySelector('[data-quiz-unanswered]').textContent = copy.unanswered.replace('{count}', unanswered);
+                finish.hidden = true;
+                results.hidden = false;
+                root.querySelector('#foundations-quiz-results-title').focus();
+            });
+
+            updateFilters();
+        })();
+        </script>
+    <?php endif; ?>
+</main>
+<?php
+echo $OUTPUT->footer();
