@@ -258,7 +258,7 @@ echo $OUTPUT->header();
             <fieldset>
                 <legend><?php echo $spanish ? 'Número de preguntas' : 'Number of questions'; ?></legend>
                 <div class="foundations-quiz__choices">
-                    <?php foreach ([10, 25, 50, 100] as $size): ?>
+                    <?php foreach ($matching ? [5, 10, 15, 20] : [10, 25, 50, 100] as $size): ?>
                         <button type="button" data-quiz-size="<?php echo $size; ?>" aria-pressed="false"><?php echo $size; ?></button>
                     <?php endforeach; ?>
                     <button type="button" data-quiz-size="max" aria-pressed="false" hidden></button>
@@ -332,6 +332,7 @@ echo $OUTPUT->header();
             const matchingTopics = root.querySelector('[data-matching-topics]');
             const topics = [...root.querySelectorAll('[data-quiz-focus]')];
             const sizes = [...root.querySelectorAll('[data-quiz-size]')];
+            const fixedSizes = sizes.filter(button => button.dataset.quizSize !== 'max').map(button => Number(button.dataset.quizSize));
             const feedbackModes = [...root.querySelectorAll('[data-quiz-feedback-mode]')];
             const start = root.querySelector('[data-quiz-start]');
             const finish = root.querySelector('[data-quiz-finish]');
@@ -340,7 +341,7 @@ echo $OUTPUT->header();
             const template = root.querySelector('[data-quiz-card]');
             const progress = root.querySelector('[data-quiz-progress]');
             let focus = 'all';
-            let size = '25';
+            let size = matching ? '5' : '25';
             let feedbackMode = 'end';
             let active = [];
 
@@ -350,12 +351,17 @@ echo $OUTPUT->header();
             }
 
             function sessionSize(available) {
-                return Math.min(available, 100, size === 'max' ? 100 : Number(size));
+                const limit = Math.min(available, fixedSizes.at(-1));
+                const requested = size === 'max' ? limit : Math.min(limit, Number(size));
+                if (matching && limit >= fixedSizes[0]) {
+                    return fixedSizes.filter(quantity => quantity <= requested).at(-1);
+                }
+                return requested;
             }
 
             function updateFilters() {
                 const available = selectedBank().length;
-                const limit = Math.min(available, 100);
+                const limit = Math.min(available, fixedSizes.at(-1));
                 const selected = sessionSize(available);
                 if (groupField) {
                     groupField.hidden = focus === 'all';
@@ -365,7 +371,7 @@ echo $OUTPUT->header();
                     const dynamic = button.dataset.quizSize === 'max';
                     const value = dynamic ? limit : Number(button.dataset.quizSize);
                     if (dynamic) {
-                        button.hidden = sizes.some(choice => Number(choice.dataset.quizSize) === limit);
+                        button.hidden = matching ? limit >= fixedSizes[0] : fixedSizes.includes(limit);
                         button.textContent = limit;
                     }
                     button.disabled = value > limit || button.hidden;
