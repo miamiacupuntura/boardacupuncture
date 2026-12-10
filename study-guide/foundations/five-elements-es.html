@@ -7,6 +7,39 @@
   <title>Los Cinco Elementos | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="five-elements.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .elements-summary { margin: 1rem 0; }
+    .elements-summary caption, .elements-figure figcaption { padding: .65rem .8rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .elements-wide .guide-table { min-width: 42rem; }
+    .elements-wide:focus-visible, .elements-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .elements-figure { margin: 1rem 0; }
+    .elements-figure p { margin: .7rem 0 0; }
+    .elements-diagrams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
+    .elements-diagrams .elements-figure { padding: .8rem; border: 1px solid var(--line); border-radius: .7rem; }
+    .elements-wheel { position: relative; width: min(100%, 16rem); aspect-ratio: 1; margin: .8rem auto 0; }
+    .elements-node, .elements-compass > span { padding: .35rem .48rem; border: 1px solid #bfd4df; border-radius: .65rem; text-align: center; font-size: .85rem; font-weight: 700; }
+    .elements-node { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+    .elements-node--0 { background: #e4f3e6; color: #215835; }
+    .elements-node--1 { background: #fce9e7; color: #8e3230; }
+    .elements-node--2 { background: #fbf1d8; color: #694d1a; }
+    .elements-node--3 { background: #eef1f4; color: #3d4d5b; }
+    .elements-node--4 { background: #e3eefb; color: #284e80; }
+    .elements-arrow { position: absolute; height: 0; border-top: 2px solid #547484; transform-origin: left center; transform: rotate(var(--angle)); }
+    .elements-arrow::after { content: ""; position: absolute; right: 0; top: -4px; width: 7px; height: 7px; border: solid #547484; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+    .elements-compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: min(100%, 30rem); margin: .75rem auto; }
+    .elements-compass > span:nth-child(1), .elements-compass > span:nth-child(5) { grid-column: 2; }
+    .elements-compass > span:nth-child(2) { grid-column: 1; }
+    .elements-compass small { display: block; font-weight: 400; }
+    .elements-review ol { padding-inline-start: 1.5rem; }
+    .elements-review li + li { margin-top: .5rem; }
+    .elements-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .elements-review details p { margin: .55rem .75rem .75rem; }
+    .elements-patterns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: .75rem; }
+    .elements-patterns h4 { margin: 0; }
+    .elements-patterns dl { margin-bottom: 0; }
+    .elements-patterns dt { font-weight: 700; color: #215835; }
+    .elements-patterns dd { margin: 0 0 .6rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,72 +51,265 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Los Cinco Elementos</h1>
-      <p>Wu Xing reúne cualidades, movimientos y formas de cambio. En esta lección, «Cinco Elementos» conserva el título de la traducción de Maciocia y «cinco fases» describe una de las maneras de entender el modelo.</p>
+      <p>Wu Xing describe cinco formas de cambio en la naturaleza. Madera, Fuego, Tierra, Metal y Agua nombran cualidades y movimientos característicos. El término Cinco Fases destaca su lugar dentro de un ciclo.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Distinguir el movimiento característico de cada elemento y el papel de la Tierra en el ciclo estacional.</li>
-        <li>Seguir la dirección de los ciclos de Generación, Control, Explotación y Oposición.</li>
-        <li>Explicar cómo una relación del modelo puede orientar la comparación de patrones.</li>
+        <li>Describir Wu Xing como procesos, cualidades, fases de un ciclo y tendencias de cambio.</li>
+        <li>Identificar el movimiento de cada elemento y explicar el papel de Tierra en el ciclo estacional.</li>
+        <li>Seguir las cinco relaciones y distinguir el apoyo, la regulación y el desequilibrio.</li>
+        <li>Usar el cuadro de correspondencias junto con otros hallazgos al comparar patrones.</li>
+        <li>Explicar la relación madre–hijo y el papel de los Cinco Puntos Shu de transporte en el modelo tradicional.</li>
       </ul>
     </section>
     <section class="guide-section" aria-labelledby="nature">
       <h2 id="nature">Los elementos en la naturaleza</h2>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Cualidades, movimientos y fases">
         <table class="guide-table">
-          <thead><tr><th scope="col">Elemento</th><th scope="col">Movimiento</th><th scope="col">Momento del año</th><th scope="col">Etapa</th></tr></thead>
+          <caption>Cualidades, movimientos y fases</caption>
+          <thead><tr><th scope="col">Elemento</th><th scope="col">Cualidad</th><th scope="col">Movimiento</th><th scope="col">Sabor</th><th scope="col">Estación y fase</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Madera</th><td>Expansión</td><td>Primavera</td><td>Nacimiento</td></tr>
-            <tr><th scope="row">Fuego</th><td>Ascenso</td><td>Verano</td><td>Crecimiento</td></tr>
-            <tr><th scope="row">Tierra</th><td>Estabilidad y centro</td><td>Transiciones</td><td>Transformación</td></tr>
-            <tr><th scope="row">Metal</th><td>Contracción</td><td>Otoño</td><td>Cosecha</td></tr>
-            <tr><th scope="row">Agua</th><td>Descenso</td><td>Invierno</td><td>Almacenamiento</td></tr>
+            <tr><th scope="row">Madera</th><td>Se dobla y se endereza</td><td>Se expande hacia afuera</td><td>Ácido</td><td>Primavera · Nacimiento</td></tr>
+            <tr><th scope="row">Fuego</th><td>Arde y calienta</td><td>Asciende</td><td>Amargo</td><td>Verano · Crecimiento</td></tr>
+            <tr><th scope="row">Tierra</th><td>Sostiene la siembra y la cosecha</td><td>Centra y estabiliza</td><td>Dulce</td><td>Transiciones estacionales · Transformación</td></tr>
+            <tr><th scope="row">Metal</th><td>Se puede moldear y endurecer</td><td>Se contrae hacia adentro</td><td>Picante</td><td>Otoño · Cosecha</td></tr>
+            <tr><th scope="row">Agua</th><td>Humedece al fluir</td><td>Desciende</td><td>Salado</td><td>Invierno · Almacenamiento</td></tr>
           </tbody>
         </table>
       </div>
-      <p>La Tierra representa el centro y la estabilidad. En la descripción estacional de Maciocia, se manifiesta al final de cada estación, como transición entre ellas.</p>
+      <figure class="elements-figure">
+        <figcaption>Cómo leer los cinco movimientos</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fuego<small>↑<br>Asciende</small></span>
+          <span class="elements-node--0">Madera<small>← ↔ →<br>Se expande hacia afuera</small></span>
+          <span class="elements-node--2">Tierra<small>•<br>Centra y estabiliza</small></span>
+          <span class="elements-node--3">Metal<small>→ ←<br>Se contrae hacia adentro</small></span>
+          <span class="elements-node--4">Agua<small>↓<br>Desciende</small></span>
+        </div>
+        <p>Lee cada flecha desde su elemento. Madera se expande desde su centro, Metal se recoge hacia adentro, Fuego sube y Agua baja. Tierra es el punto de referencia.</p>
+      </figure>
+      <figure class="elements-figure">
+        <figcaption>Ciclo estacional y direcciones tradicionales</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fuego<small>Verano · Sur</small></span>
+          <span class="elements-node--0">Madera<small>Primavera · Este</small></span>
+          <span class="elements-node--2">Tierra<small>Transiciones estacionales · Centro</small></span>
+          <span class="elements-node--3">Metal<small>Otoño · Oeste</small></span>
+          <span class="elements-node--4">Agua<small>Invierno · Norte</small></span>
+        </div>
+        <p>El esquema tradicional coloca el sur arriba. Lee las estaciones alrededor de Tierra, desde Madera en primavera hasta Fuego en verano, Metal en otoño y Agua en invierno. Tierra marca la transición al final de cada estación y suele asociarse con el final del verano.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="cycles">
       <h2 id="cycles">Cómo se relacionan los elementos</h2>
-      <h3>Orden cosmológico</h3>
-      <p>Agua, Fuego, Madera, Metal y Tierra. Este orden destaca el Agua como punto de partida y la Tierra como centro. El ciclo de Generación usa otra secuencia.</p>
-      <h3>Ciclo de Generación (Sheng)</h3>
-      <p>Madera → Fuego → Tierra → Metal → Agua → Madera. El elemento que genera es la madre. La Madera es hija del Agua y madre del Fuego.</p>
-      <h3>Ciclo de Control (Ke)</h3>
-      <p>Madera → Tierra → Agua → Fuego → Metal → Madera. Cada elemento regula a otro y recibe la regulación de un tercero. El Metal regula a la Madera y la Madera regula a la Tierra.</p>
-      <h3>Ciclos de Explotación y Oposición</h3>
-      <p>La Explotación es un control excesivo que conserva la dirección normal. Si la Madera controla en exceso a la Tierra, hay Explotación. La Oposición invierte la dirección. Si la Tierra actúa contra la Madera, hay Oposición.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Secuencia cosmológica y números tradicionales</caption>
+          <thead><tr><th scope="col">Elemento</th><th scope="col">Números</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Agua</th><td>1 · 6</td></tr>
+            <tr><th scope="row">Fuego</th><td>2 · 7</td></tr>
+            <tr><th scope="row">Madera</th><td>3 · 8</td></tr>
+            <tr><th scope="row">Metal</th><td>4 · 9</td></tr>
+            <tr><th scope="row">Tierra</th><td>5 · 10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="elements-figure">
+        <figcaption>Agua como fundamento y Tierra como centro</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fuego<small>Corazón · Mente (Shen)</small></span>
+          <span class="elements-node--0">Madera<small>Hígado</small></span>
+          <span class="elements-node--2">Tierra<small>Bazo y Estómago · Qi</small></span>
+          <span class="elements-node--3">Metal<small>Pulmones</small></span>
+          <span class="elements-node--4">Agua<small>Riñones · Esencia (Jing)</small></span>
+        </div>
+        <p>Lee el eje vertical desde Agua, pasando por Tierra, hasta Fuego. Los Riñones almacenan la Esencia, el Bazo y el Estómago aportan Qi posnatal y el Corazón alberga la Mente. El eje Agua–Fuego también representa el apoyo mutuo entre Riñones y Corazón.</p>
+      </figure>
+      <div class="elements-diagrams">
+        <figure class="elements-figure">
+          <figcaption>Generación (Sheng)</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.0%;top:31.0%;width:25.0%;--angle:-36.9deg"></span><span class="elements-arrow" style="left:58.0%;top:16.0%;width:25.0%;--angle:36.9deg"></span><span class="elements-arrow" style="left:83.1%;top:46.6%;width:24.9%;--angle:106.8deg"></span><span class="elements-arrow" style="left:59.0%;top:80.0%;width:18.0%;--angle:180.0deg"></span><span class="elements-arrow" style="left:24.1%;top:70.4%;width:24.9%;--angle:-106.8deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Madera</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fuego</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Tierra</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Agua</span>
+          </div>
+          <p><strong>Madera → Fuego → Tierra → Metal → Agua → Madera</strong></p>
+          <p>Sigue el perímetro. Agua es la madre de Madera y Fuego es el hijo de Madera.</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Control (Ke) y control excesivo</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:28.0%;top:37.0%;width:44.0%;--angle:0.0deg"></span><span class="elements-arrow" style="left:77.9%;top:42.9%;width:53.0%;--angle:143.9deg"></span><span class="elements-arrow" style="left:30.1%;top:70.5%;width:53.7%;--angle:-71.8deg"></span><span class="elements-arrow" style="left:53.1%;top:19.5%;width:53.7%;--angle:71.8deg"></span><span class="elements-arrow" style="left:64.9%;top:74.1%;width:53.0%;--angle:-143.9deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Madera</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fuego</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Tierra</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Agua</span>
+          </div>
+          <p><strong>Madera → Tierra → Agua → Fuego → Metal → Madera</strong></p>
+          <p>Lee la estrella desde el inicio de cada flecha. Madera regula a Tierra. El control excesivo sigue esa misma flecha cuando la regulación se vuelve desproporcionada.</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Oposición (contradominio)</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.1%;top:42.9%;width:53.0%;--angle:36.1deg"></span><span class="elements-arrow" style="left:69.9%;top:70.5%;width:53.7%;--angle:-108.2deg"></span><span class="elements-arrow" style="left:46.9%;top:19.5%;width:53.7%;--angle:108.2deg"></span><span class="elements-arrow" style="left:35.1%;top:74.1%;width:53.0%;--angle:-36.1deg"></span><span class="elements-arrow" style="left:72.0%;top:37.0%;width:44.0%;--angle:180.0deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Madera</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fuego</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Tierra</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Agua</span>
+          </div>
+          <p><strong>Madera → Metal → Fuego → Agua → Tierra → Madera</strong></p>
+          <p>Las flechas del control se invierten. En el par Madera–Tierra, Tierra actúa sobre Madera.</p>
+        </figure>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="associations">
       <h2 id="associations">Correspondencias en medicina china</h2>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Correspondencias de órganos y signos observables">
         <table class="guide-table">
-          <thead><tr><th scope="col">Elemento</th><th scope="col">Órgano Yin y órgano Yang</th><th scope="col">Color asociado</th></tr></thead>
+          <caption>Correspondencias de órganos y signos observables</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Madera</th><th scope="col">Fuego</th><th scope="col">Tierra</th><th scope="col">Metal</th><th scope="col">Agua</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Madera</th><td>Hígado y Vesícula Biliar</td><td>Verde</td></tr>
-            <tr><th scope="row">Fuego</th><td>Corazón e Intestino Delgado</td><td>Rojo</td></tr>
-            <tr><th scope="row">Tierra</th><td>Bazo y Estómago</td><td>Amarillo</td></tr>
-            <tr><th scope="row">Metal</th><td>Pulmón e Intestino Grueso</td><td>Blanco</td></tr>
-            <tr><th scope="row">Agua</th><td>Riñón y Vejiga</td><td>Negro</td></tr>
+            <tr><th scope="row">Color</th><td>Verde</td><td>Rojo</td><td>Amarillo</td><td>Blanco</td><td>Negro</td></tr>
+            <tr><th scope="row">Sabor</th><td>Ácido</td><td>Amargo</td><td>Dulce</td><td>Picante</td><td>Salado</td></tr>
+            <tr><th scope="row">Clima</th><td>Viento</td><td>Calor</td><td>Humedad</td><td>Sequedad</td><td>Frío</td></tr>
+            <tr><th scope="row">Órgano Yin</th><td>Hígado</td><td>Corazón</td><td>Bazo</td><td>Pulmones</td><td>Riñones</td></tr>
+            <tr><th scope="row">Órgano Yang</th><td>Vesícula Biliar</td><td>Intestino Delgado</td><td>Estómago</td><td>Intestino Grueso</td><td>Vejiga</td></tr>
+            <tr><th scope="row">Órgano de los sentidos</th><td>Ojos</td><td>Lengua</td><td>Boca y labios</td><td>Nariz</td><td>Oídos</td></tr>
+            <tr><th scope="row">Tejido</th><td>Tendones</td><td>Vasos sanguíneos</td><td>Músculos</td><td>Piel</td><td>Huesos</td></tr>
+            <tr><th scope="row">Emoción</th><td>Ira</td><td>Alegría</td><td>Reflexión repetitiva</td><td>Pena y tristeza</td><td>Miedo</td></tr>
+            <tr><th scope="row">Sonido</th><td>Grito</td><td>Risa</td><td>Canto</td><td>Llanto</td><td>Gemido</td></tr>
+            <tr><th scope="row">Olor</th><td>Rancio</td><td>Quemado</td><td>Fragante</td><td>Podrido</td><td>Pútrido</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Lee cada columna de arriba abajo para ver el par de órganos y sus asociaciones tradicionales. Fuego incluye dos pares. Corazón e Intestino Delgado corresponden al Fuego Imperial, y Pericardio y San Jiao al Fuego Ministerial.</p>
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Correspondencias tradicionales en la naturaleza">
+        <table class="guide-table">
+          <caption>Correspondencias tradicionales en la naturaleza</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Madera</th><th scope="col">Fuego</th><th scope="col">Tierra</th><th scope="col">Metal</th><th scope="col">Agua</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Estación</th><td>Primavera</td><td>Verano</td><td>Transiciones estacionales</td><td>Otoño</td><td>Invierno</td></tr>
+            <tr><th scope="row">Dirección</th><td>Este</td><td>Sur</td><td>Centro</td><td>Oeste</td><td>Norte</td></tr>
+            <tr><th scope="row">Etapa</th><td>Nacimiento</td><td>Crecimiento</td><td>Transformación</td><td>Cosecha</td><td>Almacenamiento</td></tr>
+            <tr><th scope="row">Par numérico</th><td>3 · 8</td><td>2 · 7</td><td>5 · 10</td><td>4 · 9</td><td>1 · 6</td></tr>
+            <tr><th scope="row">Planeta</th><td>Júpiter</td><td>Marte</td><td>Saturno</td><td>Venus</td><td>Mercurio</td></tr>
+            <tr><th scope="row">Yin–Yang</th><td>Yang menor</td><td>Yang máximo</td><td>Centro</td><td>Yin menor</td><td>Yin máximo</td></tr>
+            <tr><th scope="row">Seres vivos</th><td>Peces</td><td>Aves</td><td>Ser humano</td><td>Mamíferos</td><td>Animales con caparazón</td></tr>
+            <tr><th scope="row">Animal doméstico</th><td>Oveja</td><td>Ave de corral</td><td>Buey</td><td>Perro</td><td>Cerdo</td></tr>
+            <tr><th scope="row">Grano y semilla</th><td>Trigo</td><td>Frijoles</td><td>Arroz</td><td>Cáñamo</td><td>Mijo</td></tr>
           </tbody>
         </table>
       </div>
     </section>
     <section class="guide-section" aria-labelledby="use">
-      <h2 id="use">De la fisiología a la patología y el diagnóstico</h2>
-      <p><strong>Fisiología.</strong> En el modelo, la Generación expresa apoyo y el Control expresa regulación. Que la Madera regule a la Tierra describe una relación normal.</p>
-      <p><strong>Patología.</strong> En un caso de estudio, la distensión digestiva que empeora con tensión emocional puede llevar a explorar si el Hígado está alterando la función del Bazo. Si los demás hallazgos apoyan esta relación, se puede explicar como Madera que explota a Tierra.</p>
-      <p><strong>Diagnóstico.</strong> Una tez amarillenta orienta a explorar Tierra. Revisa también el apetito, las deposiciones, la lengua y el pulso antes de decidir qué patrón explica el conjunto.</p>
-      <p><strong>Principio de tratamiento.</strong> Maciocia aplica las relaciones entre elementos al razonamiento terapéutico. En esta introducción basta con explicar qué relación está alterada y qué función se busca restablecer. Las aplicaciones con acupuntura, fitoterapia y dietética se desarrollarán en sus bloques correspondientes.</p>
+      <h2 id="use">De la fisiología a la patología y la aplicación clínica</h2>
+      <h3>Fisiología</h3>
+      <div class="elements-diagrams">
+        <figure class="elements-figure">
+          <figcaption>Generación entre los órganos</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.0%;top:31.0%;width:25.0%;--angle:-36.9deg"></span><span class="elements-arrow" style="left:58.0%;top:16.0%;width:25.0%;--angle:36.9deg"></span><span class="elements-arrow" style="left:83.1%;top:46.6%;width:24.9%;--angle:106.8deg"></span><span class="elements-arrow" style="left:59.0%;top:80.0%;width:18.0%;--angle:180.0deg"></span><span class="elements-arrow" style="left:24.1%;top:70.4%;width:24.9%;--angle:-106.8deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Hígado</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Corazón</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Bazo</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Pulmones</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Riñones</span>
+          </div>
+          <p><strong>Hígado → Corazón → Bazo → Pulmones → Riñones → Hígado</strong></p>
+          <p>Sigue la flecha desde Bazo hasta Pulmones. El Qi de los alimentos (Gu Qi) se combina con el aire en los Pulmones para formar el Qi de Reunión (Zong Qi).</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Regulación entre los órganos</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:28.0%;top:37.0%;width:44.0%;--angle:0.0deg"></span><span class="elements-arrow" style="left:77.9%;top:42.9%;width:53.0%;--angle:143.9deg"></span><span class="elements-arrow" style="left:30.1%;top:70.5%;width:53.7%;--angle:-71.8deg"></span><span class="elements-arrow" style="left:53.1%;top:19.5%;width:53.7%;--angle:71.8deg"></span><span class="elements-arrow" style="left:64.9%;top:74.1%;width:53.0%;--angle:-143.9deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Hígado</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Corazón</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Bazo</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Pulmones</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Riñones</span>
+          </div>
+          <p><strong>Hígado → Bazo → Riñones → Corazón → Pulmones → Hígado</strong></p>
+          <p>Lee Hígado → Bazo como una relación de coordinación. La libre circulación del Qi de Hígado apoya la transformación y el transporte del Bazo.</p>
+        </figure>
+      </div>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Qué función representa cada flecha de generación</caption>
+          <thead><tr><th scope="col">Dirección</th><th scope="col">Relación funcional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hígado → Corazón</th><td>La Sangre de Hígado nutre la Sangre de Corazón.</td></tr>
+            <tr><th scope="row">Corazón → Bazo</th><td>El Qi de Corazón moviliza la Sangre y apoya el transporte del Bazo.</td></tr>
+            <tr><th scope="row">Bazo → Pulmones</th><td>El Gu Qi del Bazo llega a los Pulmones y contribuye a formar Zong Qi.</td></tr>
+            <tr><th scope="row">Pulmones → Riñones</th><td>El Qi de Pulmón y los líquidos descienden hacia los Riñones.</td></tr>
+            <tr><th scope="row">Riñones → Hígado</th><td>El Yin de Riñón nutre el Yin y la Sangre de Hígado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Patología</h3>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Cuatro formas de desequilibrio</caption>
+          <thead><tr><th scope="col">Relación</th><th scope="col">Ejemplo con Madera</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">El exceso domina al elemento que regula</th><td>Madera → Tierra. El Qi de Hígado estancado puede interferir con la función del Bazo.</td></tr>
+            <tr><th scope="row">El hijo exige demasiado de la madre</th><td>Madera en exceso agota los recursos de Agua, su madre.</td></tr>
+            <tr><th scope="row">La madre deficiente aporta poco al hijo</th><td>Madera deficiente puede dejar de sostener a Fuego. En el modelo de órganos, la deficiencia de Sangre de Hígado puede dejar de nutrir la Sangre de Corazón.</td></tr>
+            <tr><th scope="row">Un elemento deficiente recibe la oposición</th><td>Tierra → Madera. La Humedad retenida por el Bazo puede dificultar la libre circulación del Qi de Hígado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La relación de generación puede alterarse en ambos sentidos. La Deficiencia de Yin de Riñón puede dejar de nutrir el Yin de Hígado, y la Deficiencia de Qi de Pulmón puede repercutir en su madre, el Bazo.</p>
+      <figure class="elements-figure">
+        <figcaption>Cómo leer las flechas cuando Madera se desequilibra</figcaption>
+        <div class="elements-patterns">
+          <div class="guide-flow__item">
+            <h4>Madera en Exceso</h4>
+            <dl>
+              <dt>Madera → Tierra</dt><dd>Domina a Tierra</dd>
+              <dt>Agua ⇢ Madera</dt><dd>Exige demasiado de su madre</dd>
+            </dl>
+          </div>
+          <div class="guide-flow__item">
+            <h4>Madera en Deficiencia</h4>
+            <dl>
+              <dt>Madera ⇢ Fuego</dt><dd>Deja de nutrir a su hijo</dd>
+              <dt>Tierra → Madera</dt><dd>Recibe la oposición de Tierra</dd>
+            </dl>
+          </div>
+        </div>
+        <p>Sigue cada flecha desde su origen y lee su rótulo. Las flechas discontinuas señalan cambios en el apoyo entre madre e hijo. Las flechas continuas muestran el control excesivo o la oposición entre Madera y Tierra.</p>
+      </figure>
+      <h3>Diagnóstico</h3>
+      <p>Usa el cuadro de correspondencias para orientar la observación. La cara roja con palpitaciones, insomnio y úlceras bucales puede apoyar un patrón de Corazón. Con tos y esputo amarillo, el mismo enrojecimiento puede acompañar Calor de Pulmón. Del mismo modo, las molestias oculares pueden encajar con Deficiencia de Sangre de Hígado si hay mareo y menstruación escasa, o con Deficiencia de Yin de Riñón si hay acúfenos, dolor lumbar y sudores nocturnos.</p>
+      <h3>Acupuntura, fitoterapia y dietética</h3>
+      <p>La relación entre elementos ayuda a identificar qué función necesita apoyo o regulación. En el modelo de los Cinco Puntos Shu, el orden de generación empieza con Madera en los canales Yin y con Metal en los canales Yang. El siguiente esquema ilustra el principio clásico madre–hijo y la clasificación de sus puntos.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Madre e hijo en el canal de Hígado</caption>
+          <thead><tr><th scope="col">Patrón en el modelo</th><th scope="col">Principio</th><th scope="col">Ejemplo de estudio</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deficiencia de Madera</th><td>Tonificar a la madre (Agua)</td><td>H8 (Ququan) es el punto Agua.</td></tr>
+            <tr><th scope="row">Exceso de Madera</th><td>Dispersar al hijo (Fuego)</td><td>H2 (Xingjian) es el punto Fuego.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En fitoterapia y dietética, el sabor puede describir una acción tradicional además del sabor percibido. Estas son las correspondencias que se usan para el estudio.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Los cinco sabores y sus acciones tradicionales</caption>
+          <thead><tr><th scope="col">Elemento</th><th scope="col">Sabor</th><th scope="col">Acción tradicional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Madera</th><td>Ácido</td><td>Astringe y ayuda a conservar los líquidos.</td></tr>
+            <tr><th scope="row">Fuego</th><td>Amargo</td><td>Aclara el Calor y seca la Humedad.</td></tr>
+            <tr><th scope="row">Tierra</th><td>Dulce</td><td>Nutre y modera.</td></tr>
+            <tr><th scope="row">Metal</th><td>Picante</td><td>Dispersa y favorece el movimiento.</td></tr>
+            <tr><th scope="row">Agua</th><td>Salado</td><td>Dirige hacia abajo y ablanda lo endurecido.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Para leer el ejemplo clásico de los sabores, empieza con Agua → Fuego. Lo salado pertenece a Agua, de modo que su exceso se interpreta como Agua dominando a Fuego. En el ejemplo Madera → Tierra, el exceso de sabor ácido puede afectar a Tierra, y los textos también describen el sabor dulce de Tierra como apoyo para Madera.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Por qué la Tierra se relaciona con las transiciones estacionales?</summary><p>Su posición se describe como central y su influencia se vincula con el final de cada estación.</p></details>
-      <details><summary>¿Qué elemento genera al Metal y cuál lo controla?</summary><p>La Tierra genera al Metal. El Fuego controla al Metal.</p></details>
-      <details><summary>La Madera regula a la Tierra con demasiada fuerza. ¿Qué ciclo describe esa relación?</summary><p>Explotación. La dirección es la misma que en el Control normal, pero la regulación es excesiva.</p></details>
-      <details><summary>La Tierra actúa contra la Madera. ¿Qué ciclo describe esa relación?</summary><p>Oposición, porque invierte la dirección del Control normal entre Madera y Tierra.</p></details>
-      <details><summary>¿Qué puedes hacer con el hallazgo de una tez amarillenta?</summary><p>Usarlo para explorar Tierra y corroborarlo con otros hallazgos antes de elegir un patrón.</p></details>
+    <section class="guide-section elements-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Cuáles son cuatro maneras de entender los Cinco Elementos?</summary><p>Describen procesos básicos, cualidades observables, fases de un ciclo y tendencias de cambio.</p></details></li>
+        <li><details><summary>¿Cuál es el orden cosmológico y qué números corresponden a cada elemento?</summary><p>Agua 1 y 6, Fuego 2 y 7, Madera 3 y 8, Metal 4 y 9, Tierra 5 y 10.</p></details></li>
+        <li><details><summary>¿Por qué se asocia Tierra con el final de cada estación?</summary><p>Tierra ocupa el centro y representa la transformación en las transiciones estacionales.</p></details></li>
+        <li><details><summary>Nombra tres flechas de generación y explica qué representa una de ellas.</summary><p>Agua → Madera, Madera → Fuego y Tierra → Metal. Tierra → Metal puede representar el aporte del Gu Qi del Bazo a los Pulmones.</p></details></li>
+        <li><details><summary>Nombra tres flechas de control. ¿Cómo puede Madera ayudar a Tierra?</summary><p>Madera → Tierra, Tierra → Agua y Agua → Fuego. La libre circulación del Qi de Hígado ayuda al Bazo a transformar y transportar.</p></details></li>
+        <li><details><summary>¿Cómo se sitúan Agua, Tierra y Fuego en el eje cosmológico?</summary><p>Agua está en la base (Riñones y Esencia), Tierra en el centro (Estómago, Bazo y Qi) y Fuego arriba (Corazón y Mente).</p></details></li>
+        <li><details><summary>¿Qué cambia cuando Madera domina a Tierra o Tierra se opone a Madera?</summary><p>El control excesivo conserva la dirección normal, Madera → Tierra. La oposición invierte la dirección, Tierra → Madera. Otro ejemplo de control excesivo es Fuego → Metal. El Fuego de Corazón puede secar los líquidos de Pulmón.</p></details></li>
+        <li><details><summary>Recuerda el sabor, el sonido y la emoción de cada elemento.</summary><p>Madera reúne ácido, grito e ira. Fuego, amargo, risa y alegría. Tierra, dulce, canto y reflexión repetitiva. Metal, picante, llanto y pena. Agua, salado, gemido y miedo.</p></details></li>
+        <li><details><summary>¿Cómo clasifica el modelo tradicional el exceso de sabor salado?</summary><p>Lo salado pertenece a Agua. El modelo describe su exceso como Agua dominando a Fuego.</p></details></li>
+        <li><details><summary>¿Por qué una cara roja puede orientar hacia patrones distintos?</summary><p>Interpreta el color junto con otros hallazgos. Las palpitaciones y el insomnio pueden orientar hacia Corazón. La tos y el esputo amarillo pueden orientar hacia Calor de Pulmón.</p></details></li>
+      </ol>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Los Cinco Elementos», capítulo que comienza en la p. 57.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre los Cinco Elementos.</p>
     <p><a class="guide-button guide-button--outline" href="yin-yang-es.html">← Lección anterior · Yin y Yang</a></p>
     <p><a class="guide-button" href="qi-blood-body-fluids-es.html">Siguiente lección · Las Sustancias Vitales →</a></p>
   </main>

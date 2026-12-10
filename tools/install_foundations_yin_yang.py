@@ -28,6 +28,7 @@ DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) ===
                       r"    require\(__DIR__ \. '/foundations-study-library\.php'\);\n    return;\n\}")
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
+FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
 )
@@ -157,11 +158,14 @@ def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
     original = catalog.read_bytes()
-    template = download(args.source_url, CATALOG).decode('utf-8')
+    template = '' if args.five_elements else download(args.source_url, CATALOG).decode('utf-8')
     source = original.decode('utf-8')
     changes = {}
-    pages = [(f'foundations/{name}', 'chapter-title') for name in PAGE_FILES]
-    if args.library:
+    chapterfiles = FIVE_ELEMENTS_FILES if args.five_elements else PAGE_FILES
+    pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
+    if args.five_elements:
+        updated = original
+    elif args.library:
         updated = add_library_route(source, template).encode('utf-8')
         library = download(args.source_url, LIBRARY)
         if b'foundations-library-title' not in library:
@@ -198,9 +202,8 @@ def install(args):
             target = args.moodle / ZANG_FU_TIPS
             if not target.is_file() or target.read_bytes() != tips:
                 changes[target] = tips
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in FIVE_ELEMENTS_FILES)
         pages.extend([
-            ('foundations/five-elements.html', 'chapter-title'),
-            ('foundations/five-elements-es.html', 'chapter-title'),
             ('foundations/qi-blood-body-fluids.html', 'chapter-title'),
             ('foundations/qi-blood-body-fluids-es.html', 'chapter-title'),
             ('foundations/qi-transformation.html', 'chapter-title'),
@@ -277,13 +280,14 @@ def install(args):
             changes[target] = content
     else:
         updated = insert_chapter(source, template).encode('utf-8')
-    body_views = 'foundations/yin-yang-body-views.webp'
-    image = download(args.source_url, f'study-guide/{body_views}')
-    if not image.startswith(b'RIFF') or image[8:12] != b'WEBP':
-        raise ValueError('La ilustración corporal de Yin y Yang no es un WebP válido.')
-    target = release / body_views
-    if not target.is_file() or target.read_bytes() != image:
-        changes[target] = image
+    if not args.five_elements:
+        body_views = 'foundations/yin-yang-body-views.webp'
+        image = download(args.source_url, f'study-guide/{body_views}')
+        if not image.startswith(b'RIFF') or image[8:12] != b'WEBP':
+            raise ValueError('La ilustración corporal de Yin y Yang no es un WebP válido.')
+        target = release / body_views
+        if not target.is_file() or target.read_bytes() != image:
+            changes[target] = image
     for page, marker in pages:
         language = 'es' if page.endswith('-es.html') else 'en'
         content = download(args.source_url, f'study-guide/{page}')
@@ -294,9 +298,13 @@ def install(args):
             changes[target] = content
     if updated != original:
         changes[catalog] = updated
+    section = 'Introduction' if args.library else 'Yin and Yang'
+    if args.five_elements:
+        section = 'Introduction → Five Elements'
+    if args.zang_fu_tips:
+        section = 'Comparison → Zang Fu Patterns Tips'
     if not changes:
-        print('La biblioteca de Foundations ya está publicada.' if args.library else
-              'El capítulo de Yin y Yang ya está publicado en Foundations.')
+        print(f'La actualización ya está publicada. Abre Foundations → Study Guide → {section}.')
         return
 
     with ExitStack() as stack:
@@ -337,9 +345,6 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    section = 'Introduction' if args.library else 'Yin and Yang'
-    if args.zang_fu_tips:
-        section = 'Comparison → Zang Fu Patterns Tips'
     print(f'Publicado. Abre Foundations → Study Guide → {section}.')
     print(f'Respaldo en {backup}')
 
@@ -347,7 +352,9 @@ def install(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-url', required=True)
-    parser.add_argument('--library', action='store_true')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--library', action='store_true')
+    scope.add_argument('--five-elements', action='store_true', help='Publica las dos versiones de Five Elements.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
@@ -361,4 +368,4 @@ if __name__ == '__main__':
             parser.error('Los bancos de preguntas y las fichas Zang Fu requieren --library')
         install(args)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
-        raise SystemExit(f'No se pudo publicar Yin y Yang. {error}') from error
+        raise SystemExit(f'No se pudo publicar la actualización de Foundations. {error}') from error

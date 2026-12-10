@@ -7,6 +7,39 @@
   <title>Five Elements | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="five-elements-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .elements-summary { margin: 1rem 0; }
+    .elements-summary caption, .elements-figure figcaption { padding: .65rem .8rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .elements-wide .guide-table { min-width: 42rem; }
+    .elements-wide:focus-visible, .elements-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .elements-figure { margin: 1rem 0; }
+    .elements-figure p { margin: .7rem 0 0; }
+    .elements-diagrams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
+    .elements-diagrams .elements-figure { padding: .8rem; border: 1px solid var(--line); border-radius: .7rem; }
+    .elements-wheel { position: relative; width: min(100%, 16rem); aspect-ratio: 1; margin: .8rem auto 0; }
+    .elements-node, .elements-compass > span { padding: .35rem .48rem; border: 1px solid #bfd4df; border-radius: .65rem; text-align: center; font-size: .85rem; font-weight: 700; }
+    .elements-node { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+    .elements-node--0 { background: #e4f3e6; color: #215835; }
+    .elements-node--1 { background: #fce9e7; color: #8e3230; }
+    .elements-node--2 { background: #fbf1d8; color: #694d1a; }
+    .elements-node--3 { background: #eef1f4; color: #3d4d5b; }
+    .elements-node--4 { background: #e3eefb; color: #284e80; }
+    .elements-arrow { position: absolute; height: 0; border-top: 2px solid #547484; transform-origin: left center; transform: rotate(var(--angle)); }
+    .elements-arrow::after { content: ""; position: absolute; right: 0; top: -4px; width: 7px; height: 7px; border: solid #547484; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+    .elements-compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: min(100%, 30rem); margin: .75rem auto; }
+    .elements-compass > span:nth-child(1), .elements-compass > span:nth-child(5) { grid-column: 2; }
+    .elements-compass > span:nth-child(2) { grid-column: 1; }
+    .elements-compass small { display: block; font-weight: 400; }
+    .elements-review ol { padding-inline-start: 1.5rem; }
+    .elements-review li + li { margin-top: .5rem; }
+    .elements-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .elements-review details p { margin: .55rem .75rem .75rem; }
+    .elements-patterns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: .75rem; }
+    .elements-patterns h4 { margin: 0; }
+    .elements-patterns dl { margin-bottom: 0; }
+    .elements-patterns dt { font-weight: 700; color: #215835; }
+    .elements-patterns dd { margin: 0 0 .6rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,72 +51,265 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Five Elements</h1>
-      <p>Wu Xing describes qualities, directions of movement, and ways things change. Maciocia uses the term Five Elements. Five Phases describes one aspect of the model, the stages of a cycle.</p>
+      <p>Wu Xing describes five ways nature changes. Wood, Fire, Earth, Metal, and Water name characteristic qualities and movements. The term Five Phases emphasizes their place in a cycle.</p>
       <h2>Learning objectives</h2>
       <ul>
-        <li>Identify each element’s characteristic movement and explain Earth’s role in the seasonal cycle.</li>
-        <li>Trace generation, control, overacting and opposition in the correct direction.</li>
-        <li>Explain how a relationship between elements can help compare patterns.</li>
+        <li>Describe Wu Xing as processes, qualities, phases of a cycle, and tendencies to change.</li>
+        <li>Identify each element’s movement and explain Earth’s role in the seasonal cycle.</li>
+        <li>Trace the five relationships and distinguish support, regulation, and imbalance.</li>
+        <li>Use the correspondence chart with other findings when comparing patterns.</li>
+        <li>Explain the mother–child principle and the role of the Five Transporting points in the traditional model.</li>
       </ul>
     </section>
     <section class="guide-section" aria-labelledby="nature">
       <h2 id="nature">The elements in nature</h2>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Qualities, movements, and phases">
         <table class="guide-table">
-          <thead><tr><th scope="col">Element</th><th scope="col">Movement</th><th scope="col">Time of year</th><th scope="col">Stage</th></tr></thead>
+          <caption>Qualities, movements, and phases</caption>
+          <thead><tr><th scope="col">Element</th><th scope="col">Quality</th><th scope="col">Movement</th><th scope="col">Taste</th><th scope="col">Season and phase</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Wood</th><td>Expansion</td><td>Spring</td><td>Birth</td></tr>
-            <tr><th scope="row">Fire</th><td>Rising</td><td>Summer</td><td>Growth</td></tr>
-            <tr><th scope="row">Earth</th><td>Stability and centering</td><td>Transitions</td><td>Transformation</td></tr>
-            <tr><th scope="row">Metal</th><td>Contraction</td><td>Autumn</td><td>Harvest</td></tr>
-            <tr><th scope="row">Water</th><td>Descending</td><td>Winter</td><td>Storage</td></tr>
+            <tr><th scope="row">Wood</th><td>Bends and straightens</td><td>Expands outward</td><td>Sour</td><td>Spring · Birth</td></tr>
+            <tr><th scope="row">Fire</th><td>Blazes and warms</td><td>Rises</td><td>Bitter</td><td>Summer · Growth</td></tr>
+            <tr><th scope="row">Earth</th><td>Supports sowing and harvesting</td><td>Centers and stabilizes</td><td>Sweet</td><td>Seasonal transitions · Transformation</td></tr>
+            <tr><th scope="row">Metal</th><td>Can be shaped and hardened</td><td>Contracts inward</td><td>Pungent</td><td>Autumn · Harvest</td></tr>
+            <tr><th scope="row">Water</th><td>Moistens as it flows</td><td>Descends</td><td>Salty</td><td>Winter · Storage</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Earth represents the center and stability. In Maciocia’s seasonal account, it is associated with the transitions at the end of each season.</p>
+      <figure class="elements-figure">
+        <figcaption>Read the five movements</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fire<small>↑<br>Rises</small></span>
+          <span class="elements-node--0">Wood<small>← ↔ →<br>Expands outward</small></span>
+          <span class="elements-node--2">Earth<small>•<br>Centers and stabilizes</small></span>
+          <span class="elements-node--3">Metal<small>→ ←<br>Contracts inward</small></span>
+          <span class="elements-node--4">Water<small>↓<br>Descends</small></span>
+        </div>
+        <p>Read each arrow relative to its element. Wood spreads away from its center, Metal draws inward, Fire rises, and Water descends. Earth is the point of reference.</p>
+      </figure>
+      <figure class="elements-figure">
+        <figcaption>Seasonal cycle and traditional directions</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fire<small>Summer · South</small></span>
+          <span class="elements-node--0">Wood<small>Spring · East</small></span>
+          <span class="elements-node--2">Earth<small>Seasonal transitions · Center</small></span>
+          <span class="elements-node--3">Metal<small>Autumn · West</small></span>
+          <span class="elements-node--4">Water<small>Winter · North</small></span>
+        </div>
+        <p>The traditional layout places South at the top. Read the seasons around Earth, from Wood in spring to Fire in summer, Metal in autumn, and Water in winter. Earth marks the transition at the end of each season and is often associated with late summer.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="cycles">
       <h2 id="cycles">How the elements relate</h2>
-      <h3>Cosmological order</h3>
-      <p>Water, Fire, Wood, Metal and Earth. This order highlights Water as the starting point and Earth as the center. The generating cycle follows a different sequence.</p>
-      <h3>Generating cycle (Sheng)</h3>
-      <p>Wood → Fire → Earth → Metal → Water → Wood. The generating element is the mother. Wood is the child of Water and the mother of Fire.</p>
-      <h3>Controlling cycle (Ke)</h3>
-      <p>Wood → Earth → Water → Fire → Metal → Wood. Each element regulates one element and is regulated by another. Metal regulates Wood, and Wood regulates Earth.</p>
-      <h3>Overacting and opposition</h3>
-      <p>Overacting is excessive control in the usual direction. Wood controlling Earth too strongly illustrates overacting. Opposition, also called insulting, reverses the direction. Earth acting against Wood illustrates opposition.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Cosmological sequence and traditional numbers</caption>
+          <thead><tr><th scope="col">Element</th><th scope="col">Numbers</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Water</th><td>1 · 6</td></tr>
+            <tr><th scope="row">Fire</th><td>2 · 7</td></tr>
+            <tr><th scope="row">Wood</th><td>3 · 8</td></tr>
+            <tr><th scope="row">Metal</th><td>4 · 9</td></tr>
+            <tr><th scope="row">Earth</th><td>5 · 10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="elements-figure">
+        <figcaption>Water as the foundation and Earth as the center</figcaption>
+        <div class="elements-compass">
+          <span class="elements-node--1">Fire<small>Heart · Mind (Shen)</small></span>
+          <span class="elements-node--0">Wood<small>Liver</small></span>
+          <span class="elements-node--2">Earth<small>Spleen and Stomach · Qi</small></span>
+          <span class="elements-node--3">Metal<small>Lungs</small></span>
+          <span class="elements-node--4">Water<small>Kidneys · Essence (Jing)</small></span>
+        </div>
+        <p>Read the vertical axis from Water to Earth to Fire. The Kidneys store Essence, the Spleen and Stomach provide postnatal Qi, and the Heart houses the Mind. The Water–Fire axis also represents mutual support between the Kidneys and Heart.</p>
+      </figure>
+      <div class="elements-diagrams">
+        <figure class="elements-figure">
+          <figcaption>Generation (Sheng)</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.0%;top:31.0%;width:25.0%;--angle:-36.9deg"></span><span class="elements-arrow" style="left:58.0%;top:16.0%;width:25.0%;--angle:36.9deg"></span><span class="elements-arrow" style="left:83.1%;top:46.6%;width:24.9%;--angle:106.8deg"></span><span class="elements-arrow" style="left:59.0%;top:80.0%;width:18.0%;--angle:180.0deg"></span><span class="elements-arrow" style="left:24.1%;top:70.4%;width:24.9%;--angle:-106.8deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Wood</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fire</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Earth</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Water</span>
+          </div>
+          <p><strong>Wood → Fire → Earth → Metal → Water → Wood</strong></p>
+          <p>Follow the perimeter. Water is the mother of Wood, and Fire is the child of Wood.</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Control (Ke) and overacting</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:28.0%;top:37.0%;width:44.0%;--angle:0.0deg"></span><span class="elements-arrow" style="left:77.9%;top:42.9%;width:53.0%;--angle:143.9deg"></span><span class="elements-arrow" style="left:30.1%;top:70.5%;width:53.7%;--angle:-71.8deg"></span><span class="elements-arrow" style="left:53.1%;top:19.5%;width:53.7%;--angle:71.8deg"></span><span class="elements-arrow" style="left:64.9%;top:74.1%;width:53.0%;--angle:-143.9deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Wood</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fire</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Earth</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Water</span>
+          </div>
+          <p><strong>Wood → Earth → Water → Fire → Metal → Wood</strong></p>
+          <p>Read the star from the start of each arrow. Wood regulates Earth. Overacting follows the same arrow when regulation becomes excessive.</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Opposition (insulting)</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.1%;top:42.9%;width:53.0%;--angle:36.1deg"></span><span class="elements-arrow" style="left:69.9%;top:70.5%;width:53.7%;--angle:-108.2deg"></span><span class="elements-arrow" style="left:46.9%;top:19.5%;width:53.7%;--angle:108.2deg"></span><span class="elements-arrow" style="left:35.1%;top:74.1%;width:53.0%;--angle:-36.1deg"></span><span class="elements-arrow" style="left:72.0%;top:37.0%;width:44.0%;--angle:180.0deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Wood</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Fire</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Earth</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Metal</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Water</span>
+          </div>
+          <p><strong>Wood → Metal → Fire → Water → Earth → Wood</strong></p>
+          <p>The control arrows reverse. In the Wood–Earth pair, Earth acts against Wood.</p>
+        </figure>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="associations">
       <h2 id="associations">Correspondences in Chinese medicine</h2>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Organ and sensory correspondences">
         <table class="guide-table">
-          <thead><tr><th scope="col">Element</th><th scope="col">Yin and Yang organ systems</th><th scope="col">Associated color</th></tr></thead>
+          <caption>Organ and sensory correspondences</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Wood</th><th scope="col">Fire</th><th scope="col">Earth</th><th scope="col">Metal</th><th scope="col">Water</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Wood</th><td>Liver and Gallbladder</td><td>Green</td></tr>
-            <tr><th scope="row">Fire</th><td>Heart and Small Intestine</td><td>Red</td></tr>
-            <tr><th scope="row">Earth</th><td>Spleen and Stomach</td><td>Yellow</td></tr>
-            <tr><th scope="row">Metal</th><td>Lung and Large Intestine</td><td>White</td></tr>
-            <tr><th scope="row">Water</th><td>Kidney and Bladder</td><td>Black</td></tr>
+            <tr><th scope="row">Color</th><td>Green</td><td>Red</td><td>Yellow</td><td>White</td><td>Black</td></tr>
+            <tr><th scope="row">Taste</th><td>Sour</td><td>Bitter</td><td>Sweet</td><td>Pungent</td><td>Salty</td></tr>
+            <tr><th scope="row">Climate</th><td>Wind</td><td>Heat</td><td>Dampness</td><td>Dryness</td><td>Cold</td></tr>
+            <tr><th scope="row">Yin organ</th><td>Liver</td><td>Heart</td><td>Spleen</td><td>Lungs</td><td>Kidneys</td></tr>
+            <tr><th scope="row">Yang organ</th><td>Gallbladder</td><td>Small Intestine</td><td>Stomach</td><td>Large Intestine</td><td>Bladder</td></tr>
+            <tr><th scope="row">Sense organ</th><td>Eyes</td><td>Tongue</td><td>Mouth and lips</td><td>Nose</td><td>Ears</td></tr>
+            <tr><th scope="row">Tissue</th><td>Sinews</td><td>Vessels</td><td>Muscles</td><td>Skin</td><td>Bones</td></tr>
+            <tr><th scope="row">Emotion</th><td>Anger</td><td>Joy</td><td>Pensiveness</td><td>Grief and sadness</td><td>Fear</td></tr>
+            <tr><th scope="row">Sound</th><td>Shouting</td><td>Laughing</td><td>Singing</td><td>Weeping</td><td>Groaning</td></tr>
+            <tr><th scope="row">Smell</th><td>Rancid</td><td>Scorched</td><td>Fragrant</td><td>Rotten</td><td>Putrid</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Read down each column to see the organ pair and its traditional associations. Fire includes two pairs. Heart and Small Intestine correspond to Emperor Fire, and Pericardium and San Jiao to Minister Fire.</p>
+      <div class="guide-table-wrap elements-summary elements-wide" role="region" tabindex="0" aria-label="Traditional correspondences in nature">
+        <table class="guide-table">
+          <caption>Traditional correspondences in nature</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Wood</th><th scope="col">Fire</th><th scope="col">Earth</th><th scope="col">Metal</th><th scope="col">Water</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Season</th><td>Spring</td><td>Summer</td><td>Seasonal transitions</td><td>Autumn</td><td>Winter</td></tr>
+            <tr><th scope="row">Direction</th><td>East</td><td>South</td><td>Center</td><td>West</td><td>North</td></tr>
+            <tr><th scope="row">Stage</th><td>Birth</td><td>Growth</td><td>Transformation</td><td>Harvest</td><td>Storage</td></tr>
+            <tr><th scope="row">Number pair</th><td>3 · 8</td><td>2 · 7</td><td>5 · 10</td><td>4 · 9</td><td>1 · 6</td></tr>
+            <tr><th scope="row">Planet</th><td>Jupiter</td><td>Mars</td><td>Saturn</td><td>Venus</td><td>Mercury</td></tr>
+            <tr><th scope="row">Yin–Yang</th><td>Lesser Yang</td><td>Utmost Yang</td><td>Center</td><td>Lesser Yin</td><td>Utmost Yin</td></tr>
+            <tr><th scope="row">Living beings</th><td>Fish</td><td>Birds</td><td>Human</td><td>Mammals</td><td>Shelled animals</td></tr>
+            <tr><th scope="row">Domestic animal</th><td>Sheep</td><td>Fowl</td><td>Ox</td><td>Dog</td><td>Pig</td></tr>
+            <tr><th scope="row">Grain and seed</th><td>Wheat</td><td>Beans</td><td>Rice</td><td>Hemp</td><td>Millet</td></tr>
           </tbody>
         </table>
       </div>
     </section>
     <section class="guide-section" aria-labelledby="use">
-      <h2 id="use">From physiology to pathology and diagnosis</h2>
-      <p><strong>Physiology.</strong> In this model, generation expresses support and control expresses regulation. Wood regulating Earth describes a normal relationship.</p>
-      <p><strong>Pathology.</strong> In a study case, digestive bloating that worsens under emotional tension may prompt you to consider whether the Liver is disrupting the Spleen’s function. When the other findings support it, this relationship can be described as Wood overacting on Earth.</p>
-      <p><strong>Diagnosis.</strong> A yellowish complexion can prompt you to examine Earth. Check appetite, stool, tongue and pulse findings before deciding which pattern explains the presentation.</p>
-      <p><strong>Treatment principle.</strong> Maciocia applies the relationships between elements to treatment reasoning. For this introduction, identify the affected relationship and explain which function needs support or regulation. Acupuncture, herbal medicine and dietetics belong in their respective sections.</p>
+      <h2 id="use">From physiology to pathology and clinical application</h2>
+      <h3>Physiology</h3>
+      <div class="elements-diagrams">
+        <figure class="elements-figure">
+          <figcaption>Generation among the organs</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:22.0%;top:31.0%;width:25.0%;--angle:-36.9deg"></span><span class="elements-arrow" style="left:58.0%;top:16.0%;width:25.0%;--angle:36.9deg"></span><span class="elements-arrow" style="left:83.1%;top:46.6%;width:24.9%;--angle:106.8deg"></span><span class="elements-arrow" style="left:59.0%;top:80.0%;width:18.0%;--angle:180.0deg"></span><span class="elements-arrow" style="left:24.1%;top:70.4%;width:24.9%;--angle:-106.8deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Liver</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Heart</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Spleen</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Lungs</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Kidneys</span>
+          </div>
+          <p><strong>Liver → Heart → Spleen → Lungs → Kidneys → Liver</strong></p>
+          <p>Follow the arrow from Spleen to Lungs. Food Qi (Gu Qi) combines with air in the Lungs to form Gathering Qi (Zong Qi).</p>
+        </figure>
+        <figure class="elements-figure">
+          <figcaption>Regulation among the organs</figcaption>
+          <div class="elements-wheel" aria-hidden="true">
+            <span class="elements-arrow" style="left:28.0%;top:37.0%;width:44.0%;--angle:0.0deg"></span><span class="elements-arrow" style="left:77.9%;top:42.9%;width:53.0%;--angle:143.9deg"></span><span class="elements-arrow" style="left:30.1%;top:70.5%;width:53.7%;--angle:-71.8deg"></span><span class="elements-arrow" style="left:53.1%;top:19.5%;width:53.7%;--angle:71.8deg"></span><span class="elements-arrow" style="left:64.9%;top:74.1%;width:53.0%;--angle:-143.9deg"></span>
+            <span class="elements-node elements-node--0" style="left:14%;top:37%">Liver</span><span class="elements-node elements-node--1" style="left:50%;top:10%">Heart</span><span class="elements-node elements-node--2" style="left:86%;top:37%">Spleen</span><span class="elements-node elements-node--3" style="left:73%;top:80%">Lungs</span><span class="elements-node elements-node--4" style="left:27%;top:80%">Kidneys</span>
+          </div>
+          <p><strong>Liver → Spleen → Kidneys → Heart → Lungs → Liver</strong></p>
+          <p>Read Liver → Spleen as normal coordination. The smooth flow of Liver Qi supports the Spleen’s transformation and transportation.</p>
+        </figure>
+      </div>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Read each generating arrow as a function</caption>
+          <thead><tr><th scope="col">Direction</th><th scope="col">Functional relationship</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Liver → Heart</th><td>Liver Blood supports Heart Blood.</td></tr>
+            <tr><th scope="row">Heart → Spleen</th><td>Heart Qi moves Blood and supports the Spleen’s transportation.</td></tr>
+            <tr><th scope="row">Spleen → Lungs</th><td>Food Qi from the Spleen reaches the Lungs and contributes to Gathering Qi.</td></tr>
+            <tr><th scope="row">Lungs → Kidneys</th><td>Lung Qi and fluids descend toward the Kidneys.</td></tr>
+            <tr><th scope="row">Kidneys → Liver</th><td>Kidney Yin nourishes Liver Yin and Liver Blood.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Pathology</h3>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Four ways an element can fall out of balance</caption>
+          <thead><tr><th scope="col">Relationship</th><th scope="col">Example with Wood</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Excess overacts on a controlled element</th><td>Wood → Earth. Stagnant Liver Qi can disrupt the Spleen’s work.</td></tr>
+            <tr><th scope="row">A child draws too much from its mother</th><td>Excess Wood draws on Water, its mother.</td></tr>
+            <tr><th scope="row">A deficient mother fails to nourish her child</th><td>Deficient Wood may fail to support Fire. In the organ model, weak Liver Blood may fail to nourish Heart Blood.</td></tr>
+            <tr><th scope="row">A deficient element receives opposition</th><td>Earth → Wood. Dampness retained by the Spleen can hinder the free flow of Liver Qi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The generating relationship can become imbalanced in either direction. Kidney Yin deficiency may fail to nourish Liver Yin, and Lung Qi deficiency can in turn affect its mother, the Spleen.</p>
+      <figure class="elements-figure">
+        <figcaption>How the arrows change when Wood is out of balance</figcaption>
+        <div class="elements-patterns">
+          <div class="guide-flow__item">
+            <h4>Wood in Excess</h4>
+            <dl>
+              <dt>Wood → Earth</dt><dd>Overacts on Earth</dd>
+              <dt>Water ⇢ Wood</dt><dd>Draws too much from its mother</dd>
+            </dl>
+          </div>
+          <div class="guide-flow__item">
+            <h4>Wood in Deficiency</h4>
+            <dl>
+              <dt>Wood ⇢ Fire</dt><dd>Fails to nourish its child</dd>
+              <dt>Earth → Wood</dt><dd>Receives opposition from Earth</dd>
+            </dl>
+          </div>
+        </div>
+        <p>Start at the tail of each arrow and read its label. Dashed arrows mark changes in the support between mother and child. Solid arrows show overacting or opposition between Wood and Earth.</p>
+      </figure>
+      <h3>Diagnosis</h3>
+      <p>Use the correspondence chart to guide observation. A red face with palpitations, insomnia, and mouth ulcers may support a Heart pattern. With cough and yellow sputum, the same red face can accompany Lung Heat. Likewise, eye symptoms may fit Liver Blood deficiency alongside dizziness and scanty periods, or Kidney Yin deficiency alongside tinnitus, low back soreness, and night sweats.</p>
+      <h3>Acupuncture, herbal medicine, and diet</h3>
+      <p>The relationship between elements helps identify what needs support or regulation. In the Five Transporting point model, the generating order starts with Wood on Yin channels and Metal on Yang channels. The classical mother–child principle is illustrated below as an example of how a point is classified.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Mother and child on the Liver channel</caption>
+          <thead><tr><th scope="col">Pattern in the model</th><th scope="col">Principle</th><th scope="col">Study example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wood deficiency</th><td>Tonify the mother (Water)</td><td>LR8 (Ququan) is the Water point.</td></tr>
+            <tr><th scope="row">Wood excess</th><td>Reduce the child (Fire)</td><td>LR2 (Xingjian) is the Fire point.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In herbal medicine and diet, a taste can describe a traditional action as well as a perceived flavor. These are classifications used for study.</p>
+      <div class="guide-table-wrap elements-summary">
+        <table class="guide-table">
+          <caption>Five tastes and their traditional actions</caption>
+          <thead><tr><th scope="col">Element</th><th scope="col">Taste</th><th scope="col">Traditional action</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wood</th><td>Sour</td><td>Astringes and helps preserve fluids.</td></tr>
+            <tr><th scope="row">Fire</th><td>Bitter</td><td>Clears Heat and dries Dampness.</td></tr>
+            <tr><th scope="row">Earth</th><td>Sweet</td><td>Nourishes and moderates.</td></tr>
+            <tr><th scope="row">Metal</th><td>Pungent</td><td>Disperses and promotes movement.</td></tr>
+            <tr><th scope="row">Water</th><td>Salty</td><td>Directs downward and softens hardness.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>To read the classical taste example, start with Water → Fire. Salty belongs to Water, so an excess of salty taste is interpreted as Water overacting on Fire. In the Wood → Earth example, excess sour taste can affect Earth, while texts also describe sweet, the taste of Earth, as supporting Wood.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>Why is Earth associated with seasonal transitions?</summary><p>Earth represents the center, and its influence is associated with the end of each season.</p></details>
-      <details><summary>Which element generates Metal and which controls it?</summary><p>Earth generates Metal. Fire controls Metal.</p></details>
-      <details><summary>Wood regulates Earth too strongly. Which cycle describes that relationship?</summary><p>Overacting. The direction is the same as normal control, but the regulation is excessive.</p></details>
-      <details><summary>Earth acts against Wood. Which cycle describes that relationship?</summary><p>Opposition. The direction is reversed compared with normal control between Wood and Earth.</p></details>
-      <details><summary>How can you use a yellowish complexion in pattern differentiation?</summary><p>Use it as a prompt to examine Earth, then look for other findings that support a specific pattern.</p></details>
+    <section class="guide-section elements-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>What are four ways to understand the Five Elements?</summary><p>They describe basic processes, observable qualities, phases of a cycle, and tendencies to change.</p></details></li>
+        <li><details><summary>What is the cosmological order, and what numbers are associated with each element?</summary><p>Water 1 and 6, Fire 2 and 7, Wood 3 and 8, Metal 4 and 9, Earth 5 and 10.</p></details></li>
+        <li><details><summary>Why is Earth associated with the end of each season?</summary><p>Earth occupies the center and represents transformation during seasonal transitions.</p></details></li>
+        <li><details><summary>Name three generating arrows, and explain what one represents.</summary><p>Water → Wood, Wood → Fire, and Earth → Metal. Earth → Metal can represent the Spleen supplying Food Qi to the Lungs.</p></details></li>
+        <li><details><summary>Name three controlling arrows. How can Wood help Earth?</summary><p>Wood → Earth, Earth → Water, and Water → Fire. Smooth Liver Qi helps the Spleen transform and transport.</p></details></li>
+        <li><details><summary>How do Water, Earth, and Fire appear along the cosmological axis?</summary><p>Water is the foundation (Kidneys and Essence), Earth is the center (Stomach, Spleen and Qi), and Fire is above (Heart and Mind).</p></details></li>
+        <li><details><summary>What changes when Wood overacts on Earth or Earth opposes Wood?</summary><p>Overacting keeps the normal direction, Wood → Earth. Opposition reverses it, Earth → Wood. Another overacting relationship is Fire → Metal, where Heart Fire can dry Lung fluids.</p></details></li>
+        <li><details><summary>Recall the taste, sound, and emotion of each element.</summary><p>Wood pairs sour taste with shouting and anger. Fire pairs bitter with laughing and joy. Earth pairs sweet with singing and pensiveness. Metal pairs pungent with weeping and grief. Water pairs salty with groaning and fear.</p></details></li>
+        <li><details><summary>How does the traditional model classify excess salty taste?</summary><p>Salty belongs to Water. The model describes an excess as Water overacting on Fire.</p></details></li>
+        <li><details><summary>Why can the same red face suggest different patterns?</summary><p>Interpret the color alongside the other findings. Palpitations and insomnia may point toward the Heart, while cough and yellow sputum may point toward Lung Heat.</p></details></li>
+      </ol>
     </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, chapter “Los Cinco Elementos,” beginning on p. 57.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter on the Five Elements.</p>
     <p><a class="guide-button guide-button--outline" href="yin-yang.html">← Previous lesson · Yin and Yang</a></p>
     <p><a class="guide-button" href="qi-blood-body-fluids.html">Next lesson · The Vital Substances →</a></p>
   </main>
