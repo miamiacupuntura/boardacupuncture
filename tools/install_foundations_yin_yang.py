@@ -277,6 +277,13 @@ def install(args):
             changes[target] = content
     else:
         updated = insert_chapter(source, template).encode('utf-8')
+    body_views = 'foundations/yin-yang-body-views.webp'
+    image = download(args.source_url, f'study-guide/{body_views}')
+    if not image.startswith(b'RIFF') or image[8:12] != b'WEBP':
+        raise ValueError('La ilustración corporal de Yin y Yang no es un WebP válido.')
+    target = release / body_views
+    if not target.is_file() or target.read_bytes() != image:
+        changes[target] = image
     for page, marker in pages:
         language = 'es' if page.endswith('-es.html') else 'en'
         content = download(args.source_url, f'study-guide/{page}')

@@ -28,21 +28,17 @@
     .body-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-top: .75rem; }
     .body-view { padding: .75rem; border: 1px solid var(--line); border-radius: .5rem; text-align: center; }
     .body-view h3 { margin: 0 0 .75rem; font-size: 1rem; }
-    .body-view__diagram { display: grid; grid-template-columns: 1fr 90px 1fr; align-items: center; gap: .5rem; max-width: 23rem; margin: 0 auto; }
+    .body-view__diagram { display: grid; grid-template-columns: 1fr 112px 1fr; align-items: center; gap: .5rem; max-width: 23rem; margin: 0 auto; }
     .body-view__label { font-size: .85rem; line-height: 1.35; }
     .body-view__yin { color: #365e8c; }
     .body-view__yang { color: #05665c; }
-    .body-view__shape { display: block; width: 90px; height: 192px; }
-    .body-view__shape--profile {
-      background: linear-gradient(90deg, #365e8c 50%, #087d75 50%);
-      clip-path: path("M48 3 C61 3 66 12 65 22 C64 28 61 34 61 38 C61 43 65 47 67 54 C70 64 70 76 67 86 C65 93 69 99 71 108 C74 122 67 133 61 143 C57 152 58 166 55 178 C54 183 57 185 58 189 L33 189 C29 189 28 186 32 184 L43 178 C45 167 44 155 44 146 C44 136 39 129 37 120 C35 112 35 103 38 93 C40 86 40 78 37 71 C34 66 33 59 36 53 C38 48 42 44 44 40 L45 35 C40 36 36 35 35 31 L34 26 L29 25 Q27 24 29 21 L34 14 C35 7 40 3 48 3 Z");
+    .body-view__shape {
+      display: block; width: 112px; height: 224px;
+      background: url("yin-yang-body-views.webp") no-repeat 17% center / auto 100%;
     }
-    .body-view__shape--front {
-      background: linear-gradient(#087d75 84px, #365e8c 84px);
-      clip-path: path("M45 3 C55 3 59 10 59 20 C59 28 55 34 51 37 L52 43 C64 45 71 49 74 58 C77 68 77 78 81 90 L88 113 C89 117 87 121 84 120 L79 116 L69 94 C65 86 64 75 62 68 C60 74 59 79 59 84 C60 92 64 99 64 109 C64 123 60 133 59 145 L57 177 C57 181 60 184 64 186 Q66 189 61 190 L52 190 Q48 190 49 184 L48 148 L45 114 L42 148 L41 184 Q42 190 38 190 L29 190 Q24 189 26 186 C30 184 33 181 33 177 L31 145 C30 133 26 123 26 109 C26 99 30 92 31 84 C31 79 30 74 28 68 C26 75 25 86 21 94 L11 116 L6 120 C3 121 1 117 2 113 L9 90 C13 78 13 68 16 58 C19 49 26 45 38 43 L39 37 C35 34 31 28 31 20 C31 10 35 3 45 3 Z");
-    }
-    .body-view__diagram--front { grid-template-rows: 84px 108px; gap: 0 .5rem; position: relative; }
-    .body-view__diagram--front::after { content: ""; position: absolute; inset-inline: 0; top: 84px; border-top: 1px dashed var(--muted); }
+    .body-view__shape--front { background-position: 79% center; }
+    .body-view__diagram--front { grid-template-rows: 90px 134px; gap: 0 .5rem; position: relative; }
+    .body-view__diagram--front::after { content: ""; position: absolute; inset-inline: 0; top: 90px; border-top: 1px dashed var(--muted); }
     .body-view__diagram--front .body-view__shape { grid-column: 2; grid-row: 1 / 3; }
     .body-view__diagram--front .body-view__label { grid-column: 3; grid-row: 1; text-align: start; }
     .body-view__diagram--front .body-view__yin { grid-row: 2; }
