@@ -7,6 +7,22 @@
   <title>Las funciones del San Jiao | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="san-jiao-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .sj-sequence { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .45rem; margin: .65rem 0; padding: 0; list-style: none; }
+    .sj-sequence li { display: grid; gap: .25rem; align-content: start; padding: .55rem .65rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .sj-sequence strong { color: #254957; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,68 +34,139 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Las funciones del San Jiao</h1>
-      <p>Maciocia presenta tres funciones del San Jiao: movilizar el Yuan Qi, coordinar el paso del Qi y regular las vías del Agua. El capítulo propone cuatro perspectivas para entender cómo se relacionan esas funciones.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="yuan-qi">
-      <h2 id="yuan-qi">Moviliza el Yuan Qi</h2>
-      <p>El Qi Original (Yuan Qi) se relaciona con la Esencia y con Ming Men. En el modelo de Maciocia, su raíz se sitúa entre los Riñones. El San Jiao lo moviliza para que pueda actuar en los órganos y los canales. En el Jiao Medio, ese apoyo favorece la transformación y el transporte del Bazo. En el Inferior, favorece la transformación de los líquidos por los Riñones.</p>
-      <p>En el Jiao Superior, el Yuan Qi facilita la transformación del Zong Qi (Qi de Reunión) en Zhen Qi (Qi Verdadero) y contribuye a la formación de Sangre a partir del Gu Qi (Qi de los Alimentos). El San Jiao permite que el Qi llegue y circule por el tórax.</p>
-      <p><a href="qi-transformation-es.html">Repasa la transformación del Qi</a></p>
-    </section>
-    <section class="guide-section" aria-labelledby="qi-mechanism">
-      <h2 id="qi-mechanism">Coordina el mecanismo del Qi</h2>
-      <p>El ascenso, el descenso, la entrada y la salida describen el mecanismo del Qi. El San Jiao mantiene el libre paso del Qi por los órganos, los canales y las cavidades. Por ejemplo, favorece la coordinación entre el ascenso del Qi de Bazo y el descenso del Qi de Estómago.</p>
-      <p>El Hígado favorece el libre fluir del Qi, especialmente en sus relaciones con el sistema digestivo. Los Pulmones gobiernan el Qi mediante la respiración y participan en la formación del Zong Qi. El San Jiao coordina el paso del Qi por los tres Jiaos, incluyendo su entrada y salida de las cavidades.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="water">
-      <h2 id="water">Regula las vías del Agua</h2>
-      <p>La transformación y el movimiento de los líquidos dependen del Qi. Al mantener abiertas las vías de paso, el San Jiao facilita la distribución y la excreción. En el Jiao Inferior, por ejemplo, facilita el tránsito de los líquidos hacia la Vejiga, que se ocupa de transformarlos y de almacenar y excretar la orina.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="perspectives">
-      <h2 id="perspectives">Cuatro formas de entender el San Jiao</h2>
-      <p>Como uno de los seis Fu, el énfasis está en mantener abiertas las vías y permitir la difusión o la salida de Qi y líquidos. Maciocia explica aquí la difusión del Wei Qi en el Jiao Superior, la propagación del Ying Qi en el Medio y la salida de líquidos hacia la Vejiga en el Inferior.</p>
-      <p>Como movilizador del Yuan Qi, el Clásico de las dificultades describe una función que permite al Qi Original actuar en distintas regiones. En esa lectura, el San Jiao tiene nombre y carece de una forma propia. Esta perspectiva explica por qué los textos clásicos pueden describirlo como Fu y también como un conjunto de funciones.</p>
-      <p>Como división en tres regiones, el San Jiao agrupa los órganos y procesos predominantes de cada Jiao. El Hígado se ubica anatómicamente en el Jiao Medio, y Maciocia incluye algunas de sus funciones, como las ginecológicas, en el Inferior. La asociación regional del Zong Qi con el Superior y del Yuan Qi con el Inferior responde a esta perspectiva. El Wei Qi puede difundirse en el Superior aunque el capítulo sitúe su origen en el Inferior.</p>
-      <div class="guide-table-wrap">
+      <p>Maciocia presenta el San Jiao, o Triple Calentador, como uno de los seis Fu. El capítulo estudia tres funciones y reúne cuatro interpretaciones clásicas sobre su naturaleza.</p>
+      <nav aria-label="En esta lección"><a href="#yuan-qi">Qi Original</a> · <a href="#qi-mechanism">Mecanismo del Qi</a> · <a href="#water">Vías del Agua</a> · <a href="#perspectives">Cuatro perspectivas</a> · <a href="#cavities">Cavidades</a> · <a href="#pericardium">Pericardio</a> · <a href="#review">Autoevaluación</a></nav>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Tres funciones del Triple Calentador">
         <table class="guide-table">
-          <caption>Los tres Jiaos como regiones funcionales</caption>
-          <thead>
-            <tr><th scope="col">Región</th><th scope="col">Imagen clásica y función predominante</th></tr>
-          </thead>
+          <caption>Tres funciones del Triple Calentador</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué permite</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Superior · por encima del diafragma</th><td>Niebla. Los Pulmones difunden los líquidos hacia la superficie. Se asocia con el Zong Qi.</td></tr>
-            <tr><th scope="row">Medio · del diafragma al ombligo</th><td>Cámara de maceración. Estómago y Bazo preparan los alimentos y transportan las esencias. Se asocia con el Ying Qi.</td></tr>
-            <tr><th scope="row">Inferior · por debajo del ombligo</th><td>Zanja de drenaje. Se separan los líquidos y se facilita la eliminación. Se asocia con el Yuan Qi.</td></tr>
+            <tr><th scope="row">Moviliza el Qi Original (Yuan Qi)</th><td>Le da vía para llegar a los órganos y ejercer distintas funciones.</td></tr>
+            <tr><th scope="row">Coordina el transporte y la penetración del Qi</th><td>Mantiene el paso libre al ascender, descender, entrar y salir.</td></tr>
+            <tr><th scope="row">Regula las vías del Agua</th><td>Facilita la transformación, el transporte y la excreción de líquidos.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+    <section class="guide-section" aria-labelledby="yuan-qi">
+      <h2 id="yuan-qi">Moviliza el Yuan Qi</h2>
+      <p>Maciocia describe el Qi Original como una transformación de la Esencia del Cielo Anterior con el aporte de la Esencia del Cielo Posterior. Sitúa su raíz entre los Riñones y la vincula con Ming Men.</p>
+      <figure class="fu-diagram" id="yuan-route">
+        <figcaption>Cómo llega el Qi Original a los órganos y canales</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Movilización del Yuan Qi</strong><span class="fu-diagram__node">Raíz entre los Riñones · Ming Men</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Triple Calentador</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Funciones de los órganos y paso a los canales</span></div>
+        </div>
+        <p>Empieza en la raíz del Yuan Qi y sigue su movilización. El San Jiao permite que el Qi Original adopte distintas funciones en diferentes partes del cuerpo.</p>
+      </figure>
+      <p>En el Calentador Superior, el Yuan Qi facilita la transformación del Zong Qi en Zhen Qi y la formación de Sangre a partir del Gu Qi en el Corazón. En el Medio aporta el calor que ayuda al Bazo a transformar y transportar las esencias alimenticias. En el Inferior ayuda a los Riñones a transformar los líquidos.</p>
+      <p><a href="qi-transformation-es.html">Repasa la transformación del Qi</a></p>
+    </section>
+    <section class="guide-section" aria-labelledby="qi-mechanism">
+      <h2 id="qi-mechanism">Coordina el mecanismo del Qi</h2>
+      <p>El capítulo llama <i>tong</i> al paso libre del Qi. El Triple Calentador facilita ese paso por los órganos, los canales y las cavidades.</p>
+      <figure class="fu-diagram" id="qi-directions">
+        <figcaption>Cuatro movimientos del mecanismo del Qi</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Ascenso ↑</strong><span>El Qi de Bazo asciende.</span></li>
+          <li><strong>Descenso ↓</strong><span>El Qi de Estómago desciende.</span></li>
+          <li><strong>Entrada</strong><span>El Qi entra en órganos y espacios corporales.</span></li>
+          <li><strong>Salida</strong><span>El Qi sale de órganos y espacios corporales.</span></li>
+        </ul>
+        <p>Los dos primeros movimientos indican una dirección vertical. Los otros dos se entienden siguiendo el paso del Qi hacia dentro y hacia fuera de un órgano o espacio.</p>
+      </figure>
+      <p>El Hígado favorece el libre flujo del Qi y, con ello, el ascenso y el descenso, especialmente en la digestión. Los Pulmones gobiernan el Qi mediante la respiración y participan en la formación del Zong Qi. El Triple Calentador coordina el paso del Qi en las tres regiones y su entrada y salida de las cavidades.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="water">
+      <h2 id="water">Regula las vías del Agua</h2>
+      <p>Maciocia recurre a la imagen del encargado de los canales de riego. La coordinación de los movimientos del Qi permite que los Líquidos Corporales se transformen, circulen y salgan por las vías correspondientes.</p>
+      <figure class="fu-diagram" id="water-regions">
+        <figcaption>Qué ocurre con los líquidos en los tres Calentadores</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Superior · difusión</strong><span>Los Pulmones distribuyen líquidos hacia la superficie. El capítulo destaca el sudor.</span></li>
+          <li><strong>Medio · transformación y transporte</strong><span>Los líquidos del Estómago humedecen el cuerpo y se integran en la Sangre.</span></li>
+          <li><strong>Inferior · excreción</strong><span>Se separan y eliminan líquidos, principalmente como orina y en menor medida con las heces.</span></li>
+        </ul>
+        <p>Lee cada región por la función que predomina. Los líquidos dependen del movimiento coordinado del Qi durante todo el recorrido.</p>
+      </figure>
+      <p><a href="bladder-functions-es.html#qi-transformation">Ver cómo la Vejiga transforma y excreta los líquidos</a>.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="perspectives">
+      <h2 id="perspectives">Cuatro formas de entender el San Jiao</h2>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Cuatro interpretaciones del Triple Calentador">
+        <table class="guide-table">
+          <caption>Cuatro interpretaciones del Triple Calentador</caption>
+          <thead><tr><th scope="col">Perspectiva</th><th scope="col">Qué destaca</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Uno de los seis Fu</th><td>El <cite>Clásico del Emperador Amarillo</cite> lo presenta como órgano Yang. Mantiene el paso libre y facilita la salida del Qi y de los líquidos.</td></tr>
+            <tr><th scope="row">Movilizador del Qi Original</th><td>El <cite>Clásico de las Dificultades</cite> habla de una función con nombre y sin forma propia. El Yuan Qi pasa por el Triple Calentador, se distribuye por los órganos, entra en los doce canales y emerge en los puntos Yuan.</td></tr>
+            <tr><th scope="row">Tres regiones del cuerpo</th><td>Agrupa los órganos y los procesos predominantes por encima del diafragma, entre el diafragma y el ombligo, y por debajo del ombligo.</td></tr>
+            <tr><th scope="row">Red de cavidades</th><td>Describe el paso de Qi y líquidos por espacios como el tórax, el abdomen, la pelvis y las cápsulas articulares.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="fu-diagram" id="letting-out">
+        <figcaption>Qué deja salir cada región según la perspectiva Fu</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Superior</strong><span>Difunde el Wei Qi (Qi Defensivo) mediante los Pulmones.</span></li>
+          <li><strong>Medio</strong><span>Distribuye el Ying Qi (Qi Nutritivo) hacia los órganos.</span></li>
+          <li><strong>Inferior</strong><span>Conduce los líquidos de desecho hacia la Vejiga.</span></li>
+        </ul>
+        <p>Esta es la función de «dejar salir», o <i>chu</i>. Sigue el destino de lo que sale de cada región. El Wei Qi se difunde en el Superior y el capítulo sitúa su origen en el Inferior.</p>
+      </figure>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Las tres regiones del cuerpo y su Qi asociado">
+        <table class="guide-table">
+          <caption>Las tres regiones del cuerpo y su Qi asociado</caption>
+          <thead><tr><th scope="col">Región</th><th scope="col">Imagen y función predominante</th><th scope="col">Órganos y Qi asociado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Superior · por encima del diafragma</th><td>Niebla. Difusión de los líquidos por los Pulmones.</td><td>Pulmones, Corazón y Pericardio. Zong Qi (Qi de Reunión).</td></tr>
+            <tr><th scope="row">Medio · del diafragma al ombligo</th><td>Cámara de maceración. Preparación de alimentos y transporte de sus esencias.</td><td>Estómago, Bazo y Vesícula Biliar. Ying Qi (Qi Nutritivo).</td></tr>
+            <tr><th scope="row">Inferior · por debajo del ombligo</th><td>Zanja de drenaje. Separación de líquidos y eliminación.</td><td>Riñones, Vejiga, Intestinos e Hígado en la clasificación funcional. Yuan Qi (Qi Original).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El Hígado está anatómicamente en la región media. Maciocia agrupa algunas de sus funciones, como las ginecológicas, en el Calentador Inferior.</p>
+    </section>
     <section class="guide-section" aria-labelledby="cavities">
       <h2 id="cavities">Cavidades, Membranas y paso del Qi</h2>
-      <p>La cuarta perspectiva describe una red de espacios. Incluye las cavidades torácica, abdominal y pélvica, el espacio entre piel y músculos y las cápsulas articulares. En el abdomen y la pelvis, Maciocia describe el paso del Qi en las Membranas (Huang), con ejemplos como las fascias, el mesenterio y el epiplón.</p>
-      <p>En el tórax, el capítulo destaca la entrada y salida del Zong Qi. Entre la piel y los músculos, destaca la difusión del Wei Qi y su relación con los poros y el sudor. En las cápsulas articulares, destaca el paso del Qi y los líquidos que contribuyen a su lubricación.</p>
+      <p>El capítulo usa el término <i>Cou</i> para los espacios corporales y describe el paso de Qi y líquidos en ellos. Las Membranas (Huang) incluyen fascias, mesenterio, epiplón y estroma, que envuelven, anclan y conectan estructuras.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Entrada y salida de Qi y líquidos en las cavidades">
+        <table class="guide-table">
+          <caption>Entrada y salida de Qi y líquidos en las cavidades</caption>
+          <thead><tr><th scope="col">Espacio</th><th scope="col">Función descrita en el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tórax</th><td>Entrada y salida de Qi vinculadas al Zong Qi.</td></tr>
+            <tr><th scope="row">Abdomen y pelvis</th><td>Transporte y transformación del Qi en las Membranas.</td></tr>
+            <tr><th scope="row">Entre la piel y los músculos</th><td>Difusión y paso del Wei Qi vinculados con los poros y el sudor.</td></tr>
+            <tr><th scope="row">Cápsulas articulares</th><td>Entrada y salida de Qi y líquidos que contribuyen a la lubricación articular.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="pericardium">
       <h2 id="pericardium">Relación con el Pericardio</h2>
-      <p>El San Jiao (Shao Yang de la mano) y el Pericardio (Jue Yin de la mano) forman una pareja interior–exterior en la teoría de los canales. Maciocia destaca aquí la relación entre canales. Como órgano, el Pericardio está estrechamente asociado con el Corazón, y el San Jiao se vincula con Ming Men y el Fuego Ministerial.</p>
-      <p>El capítulo presenta el Shao Yang como una bisagra entre Tai Yang y Yang Ming, y el Jue Yin como una bisagra entre Tai Yin y Shao Yin. También vincula al San Jiao con la Vesícula Biliar porque ambos canales pertenecen a Shao Yang.</p>
+      <p>El San Jiao es Shao Yang de la mano y el <a href="pericardium-functions-es.html">Pericardio</a> es Jue Yin de la mano. Forman pareja interior-exterior en los canales. Los textos antiguos también recogen una clasificación en la que el Pericardio se considera junto al Corazón.</p>
+      <p>El Shao Yang actúa como bisagra entre Tai Yang y Yang Ming. Maciocia describe al Jue Yin como bisagra de los Yin, entre Tai Yin y Shao Yin. El capítulo relaciona el Pericardio con el Vaso de Enlace Yin (Yin Wei Mai) y el San Jiao con el Vaso de Enlace Yang (Yang Wei Mai).</p>
     </section>
     <section class="guide-section" aria-labelledby="other">
       <h2 id="other">Aspecto mental y sueños en las fuentes clásicas</h2>
-      <p>Por su relación con el Pericardio y el Fuego, Maciocia asocia el San Jiao con el apoyo al Shen y al Hun en las relaciones. Por su vínculo Shao Yang con la Vesícula Biliar y la Madera, lo relaciona con el libre fluir de las emociones. El capítulo recoge soñar con volar o caer entre las asociaciones clásicas del Jiao Inferior.</p>
+      <p>Maciocia relaciona el aspecto de Fuego con el Pericardio y el Fuego Ministerial. En su lectura del plano mental, el Triple Calentador apoya al Shen y al Hun al relacionarse con otras personas y al volver la atención hacia uno mismo.</p>
+      <p>El aspecto de Madera se vincula con la Vesícula Biliar por el Shao Yang, y con el libre flujo de las emociones. Entre las asociaciones clásicas del Calentador Inferior, el capítulo menciona soñar con volar en el Vacío y con caer en la Plenitud.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Cuáles son las tres funciones que abre el capítulo?</summary><p>Movilizar el Yuan Qi, coordinar el paso del Qi y regular las vías del Agua y la excreción de líquidos.</p></details>
-      <details><summary>¿En qué se distingue la raíz del Yuan Qi de la función del San Jiao?</summary><p>La raíz del Yuan Qi se sitúa entre los Riñones. El San Jiao lo moviliza para que actúe en órganos y canales.</p></details>
-      <details><summary>¿Qué cuatro movimientos integran el mecanismo del Qi?</summary><p>Ascenso, descenso, entrada y salida.</p></details>
-      <details><summary>¿Qué diferencia el papel de los Pulmones del papel del San Jiao?</summary><p>Los Pulmones gobiernan el Qi mediante la respiración y participan en la formación del Zong Qi. El San Jiao coordina el paso del Qi en los tres Jiaos.</p></details>
-      <details><summary>¿Qué función recuerda cada imagen: niebla, cámara de maceración y zanja?</summary><p>La niebla recuerda la difusión del Superior, la cámara la transformación del Medio y la zanja la separación y el drenaje del Inferior.</p></details>
-      <details><summary>¿Cómo puede difundirse el Wei Qi en el Jiao Superior si su origen se sitúa en el Inferior?</summary><p>El origen y el lugar de difusión describen etapas distintas del recorrido del Wei Qi.</p></details>
-      <details><summary>¿Qué espacios ayudan a entender la función de entrada y salida?</summary><p>Las cavidades torácica, abdominal y pélvica, el espacio entre piel y músculos y las cápsulas articulares son ejemplos.</p></details>
-      <details><summary>¿Cuál es la pareja interior–exterior del San Jiao y con qué canal comparte Shao Yang?</summary><p>Forma pareja con el Pericardio y comparte Shao Yang con la Vesícula Biliar.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p>Puedes volver a los esquemas de <a href="#yuan-route">movilización del Yuan Qi</a>, <a href="#water-regions">circulación de líquidos</a> y <a href="#letting-out">la función de dejar salir</a>.</p>
+      <details><summary>¿Qué tres funciones del Yuan Qi dependen de su movilización por el Triple Calentador?</summary><p>Aporta calor para que el Bazo transforme el alimento y los Riñones transformen líquidos, facilita la conversión de Zong Qi en Zhen Qi y ayuda a formar Sangre a partir del Gu Qi.</p></details>
+      <details><summary>¿Dónde se originan el Qi Nutritivo y el Qi Defensivo según el pasaje citado?</summary><p>El Ying Qi se origina en el Calentador Medio y el Wei Qi en el Inferior. El capítulo describe la difusión del Wei Qi en el Superior.</p></details>
+      <details><summary>¿Qué imagen usa el capítulo para explicar la regulación de los líquidos?</summary><p>La del encargado de los canales de riego y las zanjas, que mantiene el paso libre.</p></details>
+      <details><summary>¿Qué líquidos destaca el capítulo en cada región?</summary><p>Sudor en el Superior, líquidos del Estómago en el Medio, y principalmente orina y algo de líquido de las heces en el Inferior.</p></details>
+      <details><summary>¿Qué ejemplo de la función de «dejar salir» corresponde a cada región?</summary><p>El Superior difunde Wei Qi, el Medio distribuye Ying Qi y el Inferior conduce líquidos de desecho hacia la Vejiga.</p></details>
+      <details><summary>¿Cómo apoya la digestión la movilización del Qi Original?</summary><p>El Qi Original aporta el calor necesario para transformar los alimentos. El Triple Calentador lo moviliza para que ese apoyo llegue al Bazo en el Calentador Medio.</p></details>
+      <details><summary>¿Con qué se compara cada uno de los tres Calentadores?</summary><p>El Superior con una niebla, el Medio con una cámara de maceración y el Inferior con una zanja de drenaje.</p></details>
+      <details><summary>¿Qué Qi se asocia con cada región en la división del cuerpo en tres?</summary><p>Zong Qi en el Superior, Ying Qi en el Medio y Yuan Qi en el Inferior. Esta clasificación regional es distinta de la descripción de lo que cada región deja salir.</p></details>
+      <details><summary>¿Qué función cumple el Triple Calentador en las articulaciones?</summary><p>Regula la entrada y salida de Qi y líquidos en las cápsulas articulares, lo que contribuye a su irrigación y lubricación.</p></details>
+      <details><summary>¿Qué significa la «bisagra» del Shao Yang en el plano mental?</summary><p>En la interpretación de Maciocia, ayuda a equilibrar la atención y el movimiento hacia otras personas con el movimiento hacia uno mismo.</p></details>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, capítulo 18, «Las funciones del San Jiao», pp. 263–276.</p>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo 18, «The Functions of the Triple Burner», pp. 219–232.</p>
     <p><a class="guide-button guide-button--outline" href="bladder-functions-es.html">← Lección anterior · Las funciones de la Vejiga</a></p>
     <p><a class="guide-button" href="extraordinary-yang-organs-es.html">Siguiente lección · Los seis órganos Yang extraordinarios y los Cuatro Mares →</a></p>
   </main>

@@ -7,6 +7,22 @@
   <title>Functions of the San Jiao | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="san-jiao-functions-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .sj-sequence { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .45rem; margin: .65rem 0; padding: 0; list-style: none; }
+    .sj-sequence li { display: grid; gap: .25rem; align-content: start; padding: .55rem .65rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .sj-sequence strong { color: #254957; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,68 +34,139 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Functions of the San Jiao</h1>
-      <p>Maciocia describes three functions of the San Jiao: mobilizing Yuan Qi, coordinating the passage of Qi, and regulating the water passages. The chapter presents four perspectives for understanding how these functions relate.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="yuan-qi">
-      <h2 id="yuan-qi">Mobilizing Yuan Qi</h2>
-      <p>Original Qi (Yuan Qi) is related to Essence and Ming Men. In Maciocia’s model, it is rooted between the Kidneys. The San Jiao mobilizes it so it can act in the organs and channels. In the Middle Jiao, this supports the Spleen’s transformation and transportation. In the Lower Jiao, it supports fluid transformation by the Kidneys.</p>
-      <p>In the Upper Jiao, Yuan Qi helps transform Gathering Qi (Zong Qi) into True Qi (Zhen Qi) and supports the formation of Blood from Food Qi (Gu Qi). The San Jiao enables Qi to reach and circulate through the chest.</p>
-      <p><a href="qi-transformation.html">Review Qi Transformation</a></p>
-    </section>
-    <section class="guide-section" aria-labelledby="qi-mechanism">
-      <h2 id="qi-mechanism">Coordinating the Qi mechanism</h2>
-      <p>Ascending, descending, entering and exiting are the movements of the Qi mechanism. The San Jiao keeps Qi moving freely through the organs, channels and cavities. For example, it helps coordinate the ascent of Spleen Qi and the descent of Stomach Qi.</p>
-      <p>The Liver supports the free flow of Qi, especially in its relationships with the digestive system. The Lungs govern Qi through respiration and help form Gathering Qi. The San Jiao coordinates the passage of Qi throughout the three Jiaos, including its entry into and exit from cavities.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="water">
-      <h2 id="water">Regulating the water passages</h2>
-      <p>Fluid transformation and movement depend on Qi. By keeping the passages open, the San Jiao supports distribution and excretion. In the Lower Jiao, for example, it supports the movement of fluids toward the Bladder, which transforms them and stores and excretes urine.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="perspectives">
-      <h2 id="perspectives">Four ways to understand the San Jiao</h2>
-      <p>As one of the six Fu, the emphasis is on keeping passages open and allowing Qi or fluids to disperse or exit. Here Maciocia describes the dispersion of Wei Qi in the Upper Jiao, the distribution of Ying Qi in the Middle Jiao, and the release of fluids toward the Bladder in the Lower Jiao.</p>
-      <p>As the mobilizer of Yuan Qi, the Classic of Difficulties describes a function that enables Original Qi to act in different regions. In this reading, the San Jiao has a name and lacks a distinct form. This perspective explains why classical texts can describe it as a Fu organ and also as a set of functions.</p>
-      <p>As a division into three regions, the San Jiao groups the organs and predominant processes of each Jiao. The Liver is anatomically in the Middle Jiao, and Maciocia places some of its functions, including gynecological ones, in the Lower Jiao. The regional associations of Zong Qi with the Upper Jiao and Yuan Qi with the Lower Jiao follow this perspective. Wei Qi can disperse in the Upper Jiao even though the chapter locates its origin in the Lower Jiao.</p>
-      <div class="guide-table-wrap">
+      <p>Maciocia presents the San Jiao, or Triple Burner, as one of the six Fu. The chapter discusses three functions and four classical interpretations of its nature.</p>
+      <nav aria-label="In this lesson"><a href="#yuan-qi">Original Qi</a> · <a href="#qi-mechanism">Qi mechanism</a> · <a href="#water">Water Passages</a> · <a href="#perspectives">Four perspectives</a> · <a href="#cavities">Cavities</a> · <a href="#pericardium">Pericardium</a> · <a href="#review">Self-assessment</a></nav>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Three functions of the Triple Burner">
         <table class="guide-table">
-          <caption>The three Jiaos as functional regions</caption>
-          <thead>
-            <tr><th scope="col">Region</th><th scope="col">Classical image and main function</th></tr>
-          </thead>
+          <caption>Three functions of the Triple Burner</caption>
+          <thead><tr><th scope="col">Function</th><th scope="col">What it enables</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Upper · above the diaphragm</th><td>Mist. The Lungs disperse fluids toward the surface. Associated with Zong Qi.</td></tr>
-            <tr><th scope="row">Middle · diaphragm to navel</th><td>Maceration chamber. The Stomach and Spleen prepare food and transport its essences. Associated with Ying Qi.</td></tr>
-            <tr><th scope="row">Lower · below the navel</th><td>Drainage ditch. Fluids are separated and elimination is supported. Associated with Yuan Qi.</td></tr>
+            <tr><th scope="row">Mobilizes Original Qi (Yuan Qi)</th><td>Provides a route for it to reach the organs and perform different functions.</td></tr>
+            <tr><th scope="row">Coordinates the transportation and penetration of Qi</th><td>Keeps Qi moving freely as it ascends, descends, enters, and exits.</td></tr>
+            <tr><th scope="row">Regulates the Water Passages</th><td>Supports fluid transformation, transportation, and excretion.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+    <section class="guide-section" aria-labelledby="yuan-qi">
+      <h2 id="yuan-qi">Mobilizing Yuan Qi</h2>
+      <p>Maciocia describes Original Qi as a transformation of Pre-Heaven Essence with input from Post-Heaven Essence. He locates its root between the Kidneys and links it to Ming Men.</p>
+      <figure class="fu-diagram" id="yuan-route">
+        <figcaption>How Original Qi reaches the organs and channels</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Mobilization of Yuan Qi</strong><span class="fu-diagram__node">Root between the Kidneys · Ming Men</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Triple Burner</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Organ functions and passage into the channels</span></div>
+        </div>
+        <p>Start with the root of Yuan Qi and follow its mobilization. The San Jiao enables Original Qi to take on different functions in different parts of the body.</p>
+      </figure>
+      <p>In the Upper Burner, Yuan Qi helps transform Zong Qi into Zhen Qi and helps the Heart form Blood from Gu Qi. In the Middle, it provides warmth to support the Spleen’s transformation and transportation of food essences. In the Lower, it aids the Kidneys’ transformation of fluids.</p>
+      <p><a href="qi-transformation.html">Review Qi Transformation</a></p>
+    </section>
+    <section class="guide-section" aria-labelledby="qi-mechanism">
+      <h2 id="qi-mechanism">Coordinating the Qi mechanism</h2>
+      <p>The chapter uses <i>tong</i> for free passage. The Triple Burner enables Qi to pass freely through the organs, channels, and cavities.</p>
+      <figure class="fu-diagram" id="qi-directions">
+        <figcaption>Four movements of the Qi mechanism</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Ascending ↑</strong><span>Spleen Qi ascends.</span></li>
+          <li><strong>Descending ↓</strong><span>Stomach Qi descends.</span></li>
+          <li><strong>Entering</strong><span>Qi enters organs and body spaces.</span></li>
+          <li><strong>Exiting</strong><span>Qi leaves organs and body spaces.</span></li>
+        </ul>
+        <p>The first two movements describe vertical direction. The other two describe passage into or out of an organ or space.</p>
+      </figure>
+      <p>The Liver ensures the free flow of Qi, supporting ascent and descent, especially in digestion. The Lungs govern Qi through respiration and help form Zong Qi. The Triple Burner coordinates passage throughout the three regions, including entry into and exit from cavities.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="water">
+      <h2 id="water">Regulating the water passages</h2>
+      <p>Maciocia uses the image of an official responsible for irrigation channels. Coordinated movements of Qi allow Body Fluids to be transformed, transported, and excreted through the appropriate passages.</p>
+      <figure class="fu-diagram" id="water-regions">
+        <figcaption>What happens to fluids in the three Burners</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Upper · diffusion</strong><span>The Lungs distribute fluids to the surface. The chapter emphasizes sweat.</span></li>
+          <li><strong>Middle · transformation and transportation</strong><span>Stomach fluids moisten the body and become part of Blood.</span></li>
+          <li><strong>Lower · excretion</strong><span>Fluids are separated and excreted mainly as urine, with a smaller amount in stool.</span></li>
+        </ul>
+        <p>Read each region by its predominant function. Fluids depend on coordinated Qi movement throughout the process.</p>
+      </figure>
+      <p><a href="bladder-functions.html#qi-transformation">See how the Bladder transforms and excretes fluids</a>.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="perspectives">
+      <h2 id="perspectives">Four ways to understand the San Jiao</h2>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Four interpretations of the Triple Burner">
+        <table class="guide-table">
+          <caption>Four interpretations of the Triple Burner</caption>
+          <thead><tr><th scope="col">Perspective</th><th scope="col">What it emphasizes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">One of the six Fu</th><td>The <cite>Yellow Emperor’s Classic</cite> presents it as a Yang organ. It maintains free passage and lets Qi and fluids out.</td></tr>
+            <tr><th scope="row">Mobilizer of Original Qi</th><td>The <cite>Classic of Difficulties</cite> gives it a name without a distinct form. Yuan Qi passes through the Triple Burner, spreads through the organs, enters the twelve channels, and emerges at the Yuan points.</td></tr>
+            <tr><th scope="row">Three regions of the body</th><td>Groups the organs and predominant processes above the diaphragm, between the diaphragm and navel, and below the navel.</td></tr>
+            <tr><th scope="row">Network of cavities</th><td>Describes the movement of Qi and fluids through spaces such as the chest, abdomen, pelvis, and joint capsules.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="fu-diagram" id="letting-out">
+        <figcaption>What each region lets out in the Fu perspective</figcaption>
+        <ul class="sj-sequence" role="list">
+          <li><strong>Upper</strong><span>Diffuses Wei Qi (Defensive Qi) through the Lungs.</span></li>
+          <li><strong>Middle</strong><span>Distributes Ying Qi (Nutritive Qi) to the organs.</span></li>
+          <li><strong>Lower</strong><span>Conducts waste fluids to the Bladder.</span></li>
+        </ul>
+        <p>This is the “letting-out” function, or <i>chu</i>. Follow the destination of what leaves each region. Wei Qi is diffused in the Upper Burner and the chapter locates its origin in the Lower Burner.</p>
+      </figure>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="The three regions of the body and their associated Qi">
+        <table class="guide-table">
+          <caption>The three regions of the body and their associated Qi</caption>
+          <thead><tr><th scope="col">Region</th><th scope="col">Image and predominant function</th><th scope="col">Organs and associated Qi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Upper · above the diaphragm</th><td>Mist. Diffusion of fluids by the Lungs.</td><td>Lungs, Heart and Pericardium. Zong Qi (Gathering Qi).</td></tr>
+            <tr><th scope="row">Middle · diaphragm to navel</th><td>Maceration chamber. Preparing food and transporting its essences.</td><td>Stomach, Spleen and Gallbladder. Ying Qi (Nutritive Qi).</td></tr>
+            <tr><th scope="row">Lower · below the navel</th><td>Drainage ditch. Separation and elimination of fluids.</td><td>Kidneys, Bladder, Intestines and Liver in the functional classification. Yuan Qi (Original Qi).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The Liver lies anatomically in the middle region. Maciocia groups some of its functions, including gynecological ones, in the Lower Burner.</p>
+    </section>
     <section class="guide-section" aria-labelledby="cavities">
       <h2 id="cavities">Cavities, Membranes and the passage of Qi</h2>
-      <p>The fourth perspective describes a network of spaces. It includes the thoracic, abdominal and pelvic cavities, the space between the skin and muscles, and the joint capsules. In the abdomen and pelvis, Maciocia discusses the passage of Qi through the Membranes (Huang), with examples such as fascia, the mesentery and the omentum.</p>
-      <p>In the chest, the chapter emphasizes the entry and exit of Zong Qi. Between the skin and muscles, it emphasizes the dispersion of Wei Qi and its relationship with the pores and sweating. In the joint capsules, it emphasizes the passage of Qi and fluids that contribute to lubrication.</p>
+      <p>The chapter uses <i>Cou</i> for body spaces and describes the movement of Qi and fluids through them. The Membranes (Huang) include fascia, mesentery, omentum, and stroma, which enclose, anchor, and connect structures.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Entry and exit of Qi and fluids in the cavities">
+        <table class="guide-table">
+          <caption>Entry and exit of Qi and fluids in the cavities</caption>
+          <thead><tr><th scope="col">Space</th><th scope="col">Function described in the chapter</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Chest</th><td>Entry and exit of Qi in relation to Zong Qi.</td></tr>
+            <tr><th scope="row">Abdomen and pelvis</th><td>Transportation and transformation of Qi in the Membranes.</td></tr>
+            <tr><th scope="row">Between skin and muscles</th><td>Diffusion and movement of Wei Qi in relation to pores and sweating.</td></tr>
+            <tr><th scope="row">Joint capsules</th><td>Entry and exit of Qi and fluids that contribute to joint lubrication.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="pericardium">
       <h2 id="pericardium">Relationship with the Pericardium</h2>
-      <p>The San Jiao (Hand Shao Yang) and Pericardium (Hand Jue Yin) form an interior–exterior pair in channel theory. Maciocia emphasizes the channel relationship here. As an organ, the Pericardium is closely associated with the Heart, while the San Jiao is linked with Ming Men and Minister Fire.</p>
-      <p>The chapter describes Shao Yang as a hinge between Tai Yang and Yang Ming, and Jue Yin as a hinge between Tai Yin and Shao Yin. It also links the San Jiao with the Gallbladder because both channels belong to Shao Yang.</p>
+      <p>San Jiao is Hand Shao Yang and the <a href="pericardium-functions.html">Pericardium</a> is Hand Jue Yin. They form an interior–exterior channel pair. Early texts also describe a classification in which the Pericardium is grouped with the Heart.</p>
+      <p>Shao Yang acts as a hinge between Tai Yang and Yang Ming. Maciocia describes Jue Yin as a hinge among the Yin divisions, between Tai Yin and Shao Yin. The chapter relates the Pericardium to the Yin Linking Vessel (Yin Wei Mai) and San Jiao to the Yang Linking Vessel (Yang Wei Mai).</p>
     </section>
     <section class="guide-section" aria-labelledby="other">
       <h2 id="other">Mental aspects and dreams in the classical sources</h2>
-      <p>Through its relationship with the Pericardium and Fire, Maciocia associates the San Jiao with support for Shen and Hun in relationships. Through its Shao Yang link with the Gallbladder and Wood, he relates it to the free flow of emotions. The chapter includes dreams of flying or falling among the classical associations of the Lower Jiao.</p>
+      <p>Maciocia relates the Fire aspect to the Pericardium and Minister Fire. In his account of mental activity, the Triple Burner supports the Shen and Hun in relating to others and in turning attention inward.</p>
+      <p>The Wood aspect is linked to the Gallbladder through Shao Yang and to the free flow of emotions. Classical dream associations for the Lower Burner include flying in Emptiness and falling in Fullness.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>What three functions open the chapter?</summary><p>Mobilizing Yuan Qi, coordinating the passage of Qi, and regulating the water passages and fluid excretion.</p></details>
-      <details><summary>How does the root of Yuan Qi differ from the role of the San Jiao?</summary><p>Yuan Qi is rooted between the Kidneys. The San Jiao mobilizes it so it can act in organs and channels.</p></details>
-      <details><summary>Which four movements make up the Qi mechanism?</summary><p>Ascending, descending, entering and exiting.</p></details>
-      <details><summary>How does the role of the Lungs differ from that of the San Jiao?</summary><p>The Lungs govern Qi through respiration and help form Gathering Qi. The San Jiao coordinates the passage of Qi through all three Jiaos.</p></details>
-      <details><summary>Which functions do the images of mist, maceration chamber and drainage ditch illustrate?</summary><p>Mist represents Upper Jiao dispersion, the chamber represents Middle Jiao transformation, and the ditch represents Lower Jiao separation and drainage.</p></details>
-      <details><summary>How can Wei Qi disperse in the Upper Jiao when its origin is in the Lower Jiao?</summary><p>Its origin and the site of its dispersion describe different stages of its movement.</p></details>
-      <details><summary>Which spaces illustrate the function of entry and exit?</summary><p>Examples include the thoracic, abdominal and pelvic cavities, the space between skin and muscles, and joint capsules.</p></details>
-      <details><summary>Which channel is paired with the San Jiao, and which shares Shao Yang with it?</summary><p>The Pericardium is its interior–exterior partner. The Gallbladder shares Shao Yang.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <p>You can revisit the diagrams on <a href="#yuan-route">mobilizing Yuan Qi</a>, <a href="#water-regions">the movement of fluids</a>, and <a href="#letting-out">the letting-out function</a>.</p>
+      <details><summary>What three functions of Yuan Qi depend on its mobilization by the Triple Burner?</summary><p>It provides warmth for the Spleen to transform food and the Kidneys to transform fluids, helps convert Zong Qi to Zhen Qi, and assists Blood formation from Gu Qi.</p></details>
+      <details><summary>Where do Nutritive and Defensive Qi originate in the passage quoted in the chapter?</summary><p>Ying Qi originates in the Middle Burner and Wei Qi in the Lower. The chapter describes the diffusion of Wei Qi in the Upper.</p></details>
+      <details><summary>What image describes the regulation of fluids?</summary><p>The official in charge of irrigation channels and ditches who keeps the waterways open.</p></details>
+      <details><summary>Which fluids does the chapter emphasize in each region?</summary><p>Sweat in the Upper, Stomach fluids in the Middle, and mainly urine with some fluid in the stool in the Lower.</p></details>
+      <details><summary>What example of “letting out” applies to each region?</summary><p>The Upper diffuses Wei Qi, the Middle distributes Ying Qi, and the Lower conducts waste fluids toward the Bladder.</p></details>
+      <details><summary>How does mobilizing Original Qi help digestion?</summary><p>Original Qi provides warmth for food transformation. The Triple Burner mobilizes it so the Spleen in the Middle Burner receives that support.</p></details>
+      <details><summary>What is each of the three Burners compared to?</summary><p>The Upper is like a mist, the Middle like a maceration chamber, and the Lower like a drainage ditch.</p></details>
+      <details><summary>Which Qi is associated with each region when the body is divided into three?</summary><p>Zong Qi in the Upper, Ying Qi in the Middle, and Yuan Qi in the Lower. This regional classification differs from the account of what each region lets out.</p></details>
+      <details><summary>What function does the Triple Burner serve in the joints?</summary><p>It regulates the entry and exit of Qi and fluids in the joint capsules, contributing to irrigation and lubrication.</p></details>
+      <details><summary>What does the Shao Yang “hinge” mean in mental and emotional life?</summary><p>In Maciocia’s interpretation, it helps balance outward movement toward others with inward attention to oneself.</p></details>
     </section>
-    <p>Source consulted. Giovanni Maciocia, excerpt from the Spanish translation of <cite>The Foundations of Chinese Medicine</cite>, chapter 18, “Functions of the San Jiao,” pp. 263–276.</p>
+    <p>Source consulted. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter 18, “The Functions of the Triple Burner,” pp. 219–232.</p>
     <p><a class="guide-button guide-button--outline" href="bladder-functions.html">← Previous lesson · Functions of the Bladder</a></p>
     <p><a class="guide-button" href="extraordinary-yang-organs.html">Next lesson · The Six Extraordinary Yang Organs and the Four Seas →</a></p>
   </main>
