@@ -71,12 +71,19 @@ if ($matching) {
         'Eight extraordinary vessels',
         'Standard terminologies on traditional medicine',
         'Patterns according to the gynecology',
+        'Miscellaneous',
     ]);
     $topics = [];
     foreach ($bank as $group) {
         $name = $topicaliases[$group['name']] ?? $group['name'];
-        $topics[$name] ??= ['name' => $name, 'questions' => []];
-        $topics[$name]['questions'] = array_merge($topics[$name]['questions'], $group['questions']);
+        foreach ($group['questions'] as $question) {
+            $taichibreathing = $name === 'Yin Yang Theory'
+                && str_starts_with($question[0], 'IDENTIFICATION ACCORDING TO THE TAI CHI PRINCIPLES')
+                && str_contains($question[0], 'Tai Chi breathing');
+            $topic = $taichibreathing ? 'Miscellaneous' : $name;
+            $topics[$topic] ??= ['name' => $topic, 'questions' => []];
+            $topics[$topic]['questions'][] = $question;
+        }
     }
     uksort($topics, static fn(string $a, string $b): int =>
         ($topicorder[$a] ?? PHP_INT_MAX) <=> ($topicorder[$b] ?? PHP_INT_MAX));
