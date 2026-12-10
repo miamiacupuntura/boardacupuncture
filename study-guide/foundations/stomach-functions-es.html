@@ -7,6 +7,19 @@
   <title>Las funciones del Estómago | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="stomach-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -20,29 +33,81 @@
       <h1 id="chapter-title">Las funciones del Estómago</h1>
       <p>En el modelo de Maciocia, el Estómago recibe alimentos y bebidas, los prepara para que el Bazo extraiga y transporte las esencias y envía el contenido hacia el Intestino Delgado. Juntos, Estómago y Bazo constituyen la raíz del Qi del Cielo Posterior.</p>
       <p>Distingue las cinco funciones del Estómago y explica cómo se coordinan con el ascenso del Qi de Bazo.</p>
+      <nav aria-label="En esta lección"><a href="#receiving">Recepción</a> · <a href="#ripening">Maduración</a> · <a href="#transport">Transporte</a> · <a href="#descending">Descenso del Qi</a> · <a href="#fluids">Líquidos</a> · <a href="#spleen">Estómago y Bazo</a> · <a href="#review">Autoevaluación</a></nav>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Las cinco funciones del Estómago">
+        <table class="guide-table">
+          <caption>Las cinco funciones del Estómago</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué describe el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Recepción</th><td>Admite alimentos y bebidas y los mantiene abajo.</td></tr>
+            <tr><th scope="row">Descomposición y maduración</th><td>Macera lo ingerido para que el Bazo pueda extraer la parte refinada.</td></tr>
+            <tr><th scope="row">Transporte de las esencias</th><td>Colabora con el Bazo para nutrir el cuerpo, en particular las extremidades.</td></tr>
+            <tr><th scope="row">Descenso del Qi</th><td>Envía el contenido procesado al Intestino Delgado.</td></tr>
+            <tr><th scope="row">Origen de los líquidos</th><td>Necesita humedad para preparar el alimento y contribuye a formar Líquidos Orgánicos.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="receiving">
       <h2 id="receiving">Recepción de alimentos y bebidas</h2>
       <p>Recibir comprende admitir los alimentos y las bebidas y mantenerlos abajo. Maciocia relaciona esta función con el apetito. La expresión «Mar del agua y de los granos» destaca que lo recibido por el Estómago sostiene la nutrición del resto de los órganos.</p>
+      <p>El capítulo vincula una recepción debilitada con poco apetito, eructos, náuseas y vómitos. Estos últimos también ilustran el ascenso a contracorriente del Qi de Estómago.</p>
     </section>
     <section class="guide-section" aria-labelledby="ripening">
       <h2 id="ripening">Descomposición y maduración</h2>
       <p>El Estómago macera los alimentos y las bebidas. La expresión tradicional «descomposición y maduración» describe esta preparación en el Jiao Medio. El Bazo puede entonces separar la parte refinada y extraer el Qi de los Alimentos (Gu Qi). El contenido prosigue hacia el Intestino Delgado para continuar la separación.</p>
       <p>Gu Qi aporta material para formar Qi y Sangre después del nacimiento. En este contexto amplio, Maciocia usa a veces «Qi de Estómago» para referirse a la función conjunta de Estómago y Bazo.</p>
+      <figure class="fu-diagram" id="food-path">
+        <figcaption>De los alimentos a la nutrición del cuerpo</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Raíz del Qi del Cielo Posterior</strong><span class="fu-diagram__node">Alimentos y bebidas</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">El Estómago macera lo ingerido</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">El Bazo extrae y transporta la parte refinada</span></div>
+        </div>
+        <p>Empieza en el Estómago, que prepara lo ingerido. Luego sigue la parte refinada, que el Bazo extrae y transporta. El Qi de los Alimentos obtenido contribuye a formar Qi y Sangre después del nacimiento.</p>
+      </figure>
+      <p>En la tradición que recoge Maciocia, un Qi de Estómago conservado se consideraba favorable para el pronóstico porque permitía seguir obteniendo nutrición. El capítulo destaca que, en ese contexto, la expresión también abarca la función del Bazo.</p>
     </section>
     <section class="guide-section" aria-labelledby="transport">
       <h2 id="transport">Transporte de las esencias alimenticias</h2>
       <p>Estómago y Bazo colaboran para distribuir los productos refinados, especialmente hacia las extremidades. Esta función se distingue del paso del contenido digestivo al Intestino Delgado. Una distribuye la nutrición al cuerpo y la otra hace avanzar el contenido para que siga procesándose.</p>
       <p>El capítulo relaciona el Qi de Estómago con la saburra y el pulso. Una saburra fina, blanca y con raíz corresponde a la descripción tradicional de una función conservada. La raíz de la saburra se evalúa por separado de su color y grosor. Maciocia asocia también el Qi de Estómago con un pulso regular y moderado. La interpretación completa de lengua y pulso se desarrollará en semiología.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Qué observar en la saburra y el pulso">
+        <table class="guide-table">
+          <caption>Qué observar en la saburra y el pulso</caption>
+          <thead><tr><th scope="col">Hallazgo</th><th scope="col">Lectura tradicional en el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Saburra fina, blanca y con raíz</th><td>Muestra que el Qi de Estómago está conservado. «Con raíz» describe una capa que parece surgir de la superficie de la lengua.</td></tr>
+            <tr><th scope="row">Saburra sin raíz o ausente</th><td>La pérdida de raíz indica debilitamiento del Qi de Estómago. La ausencia de saburra se relaciona con una deficiencia más marcada, que el capítulo vincula con el Yin de Estómago.</td></tr>
+            <tr><th scope="row">Saburra gruesa</th><td>El capítulo asocia la capa gruesa blanca con Frío y la gruesa amarilla con Calor. Una capa gruesa puede conservar la raíz.</td></tr>
+            <tr><th scope="row">Pulso regular, moderado y suave</th><td>Estas cualidades se asocian con un Qi de Estómago conservado en el modelo tradicional.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Si la distribución de las esencias se debilita, el capítulo describe cansancio y debilidad muscular, especialmente en las extremidades.</p>
     </section>
     <section class="guide-section" aria-labelledby="descending">
       <h2 id="descending">Descenso del Qi de Estómago</h2>
       <p>El Qi de Estómago desciende para enviar el contenido procesado al Intestino Delgado. El Qi de Bazo asciende para distribuir la parte refinada. Estas direcciones complementarias coordinan el movimiento del Qi en el Jiao Medio.</p>
       <p>El libre flujo del Qi de Hígado favorece el descenso. La plenitud y la distensión ilustran lo que ocurre cuando el contenido queda retenido. Los eructos, el hipo o la regurgitación ejemplifican un movimiento ascendente en una función que normalmente desciende.</p>
+      <figure class="fu-diagram" id="middle-jiao">
+        <figcaption>Ascenso del Bazo y descenso del Estómago</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Bazo · ascenso</strong><span class="fu-diagram__node">Esencias refinadas hacia el cuerpo</span><span class="fu-diagram__arrow" aria-hidden="true">↑</span><span class="fu-diagram__node">Qi de Bazo</span></div>
+          <div class="fu-diagram__panel"><strong>Estómago · descenso</strong><span class="fu-diagram__node">Qi de Estómago</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Contenido procesado hacia el Intestino Delgado</span></div>
+        </div>
+        <p>Sigue la flecha ascendente desde el Bazo hasta las esencias refinadas. Sigue la descendente desde el Estómago hasta el Intestino Delgado. Ambos movimientos se coordinan en el Jiao Medio.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="fluids">
       <h2 id="fluids">El Estómago como fuente de líquidos</h2>
       <p>El Estómago necesita líquidos para preparar la comida y, a partir de lo ingerido, contribuye a formar los Líquidos Orgánicos. Por eso se dice que el Estómago prefiere la humedad. El Bazo transforma y separa los líquidos, y los Riñones participan en su transformación en el Jiao Inferior.</p>
+      <figure class="fu-diagram" id="fluid-route">
+        <figcaption>Estómago, Bazo y Riñones en el manejo de líquidos</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Transformación de líquidos</strong><span class="fu-diagram__node">Estómago · origen a partir de alimentos y bebidas</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Bazo · transformación y separación</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Riñones · transformación en el Jiao Inferior</span></div>
+        </div>
+        <p>Empieza por lo ingerido, que aporta la materia para formar líquidos. El Bazo ayuda a transformarlos y separarlos. En el Jiao Inferior, los Riñones intervienen en su transformación.</p>
+      </figure>
+      <p>Maciocia describe dos efectos en sentidos distintos. Si falla la transformación renal, pueden acumularse líquidos e interferir con la digestión. Si la falta de líquidos de Estómago se prolonga, el capítulo la relaciona con una deficiencia de Yin de Riñón. Para el propio Estómago, cita sed, lengua seca o agrietada y mala digestión.</p>
     </section>
     <section class="guide-section" aria-labelledby="other">
       <h2 id="other">Mente y sueños en las fuentes clásicas</h2>
@@ -52,21 +117,36 @@
       <h2 id="spleen">Cómo se complementan el Estómago y el Bazo</h2>
       <p>Ambos pertenecen a Tierra. El Estómago es Fu y su Qi desciende. El Bazo es Zang y su Qi asciende. En este par, un órgano Yang tiene una función ligada a los líquidos, y un órgano Yin cumple una función activa de transporte.</p>
       <p>El Estómago requiere humedad para preparar el alimento. La Humedad acumulada dificulta la transformación y el transporte del Bazo. La humedad fisiológica que sirve al Estómago y la Humedad que obstaculiza al Bazo cumplen papeles distintos en este modelo.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Dos funciones complementarias de la Tierra">
+        <table class="guide-table">
+          <caption>Dos funciones complementarias de la Tierra</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Estómago</th><th scope="col">Bazo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Órgano y dirección</th><td>Fu Yang. Su Qi desciende.</td><td>Zang Yin. Su Qi asciende.</td></tr>
+            <tr><th scope="row">Alimentos y líquidos</th><td>Prepara lo ingerido y es fuente de líquidos.</td><td>Transforma, separa y transporta la parte refinada y los líquidos.</td></tr>
+            <tr><th scope="row">Humedad y sequedad</th><td>Necesita humedad fisiológica. La sequedad puede dificultar el descenso.</td><td>La Humedad acumulada dificulta su transformación y el ascenso.</td></tr>
+            <tr><th scope="row">Tendencias descritas</th><td>Maciocia destaca el Exceso, el Calor y la deficiencia de Yin.</td><td>Maciocia destaca la Deficiencia, el Frío y la deficiencia de Yang.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="case">
       <h2 id="case">Aplica la teoría</h2>
       <p>En una pregunta, el dato central es el hipo tras comer. En otra, lo central es la debilidad de las extremidades junto con una digestión pobre. La primera dirige la atención al movimiento del Qi de Estómago. La segunda dirige la atención al aporte y la distribución de las esencias alimenticias por Estómago y Bazo.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Qué significa que el Estómago recibe?</summary><p>Admite los alimentos y las bebidas y los mantiene abajo. El apetito se relaciona con esta función.</p></details>
-      <details><summary>¿Qué prepara el Estómago y qué extrae el Bazo?</summary><p>El Estómago macera los alimentos y las bebidas. El Bazo separa la parte refinada y extrae el Gu Qi.</p></details>
-      <details><summary>¿Qué direcciones toman el Qi de Estómago y el Qi de Bazo?</summary><p>El Qi de Estómago desciende y el Qi de Bazo asciende.</p></details>
-      <details><summary>¿Qué aporta el Qi de Hígado al Estómago?</summary><p>Su libre circulación facilita el descenso del Qi de Estómago.</p></details>
-      <details><summary>¿Qué dos aspectos de una saburra se valoran por separado?</summary><p>El color y el grosor se valoran por separado de si la saburra tiene raíz.</p></details>
-      <details><summary>¿Por qué se dice que el Estómago prefiere la humedad?</summary><p>Necesita líquidos para preparar los alimentos y contribuye a formar Líquidos Orgánicos a partir de lo ingerido.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p>Antes de responder, puedes volver a los esquemas de <a href="#middle-jiao">ascenso y descenso</a> y de <a href="#fluid-route">transformación de líquidos</a>.</p>
+      <details><summary>¿Qué tres manifestaciones pueden acompañar una recepción debilitada?</summary><p>Poco apetito, náuseas y vómitos. El capítulo también menciona los eructos.</p></details>
+      <details><summary>¿Por qué el Estómago y el Bazo son la raíz del Qi del Cielo Posterior?</summary><p>Preparan y transforman lo ingerido para extraer el Qi de los Alimentos, que contribuye a formar Qi y Sangre después del nacimiento. Por eso el Qi de Estómago conservado se consideraba favorable para el pronóstico.</p></details>
+      <details><summary>¿Qué saburra se asocia con un Qi de Estómago conservado?</summary><p>Una saburra fina, blanca y con raíz. El grosor, el color y la raíz se observan por separado.</p></details>
+      <details><summary>¿Qué dos manifestaciones relaciona el capítulo con un transporte débil de las esencias?</summary><p>Cansancio y debilidad muscular, especialmente en las extremidades.</p></details>
+      <details><summary>¿Qué puede ocurrir si el Qi de Estómago no desciende?</summary><p>El contenido puede quedar retenido y producir plenitud o distensión. Si el Qi asciende a contracorriente, el capítulo menciona regurgitación, eructos, hipo, náuseas y vómitos.</p></details>
+      <details><summary>¿Cómo se relacionan el Estómago y los Riñones a través de los líquidos?</summary><p>Si los Riñones transforman mal los líquidos, su acumulación puede afectar la digestión. Si la falta de líquidos de Estómago se prolonga, el capítulo la relaciona con deficiencia de Yin de Riñón.</p></details>
+      <details><summary>¿Qué dos patrones de Exceso vincula el capítulo con agitación del Shen?</summary><p>Fuego de Estómago y Flema-Fuego de Estómago, en la descripción tradicional de Maciocia.</p></details>
+      <details><summary>¿Cómo cooperan Estómago y Bazo en el procesamiento de alimentos y líquidos?</summary><p>El Estómago prepara lo ingerido y hace descender el contenido. El Bazo extrae y eleva la parte refinada, y transforma y separa los líquidos.</p></details>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, capítulo 13, «Las funciones del Estómago», p. 239 y siguientes.</p>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo 13, «The Functions of the Stomach», pp. 193–199.</p>
     <p><a class="guide-button guide-button--outline" href="yang-organs-introduction-es.html">← Lección anterior · Introducción a los órganos Yang (Fu)</a></p>
     <p><a class="guide-button" href="small-intestine-functions-es.html">Siguiente lección · Las funciones del Intestino Delgado →</a></p>
   </main>

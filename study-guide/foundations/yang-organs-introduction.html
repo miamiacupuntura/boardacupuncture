@@ -7,6 +7,19 @@
   <title>Introduction to the Yang Organs (Fu) | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="yang-organs-introduction-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,10 +32,20 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Introduction to the Yang Organs (Fu)</h1>
       <p>The Yang organs, called Fu, receive and process substances such as food and fluids. They fill and empty as their contents move through. The Zang are distinguished by their role in preserving substances such as Blood and Essence.</p>
+      <nav aria-label="In this lesson"><a href="#fu-1">Functional influences</a> · <a href="#fu-3">San Jiao</a> · <a href="#order">The six Fu</a> · <a href="#review">Self-assessment</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="fu-1">
       <h2 id="fu-1">Channel pairs and functional influences</h2>
       <p>In channel theory, the Small Intestine is paired with the Heart and the Large Intestine with the Lungs. To explain digestive function, Maciocia also considers the free flow of Liver Qi and the Spleen’s transformation and transportation. A question about a channel partner draws on a different relationship from a question about what supports intestinal movement.</p>
+      <figure class="fu-diagram" id="intestinal-influences">
+        <figcaption>Two ways to study the intestines</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Interior–exterior pairing</strong><span class="fu-diagram__node">Small Intestine</span><span class="fu-diagram__arrow" aria-hidden="true">↕</span><span class="fu-diagram__node">Heart</span></div>
+          <div class="fu-diagram__panel"><strong>Interior–exterior pairing</strong><span class="fu-diagram__node">Large Intestine</span><span class="fu-diagram__arrow" aria-hidden="true">↕</span><span class="fu-diagram__node">Lungs</span></div>
+          <div class="fu-diagram__panel"><strong>Functional influences</strong><span class="fu-diagram__node">Liver: free flow of Qi. Spleen: transformation and transportation.</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Digestive function of both intestines</span></div>
+        </div>
+        <p>Use the first two panels for interior–exterior pairings and the third to see how the Liver and Spleen influence digestive functions of both intestines.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="fu-2">
       <h2 id="fu-2">Correspondences and channel study</h2>
@@ -31,23 +54,32 @@
     <section class="guide-section" aria-labelledby="fu-3">
       <h2 id="fu-3">The San Jiao</h2>
       <p>The San Jiao is one of the six Fu. In this model it helps explain how Qi is distributed and how fluids move through the three Jiaos. It is described in terms of its functions within Chinese medicine.</p>
+      <p>Maciocia studies San Jiao as a Fu organ, as a mobilizer of Original Qi, as the three regions of the body and as a set of cavities. He compares the Upper Jiao to a mist, the Middle Jiao to a maceration chamber and the Lower Jiao to a drainage ditch.</p>
     </section>
     <section class="guide-section" aria-labelledby="order">
       <h2 id="order">Study order for the six Fu</h2>
-      <ol>
-        <li><a href="stomach-functions.html">Stomach</a></li>
-        <li><a href="small-intestine-functions.html">Small Intestine</a></li>
-        <li><a href="large-intestine-functions.html">Large Intestine</a></li>
-        <li><a href="gallbladder-functions.html">Gallbladder</a></li>
-        <li><a href="bladder-functions.html">Bladder</a></li>
-        <li><a href="san-jiao-functions.html">San Jiao</a></li>
-      </ol>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Main functions and channel pairings">
+        <table class="guide-table">
+          <caption>Main functions and channel pairings</caption>
+          <thead><tr><th scope="col">Fu organ</th><th scope="col">Yin partner</th><th scope="col">Lesson focus</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="stomach-functions.html">Stomach</a></th><td>Spleen</td><td>Receives and prepares food and drink, descends Qi and provides a source of fluids.</td></tr>
+            <tr><th scope="row"><a href="small-intestine-functions.html">Small Intestine</a></th><td>Heart</td><td>Receives and transforms what arrives from the Stomach and separates fluids.</td></tr>
+            <tr><th scope="row"><a href="large-intestine-functions.html">Large Intestine</a></th><td>Lungs</td><td>Conducts and transforms stool and reabsorbs fluids.</td></tr>
+            <tr><th scope="row"><a href="gallbladder-functions.html">Gallbladder</a></th><td>Liver</td><td>Stores and releases bile. Also relates to decisiveness and the sinews.</td></tr>
+            <tr><th scope="row"><a href="bladder-functions.html">Bladder</a></th><td>Kidneys</td><td>Removes water through Qi transformation.</td></tr>
+            <tr><th scope="row"><a href="san-jiao-functions.html">San Jiao (Triple Burner)</a></th><td>Pericardium</td><td>Mobilizes Original Qi, helps Qi spread and regulates the Water Passages.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>What is the Large Intestine’s channel partner, and which Zang can influence its digestive function?</summary><p>Its channel partner is the Lungs. The Liver influences it through the free flow of Qi, and the Spleen through transformation and transportation.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <details><summary>How does the introduction distinguish the Fu from the Zang?</summary><p>The Fu fill and empty as they receive, transform and conduct substances. The Zang preserve substances such as Blood and Essence.</p></details>
+      <details><summary>What is the Large Intestine’s channel partner, and which Zang influence its digestive function?</summary><p>Its channel partner is the Lungs. The Liver influences it through the free flow of Qi, and the Spleen through transformation and transportation.</p></details>
+      <details><summary>What role does San Jiao play in this model?</summary><p>It mobilizes Original Qi, helps Qi move and spread, and regulates the Water Passages and fluid excretion.</p></details>
     </section>
-    <p>Source consulted. Giovanni Maciocia, excerpt from the Spanish translation of <cite>The Foundations of Chinese Medicine</cite>, introduction to the functions of the Yang organs, before chapter 13.</p>
+    <p>Source consulted. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, section 2, introduction to the functions of the Yang organs, pp. 190–191.</p>
     <p><a class="guide-button guide-button--outline" href="yin-organ-relationships.html">← Previous lesson · Relationships Between the Yin Organs</a></p>
     <p><a class="guide-button" href="stomach-functions.html">Next lesson · Functions of the Stomach →</a></p>
   </main>

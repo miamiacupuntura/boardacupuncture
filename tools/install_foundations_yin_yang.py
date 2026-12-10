@@ -39,6 +39,10 @@ SPLEEN_FILES = ('spleen-functions.html', 'spleen-functions-es.html')
 KIDNEYS_FILES = ('kidney-functions.html', 'kidney-functions-es.html')
 PERICARDIUM_FILES = ('pericardium-functions.html', 'pericardium-functions-es.html')
 YIN_RELATIONSHIPS_FILES = ('yin-organ-relationships.html', 'yin-organ-relationships-es.html')
+YANG_INTRO_STOMACH_FILES = (
+    'yang-organs-introduction.html', 'yang-organs-introduction-es.html',
+    'stomach-functions.html', 'stomach-functions-es.html',
+)
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -51,6 +55,7 @@ LESSON_FILES = {
     'Functions of the Kidneys': KIDNEYS_FILES,
     'Functions of the Pericardium': PERICARDIUM_FILES,
     'Relationships Between the Yin Organs': YIN_RELATIONSHIPS_FILES,
+    'Introduction to the Yang Organs (Fu) / Functions of the Stomach': YANG_INTRO_STOMACH_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -234,10 +239,6 @@ def install(args):
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/yin-organ-relationships.html', 'chapter-title'),
             ('foundations/yin-organ-relationships-es.html', 'chapter-title'),
-            ('foundations/yang-organs-introduction.html', 'chapter-title'),
-            ('foundations/yang-organs-introduction-es.html', 'chapter-title'),
-            ('foundations/stomach-functions.html', 'chapter-title'),
-            ('foundations/stomach-functions-es.html', 'chapter-title'),
             ('foundations/small-intestine-functions.html', 'chapter-title'),
             ('foundations/small-intestine-functions-es.html', 'chapter-title'),
             ('foundations/large-intestine-functions.html', 'chapter-title'),
@@ -385,6 +386,9 @@ if __name__ == '__main__':
     scope.add_argument('--yin-relationships', dest='lesson', action='store_const',
                        const='Relationships Between the Yin Organs',
                        help='Publica las dos versiones de Relationships Between the Yin Organs.')
+    scope.add_argument('--yang-intro-stomach', dest='lesson', action='store_const',
+                       const='Introduction to the Yang Organs (Fu) / Functions of the Stomach',
+                       help='Publica la introducción a los órganos Yang y las funciones del Estómago en ambos idiomas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

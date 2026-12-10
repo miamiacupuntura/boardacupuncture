@@ -7,6 +7,19 @@
   <title>Introducción a los órganos Yang (Fu) | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="yang-organs-introduction.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,10 +32,20 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Introducción a los órganos Yang (Fu)</h1>
       <p>Los órganos Yang, llamados Fu, reciben y procesan sustancias como alimentos y líquidos. A medida que el contenido avanza, se llenan y se vacían. Los Zang se distinguen por su función de conservar sustancias como la Sangre y la Esencia.</p>
+      <nav aria-label="En esta lección"><a href="#fu-1">Influencia funcional</a> · <a href="#fu-3">San Jiao</a> · <a href="#order">Los seis Fu</a> · <a href="#review">Autoevaluación</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="fu-1">
       <h2 id="fu-1">Pareja de canales e influencia funcional</h2>
       <p>En los canales, el Intestino Delgado forma pareja con el Corazón y el Intestino Grueso con los Pulmones. Para entender la función digestiva, Maciocia examina también la libre circulación del Qi de Hígado y la transformación y el transporte del Bazo. Una pregunta sobre parejas de canales y otra sobre qué sostiene el tránsito intestinal requieren relaciones diferentes.</p>
+      <figure class="fu-diagram" id="intestinal-influences">
+        <figcaption>Dos maneras de estudiar los intestinos</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Pareja interior-exterior</strong><span class="fu-diagram__node">Intestino Delgado</span><span class="fu-diagram__arrow" aria-hidden="true">↕</span><span class="fu-diagram__node">Corazón</span></div>
+          <div class="fu-diagram__panel"><strong>Pareja interior-exterior</strong><span class="fu-diagram__node">Intestino Grueso</span><span class="fu-diagram__arrow" aria-hidden="true">↕</span><span class="fu-diagram__node">Pulmones</span></div>
+          <div class="fu-diagram__panel"><strong>Influencias funcionales</strong><span class="fu-diagram__node">Hígado: libre flujo del Qi. Bazo: transformación y transporte.</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Función digestiva de los dos intestinos</span></div>
+        </div>
+        <p>Lee los dos primeros paneles para identificar las parejas interior-exterior. Lee el tercero para reconocer cómo el Hígado y el Bazo influyen en funciones digestivas de ambos intestinos.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="fu-2">
       <h2 id="fu-2">Correspondencias y estudio de los canales</h2>
@@ -31,23 +54,32 @@
     <section class="guide-section" aria-labelledby="fu-3">
       <h2 id="fu-3">El caso del San Jiao</h2>
       <p>El San Jiao es uno de los seis Fu. En este modelo, permite estudiar la distribución del Qi y el recorrido de los líquidos entre los tres Jiaos. Se describe por sus funciones dentro de la medicina china.</p>
+      <p>Maciocia estudia el San Jiao como órgano Fu, como movilizador del Qi Original, como las tres regiones del cuerpo y como conjunto de cavidades. Compara la región superior con una niebla, la media con una cámara de maceración y la inferior con un canal de desagüe.</p>
     </section>
     <section class="guide-section" aria-labelledby="order">
       <h2 id="order">Orden de estudio de los seis Fu</h2>
-      <ol>
-        <li><a href="stomach-functions-es.html">Estómago</a></li>
-        <li><a href="small-intestine-functions-es.html">Intestino Delgado</a></li>
-        <li><a href="large-intestine-functions-es.html">Intestino Grueso</a></li>
-        <li><a href="gallbladder-functions-es.html">Vesícula Biliar</a></li>
-        <li><a href="bladder-functions-es.html">Vejiga</a></li>
-        <li><a href="san-jiao-functions-es.html">San Jiao</a></li>
-      </ol>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Funciones principales y parejas de canales">
+        <table class="guide-table">
+          <caption>Funciones principales y parejas de canales</caption>
+          <thead><tr><th scope="col">Órgano Fu</th><th scope="col">Pareja Yin</th><th scope="col">Qué estudia la lección</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="stomach-functions-es.html">Estómago</a></th><td>Bazo</td><td>Recibe y prepara alimentos y bebidas, hace descender el Qi y es fuente de líquidos.</td></tr>
+            <tr><th scope="row"><a href="small-intestine-functions-es.html">Intestino Delgado</a></th><td>Corazón</td><td>Recibe y transforma lo que llega del Estómago y separa los líquidos.</td></tr>
+            <tr><th scope="row"><a href="large-intestine-functions-es.html">Intestino Grueso</a></th><td>Pulmones</td><td>Conduce y transforma las heces y reabsorbe líquidos.</td></tr>
+            <tr><th scope="row"><a href="gallbladder-functions-es.html">Vesícula Biliar</a></th><td>Hígado</td><td>Almacena y excreta bilis. También se relaciona con la capacidad de decidir y los tendones.</td></tr>
+            <tr><th scope="row"><a href="bladder-functions-es.html">Vejiga</a></th><td>Riñones</td><td>Elimina Agua mediante la transformación del Qi.</td></tr>
+            <tr><th scope="row"><a href="san-jiao-functions-es.html">San Jiao (Triple Calentador)</a></th><td>Pericardio</td><td>Moviliza el Qi Original, facilita la distribución del Qi y regula las vías del Agua.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Cuál es la pareja de canal del Intestino Grueso y qué Zang pueden influir en su función digestiva?</summary><p>Su pareja de canal son los Pulmones. El Hígado influye mediante la libre circulación del Qi y el Bazo mediante la transformación y el transporte.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <details><summary>¿Qué distingue a los Fu de los Zang en esta introducción?</summary><p>Los Fu se llenan y se vacían al recibir, transformar y conducir sustancias. Los Zang conservan sustancias como la Sangre y la Esencia.</p></details>
+      <details><summary>¿Cuál es la pareja de canal del Intestino Grueso y qué Zang influyen en su función digestiva?</summary><p>Su pareja de canal son los Pulmones. El Hígado influye mediante el libre flujo del Qi y el Bazo mediante la transformación y el transporte.</p></details>
+      <details><summary>¿Qué papel tiene el San Jiao en este modelo?</summary><p>Moviliza el Qi Original, facilita el movimiento y la distribución del Qi y regula las vías del Agua y la excreción de líquidos.</p></details>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, introducción a «Las funciones de los órganos Yang», antes del capítulo 13.</p>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, sección 2, introducción a las funciones de los órganos Yang, pp. 190–191.</p>
     <p><a class="guide-button guide-button--outline" href="yin-organ-relationships-es.html">← Lección anterior · Las relaciones entre los órganos Yin</a></p>
     <p><a class="guide-button" href="stomach-functions-es.html">Siguiente lección · Las funciones del Estómago →</a></p>
   </main>
