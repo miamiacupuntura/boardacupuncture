@@ -3,16 +3,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$matching = $view !== 'quiz';
-$comparison = $view === 'patterns' || $view === 'pathology';
-$patterntitle = $spanish ? 'Comparaciones de patrones' : 'Pattern Comparisons';
-$pathologytitle = $spanish ? 'Comparaciones de patologías' : 'Pathology Comparisons';
-$title = match ($view) {
-    'patterns' => $patterntitle,
-    'pathology' => $pathologytitle,
-    'matching' => $spanish ? 'Práctica de emparejamiento' : 'Matching Practice',
-    default => $spanish ? 'Quiz de Foundations' : 'Foundations Quiz',
-};
+$matching = $view === 'matching';
+$title = $matching ? ($spanish ? 'Emparejamiento por tema' : 'Matching by Topic')
+    : ($spanish ? 'Quiz de Foundations' : 'Foundations Quiz');
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
@@ -47,20 +40,47 @@ if (!$matching) {
 if (!$bank && is_readable($bankpath)) {
     $bank = json_decode(require($bankpath), true) ?: [];
 }
-if ($comparison) {
-    $pathologygroups = [
+if ($matching) {
+    $topicaliases = [
+        'Western Medication' => 'Pathogenic Factors',
+        'Patterns in Ophthalmology' => 'Patterns. Matching',
+        'ICD and CPT Codes' => 'Law, Medical errors',
+    ];
+    $topicorder = array_flip([
+        'Yin Yang Theory',
+        'Five Elements',
+        'Zang fu theory',
+        'Zang- Fu, Qi, Blood and Body Fluid.',
+        'Semiology of qi, blood, essence and body fluids',
+        'Diagnostic Methods',
+        'Semiology',
+        'Physiology in gynecology',
+        'Pulse and Tongue',
+        'Tongue according to the clinical manifestations',
+        'Pattern according to the pulse semiology',
+        'Patterns according to the eight principles',
         'Patterns according to the six stages, four level and san jiao',
+        'Patterns according to the zang fu theory',
         'Patterns according to the eight extraordinary channels',
+        'Patterns. Matching',
         'Menses quality according to the gynecology patterns',
         'Treatment Strategies. Matching',
+        'Law, Medical errors',
         'Pathogenic Factors',
+        'Channels theory',
+        'Eight extraordinary vessels',
+        'Standard terminologies on traditional medicine',
         'Patterns according to the gynecology',
-        'ICD and CPT Codes',
-        'Patterns in Ophthalmology',
-        'Western Medication',
-    ];
-    $bank = array_values(array_filter($bank, static fn(array $group): bool =>
-        in_array($group['name'], $pathologygroups, true) === ($view === 'pathology')));
+    ]);
+    $topics = [];
+    foreach ($bank as $group) {
+        $name = $topicaliases[$group['name']] ?? $group['name'];
+        $topics[$name] ??= ['name' => $name, 'questions' => []];
+        $topics[$name]['questions'] = array_merge($topics[$name]['questions'], $group['questions']);
+    }
+    uksort($topics, static fn(string $a, string $b): int =>
+        ($topicorder[$a] ?? PHP_INT_MAX) <=> ($topicorder[$b] ?? PHP_INT_MAX));
+    $bank = array_values($topics);
 }
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
@@ -110,6 +130,14 @@ echo $OUTPUT->header();
 .foundations-quiz fieldset+fieldset{margin-top:18px}
 .foundations-quiz legend{margin:0 0 8px;font-size:1rem;font-weight:750}
 .foundations-quiz__select{display:grid;max-width:34rem;gap:5px;margin-top:14px}
+.foundations-quiz__topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:25rem;
+    overflow:auto;padding:4px}
+.foundations-quiz__topics label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+    gap:8px;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#f7fafc;cursor:pointer}
+.foundations-quiz__topics label:has(input:checked){border-color:var(--teal);background:#e5f4ef}
+.foundations-quiz__topics input{accent-color:var(--teal)}
+.foundations-quiz__topics small{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.foundations-quiz__topics{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz select{width:100%;min-height:44px;padding:8px;border:1px solid #b7cbd6;border-radius:8px;font:inherit}
 .foundations-quiz__availability{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
     gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -136,11 +164,6 @@ echo $OUTPUT->header();
         <h2 id="foundations-quiz-title"><?php echo s($title); ?></h2>
         <nav class="foundations-quiz__actions" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
             <a href="<?php echo $guideurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
-            <?php if ($comparison): ?>
-                <a href="<?php echo (new moodle_url($route, array_replace($params, [
-                    'view' => $view === 'patterns' ? 'pathology' : 'patterns',
-                ])))->out(); ?>"><?php echo s($view === 'patterns' ? $pathologytitle : $patterntitle); ?></a>
-            <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
                 <?php echo $spanish ? 'English' : 'Español'; ?>
             </a>
@@ -171,27 +194,47 @@ echo $OUTPUT->header();
         ?></p>
     <?php else: ?>
         <section class="foundations-quiz__panel" data-quiz-setup aria-label="<?php echo $spanish ? 'Configurar quiz' : 'Set up quiz'; ?>">
-            <fieldset>
-                <legend><?php echo $spanish ? 'Qué quieres practicar' : 'Practice focus'; ?></legend>
-                <div class="foundations-quiz__choices">
-                    <button type="button" data-quiz-focus="all" aria-pressed="true"><?php
-                        echo $comparison ? ($spanish ? 'Todos los grupos' : 'All groups') : ($spanish ? 'Banco completo' : 'Full bank');
-                    ?></button>
-                    <button type="button" data-quiz-focus="group" aria-pressed="false"><?php
-                        echo $spanish ? 'Por grupo' : 'By group';
-                    ?></button>
-                </div>
-                <label class="foundations-quiz__select" data-quiz-group-field hidden>
-                    <?php echo $spanish ? 'Grupo de Exams List' : 'Exams List group'; ?>
-                    <select data-quiz-group>
+            <?php if ($matching): ?>
+                <fieldset>
+                    <legend><?php echo $spanish ? 'Elige un tema de Exams List' : 'Choose an Exams List topic'; ?></legend>
+                    <div class="foundations-quiz__topics" data-matching-topics>
+                        <label>
+                            <input type="radio" name="matchingtopic" value="all" checked>
+                            <span><?php echo $spanish ? 'Todos los temas' : 'All topics'; ?></span>
+                            <small><?php echo array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)); ?></small>
+                        </label>
                         <?php foreach ($bank as $index => $group): ?>
-                            <option value="<?php echo (int) $index; ?>"><?php
-                                echo s($group['name']) . ' (' . count($group['questions']) . ')';
-                            ?></option>
+                            <label>
+                                <input type="radio" name="matchingtopic" value="<?php echo (int) $index; ?>">
+                                <span lang="en"><?php echo s($group['name']); ?></span>
+                                <small><?php echo count($group['questions']); ?></small>
+                            </label>
                         <?php endforeach; ?>
-                    </select>
-                </label>
-            </fieldset>
+                    </div>
+                </fieldset>
+            <?php else: ?>
+                <fieldset>
+                    <legend><?php echo $spanish ? 'Qué quieres practicar' : 'Practice focus'; ?></legend>
+                    <div class="foundations-quiz__choices">
+                        <button type="button" data-quiz-focus="all" aria-pressed="true"><?php
+                            echo $spanish ? 'Banco completo' : 'Full bank';
+                        ?></button>
+                        <button type="button" data-quiz-focus="group" aria-pressed="false"><?php
+                            echo $spanish ? 'Por grupo' : 'By group';
+                        ?></button>
+                    </div>
+                    <label class="foundations-quiz__select" data-quiz-group-field hidden>
+                        <?php echo $spanish ? 'Grupo de Exams List' : 'Exams List group'; ?>
+                        <select data-quiz-group>
+                            <?php foreach ($bank as $index => $group): ?>
+                                <option value="<?php echo (int) $index; ?>"><?php
+                                    echo s($group['name']) . ' (' . count($group['questions']) . ')';
+                                ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                </fieldset>
+            <?php endif; ?>
             <fieldset>
                 <legend><?php echo $spanish ? 'Número de preguntas' : 'Number of questions'; ?></legend>
                 <div class="foundations-quiz__choices">
@@ -248,6 +291,7 @@ echo $OUTPUT->header();
             const results = root.querySelector('[data-quiz-results]');
             const groupField = root.querySelector('[data-quiz-group-field]');
             const groups = root.querySelector('[data-quiz-group]');
+            const matchingTopics = root.querySelector('[data-matching-topics]');
             const topics = [...root.querySelectorAll('[data-quiz-focus]')];
             const sizes = [...root.querySelectorAll('[data-quiz-size]')];
             const start = root.querySelector('[data-quiz-start]');
@@ -260,7 +304,8 @@ echo $OUTPUT->header();
             let active = [];
 
             function selectedBank() {
-                return focus === 'all' ? fullBank : bank[Number(groups.value)].questions;
+                const selected = matching ? matchingTopics.querySelector(':checked').value : (focus === 'all' ? 'all' : groups.value);
+                return selected === 'all' ? fullBank : bank[Number(selected)].questions;
             }
 
             function updateFilters() {
@@ -268,7 +313,9 @@ echo $OUTPUT->header();
                 if (size !== 'all' && Number(size) > available) {
                     size = 'all';
                 }
-                groupField.hidden = focus === 'all';
+                if (groupField) {
+                    groupField.hidden = focus === 'all';
+                }
                 topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
                 for (const button of sizes) {
                     const value = button.dataset.quizSize;
@@ -359,7 +406,7 @@ echo $OUTPUT->header();
                 size = button.dataset.quizSize;
                 updateFilters();
             }));
-            groups.addEventListener('change', updateFilters);
+            (matchingTopics || groups).addEventListener('change', updateFilters);
             start.addEventListener('click', startQuiz);
             root.querySelector('[data-quiz-repeat]').addEventListener('click', startQuiz);
             root.querySelector('[data-quiz-change]').addEventListener('click', () => {
