@@ -7,6 +7,39 @@
   <title>La transformación del Qi | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="qi-transformation.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-figure p { margin: .75rem 0; }
+    .qi-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .65rem 0; }
+    .qi-node { display: grid; padding: .45rem .65rem; border: 1px solid #c4d9e2; border-radius: .5rem; background: #f2f8fa; color: #254957; }
+    .qi-node small { line-height: 1.25; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .qi-axis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .8rem auto; max-width: 33rem; text-align: center; }
+    .qi-axis .qi-node { place-content: center; padding-inline: .35rem; }
+    .qi-axis .qi-node strong { overflow-wrap: anywhere; }
+    .qi-axis > :first-child, .qi-axis > :last-child, .qi-axis__vertical { grid-column: 2; }
+    .qi-axis--directions > :nth-child(2) { grid-area: 2 / 1; }
+    .qi-axis--directions > :nth-child(3) { grid-area: 2 / 2; }
+    .qi-axis--directions > :nth-child(4) { grid-area: 2 / 3; }
+    .qi-axis--directions > :last-child { grid-row: 3; }
+    .qi-axis__vertical { color: #086d60; font-size: 1.1rem; line-height: 1; }
+    .qi-axis__wheel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; border-radius: 1.7rem; padding: .35rem; border: 1px dashed #9cbfc7; background: #f7fbfc; }
+    .qi-axis__center { background: #e5f3ef; }
+    .qi-layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin-top: .75rem; }
+    .qi-layers .guide-flow__item h3 { margin-top: 0; }
+    .qi-crossing { display: grid; gap: .25rem; margin: .6rem 0; }
+    .qi-crossing span { padding: .3rem .6rem; text-align: center; border-radius: .35rem; background: #e9eef3; }
+    .qi-crossing .qi-node { background: #def3ed; color: #155649; }
+    .qi-stack { display: grid; gap: .5rem; margin: .75rem 0; }
+    .qi-stack > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: .6rem; align-items: center; }
+    .qi-stack__level { padding: .5rem; border-radius: .45rem; background: #e5f3ef; color: #17564b; font-weight: 700; }
+    .qi-review ol { padding-inline-start: 1.5rem; }
+    .qi-review li + li { margin-top: .5rem; }
+    .qi-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .qi-review summary:focus-visible, .qi-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .qi-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -17,56 +50,258 @@
   </header>
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
-      <h1 id="chapter-title">La transformación del Qi</h1>
-      <p>En Las Sustancias Vitales estudiamos las formas y funciones del Qi. Aquí vemos cómo cambia de forma, se mueve en direcciones concretas y favorece el movimiento de la Sangre y de los Líquidos Orgánicos.</p>
+      <h1 id="chapter-title">La Transformación del Qi</h1>
+      <p>La lección de Sustancias Vitales describe las formas del Qi. Aquí seguimos cómo cambia y se mueve, y cómo esos procesos sostienen la digestión, la circulación y el manejo de los líquidos en medicina china.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Distinguir las funciones del Qi Original, el Ming Men y el San Jiao.</li>
-        <li>Describir los cuatro movimientos del Qi y aplicarlos a tres relaciones entre órganos.</li>
-        <li>Explicar cómo un cambio de dirección puede dar lugar a hallazgos distintos.</li>
+        <li>Distinguir la fuerza motriz del Yuan Qi, el calor de Ming Men y el aporte material de la Esencia.</li>
+        <li>Leer el ascenso, el descenso, la entrada y la salida en el mecanismo del Qi y en las capas de los canales.</li>
+        <li>Explicar cómo Bazo–Estómago, Hígado–Pulmones y Corazón–Riñones coordinan el movimiento.</li>
+        <li>Seguir el movimiento en los tres Jiaos y reconocer espacios menores como Cou Li y las articulaciones.</li>
+        <li>Comparar la dirección normal con la deficiencia, el estancamiento, el hundimiento o el movimiento rebelde.</li>
       </ul>
+      <nav aria-label="En esta lección"><a href="#original-qi">El Qi Original aporta la fuerza motriz</a> · <a href="#ming-men">Ming Men aporta el calor</a> · <a href="#qi-mechanism">El Qi Ji y las cuatro direcciones</a> · <a href="#organ-relationships">El eje central, la rueda exterior y la raíz</a> · <a href="#san-jiao">El San Jiao y las vías de circulación</a> · <a href="#pathology">¿Qué movimiento se altera?</a> · <a href="#review">Autoevaluación</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="original-qi">
       <h2 id="original-qi">El Qi Original aporta la fuerza motriz</h2>
-      <p>En sentido amplio, la transformación del Qi incluye los cambios funcionales y el movimiento del Qi en todo el cuerpo. En sentido estricto, Maciocia se refiere a la actividad del San Jiao que facilita esos procesos.</p>
-      <p>El Qi Original (Yuan Qi) está relacionado con la Esencia (Jing). Maciocia lo describe como la fuerza dinámica que favorece transformaciones como el paso de Qi de Reunión a Qi Verdadero. El San Jiao permite que el Qi Original actúe en distintas regiones.</p>
+      <p>En sentido amplio, la transformación del Qi abarca los cambios de forma y los movimientos que sostienen las funciones fisiológicas. En sentido más específico, se refiere a la actividad del San Jiao que coordina el paso, la transformación y la eliminación de sustancias.</p>
+      <figure class="qi-figure">
+        <figcaption>Sigue el Qi Original desde su raíz hasta sus funciones</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Yuan Qi · entre los Riñones</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>San Jiao</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Órganos, canales y puntos Fuente (Yuan)</strong></div></div>
+      <p>Lee el San Jiao como el vínculo que permite actuar al Qi Original en distintos lugares. En el modelo tradicional, su influencia apoya al Qi Nutritivo en el interior y al Qi Defensivo entre la piel y los músculos.</p>
+      </figure>
+      <p>El Yuan Qi es la fuerza motriz vinculada al Jing. Facilita la transformación del Qi de Reunión (Zong Qi) en Qi Verdadero (Zhen Qi), contribuye a formar Sangre a partir del Qi de los alimentos y sustenta las funciones de Riñón.</p>
     </section>
     <section class="guide-section" aria-labelledby="ming-men">
-      <h2 id="ming-men">El Ming Men aporta el calor</h2>
-      <p>En este modelo tradicional, el Fuego de la Puerta de la Vida (Ming Men) aporta el calor fisiológico necesario para la transformación. El Qi Original describe la fuerza motriz y el Ming Men pone de relieve el aporte de calor.</p>
+      <h2 id="ming-men">Ming Men aporta el calor</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Tres aportes a la transformación">
+        <table class="guide-table">
+          <caption>Tres aportes a la transformación</caption>
+          <thead><tr><th scope="col">Concepto</th><th scope="col">Aporte</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi Original (Yuan Qi)</th><td>Fuerza motriz para el movimiento y la transformación.</td></tr>
+            <tr><th scope="row">Puerta de la Vida (Ming Men)</th><td>Calor fisiológico para la transformación, descrito aquí como Fuego Ministerial.</td></tr>
+            <tr><th scope="row">Esencia (Jing)</th><td>Base material que sostiene esta actividad.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Dos direcciones entre el pecho y Ming Men</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Pecho · el Qi de Reunión desciende</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Ming Men</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Ming Men</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El calor asciende para sostener a los Pulmones</strong></div></div>
+      <p>Lee las dos filas como apoyo mutuo. El Qi de Reunión contribuye desde arriba y Ming Men aporta calor desde abajo. La Esencia proporciona la base material y depende de este calor para su transformación.</p>
+      </figure>
+      <p>El Clásico de las Dificultades asocia el Riñón derecho con la Puerta de la Vida. Otras interpretaciones tradicionales sitúan la Puerta de la Vida entre los Riñones. Son formas de describir su función dentro del modelo.</p>
     </section>
     <section class="guide-section" aria-labelledby="qi-mechanism">
-      <h2 id="qi-mechanism">Qi Ji · Los cuatro movimientos y tres relaciones entre órganos</h2>
-      <p>El Qi Ji coordina el ascenso, el descenso, la entrada y la salida. El ascenso y la salida son movimientos Yang. El descenso y la entrada son movimientos Yin. Para interpretar una dirección, identifica qué función sostiene.</p>
-      <div class="guide-table-wrap">
+      <h2 id="qi-mechanism">El Qi Ji y las cuatro direcciones</h2>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer el movimiento en los dos ejes</figcaption>
+        <div class="qi-axis qi-axis--directions">
+          <div class="qi-node"><strong>↑ Ascenso</strong><small>Yang</small></div>
+          <div class="qi-node"><strong>← Salida</strong><small>Yang</small></div>
+          <div class="qi-node qi-axis__center"><strong>Qi Ji</strong><small>Región de referencia</small></div>
+          <div class="qi-node"><strong>← Entrada</strong><small>Yin</small></div>
+          <div class="qi-node"><strong>↓ Descenso</strong><small>Yin</small></div>
+        </div>
+      <p>El eje vertical muestra ascenso y descenso. El eje horizontal describe el paso entre capas o la entrada y salida de una región. Clasifica el movimiento por separado de su punto de partida. En la imagen clásica, el Cielo es Yang y su descenso es Yin. La Tierra es Yin y su ascenso es Yang.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Capas de los canales de exterior a interior">
         <table class="guide-table">
-          <thead><tr><th scope="col">Relación</th><th scope="col">Movimiento normal</th><th scope="col">Qué sostiene</th></tr></thead>
+          <caption>Capas de los canales de exterior a interior</caption>
+          <thead><tr><th scope="col">Profundidad y papel</th><th scope="col">Canales Yang</th><th scope="col">Canales Yin</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Bazo y Estómago</th><td>El Qi de Bazo asciende y el Qi de Estómago desciende.</td><td>Estos movimientos forman el eje central de la transformación y el transporte digestivos.</td></tr>
-            <tr><th scope="row">Hígado y Pulmón</th><td>El Qi de Hígado asciende y se dispersa, y el Qi de Pulmón desciende.</td><td>Coordinan el movimiento entre las regiones superior e inferior.</td></tr>
-            <tr><th scope="row">Corazón y Riñón</th><td>El Fuego del Corazón desciende y el Agua del Riñón asciende.</td><td>Su comunicación vincula las regiones superior e inferior en la raíz del modelo.</td></tr>
+            <tr><th scope="row">Se abre al exterior</th><td>Tai Yang (Yang mayor)</td><td>Tai Yin (Yin mayor)</td></tr>
+            <tr><th scope="row">Bisagra</th><td>Shao Yang (Yang menor)</td><td>Jue Yin (Yin terminal)</td></tr>
+            <tr><th scope="row">Se abre al interior</th><td>Yang Ming (Yang luminoso)</td><td>Shao Yin (Yin menor)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>El hombro muestra los dos ejes a la vez</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item">
+            <h3>A lo largo del hombro</h3>
+            <div class="qi-crossing">
+              <div class="qi-node"><strong>↑ Tai Yang · Intestino Delgado</strong></div>
+              <div class="qi-node"><strong>↑ Shao Yang · San Jiao</strong></div>
+              <div class="qi-node"><strong>↑ Yang Ming · Intestino Grueso</strong></div>
+            </div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Entre las capas del hombro</h3>
+            <div class="qi-crossing">
+              <div class="qi-node"><strong>Tai Yang ↔ Shao Yang ↔ Yang Ming</strong></div>
+            </div>
+            <p>Exterior → bisagra → interior</p>
+          </div>
+        </div>
+      <p>Las flechas hacia arriba siguen los canales Yang de la mano en dirección a la cara. Las flechas dobles entre los nombres ilustran la entrada y salida entre capas de una misma región.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="organ-relationships">
+      <h2 id="organ-relationships">El eje central, la rueda exterior y la raíz</h2>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer las tres relaciones en un solo gráfico</figcaption>
+        <div class="qi-axis">
+          <div class="qi-node"><strong>Corazón</strong><small>El Fuego desciende</small></div>
+          <span class="qi-axis__vertical" aria-hidden="true">↓ ↑</span>
+          <div class="qi-axis__wheel">
+            <div class="qi-node"><strong>Hígado</strong><small>El Qi asciende y se extiende ↑</small></div>
+            <div class="qi-node qi-axis__center"><strong>Bazo y Estómago</strong><small>Bazo ↑ · Estómago ↓</small></div>
+            <div class="qi-node"><strong>Pulmones</strong><small>El Qi desciende ↓</small></div>
+          </div>
+          <span class="qi-axis__vertical" aria-hidden="true">↓ ↑</span>
+          <div class="qi-node"><strong>Riñones</strong><small>El Agua asciende</small></div>
+        </div>
+      <p>Empieza por el centro, donde asciende el Qi de Bazo y desciende el de Estómago. Sigue por la rueda exterior: Hígado asciende a la izquierda simbólica y Pulmones descienden a la derecha simbólica. En la raíz vertical, el Fuego de Corazón desciende y el Agua de Riñón asciende.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Qué sostiene cada movimiento">
+        <table class="guide-table">
+          <caption>Qué sostiene cada movimiento</caption>
+          <thead><tr><th scope="col">Relación</th><th scope="col">Coordinación fisiológica</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Eje central · Bazo–Estómago</th><td>Bazo eleva lo refinado de los alimentos a Pulmones y Corazón para formar Qi y Sangre. Estómago envía su contenido hacia los intestinos.</td></tr>
+            <tr><th scope="row">Rueda exterior · Hígado–Pulmones</th><td>El Hígado asciende y extiende. Los Pulmones hacen descender el Qi y parte de los líquidos y distribuyen otros hacia la piel. Juntos coordinan el movimiento entre las regiones superior e inferior.</td></tr>
+            <tr><th scope="row">Raíz · Corazón–Riñones</th><td>El Fuego fisiológico de Corazón desciende para calentar los Riñones. El Agua de Riñón asciende para nutrir el Yin de Corazón.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El Bazo se clasifica como Yin y su ascenso como Yang. El Estómago se clasifica como Yang y su descenso como Yin. Este par central también es la fuente posnatal de nutrición para los demás órganos.</p>
+      <figure class="qi-figure">
+        <figcaption>Dos recorridos desde el eje Bazo–Estómago</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item"><h3>Ascenso de lo refinado</h3><div class="qi-flow"><div class="qi-node"><strong>Bazo</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Pulmones y Corazón</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Formación de Qi y Sangre</strong></div></div></div>
+          <div class="guide-flow__item"><h3>Descenso del contenido</h3><div class="qi-flow"><div class="qi-node"><strong>Estómago</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Intestinos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Procesamiento y eliminación</strong></div></div></div>
+        </div>
+        <p>Sigue cada fila desde su órgano de partida. El ascenso aporta lo refinado a los órganos del Jiao Superior. El descenso lleva el contenido del Estómago hacia los intestinos.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="san-jiao">
+      <h2 id="san-jiao">El San Jiao y las vías de circulación</h2>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer los tres niveles del San Jiao</figcaption>
+        <div class="qi-stack">
+          <div><span class="qi-stack__level">Superior · niebla</span><span>↑ Difusión de Pulmón hacia la piel · ↔ tórax y Cou Li</span></div>
+          <div><span class="qi-stack__level">Medio · caldero</span><span>↑ Bazo eleva lo claro · ↓ Estómago hace descender · ↔ membranas abdominales</span></div>
+          <div><span class="qi-stack__level">Inferior · drenaje</span><span>↓ Intestinos y Vejiga · ↔ membranas y espacios pélvicos</span></div>
+        </div>
+      <p>Las flechas verticales muestran el movimiento predominante de cada región. Las flechas dobles indican entrada y salida. El Jiao Superior difunde sobre todo hacia afuera y arriba, el Medio coordina ascenso y descenso y el Inferior guía principalmente hacia abajo y afuera.</p>
+      </figure>
+      <p>En el relato clásico, el San Jiao mantiene abiertas las vías del Qi y del Agua para que circulen Qi, Sangre y Líquidos Orgánicos y se eliminen los residuos. Junto con el Qi de Hígado, favorece la circulación tanto en las cavidades grandes como en los espacios pequeños.</p>
+      <figure class="qi-figure">
+        <figcaption>Dos espacios menores donde el Qi entra y sale</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item">
+            <h3>Cou Li</h3>
+            <div class="qi-crossing">
+              <span>Piel · Pulmones</span>
+              <div class="qi-node"><strong>↕ Espacio intermedio · Wei Qi</strong></div>
+              <span>Músculos · Bazo</span>
+            </div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Cápsula articular · ejemplo de la rodilla</h3>
+            <div class="qi-crossing">
+              <span>Extremo superior de la articulación</span>
+              <div class="qi-node"><strong>↔ Entrada y salida en la cápsula</strong></div>
+              <span>Extremo inferior de la articulación</span>
+            </div>
+          </div>
+        </div>
+      <p>Cou Li es una región funcional en este modelo. El Qi de Pulmón ayuda a regular allí el movimiento de Wei Qi, la apertura de los poros y la sudoración. En la rodilla, la flecha doble representa el movimiento hacia dentro y fuera del espacio articular, relacionado con Hígado, San Jiao y los canales locales.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Cinco capas desde la superficie a la profundidad">
+        <table class="guide-table">
+          <caption>Cinco capas desde la superficie a la profundidad</caption>
+          <thead><tr><th scope="col">Capa</th><th scope="col">Órgano asociado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Piel</th><td>Pulmones</td></tr>
+            <tr><th scope="row">Músculos</th><td>Bazo</td></tr>
+            <tr><th scope="row">Tendones</th><td>Hígado</td></tr>
+            <tr><th scope="row">Vasos sanguíneos</th><td>Corazón</td></tr>
+            <tr><th scope="row">Huesos</th><td>Riñones</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Otros ejemplos de entrada y salida">
+        <table class="guide-table">
+          <caption>Otros ejemplos de entrada y salida</caption>
+          <thead><tr><th scope="col">Estructura o relación</th><th scope="col">Cómo leerla en el modelo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tejido graso (Gao)</th><td>El Bazo se asocia con el movimiento hacia dentro y fuera de este tejido.</td></tr>
+            <tr><th scope="row">Membranas (Huang)</th><td>Envuelven, sostienen y conectan estructuras. El movimiento libre favorece la circulación en el abdomen.</td></tr>
+            <tr><th scope="row">Po y Esencia</th><td>El Alma Corpórea (Po) pone la Esencia en actividad mediante la entrada y la salida.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Shen y Hun se apoyan en ambos sentidos</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Hun · ideas e inspiración</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Shen</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Shen · integra</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Hun</strong></div></div>
+      <p>Lee estas flechas como una explicación tradicional de la actividad mental. Hun aporta ideas, proyectos e inspiración, y Shen integra lo que surge.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="pathology">
+      <h2 id="pathology">¿Qué movimiento se altera?</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Compara el movimiento esperado y el alterado">
+        <table class="guide-table">
+          <caption>Compara el movimiento esperado y el alterado</caption>
+          <thead><tr><th scope="col">Movimiento esperado</th><th scope="col">Alteración</th><th scope="col">Ejemplos en el modelo tradicional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">El Qi de Bazo asciende</th><td>Ascenso débil o hundimiento</td><td>Las heces sueltas y el cansancio pueden acompañar un ascenso débil. La pérdida de sostén caracteriza el hundimiento.</td></tr>
+            <tr><th scope="row">El Qi de Estómago desciende</th><td>Ascenso rebelde</td><td>Náuseas, eructos, hipo o vómitos.</td></tr>
+            <tr><th scope="row">El Qi de Hígado asciende y se extiende</th><td>Estancamiento o ascenso excesivo</td><td>El estancamiento puede acompañarse de distensión e irritabilidad. El ascenso excesivo puede acompañarse de cefalea o mareo. Ambos pueden afectar el descenso de Pulmón.</td></tr>
+            <tr><th scope="row">El Qi de Pulmón desciende</th><td>Falla del descenso</td><td>Tos o falta de aire. La alteración también puede afectar el movimiento de Hígado.</td></tr>
+            <tr><th scope="row">El Fuego fisiológico de Corazón desciende</th><td>El Fuego no desciende</td><td>Puede acumularse Calor arriba y alterarse la relación Corazón–Riñones.</td></tr>
+            <tr><th scope="row">El Agua de Riñón asciende</th><td>El Agua no asciende</td><td>Cuando el Yin de Corazón recibe poco aporte, el modelo asocia el Calor por Deficiencia con inquietud, insomnio o sofocos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer la alteración Hígado–Pulmones en ambos sentidos</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item"><h3>El movimiento de Hígado afecta el descenso de Pulmón</h3>        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Hígado se estanca o asciende en exceso</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El Qi de Pulmón no desciende</strong></div></div></div>
+          <div class="guide-flow__item"><h3>El descenso de Pulmón afecta el movimiento de Hígado</h3>        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Pulmón no desciende</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El Qi de Hígado puede ascender en exceso</strong></div></div></div>
+        </div>
+      <p>En el primer panel, empieza por Hígado. En el segundo, empieza por Pulmones. En esta segunda ruta pueden aparecer tos y cefalea juntas, y los ojos rojos pueden orientar hacia Calor de Hígado. Lee los hallazgos en conjunto.</p>
+      </figure>
+      <p>El Fuego fisiológico de Corazón es el calor que normalmente participa en el eje Corazón–Riñones. Fuego de Corazón como nombre de patrón se refiere a Calor por Exceso. El Calor por Deficiencia surge por insuficiencia de Yin.</p>
+      <p>En este modelo, el San Jiao es especialmente propenso al estancamiento de Qi. Si el movimiento se dificulta, puede aparecer distensión, dolor o acumulación de líquidos en forma de Humedad, Flema o edema.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Referencias de puntos del capítulo">
+        <table class="guide-table">
+          <caption>Referencias de puntos del capítulo</caption>
+          <thead><tr><th scope="col">Asociación de estudio</th><th scope="col">Punto de referencia</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ascenso del Qi de Bazo</th><td>DU-20 Baihui</td></tr>
+            <tr><th scope="row">Coordinación del ascenso y descenso en el Jiao Medio</th><td>REN-12 Zhongwan</td></tr>
+            <tr><th scope="row">San Jiao y libre circulación del Qi</th><td>SJ-6 Zhigou</td></tr>
+            <tr><th scope="row">Referencias de Ren Mai para los tres Jiaos</th><td>Superior REN-17 Shanzhong, Medio REN-12 Zhongwan, Inferior REN-5 Shimen.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
-    <section class="guide-section" aria-labelledby="san-jiao">
-      <h2 id="san-jiao">San Jiao · Las vías de paso</h2>
-      <p>El San Jiao mantiene abiertas las vías del Qi y de los líquidos y coordina su paso y excreción. En el resumen de Maciocia, el Jiao Superior suele ascender, el Medio asciende y desciende, y el Inferior principalmente desciende.</p>
+    <section class="guide-section qi-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Cómo ayuda el San Jiao al Qi Original a actuar en otras regiones?</summary><p>Permite que el Yuan Qi llegue a los órganos y canales y sostenga distintas transformaciones según la región.</p></details></li>
+        <li><details><summary>¿Cómo describe los dos Riñones el Clásico de las Dificultades?</summary><p>Asocia el izquierdo con el Riñón propiamente dicho y el derecho con la Puerta de la Vida. El capítulo recoge otra interpretación que sitúa Ming Men entre ambos.</p></details></li>
+        <li><details><summary>¿Por qué es importante el calor para la transformación del Qi?</summary><p>En este modelo, transformar es una actividad Yang. Ming Men aporta calor y la Esencia aporta la base material.</p></details></li>
+        <li><details><summary>¿Cuáles son los movimientos principales de los tres Jiaos?</summary><p>El Jiao Superior difunde hacia arriba y afuera, el Medio coordina ascenso y descenso y el Inferior principalmente desciende y sale. Cada uno también coordina la entrada y salida en sus espacios.</p></details></li>
+        <li><details><summary>¿Por qué el ascenso de la Tierra es Yang si la Tierra se clasifica como Yin?</summary><p>La primera clasificación describe el punto de partida. La segunda describe la dirección. Ascender es Yang y descender es Yin.</p></details></li>
+        <li><details><summary>Nombra tres órganos cuyo Qi desciende normalmente.</summary><p>Estómago, Pulmones y Corazón tienen movimientos descendentes importantes. Los Intestinos y la Vejiga también dirigen contenidos o líquidos hacia abajo.</p></details></li>
+        <li><details><summary>¿Qué canales Yang recorren el hombro, desde la capa exterior hacia adentro?</summary><p>Tai Yang (Intestino Delgado), Shao Yang (San Jiao) y Yang Ming (Intestino Grueso).</p></details></li>
+        <li><details><summary>¿Qué órganos corresponden a las capas que rodean el Cou Li?</summary><p>Los Pulmones corresponden al lado de la piel y el Bazo a los músculos. El Qi de Pulmón también ayuda a regular Wei Qi y la sudoración en ese espacio.</p></details></li>
+        <li><details><summary>¿Qué regula el paso del Qi por los espacios articulares en este modelo?</summary><p>El Hígado y el San Jiao, junto con los canales que cruzan la articulación.</p></details></li>
+        <li><details><summary>¿Qué funciones se atribuyen a las Membranas (Huang)?</summary><p>Envuelven, sostienen y conectan estructuras. La entrada y salida fluidas se relacionan con la libre circulación en el abdomen.</p></details></li>
+        <li><details><summary>¿Qué aporta Hun al «ir y venir» de la Mente?</summary><p>Aporta ideas, sueños, proyectos e inspiración. El Shen integra esos contenidos.</p></details></li>
+        <li><details><summary>¿Por qué se describe al Bazo y al Estómago como el centro?</summary><p>Ocupan el Jiao Medio y aportan la base posnatal para el Qi y la Sangre. Sus direcciones complementarias coordinan la digestión y el transporte.</p></details></li>
+        <li><details><summary>¿Cómo mueven el Qi Hígado y Pulmones en la rueda exterior?</summary><p>El Hígado asciende y se extiende a la izquierda simbólica, y los Pulmones descienden a la derecha simbólica.</p></details></li>
+        <li><details><summary>¿Qué alteración afecta especialmente al San Jiao?</summary><p>El estancamiento de Qi puede obstruir las vías y contribuir a la distensión, el dolor y el movimiento insuficiente de los líquidos.</p></details></li>
+        <li><details><summary>¿Cómo pueden relacionarse tos, cefalea y ojos rojos en un caso de estudio?</summary><p>La falla del descenso del Qi de Pulmón puede asociarse con tos. Si el Qi de Hígado asciende en exceso, puede acompañarse de cefalea. Los ojos rojos pueden ser una pista adicional de Calor de Hígado.</p></details></li>
+      </ol>
     </section>
-    <section class="guide-section" aria-labelledby="pathology">
-      <h2 id="pathology">¿Qué movimiento está alterado?</h2>
-      <p>En un caso de estudio, las náuseas y los eructos después de comer orientan a un Qi de Estómago que pierde el descenso y asciende. En otro, las heces blandas, la fatiga y el pulso débil orientan a Deficiencia de Qi de Bazo. En este segundo caso, la dificultad para elevar el Qi claro ayuda a explicar los hallazgos digestivos.</p>
-      <p>Para comparar los casos, identifica el movimiento esperado, el cambio de dirección o de fuerza, y los demás datos que apoyan la interpretación. Usa el mismo razonamiento al estudiar los patrones relacionados con Hígado, Pulmón, Corazón y Riñón.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Qué diferencia hay entre el Qi Original y el Ming Men en la transformación?</summary><p>El Qi Original aporta la fuerza motriz. El Ming Men aporta el calor.</p></details>
-      <details><summary>¿Cuáles son los cuatro movimientos del Qi?</summary><p>Ascenso, descenso, entrada y salida.</p></details>
-      <details><summary>¿Qué dos movimientos forman el eje central digestivo?</summary><p>El Qi de Bazo asciende y el Qi de Estómago desciende.</p></details>
-      <details><summary>¿Cómo favorece el San Jiao el movimiento de los líquidos?</summary><p>Mantiene abiertas las vías por donde circulan y coordina su paso y excreción.</p></details>
-      <details><summary>¿Qué cambio de dirección ilustran las náuseas con eructos en el caso de estudio?</summary><p>El Qi de Estómago pierde el descenso y asciende. Los demás hallazgos ayudan a establecer el patrón.</p></details>
-    </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «La transformación del Qi», capítulo que comienza en la p. 117.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre las transformaciones del Qi.</p>
     <p><a class="guide-button guide-button--outline" href="qi-blood-body-fluids-es.html">← Lección anterior · Las Sustancias Vitales</a></p>
     <p><a class="guide-button" href="zang-fu-es.html">Siguiente lección · Órganos Zang Fu →</a></p>
   </main>

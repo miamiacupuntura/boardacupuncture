@@ -7,6 +7,39 @@
   <title>Qi Transformation | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="qi-transformation-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-figure p { margin: .75rem 0; }
+    .qi-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .65rem 0; }
+    .qi-node { display: grid; padding: .45rem .65rem; border: 1px solid #c4d9e2; border-radius: .5rem; background: #f2f8fa; color: #254957; }
+    .qi-node small { line-height: 1.25; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .qi-axis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .8rem auto; max-width: 33rem; text-align: center; }
+    .qi-axis .qi-node { place-content: center; padding-inline: .35rem; }
+    .qi-axis .qi-node strong { overflow-wrap: anywhere; }
+    .qi-axis > :first-child, .qi-axis > :last-child, .qi-axis__vertical { grid-column: 2; }
+    .qi-axis--directions > :nth-child(2) { grid-area: 2 / 1; }
+    .qi-axis--directions > :nth-child(3) { grid-area: 2 / 2; }
+    .qi-axis--directions > :nth-child(4) { grid-area: 2 / 3; }
+    .qi-axis--directions > :last-child { grid-row: 3; }
+    .qi-axis__vertical { color: #086d60; font-size: 1.1rem; line-height: 1; }
+    .qi-axis__wheel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; border-radius: 1.7rem; padding: .35rem; border: 1px dashed #9cbfc7; background: #f7fbfc; }
+    .qi-axis__center { background: #e5f3ef; }
+    .qi-layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin-top: .75rem; }
+    .qi-layers .guide-flow__item h3 { margin-top: 0; }
+    .qi-crossing { display: grid; gap: .25rem; margin: .6rem 0; }
+    .qi-crossing span { padding: .3rem .6rem; text-align: center; border-radius: .35rem; background: #e9eef3; }
+    .qi-crossing .qi-node { background: #def3ed; color: #155649; }
+    .qi-stack { display: grid; gap: .5rem; margin: .75rem 0; }
+    .qi-stack > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: .6rem; align-items: center; }
+    .qi-stack__level { padding: .5rem; border-radius: .45rem; background: #e5f3ef; color: #17564b; font-weight: 700; }
+    .qi-review ol { padding-inline-start: 1.5rem; }
+    .qi-review li + li { margin-top: .5rem; }
+    .qi-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .qi-review summary:focus-visible, .qi-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .qi-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,55 +51,257 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Qi Transformation</h1>
-      <p>In Vital Substances we studied the forms and functions of Qi. Here we examine how Qi changes form, moves in specific directions and supports the movement of Blood and Body Fluids.</p>
+      <p>The Vital Substances lesson describes the forms of Qi. This lesson follows how Qi changes and moves, and how those processes support digestion, circulation, and the handling of fluids in Chinese medicine.</p>
       <h2>Learning objectives</h2>
       <ul>
-        <li>Distinguish the roles of Original Qi, Ming Men and the San Jiao.</li>
-        <li>Describe the four movements of Qi and apply them to three organ relationships.</li>
-        <li>Explain how a change in direction can account for different findings.</li>
+        <li>Distinguish the motive force of Yuan Qi, the warmth of Ming Men, and the material contribution of Essence.</li>
+        <li>Read ascent, descent, entry, and exit in the Qi Mechanism and in the channel layers.</li>
+        <li>Explain how Spleen–Stomach, Liver–Lungs, and Heart–Kidneys coordinate movement.</li>
+        <li>Trace movement in the three Jiao and recognize smaller spaces such as Cou Li and the joints.</li>
+        <li>Compare normal direction with deficient, stagnant, sinking, or rebellious movement.</li>
       </ul>
+      <nav aria-label="In this lesson"><a href="#original-qi">Original Qi provides the motive force</a> · <a href="#ming-men">Ming Men provides the warmth</a> · <a href="#qi-mechanism">Qi Ji and the four directions</a> · <a href="#organ-relationships">The central axis, outer wheel, and root</a> · <a href="#san-jiao">San Jiao and the pathways for movement</a> · <a href="#pathology">Which movement is disrupted?</a> · <a href="#review">Self-assessment</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="original-qi">
       <h2 id="original-qi">Original Qi provides the motive force</h2>
-      <p>In its broad sense, Qi transformation includes functional changes and movement throughout the body. In its narrower sense, Maciocia refers to the activity of the San Jiao that facilitates these processes.</p>
-      <p>Original Qi (Yuan Qi) is related to Essence (Jing). Maciocia describes it as the dynamic force that supports transformations, such as the conversion of Gathering Qi into True Qi. The San Jiao allows Original Qi to act in different regions.</p>
+      <p>In its broad sense, Qi transformation includes changes of form and the movements that support physiological functions. In its narrower sense, it refers to the activity of the San Jiao that coordinates the passage, transformation, and elimination of substances.</p>
+      <figure class="qi-figure">
+        <figcaption>Follow Original Qi from its root to its functions</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Yuan Qi · between the Kidneys</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>San Jiao</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Organs, channels, and Yuan-Source points</strong></div></div>
+      <p>Read the San Jiao as the link that lets Original Qi act in different places. In the traditional model, its influence supports Nutritive Qi in the interior and Defensive Qi between the skin and muscles.</p>
+      </figure>
+      <p>Yuan Qi is the motive force associated with Jing. It supports the transformation of Gathering Qi (Zong Qi) into True Qi (Zhen Qi), assists the formation of Blood from Food Qi, and underlies Kidney functions.</p>
     </section>
     <section class="guide-section" aria-labelledby="ming-men">
       <h2 id="ming-men">Ming Men provides the warmth</h2>
-      <p>In this traditional model, the Fire of the Gate of Life (Ming Men) provides the physiological warmth needed for transformation. Original Qi describes the motive force, and Ming Men highlights the warming aspect of the process.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Three contributions to transformation">
+        <table class="guide-table">
+          <caption>Three contributions to transformation</caption>
+          <thead><tr><th scope="col">Concept</th><th scope="col">Contribution</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Original Qi (Yuan Qi)</th><td>Dynamic force for movement and transformation.</td></tr>
+            <tr><th scope="row">Gate of Life (Ming Men)</th><td>Physiological warmth for transformation, also described as Minister Fire here.</td></tr>
+            <tr><th scope="row">Essence (Jing)</th><td>Material basis that supports this activity.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Two directions between the chest and Ming Men</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Chest · Gathering Qi descends</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Ming Men</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Ming Men</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Warmth rises to support the Lungs</strong></div></div>
+      <p>Read the two rows as reciprocal support. Gathering Qi contributes from above, while Ming Men provides warmth from below. Essence supplies the material basis and depends on this warmth for its transformation.</p>
+      </figure>
+      <p>The Classic of Difficulties associates the right Kidney with the Gate of Life. Other traditional interpretations place the Gate of Life between the Kidneys. These are ways of describing its function within the model.</p>
     </section>
     <section class="guide-section" aria-labelledby="qi-mechanism">
-      <h2 id="qi-mechanism">Qi Ji · The four directions and three organ relationships</h2>
-      <p>Qi Ji is the coordination of ascending, descending, entering and exiting. Ascending and exiting are Yang movements. Descending and entering are Yin movements. A direction is useful only in relation to the function it supports.</p>
-      <div class="guide-table-wrap">
+      <h2 id="qi-mechanism">Qi Ji and the four directions</h2>
+      <figure class="qi-figure">
+        <figcaption>Read motion on both axes</figcaption>
+        <div class="qi-axis qi-axis--directions">
+          <div class="qi-node"><strong>↑ Ascent</strong><small>Yang</small></div>
+          <div class="qi-node"><strong>← Exit</strong><small>Yang</small></div>
+          <div class="qi-node qi-axis__center"><strong>Qi Ji</strong><small>Reference region</small></div>
+          <div class="qi-node"><strong>← Entry</strong><small>Yin</small></div>
+          <div class="qi-node"><strong>↓ Descent</strong><small>Yin</small></div>
+        </div>
+      <p>The vertical axis shows ascent and descent. The horizontal axis describes movement across layers or into and out of a region. Classify the movement separately from its starting point. In the classical image, Heaven is Yang and its descent is a Yin motion. Earth is Yin and its ascent is a Yang motion.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Channel layers from exterior to interior">
         <table class="guide-table">
-          <thead><tr><th scope="col">Relationship</th><th scope="col">Normal movement</th><th scope="col">What it supports</th></tr></thead>
+          <caption>Channel layers from exterior to interior</caption>
+          <thead><tr><th scope="col">Depth and role</th><th scope="col">Yang channels</th><th scope="col">Yin channels</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Spleen and Stomach</th><td>Spleen Qi rises and Stomach Qi descends.</td><td>These movements form the central axis of digestive transformation and transport.</td></tr>
-            <tr><th scope="row">Liver and Lung</th><td>Liver Qi rises and spreads, and Lung Qi descends.</td><td>They coordinate movement between the upper and lower regions.</td></tr>
-            <tr><th scope="row">Heart and Kidney</th><td>Heart Fire descends and Kidney Water rises.</td><td>Their interaction links the upper and lower regions at the root of the model.</td></tr>
+            <tr><th scope="row">Opens to the exterior</th><td>Tai Yang (Greater Yang)</td><td>Tai Yin (Greater Yin)</td></tr>
+            <tr><th scope="row">Hinge</th><td>Shao Yang (Lesser Yang)</td><td>Jue Yin (Terminal Yin)</td></tr>
+            <tr><th scope="row">Opens to the interior</th><td>Yang Ming (Bright Yang)</td><td>Shao Yin (Lesser Yin)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>The shoulder shows both directions at once</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item">
+            <h3>Along the shoulder</h3>
+            <div class="qi-crossing">
+              <div class="qi-node"><strong>↑ Tai Yang · Small Intestine</strong></div>
+              <div class="qi-node"><strong>↑ Shao Yang · San Jiao</strong></div>
+              <div class="qi-node"><strong>↑ Yang Ming · Large Intestine</strong></div>
+            </div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Across the shoulder layers</h3>
+            <div class="qi-crossing">
+              <div class="qi-node"><strong>Tai Yang ↔ Shao Yang ↔ Yang Ming</strong></div>
+            </div>
+            <p>Exterior → hinge → interior</p>
+          </div>
+        </div>
+      <p>The upward arrows follow the Yang hand channels toward the face. The double arrows between names illustrate entry and exit between layers in the same region.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="organ-relationships">
+      <h2 id="organ-relationships">The central axis, outer wheel, and root</h2>
+      <figure class="qi-figure">
+        <figcaption>Read the three relationships on one diagram</figcaption>
+        <div class="qi-axis">
+          <div class="qi-node"><strong>Heart</strong><small>Fire descends</small></div>
+          <span class="qi-axis__vertical" aria-hidden="true">↓ ↑</span>
+          <div class="qi-axis__wheel">
+            <div class="qi-node"><strong>Liver</strong><small>Qi rises and spreads ↑</small></div>
+            <div class="qi-node qi-axis__center"><strong>Spleen and Stomach</strong><small>Spleen ↑ · Stomach ↓</small></div>
+            <div class="qi-node"><strong>Lungs</strong><small>Qi descends ↓</small></div>
+          </div>
+          <span class="qi-axis__vertical" aria-hidden="true">↓ ↑</span>
+          <div class="qi-node"><strong>Kidneys</strong><small>Water rises</small></div>
+        </div>
+      <p>Start at the center, where Spleen Qi rises and Stomach Qi descends. Then read across the outer wheel, with the Liver rising on the symbolic left and the Lungs descending on the symbolic right. Follow the vertical root to see Heart Fire descend and Kidney Water rise.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="What the movements support">
+        <table class="guide-table">
+          <caption>What the movements support</caption>
+          <thead><tr><th scope="col">Relationship</th><th scope="col">Physiological coordination</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Central axis · Spleen–Stomach</th><td>Spleen raises refined nourishment to the Lungs and Heart for Qi and Blood formation. Stomach sends its contents down to the intestines.</td></tr>
+            <tr><th scope="row">Outer wheel · Liver–Lungs</th><td>The Liver rises and spreads. The Lungs send Qi and some fluids downward and distribute other fluids toward the skin. Together they coordinate upper and lower movement.</td></tr>
+            <tr><th scope="row">Root · Heart–Kidneys</th><td>Physiological Heart Fire descends to warm the Kidneys. Kidney Water rises to nourish Heart Yin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The Spleen is classified as Yin and its rising motion as Yang. The Stomach is classified as Yang and its descending motion as Yin. The central pair is also the postnatal source of nourishment for the other organs.</p>
+      <figure class="qi-figure">
+        <figcaption>Two routes from the Spleen–Stomach axis</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item"><h3>Refined nourishment rises</h3><div class="qi-flow"><div class="qi-node"><strong>Spleen</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Lungs and Heart</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Formation of Qi and Blood</strong></div></div></div>
+          <div class="guide-flow__item"><h3>Contents descend</h3><div class="qi-flow"><div class="qi-node"><strong>Stomach</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Intestines</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Processing and elimination</strong></div></div></div>
+        </div>
+        <p>Follow each route from its starting organ. Ascent carries refined nourishment to the Upper Jiao. Descent sends Stomach contents to the intestines.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="san-jiao">
+      <h2 id="san-jiao">San Jiao and the pathways for movement</h2>
+      <figure class="qi-figure">
+        <figcaption>Read the three levels of the San Jiao</figcaption>
+        <div class="qi-stack">
+          <div><span class="qi-stack__level">Upper · mist</span><span>↑ Lung diffusion toward skin · ↔ chest and Cou Li</span></div>
+          <div><span class="qi-stack__level">Middle · cauldron</span><span>↑ Spleen raises the clear · ↓ Stomach sends contents down · ↔ abdominal membranes</span></div>
+          <div><span class="qi-stack__level">Lower · drainage</span><span>↓ Intestines and Bladder · ↔ membranes and pelvic spaces</span></div>
+        </div>
+      <p>The vertical arrows show the predominant movement in each region. The double arrows show entry and exit. The Upper Jiao primarily diffuses outward and upward, the Middle Jiao coordinates ascent and descent, and the Lower Jiao mainly guides movement down and out.</p>
+      </figure>
+      <p>In the classical account, the San Jiao keeps the Qi and Water passages open so Qi, Blood, and Body Fluids can move, and wastes can leave. With Liver Qi, it helps keep movement free through both large cavities and smaller spaces.</p>
+      <figure class="qi-figure">
+        <figcaption>Two smaller spaces where Qi enters and exits</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item">
+            <h3>Cou Li</h3>
+            <div class="qi-crossing">
+              <span>Skin · Lungs</span>
+              <div class="qi-node"><strong>↕ Intermediate space · Wei Qi</strong></div>
+              <span>Muscles · Spleen</span>
+            </div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Joint capsule · knee example</h3>
+            <div class="qi-crossing">
+              <span>Upper end of the joint</span>
+              <div class="qi-node"><strong>↔ Entry and exit in the capsule</strong></div>
+              <span>Lower end of the joint</span>
+            </div>
+          </div>
+        </div>
+      <p>Cou Li is a functional region in this model. Lung Qi helps regulate the movement of Wei Qi there, along with pore opening and sweating. At the knee, the double arrow represents movement into and out of the joint space, associated with the Liver, San Jiao, and the local channels.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Five layers from surface to depth">
+        <table class="guide-table">
+          <caption>Five layers from surface to depth</caption>
+          <thead><tr><th scope="col">Layer</th><th scope="col">Associated organ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Skin</th><td>Lungs</td></tr>
+            <tr><th scope="row">Muscles</th><td>Spleen</td></tr>
+            <tr><th scope="row">Sinews</th><td>Liver</td></tr>
+            <tr><th scope="row">Vessels</th><td>Heart</td></tr>
+            <tr><th scope="row">Bones</th><td>Kidneys</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Other examples of entering and exiting">
+        <table class="guide-table">
+          <caption>Other examples of entering and exiting</caption>
+          <thead><tr><th scope="col">Structure or relationship</th><th scope="col">How to read it in the model</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fat tissue (Gao)</th><td>The Spleen is associated with movement in and out of this tissue.</td></tr>
+            <tr><th scope="row">Membranes (Huang)</th><td>Wrap, support, and connect structures. Free movement supports circulation in the abdomen.</td></tr>
+            <tr><th scope="row">Po and Essence</th><td>The Corporeal Soul (Po) is described as bringing Essence into functional activity through entering and exiting.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Shen and Hun contribute in both directions</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Hun · ideas and inspiration</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Shen</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Shen · integrates</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Hun</strong></div></div>
+      <p>Read these arrows as a traditional account of mental activity. Hun contributes ideas, projects, and inspiration, and Shen integrates what emerges.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="pathology">
+      <h2 id="pathology">Which movement is disrupted?</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Compare the expected and disrupted movement">
+        <table class="guide-table">
+          <caption>Compare the expected and disrupted movement</caption>
+          <thead><tr><th scope="col">Expected movement</th><th scope="col">Disruption</th><th scope="col">Examples in the traditional model</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Spleen Qi rises</th><td>Weak ascent or sinking</td><td>Loose stools and fatigue may accompany poor raising. Loss of support is a feature of sinking Qi.</td></tr>
+            <tr><th scope="row">Stomach Qi descends</th><td>Rebellious ascent</td><td>Nausea, belching, hiccups, or vomiting.</td></tr>
+            <tr><th scope="row">Liver Qi rises and spreads</th><td>Stagnation or excessive ascent</td><td>Stagnation may accompany distention and irritability. Excessive ascent may accompany headache or dizziness. Both can affect Lung descent.</td></tr>
+            <tr><th scope="row">Lung Qi descends</th><td>Failure to descend</td><td>Cough or breathlessness. The relationship can affect Liver movement as well.</td></tr>
+            <tr><th scope="row">Physiological Heart Fire descends</th><td>Fire fails to descend</td><td>Heat may accumulate above and affect the Heart–Kidney relationship.</td></tr>
+            <tr><th scope="row">Kidney Water rises</th><td>Water fails to rise</td><td>When Heart Yin is poorly nourished, the model associates Empty Heat with restlessness, insomnia, or hot flushes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Read the Liver–Lung disruption from either side</figcaption>
+        <div class="qi-layers">
+          <div class="guide-flow__item"><h3>Liver movement affects Lung descent</h3>        <div class="qi-flow"><div class="qi-node"><strong>Liver Qi stagnates or rises excessively</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Lung Qi fails to descend</strong></div></div></div>
+          <div class="guide-flow__item"><h3>Lung descent affects Liver movement</h3>        <div class="qi-flow"><div class="qi-node"><strong>Lung Qi fails to descend</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Liver Qi can rise excessively</strong></div></div></div>
+        </div>
+      <p>In the first panel, start with the Liver. In the second, start with the Lungs. Cough and headache can occur together in the second pathway, and red eyes may be a clue to Liver Heat. Read the signs together.</p>
+      </figure>
+      <p>Physiological Heart Fire is the warmth that normally participates in the Heart–Kidney axis. Heart Fire as a pattern name refers to Excess Heat. This usage differs from Empty Heat due to Yin deficiency.</p>
+      <p>The San Jiao is especially prone to Qi stagnation in this model. Impaired movement can contribute to distention, pain, or fluid accumulation, including Dampness, Phlegm, or edema.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Point references from the chapter">
+        <table class="guide-table">
+          <caption>Point references from the chapter</caption>
+          <thead><tr><th scope="col">Study association</th><th scope="col">Point reference</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Raising Spleen Qi</th><td>DU-20 Baihui</td></tr>
+            <tr><th scope="row">Coordination of ascent and descent in the Middle Jiao</th><td>REN-12 Zhongwan</td></tr>
+            <tr><th scope="row">San Jiao and free flow of Qi</th><td>SJ-6 Zhigou</td></tr>
+            <tr><th scope="row">Ren Mai references for the three Jiao</th><td>Upper REN-17 Shanzhong, Middle REN-12 Zhongwan, Lower REN-5 Shimen.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
-    <section class="guide-section" aria-labelledby="san-jiao">
-      <h2 id="san-jiao">San Jiao · The pathways for movement</h2>
-      <p>The San Jiao keeps the pathways of Qi and fluids open and coordinates their passage and excretion. In Maciocia’s summary, the Upper Jiao generally rises, the Middle Jiao rises and descends, and the Lower Jiao mainly descends.</p>
+    <section class="guide-section qi-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>How does the San Jiao help Original Qi act elsewhere?</summary><p>It allows Yuan Qi to reach the organs and channels and support different transformations in different regions.</p></details></li>
+        <li><details><summary>How does the Classic of Difficulties describe the two Kidneys?</summary><p>It associates the left with the Kidney proper and the right with the Gate of Life. The chapter also describes a traditional interpretation that places Ming Men between the two.</p></details></li>
+        <li><details><summary>Why is warmth important for Qi transformation?</summary><p>Transformation is a Yang activity in this model. Ming Men supplies warmth, and Essence supplies the material basis.</p></details></li>
+        <li><details><summary>What are the main movements of the three Jiao?</summary><p>The Upper Jiao diffuses up and out, the Middle Jiao coordinates rising and descending, and the Lower Jiao chiefly descends and exits. Each also coordinates entry and exit in its spaces.</p></details></li>
+        <li><details><summary>Why is Earth rising a Yang motion even though Earth is classified as Yin?</summary><p>The first classification describes the starting point. The second describes the direction. Rising is Yang and descending is Yin.</p></details></li>
+        <li><details><summary>Name three organs whose Qi normally descends.</summary><p>The Stomach, Lungs, and Heart have important descending movements. The Intestines and Bladder also direct contents or fluids downward.</p></details></li>
+        <li><details><summary>Which Yang channels run along the shoulder, from the exterior layer inward?</summary><p>Tai Yang (Small Intestine), Shao Yang (San Jiao), and Yang Ming (Large Intestine).</p></details></li>
+        <li><details><summary>Which organs correspond to the layers that flank Cou Li?</summary><p>The Lungs correspond to the skin side and the Spleen to the muscles. Lung Qi also helps regulate Wei Qi and sweating in this space.</p></details></li>
+        <li><details><summary>What governs the movement of Qi through joint spaces in this model?</summary><p>The Liver and San Jiao, together with the channels that cross the joint.</p></details></li>
+        <li><details><summary>What roles are assigned to the Membranes (Huang)?</summary><p>They wrap, support, and connect structures. Smooth movement in and out is linked to free abdominal circulation.</p></details></li>
+        <li><details><summary>What does Hun contribute to the “coming and going” of the Mind?</summary><p>It contributes ideas, dreams, projects, and inspiration. Shen integrates those contents.</p></details></li>
+        <li><details><summary>Why are the Spleen and Stomach described as the center?</summary><p>They occupy the Middle Jiao and provide the postnatal basis for Qi and Blood. Their opposing directions also coordinate digestion and transport.</p></details></li>
+        <li><details><summary>How do the Liver and Lungs move Qi in the outer wheel?</summary><p>The Liver rises and spreads on the symbolic left, and the Lungs descend on the symbolic right.</p></details></li>
+        <li><details><summary>Which disruption especially affects the San Jiao?</summary><p>Qi stagnation can obstruct the passages and contribute to distention, pain, and impaired fluid movement.</p></details></li>
+        <li><details><summary>How can cough, headache, and red eyes fit one study case?</summary><p>Failure of Lung Qi to descend can be associated with cough. If Liver Qi rises excessively, headache may accompany it. Red eyes can be an additional clue to Liver Heat.</p></details></li>
+      </ol>
     </section>
-    <section class="guide-section" aria-labelledby="pathology">
-      <h2 id="pathology">Which movement is disrupted?</h2>
-      <p>In one study case, nausea and belching after meals point toward Stomach Qi failing to descend and moving upward. In another, loose stools, fatigue and a weak pulse suggest Spleen Qi deficiency. In the second case, the difficulty in raising clear Qi helps explain the digestive findings.</p>
-      <p>To compare the cases, identify the expected movement, the change in direction or strength, and the other findings that support the interpretation. The same approach applies to Liver, Lung, Heart and Kidney relationships when studying patterns.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>What is the difference between Original Qi and Ming Men in transformation?</summary><p>Original Qi provides the motive force. Ming Men provides the warmth.</p></details>
-      <details><summary>What are the four movements of Qi?</summary><p>Ascending, descending, entering and exiting.</p></details>
-      <details><summary>Which two movements form the central digestive axis?</summary><p>Spleen Qi ascends and Stomach Qi descends.</p></details>
-      <details><summary>How does the San Jiao support fluid movement?</summary><p>It maintains the pathways through which fluids move and coordinates passage and excretion.</p></details>
-      <details><summary>Which directional change is illustrated by nausea with belching in the study case?</summary><p>Stomach Qi fails to descend and moves upward. The other findings help establish the pattern.</p></details>
-    </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, chapter “La transformación del Qi,” beginning on p. 117.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter on the transformations of Qi.</p>
     <p><a class="guide-button guide-button--outline" href="qi-blood-body-fluids.html">← Previous lesson · The Vital Substances</a></p>
     <p><a class="guide-button" href="zang-fu.html">Next lesson · Zang Fu Organs →</a></p>
   </main>

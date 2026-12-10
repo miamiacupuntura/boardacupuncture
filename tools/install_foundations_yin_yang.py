@@ -30,6 +30,12 @@ CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
 VITAL_SUBSTANCES_FILES = ('qi-blood-body-fluids.html', 'qi-blood-body-fluids-es.html')
+QI_TRANSFORMATION_FILES = ('qi-transformation.html', 'qi-transformation-es.html')
+LESSON_FILES = {
+    'Five Elements': FIVE_ELEMENTS_FILES,
+    'The Vital Substances': VITAL_SUBSTANCES_FILES,
+    'Qi Transformation': QI_TRANSFORMATION_FILES,
+}
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
 )
@@ -159,15 +165,11 @@ def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
     original = catalog.read_bytes()
-    lesson_only = args.five_elements or args.vital_substances
+    lesson_only = args.lesson is not None
     template = '' if lesson_only else download(args.source_url, CATALOG).decode('utf-8')
     source = original.decode('utf-8')
     changes = {}
-    chapterfiles = PAGE_FILES
-    if args.five_elements:
-        chapterfiles = FIVE_ELEMENTS_FILES
-    elif args.vital_substances:
-        chapterfiles = VITAL_SUBSTANCES_FILES
+    chapterfiles = LESSON_FILES.get(args.lesson, PAGE_FILES)
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     if lesson_only:
         updated = original
@@ -208,10 +210,8 @@ def install(args):
             target = args.moodle / ZANG_FU_TIPS
             if not target.is_file() or target.read_bytes() != tips:
                 changes[target] = tips
-        pages.extend((f'foundations/{name}', 'chapter-title') for name in FIVE_ELEMENTS_FILES + VITAL_SUBSTANCES_FILES)
+        pages.extend((f'foundations/{name}', 'chapter-title') for files in LESSON_FILES.values() for name in files)
         pages.extend([
-            ('foundations/qi-transformation.html', 'chapter-title'),
-            ('foundations/qi-transformation-es.html', 'chapter-title'),
             ('foundations/eight-principles.html', 'chapter-title'),
             ('foundations/eight-principles-es.html', 'chapter-title'),
             ('foundations/zang-fu.html', 'chapter-title'),
@@ -303,10 +303,8 @@ def install(args):
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
-    if args.five_elements:
-        section = 'Introduction → Five Elements'
-    if args.vital_substances:
-        section = 'Introduction → The Vital Substances'
+    if lesson_only:
+        section = f'Introduction → {args.lesson}'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
     if not changes:
@@ -360,8 +358,12 @@ if __name__ == '__main__':
     parser.add_argument('--source-url', required=True)
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument('--library', action='store_true')
-    scope.add_argument('--five-elements', action='store_true', help='Publica las dos versiones de Five Elements.')
-    scope.add_argument('--vital-substances', action='store_true', help='Publica las dos versiones de The Vital Substances.')
+    scope.add_argument('--five-elements', dest='lesson', action='store_const', const='Five Elements',
+                       help='Publica las dos versiones de Five Elements.')
+    scope.add_argument('--vital-substances', dest='lesson', action='store_const', const='The Vital Substances',
+                       help='Publica las dos versiones de The Vital Substances.')
+    scope.add_argument('--qi-transformation', dest='lesson', action='store_const', const='Qi Transformation',
+                       help='Publica las dos versiones de Qi Transformation.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
