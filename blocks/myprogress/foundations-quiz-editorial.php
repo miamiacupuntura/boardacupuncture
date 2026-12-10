@@ -130,6 +130,18 @@ function block_myprogress_format_foundations_question(array $question): array {
 }
 
 /**
+ * Separate the topic heading from a multiple-response question.
+ *
+ * @param array $question Prompt, choices, and correct indices.
+ * @return array Prompt, choices, indices, and topic heading.
+ */
+function block_myprogress_format_foundations_multiple_response(array $question): array {
+    [$source, $options, $keys] = $question;
+    [$topic, $prompt] = block_myprogress_split_foundations_topic($source);
+    return [$prompt, $options, $keys, $topic];
+}
+
+/**
  * Format a matching exercise without changing its pair relationships.
  *
  * @param array $question Prompt, pairs, and optional feedback.

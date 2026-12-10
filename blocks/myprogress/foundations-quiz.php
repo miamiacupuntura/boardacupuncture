@@ -4,19 +4,27 @@
 defined('MOODLE_INTERNAL') || die();
 
 $matching = $view === 'matching';
-$title = $matching ? ($spanish ? 'Emparejamiento por tema' : 'Matching by Topic')
-    : ($spanish ? 'Opción múltiple' : 'Multiple Choice');
+$multipleresponse = $view === 'response';
+$title = match ($view) {
+    'matching' => $spanish ? 'Emparejamiento por tema' : 'Matching by Topic',
+    'response' => $spanish ? 'Respuesta múltiple' : 'Multiple Response',
+    default => $spanish ? 'Opción múltiple' : 'Multiple Choice',
+};
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $pageurl = new moodle_url($route, $params);
 $context = context_system::instance();
-$bankpath = __DIR__ . ($matching ? '/foundations-matching-bank.php' : '/foundations-quiz-bank.php');
+$bankpath = __DIR__ . match ($view) {
+    'matching' => '/foundations-matching-bank.php',
+    'response' => '/foundations-multiple-response-bank.php',
+    default => '/foundations-quiz-bank.php',
+};
 $bank = [];
 $importerror = '';
-$canimport = !$matching && has_capability('moodle/site:config', $context);
-if (!$matching) {
+$canimport = $view === 'quiz' && has_capability('moodle/site:config', $context);
+if ($view === 'quiz') {
     $uploadpath = $CFG->dataroot . '/foundations-quiz/question-bank.json';
     if (isset($_FILES['quizbank'])) {
         require_capability('moodle/site:config', $context);
@@ -100,7 +108,11 @@ if ($matching) {
 }
 if ($bank) {
     require_once(__DIR__ . '/foundations-quiz-editorial.php');
-    $editor = $matching ? 'block_myprogress_format_foundations_matching' : 'block_myprogress_format_foundations_question';
+    $editor = match ($view) {
+        'matching' => 'block_myprogress_format_foundations_matching',
+        'response' => 'block_myprogress_format_foundations_multiple_response',
+        default => 'block_myprogress_format_foundations_question',
+    };
     foreach ($bank as $index => $group) {
         $bank[$index]['questions'] = array_map($editor, $group['questions']);
     }
@@ -112,6 +124,7 @@ $copy = $spanish ? [
     'unanswered' => 'Sin responder: {count}',
     'correct' => 'Correcto',
     'incorrect' => 'Respuesta correcta: {answer}',
+    'incorrectMultiple' => 'Respuestas correctas:',
     'choose' => 'Selecciona la correspondencia',
     'matches' => '{correct} de {total} parejas correctas',
 ] : [
@@ -121,6 +134,7 @@ $copy = $spanish ? [
     'unanswered' => 'Unanswered: {count}',
     'correct' => 'Correct',
     'incorrect' => 'Correct answer: {answer}',
+    'incorrectMultiple' => 'Correct answers:',
     'choose' => 'Select a match',
     'matches' => '{correct} of {total} matches correct',
 ];
@@ -166,6 +180,7 @@ echo $OUTPUT->header();
 .foundations-quiz__option{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:8px 10px;border:1px solid var(--line);
     border-radius:8px;background:#fff;font-weight:400;cursor:pointer}
 .foundations-quiz__option input{margin-top:.3em;accent-color:var(--teal)}
+.foundations-quiz__instruction{margin:0 0 8px;color:var(--muted)}
 .foundations-quiz__pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;
     gap:8px 16px;margin:0;padding:12px 0;border-top:1px solid var(--line)}
 .foundations-quiz__pair-text{white-space:pre-line;overflow-wrap:anywhere}
@@ -293,22 +308,30 @@ echo $OUTPUT->header();
                 <p class="foundations-quiz__topic" data-question-topic hidden></p>
                 <p class="foundations-quiz__case" data-question-case hidden></p>
                 <h3></h3>
+                <?php if ($multipleresponse): ?>
+                    <p class="foundations-quiz__instruction" data-question-instruction><?php
+                        echo $spanish ? 'Selecciona todas las opciones correctas.' : 'Select all that apply.';
+                    ?></p>
+                <?php endif; ?>
                 <fieldset></fieldset>
                 <button type="button" data-quiz-check hidden disabled><?php
-                    echo $matching ? ($spanish ? 'Comprobar parejas' : 'Check matches')
-                        : ($spanish ? 'Comprobar respuesta' : 'Check answer');
+                    echo match ($view) {
+                        'matching' => $spanish ? 'Comprobar parejas' : 'Check matches',
+                        'response' => $spanish ? 'Comprobar respuestas' : 'Check answers',
+                        default => $spanish ? 'Comprobar respuesta' : 'Check answer',
+                    };
                 ?></button>
                 <p class="foundations-quiz__feedback" tabindex="-1" hidden></p>
             </section>
         </template>
         <script type="application/json" id="foundations-quiz-data"><?php
-            echo json_encode(['bank' => $bank, 'copy' => $copy, 'matching' => $matching],
+            echo json_encode(['bank' => $bank, 'copy' => $copy, 'matching' => $matching, 'multipleResponse' => $multipleresponse],
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
         ?></script>
         <script>
         (() => {
             const root = document.querySelector('.foundations-quiz');
-            const {bank, copy, matching} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
+            const {bank, copy, matching, multipleResponse} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
             const fullBank = bank.flatMap(group => group.questions);
             const setup = root.querySelector('[data-quiz-setup]');
             const session = root.querySelector('[data-quiz-session]');
@@ -373,9 +396,9 @@ echo $OUTPUT->header();
                 progress.textContent = copy.progress.replace('{answered}', answered).replace('{total}', active.length);
             }
 
-            function showAnswerFeedback(card, matches, answer) {
+            function showAnswerFeedback(card, matches, correction) {
                 const feedback = card.querySelector('p.foundations-quiz__feedback');
-                feedback.textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', answer);
+                feedback.textContent = matches ? copy.correct : correction;
                 feedback.dataset.result = matches ? 'correct' : 'incorrect';
                 feedback.hidden = false;
                 return feedback;
@@ -387,9 +410,12 @@ echo $OUTPUT->header();
                 card.querySelector('[data-quiz-check]').hidden = true;
 
                 if (!matching) {
-                    const choice = card.querySelector('input:checked');
-                    const correct = answered && Number(choice.value) === key;
-                    return {answered, correct, feedback: showAnswerFeedback(card, correct, options[key])};
+                    const choices = [...card.querySelectorAll('input:checked')].map(input => Number(input.value));
+                    const keys = multipleResponse ? key : [key];
+                    const correct = choices.length === keys.length && choices.every(choice => keys.includes(choice));
+                    const correction = multipleResponse ? copy.incorrectMultiple + '\n' + keys.map(i => '• ' + options[i]).join('\n')
+                        : copy.incorrect.replace('{answer}', options[key]);
+                    return {answered, correct, feedback: showAnswerFeedback(card, correct, correction)};
                 }
 
                 let pairsCorrect = 0;
@@ -466,6 +492,11 @@ echo $OUTPUT->header();
                         caseDetails.hidden = false;
                         optionsGroup.setAttribute('aria-describedby', caseDetails.id);
                     }
+                    if (multipleResponse) {
+                        const instruction = card.querySelector('[data-question-instruction]');
+                        instruction.id = heading.id + '-instruction';
+                        optionsGroup.setAttribute('aria-describedby', details ? caseDetails.id + ' ' + instruction.id : instruction.id);
+                    }
                     optionsGroup.setAttribute('aria-labelledby', heading.id);
                     section.querySelector('[data-quiz-check]').hidden = feedbackMode !== 'immediate';
                     if (matching) {
@@ -475,7 +506,7 @@ echo $OUTPUT->header();
                             const label = document.createElement('label');
                             label.className = 'foundations-quiz__option';
                             const input = document.createElement('input');
-                            input.type = 'radio';
+                            input.type = multipleResponse ? 'checkbox' : 'radio';
                             input.name = heading.id;
                             input.value = position;
                             label.append(input, option);

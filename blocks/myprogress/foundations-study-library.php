@@ -11,7 +11,7 @@ $view = optional_param('view', 'library', PARAM_ALPHA);
 if ($view === 'patterns' || $view === 'pathology') {
     $view = 'matching';
 }
-if ($view === 'quiz' || $view === 'matching') {
+if (in_array($view, ['quiz', 'matching', 'response'], true)) {
     require(__DIR__ . '/foundations-quiz.php');
     return;
 }
@@ -87,6 +87,11 @@ $groups = [
                 $spanish ? 'Emparejamiento' : 'Matching',
                 '',
                 new moodle_url($route, array_replace($params, ['view' => 'matching'])),
+            ],
+            [
+                $spanish ? 'Respuesta múltiple' : 'Multiple Response',
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'response'])),
             ],
         ],
     ],

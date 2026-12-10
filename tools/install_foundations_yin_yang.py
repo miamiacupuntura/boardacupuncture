@@ -20,6 +20,7 @@ QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
 QUIZ_EDITORIAL = 'blocks/myprogress/foundations-quiz-editorial.php'
 QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
 MATCHING_BANK = 'blocks/myprogress/foundations-matching-bank.php'
+MULTIPLE_RESPONSE_BANK = 'blocks/myprogress/foundations-multiple-response-bank.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
 DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
                       r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
@@ -81,7 +82,7 @@ def download(base, path):
         return response.read()
 
 
-def read_quiz_bank(path, matching=False):
+def read_quiz_bank(path, mode):
     root = ET.parse(path).getroot()
     groups = {}
     group = None
@@ -92,7 +93,7 @@ def read_quiz_bank(path, matching=False):
             group = question.findtext('category/text', '').rsplit('/', 1)[-1].strip()
             continue
         prompt = question.findtext('questiontext/text', '').strip()
-        if matching:
+        if mode == MATCHING_BANK:
             pairs = [[pair.findtext('text', '').strip(), pair.findtext('answer/text', '').strip()]
                      for pair in question.findall('subquestion')]
             if (question.get('type') != 'matching' or not group or not prompt
@@ -103,6 +104,16 @@ def read_quiz_bank(path, matching=False):
             continue
         answers = question.findall('answer')
         options = [answer.findtext('text', '').strip() for answer in answers]
+        if mode == MULTIPLE_RESPONSE_BANK:
+            fractions = [float(answer.get('fraction', '0')) for answer in answers]
+            correct = [i for i, fraction in enumerate(fractions) if fraction > 0]
+            if (question.get('type') != 'multichoice' or question.findtext('single') != 'false'
+                    or not group or not prompt or len(options) < 2 or not all(options) or len(correct) < 2
+                    or not all(-100 <= fraction <= 100 for fraction in fractions)
+                    or abs(sum(fractions[i] for i in correct) - 100) > 0.001):
+                raise ValueError(f'Pregunta de respuesta múltiple incompatible: {question.findtext("name/text", prompt)}')
+            groups.setdefault(group, []).append([prompt, options, correct])
+            continue
         correct = [i for i, answer in enumerate(answers) if float(answer.get('fraction', '0')) == 100]
         if (question.get('type') != 'multichoice' or question.findtext('single') != 'true'
                 or not group or not prompt or len(options) < 2 or not all(options) or len(correct) != 1
@@ -144,10 +155,15 @@ def install(args):
             target = args.moodle / path
             if not target.is_file() or target.read_bytes() != quiz:
                 changes[target] = quiz
-        for path, destination in ((args.quiz_bank, QUIZ_BANK), (args.matching_bank, MATCHING_BANK)):
+        banks = (
+            (args.quiz_bank, QUIZ_BANK),
+            (args.matching_bank, MATCHING_BANK),
+            (args.multiple_response_bank, MULTIPLE_RESPONSE_BANK),
+        )
+        for path, destination in banks:
             if not path:
                 continue
-            bank = read_quiz_bank(path, matching=destination == MATCHING_BANK)
+            bank = read_quiz_bank(path, destination)
             target = args.moodle / destination
             if not target.is_file() or target.read_bytes() != bank:
                 changes[target] = bank
@@ -294,13 +310,14 @@ if __name__ == '__main__':
     parser.add_argument('--library', action='store_true')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
+    parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
     try:
         args = parser.parse_args()
-        if (args.quiz_bank or args.matching_bank) and not args.library:
-            parser.error('--quiz-bank y --matching-bank requieren --library')
+        if (args.quiz_bank or args.matching_bank or args.multiple_response_bank) and not args.library:
+            parser.error('--quiz-bank, --matching-bank y --multiple-response-bank requieren --library')
         install(args)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
         raise SystemExit(f'No se pudo publicar Yin y Yang. {error}') from error
