@@ -935,6 +935,36 @@
         "¿Qué indica un abdomen inferior blando y flácido?",
         "Insuficiencia de Qi Original (Yuan Qi), en la interpretación del capítulo."
       ]
+    ],
+    "diagnosis-by-hearing-and-smelling": [
+      [
+        "Una persona está cansada y hablar le supone un gran esfuerzo. ¿Qué patrón sugiere?",
+        "Insuficiencia de Qi de Pulmón. El capítulo también menciona Frío como posible explicación de la falta de ganas de hablar."
+      ],
+      [
+        "¿Qué suele indicar una tos débil?",
+        "Un patrón de Insuficiencia."
+      ],
+      [
+        "Una persona irritable tiene episodios repetidos de hipo muy fuerte. ¿Qué patrón considerarías?",
+        "Qi de Hígado que invade Estómago, un patrón de Plenitud."
+      ],
+      [
+        "¿Qué patrón se asocia con mayor frecuencia a los suspiros?",
+        "Estancamiento de Qi, especialmente de Hígado. El capítulo también considera el estancamiento de Qi de Pulmón."
+      ],
+      [
+        "¿Qué patrón general investigarías ante un olor corporal fuerte y desagradable?",
+        "Humedad-Calor. En el modelo tradicional, un olor fuerte y fétido también orienta a Calor en general."
+      ],
+      [
+        "Si una persona refiere mal aliento, ¿qué órganos considerarías según el tipo de olor?",
+        "Principalmente Estómago. Un olor penetrante orienta también a Bazo, y un olor a podrido puede orientar a Intestino Grueso."
+      ],
+      [
+        "¿Qué patrón se asocia habitualmente con gases intestinales fétidos?",
+        "Humedad-Calor en Intestino Grueso."
+      ]
     ]
   },
   "en": {
@@ -1872,6 +1902,36 @@
       [
         "What does a soft, flabby lower abdomen indicate?",
         "Original Qi (Yuan Qi) deficiency in the chapter’s interpretation."
+      ]
+    ],
+    "diagnosis-by-hearing-and-smelling": [
+      [
+        "A patient is tired and finds talking a great effort. What pattern does this suggest?",
+        "Lung-Qi deficiency. The chapter also mentions Cold as another possible reason for reluctance to speak."
+      ],
+      [
+        "What does a weak cough usually indicate?",
+        "An Empty pattern."
+      ],
+      [
+        "An irritable patient has repeated bouts of very loud hiccups. What pattern would you consider?",
+        "Liver-Qi invading the Stomach, a Full pattern."
+      ],
+      [
+        "What pattern is most commonly associated with sighing?",
+        "Qi stagnation, especially Liver-Qi stagnation. The chapter also considers Lung-Qi stagnation."
+      ],
+      [
+        "What general pattern would you investigate with strong, offensive body odour?",
+        "Damp-Heat. In the traditional model, a strong, foul smell also points toward Heat more generally."
+      ],
+      [
+        "When a patient reports foul-smelling breath, which organs might be involved depending on the odour?",
+        "Primarily the Stomach. A pungent smell also suggests Spleen involvement. A rotten smell may point to the Large Intestine."
+      ],
+      [
+        "What pattern is commonly associated with foul-smelling intestinal gas?",
+        "Damp-Heat in the Large Intestine."
       ]
     ]
   }

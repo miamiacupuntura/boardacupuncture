@@ -306,6 +306,12 @@ if ($summaries || $zangfutips) {
                     : 'Radial pulse, 28 qualities, and regional and point palpation',
                 'diagnosis-by-palpation',
             ],
+            [
+                $spanish ? 'Diagnóstico por escucha y olfacción' : 'Diagnosis by Hearing and Smelling',
+                $spanish ? 'Sonidos clínicos, olores y correspondencias de los Cinco Elementos'
+                    : 'Clinical sounds, odours, and Five-Element correspondences',
+                'diagnosis-by-hearing-and-smelling',
+            ],
         ],
     ]];
 

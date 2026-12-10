@@ -66,10 +66,14 @@ INTERROGATION_FILES = (f'{INTERROGATION_SLUG}.html', f'{INTERROGATION_SLUG}-es.h
 PALPATION_LESSON = 'Diagnosis by Palpation'
 PALPATION_SLUG = 'diagnosis-by-palpation'
 PALPATION_FILES = (f'{PALPATION_SLUG}.html', f'{PALPATION_SLUG}-es.html')
+HEARING_AND_SMELLING_LESSON = 'Diagnosis by Hearing and Smelling'
+HEARING_AND_SMELLING_SLUG = 'diagnosis-by-hearing-and-smelling'
+HEARING_AND_SMELLING_FILES = (f'{HEARING_AND_SMELLING_SLUG}.html', f'{HEARING_AND_SMELLING_SLUG}-es.html')
 DIAGNOSTIC_LESSON_SLUGS = {
     OBSERVATION_LESSON: OBSERVATION_SLUG,
     INTERROGATION_LESSON: INTERROGATION_SLUG,
     PALPATION_LESSON: PALPATION_SLUG,
+    HEARING_AND_SMELLING_LESSON: HEARING_AND_SMELLING_SLUG,
 }
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -98,6 +102,7 @@ LESSON_FILES = {
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
     PALPATION_LESSON: PALPATION_FILES,
+    HEARING_AND_SMELLING_LESSON: HEARING_AND_SMELLING_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -504,6 +509,8 @@ if __name__ == '__main__':
                        help='Publica Diagnóstico por interrogatorio en ambos idiomas con su entrada y tarjetas.')
     scope.add_argument('--palpation', dest='lesson', action='store_const', const=PALPATION_LESSON,
                        help='Publica Diagnóstico por palpación en ambos idiomas con su entrada y tarjetas.')
+    scope.add_argument('--hearing-and-smelling', dest='lesson', action='store_const', const=HEARING_AND_SMELLING_LESSON,
+                       help='Publica Diagnóstico por escucha y olfacción en ambos idiomas con su entrada y tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
