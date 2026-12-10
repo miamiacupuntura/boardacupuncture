@@ -3,12 +3,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$title = $spanish ? 'Quiz de Foundations' : 'Foundations Quiz';
+$matching = $view === 'matching';
+$title = $matching ? ($spanish ? 'Práctica de emparejamiento' : 'Matching Practice')
+    : ($spanish ? 'Quiz de Foundations' : 'Foundations Quiz');
 $route = '/blocks/myprogress/study-guide.php';
-$params = ['area' => 'foundations', 'view' => 'quiz', 'lang' => $language];
+$params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
-$bankpath = __DIR__ . '/foundations-quiz-bank.php';
+$bankpath = __DIR__ . ($matching ? '/foundations-matching-bank.php' : '/foundations-quiz-bank.php');
 $bank = is_readable($bankpath) ? json_decode(require($bankpath), true) : [];
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
@@ -18,6 +20,7 @@ $copy = $spanish ? [
     'unanswered' => 'Sin responder: {count}',
     'correct' => 'Correcto',
     'incorrect' => 'Respuesta correcta: {answer}',
+    'choose' => 'Selecciona la correspondencia',
 ] : [
     'available' => '{count} questions available',
     'all' => 'All',
@@ -26,6 +29,7 @@ $copy = $spanish ? [
     'unanswered' => 'Unanswered: {count}',
     'correct' => 'Correct',
     'incorrect' => 'Correct answer: {answer}',
+    'choose' => 'Select a match',
 ];
 
 $PAGE->set_url(new moodle_url($route, $params));
@@ -67,6 +71,10 @@ echo $OUTPUT->header();
 .foundations-quiz__option{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:8px 10px;border:1px solid var(--line);
     border-radius:8px;background:#fff;font-weight:400;cursor:pointer}
 .foundations-quiz__option input{margin-top:.3em;accent-color:var(--teal)}
+.foundations-quiz__pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;
+    gap:8px 16px;margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.foundations-quiz__pair .foundations-quiz__feedback{grid-column:1 / -1}
+@media(max-width:640px){.foundations-quiz__pair{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz__feedback{margin:8px 0 0;font-weight:700}
 .foundations-quiz__score{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}
 </style>
@@ -120,7 +128,7 @@ echo $OUTPUT->header();
             <div class="foundations-quiz__availability">
                 <p data-quiz-available role="status"></p>
                 <button class="foundations-quiz__primary" type="button" data-quiz-start><?php
-                    echo $spanish ? 'Iniciar quiz' : 'Start Quiz';
+                    echo $matching ? ($spanish ? 'Iniciar práctica' : 'Start Matching') : ($spanish ? 'Iniciar quiz' : 'Start Quiz');
                 ?></button>
             </div>
         </section>
@@ -132,7 +140,7 @@ echo $OUTPUT->header();
             <p data-quiz-progress aria-live="polite"></p>
             <div class="foundations-quiz__questions" data-quiz-questions lang="en"></div>
             <button class="foundations-quiz__primary" type="submit" data-quiz-finish><?php
-                echo $spanish ? 'Finalizar quiz' : 'Finish Quiz';
+                echo $matching ? ($spanish ? 'Revisar parejas' : 'Check Matches') : ($spanish ? 'Finalizar quiz' : 'Finish Quiz');
             ?></button>
         </form>
 
@@ -151,12 +159,13 @@ echo $OUTPUT->header();
             </section>
         </template>
         <script type="application/json" id="foundations-quiz-data"><?php
-            echo json_encode(['bank' => $bank, 'copy' => $copy], JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
+            echo json_encode(['bank' => $bank, 'copy' => $copy, 'matching' => $matching],
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
         ?></script>
         <script>
         (() => {
             const root = document.querySelector('.foundations-quiz');
-            const {bank, copy} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
+            const {bank, copy, matching} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
             const fullBank = bank.flatMap(group => group.questions);
             const setup = root.querySelector('[data-quiz-setup]');
             const session = root.querySelector('[data-quiz-session]');
@@ -194,16 +203,41 @@ echo $OUTPUT->header();
             }
 
             function updateProgress() {
-                const answered = questionList.querySelectorAll('input:checked').length;
+                const answered = matching ? [...questionList.children].filter(card =>
+                    [...card.querySelectorAll('select')].every(select => select.value !== '')).length
+                    : questionList.querySelectorAll('input:checked').length;
                 progress.textContent = copy.progress.replace('{answered}', answered).replace('{total}', active.length);
             }
 
-            function startQuiz() {
-                active = [...selectedBank()];
-                for (let i = active.length - 1; i > 0; i--) {
+            function shuffled(items) {
+                const result = [...items];
+                for (let i = result.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    [active[i], active[j]] = [active[j], active[i]];
+                    [result[i], result[j]] = [result[j], result[i]];
                 }
+                return result;
+            }
+
+            function renderPairs(container, pairs) {
+                const choices = shuffled(new Set(pairs.map(([, answer]) => answer)));
+                for (const [prompt] of pairs) {
+                    const row = document.createElement('label');
+                    const select = document.createElement('select');
+                    const feedback = document.createElement('span');
+                    row.className = 'foundations-quiz__pair';
+                    select.append(new Option(copy.choose, ''));
+                    for (const answer of choices) {
+                        select.append(new Option(answer, answer));
+                    }
+                    feedback.className = 'foundations-quiz__feedback';
+                    feedback.hidden = true;
+                    row.append(prompt, select, feedback);
+                    container.append(row);
+                }
+            }
+
+            function startQuiz() {
+                active = shuffled(selectedBank());
                 if (size !== 'all') {
                     active = active.slice(0, Number(size));
                 }
@@ -216,15 +250,19 @@ echo $OUTPUT->header();
                     heading.id = 'foundations-quiz-question-' + index;
                     heading.textContent = (index + 1) + '. ' + prompt;
                     optionsGroup.setAttribute('aria-labelledby', heading.id);
-                    for (const [position, option] of options.entries()) {
-                        const label = document.createElement('label');
-                        label.className = 'foundations-quiz__option';
-                        const input = document.createElement('input');
-                        input.type = 'radio';
-                        input.name = heading.id;
-                        input.value = position;
-                        label.append(input, option);
-                        optionsGroup.append(label);
+                    if (matching) {
+                        renderPairs(optionsGroup, options);
+                    } else {
+                        for (const [position, option] of options.entries()) {
+                            const label = document.createElement('label');
+                            label.className = 'foundations-quiz__option';
+                            const input = document.createElement('input');
+                            input.type = 'radio';
+                            input.name = heading.id;
+                            input.value = position;
+                            label.append(input, option);
+                            optionsGroup.append(label);
+                        }
                     }
                     questionList.append(card);
                 }
@@ -265,11 +303,30 @@ echo $OUTPUT->header();
                 let unanswered = 0;
                 for (const [index, card] of [...questionList.children].entries()) {
                     const [, options, correct] = active[index];
+                    card.querySelector('fieldset').disabled = true;
+                    if (matching) {
+                        const picks = [...card.querySelectorAll('select')];
+                        const feedbacks = [...card.querySelectorAll('.foundations-quiz__pair .foundations-quiz__feedback')];
+                        let correctPairs = 0;
+                        for (const [position, [, answer]] of options.entries()) {
+                            const matches = picks[position].value === answer;
+                            correctPairs += Number(matches);
+                            feedbacks[position].textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', answer);
+                            feedbacks[position].hidden = false;
+                        }
+                        score += Number(correctPairs === options.length);
+                        unanswered += Number(picks.some(pick => pick.value === ''));
+                        if (correct) {
+                            const note = card.querySelector('p.foundations-quiz__feedback');
+                            note.textContent = correct;
+                            note.hidden = false;
+                        }
+                        continue;
+                    }
                     const chosen = card.querySelector('input:checked');
                     const matches = chosen && Number(chosen.value) === correct;
                     score += Number(Boolean(matches));
                     unanswered += Number(!chosen);
-                    card.querySelector('fieldset').disabled = true;
                     const feedback = card.querySelector('.foundations-quiz__feedback');
                     feedback.textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', options[correct]);
                     feedback.hidden = false;

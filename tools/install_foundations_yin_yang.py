@@ -17,6 +17,7 @@ CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
+MATCHING_BANK = 'blocks/myprogress/foundations-matching-bank.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
 DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
                       r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
@@ -78,7 +79,7 @@ def download(base, path):
         return response.read()
 
 
-def read_quiz_bank(path):
+def read_quiz_bank(path, matching=False):
     root = ET.parse(path).getroot()
     groups = {}
     group = None
@@ -89,6 +90,15 @@ def read_quiz_bank(path):
             group = question.findtext('category/text', '').rsplit('/', 1)[-1].strip()
             continue
         prompt = question.findtext('questiontext/text', '').strip()
+        if matching:
+            pairs = [[pair.findtext('text', '').strip(), pair.findtext('answer/text', '').strip()]
+                     for pair in question.findall('subquestion')]
+            if (question.get('type') != 'matching' or not group or not prompt
+                    or len(pairs) < 2 or any(not all(pair) for pair in pairs)):
+                raise ValueError(f'Pregunta de emparejamiento incompatible: {question.findtext("name/text", prompt)}')
+            commentary = question.findtext('generalfeedback/text', '').strip()
+            groups.setdefault(group, []).append([prompt, pairs, commentary])
+            continue
         answers = question.findall('answer')
         options = [answer.findtext('text', '').strip() for answer in answers]
         correct = [i for i, answer in enumerate(answers) if float(answer.get('fraction', '0')) == 100]
@@ -126,9 +136,11 @@ def install(args):
         target = args.moodle / QUIZ
         if not target.is_file() or target.read_bytes() != quiz:
             changes[target] = quiz
-        if args.quiz_bank:
-            bank = read_quiz_bank(args.quiz_bank)
-            target = args.moodle / QUIZ_BANK
+        for path, destination in ((args.quiz_bank, QUIZ_BANK), (args.matching_bank, MATCHING_BANK)):
+            if not path:
+                continue
+            bank = read_quiz_bank(path, matching=destination == MATCHING_BANK)
+            target = args.moodle / destination
             if not target.is_file() or target.read_bytes() != bank:
                 changes[target] = bank
         pages.extend([
@@ -273,13 +285,14 @@ if __name__ == '__main__':
     parser.add_argument('--source-url', required=True)
     parser.add_argument('--library', action='store_true')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
+    parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
     try:
         args = parser.parse_args()
-        if args.quiz_bank and not args.library:
-            parser.error('--quiz-bank requiere --library')
+        if (args.quiz_bank or args.matching_bank) and not args.library:
+            parser.error('--quiz-bank y --matching-bank requieren --library')
         install(args)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
         raise SystemExit(f'No se pudo publicar Yin y Yang. {error}') from error
