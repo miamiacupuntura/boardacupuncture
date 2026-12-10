@@ -240,16 +240,18 @@ echo $OUTPUT->header();
                                         <small><?php echo count($group['questions']); ?></small>
                                     </label>
                                 <?php endforeach; ?>
+                                <?php if ($part || count($bank) <= 8): ?>
+                                    <label>
+                                        <input type="radio" name="matchingtopic" value="all" checked>
+                                        <span><?php echo $spanish ? 'Todos los temas' : 'All topics'; ?></span>
+                                        <small><?php echo array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)); ?></small>
+                                    </label>
+                                <?php endif; ?>
                             </div>
                             <?php if ($part): ?>
                                 </details>
                             <?php endif; ?>
                         <?php endforeach; ?>
-                        <label>
-                            <input type="radio" name="matchingtopic" value="all" checked>
-                            <span><?php echo $spanish ? 'Todos los temas' : 'All topics'; ?></span>
-                            <small><?php echo array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)); ?></small>
-                        </label>
                     </div>
                 </fieldset>
             <?php else: ?>
@@ -389,7 +391,9 @@ echo $OUTPUT->header();
                 }
                 if (selectedExtraTopic) {
                     const extra = selectedExtraTopic.closest('details').querySelector('input:checked');
-                    selectedExtraTopic.textContent = extra ? '· ' + bank[Number(extra.value)].name : '';
+                    const label = extra?.closest('label').querySelector('span');
+                    selectedExtraTopic.textContent = label ? '· ' + label.textContent : '';
+                    selectedExtraTopic.lang = label?.lang || root.lang;
                 }
                 topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
                 for (const button of sizes) {
