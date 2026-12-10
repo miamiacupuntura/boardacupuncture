@@ -90,10 +90,17 @@ PATHOLOGY_SLUGS = (
     *PATHOLOGY_CHAPTER_SLUGS.values(),
 )
 PATHOLOGY_FILES = tuple(f'{slug}{suffix}.html' for slug in PATHOLOGY_SLUGS for suffix in ('', '-es'))
+PATTERN_IDENTIFICATION_LESSON = 'Introduction to Pattern Identification'
+PATTERN_IDENTIFICATION_SLUG = 'pattern-identification-introduction'
+PATTERN_IDENTIFICATION_FILES = (
+    f'{PATTERN_IDENTIFICATION_SLUG}.html',
+    f'{PATTERN_IDENTIFICATION_SLUG}-es.html',
+)
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
 PATHOLOGY_GROUP = "    ], [\n        'title' => $spanish ? 'Patología' : 'Pathology',"
+PATTERN_IDENTIFICATION_GROUP = "    ], [\n        'title' => $spanish ? 'Identificación de patrones' : 'Pattern Identification',"
 INTRODUCTION_GROUPS_END = "    ]];\n\n    foreach ($groups as $index => $group) {"
 INTRODUCTION_GROUP_BOUNDARY = re.compile(
     r"(?m)^    \], \[\n        'title' => " + '|' + re.escape(INTRODUCTION_GROUPS_END)
@@ -119,6 +126,7 @@ LESSON_FILES = {
     'The Six Extraordinary Yang Organs and the Four Seas': EXTRAORDINARY_ORGANS_FILES,
     CAUSES_LESSON: CAUSES_FILES,
     PATHOLOGY_LESSON: PATHOLOGY_FILES,
+    PATTERN_IDENTIFICATION_LESSON: PATTERN_IDENTIFICATION_FILES,
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
     PALPATION_LESSON: PALPATION_FILES,
@@ -249,7 +257,7 @@ def read_zang_fu_tips(path):
     return encode_php_data(organs)
 
 
-def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=None):
+def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=()):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
@@ -264,10 +272,11 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
         raise ValueError('No se encontró el final del grupo de lecciones en la plantilla.')
     source_group = template[start:template_end.start()]
     if marker not in normalized:
-        if (not insert_before or normalized.count(insert_before) != 1
+        boundary = next((candidate for candidate in insert_before if candidate in normalized), None)
+        if (not boundary or normalized.count(boundary) != 1
                 or any(f"'{slug}'" in normalized for slug in slugs)):
             raise ValueError('No se pudo incorporar el grupo de lecciones en Introduction.')
-        updated = normalized.replace(insert_before, source_group + insert_before, 1)
+        updated = normalized.replace(boundary, source_group + boundary, 1)
     else:
         start = normalized.index(marker)
         group_end = INTRODUCTION_GROUP_BOUNDARY.search(normalized, start + len(marker))
@@ -422,11 +431,17 @@ def install(args):
     navigation = {}
     if args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
-            args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=DIAGNOSTIC_GROUP
+            args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
         )
     elif args.lesson == PATHOLOGY_LESSON:
         navigation = stage_lesson_navigation(
-            args, release, changes, PATHOLOGY_GROUP, PATHOLOGY_SLUGS, insert_before=INTRODUCTION_GROUPS_END
+            args, release, changes, PATHOLOGY_GROUP, PATHOLOGY_SLUGS,
+            insert_before=(PATTERN_IDENTIFICATION_GROUP, INTRODUCTION_GROUPS_END),
+        )
+    elif args.lesson == PATTERN_IDENTIFICATION_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, PATTERN_IDENTIFICATION_GROUP, (PATTERN_IDENTIFICATION_SLUG,),
+            insert_before=(INTRODUCTION_GROUPS_END,),
         )
     elif pathology_chapter:
         navigation = stage_lesson_navigation(
@@ -554,6 +569,9 @@ if __name__ == '__main__':
                        help='Añade el capítulo sobre el desequilibrio de Yin y Yang al bloque de Patología instalado.')
     scope.add_argument('--qi-mechanism', dest='lesson', action='store_const', const=QI_MECHANISM_LESSON,
                        help='Añade el capítulo sobre el mecanismo del Qi al bloque de Patología instalado.')
+    scope.add_argument('--pattern-identification', dest='lesson', action='store_const',
+                       const=PATTERN_IDENTIFICATION_LESSON,
+                       help='Publica la introducción a la identificación de patrones y sus tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

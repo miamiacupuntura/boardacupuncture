@@ -343,6 +343,16 @@ if ($summaries || $zangfutips) {
                 'pathology-of-the-qi-mechanism',
             ],
         ],
+    ], [
+        'title' => $spanish ? 'Identificación de patrones' : 'Pattern Identification',
+        'links' => [
+            [
+                $spanish ? 'Introducción a la identificación de patrones' : 'Introduction to Pattern Identification',
+                $spanish ? 'Bian zheng, categorías clínicas y diez métodos'
+                    : 'Bian zheng, clinical categories, and ten methods',
+                'pattern-identification-introduction',
+            ],
+        ],
     ]];
 
     foreach ($groups as $index => $group) {

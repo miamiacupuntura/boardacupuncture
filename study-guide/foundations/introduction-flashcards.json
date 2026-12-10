@@ -1085,6 +1085,48 @@
         "¿Cómo afectaría demasiada salida del Qi a las membranas del abdomen?",
         "Puede favorecer el estancamiento de Qi en las membranas, con distensión y dolor abdominal."
       ]
+    ],
+    "pattern-identification-introduction": [
+      [
+        "¿Qué significa bian zheng?",
+        "Identificar uno o más patrones de desequilibrio a partir del conjunto de signos y síntomas. El patrón ayuda a describir la naturaleza y la localización funcional del cuadro."
+      ],
+      [
+        "¿Qué diferencia hay entre el patrón y la causa?",
+        "El patrón describe cómo se manifiesta el desequilibrio. La causa busca explicar cómo se originó. Al identificar Viento-Frío exterior, el patrón también nombra el factor externo implicado."
+      ],
+      [
+        "Poco apetito, heces sueltas y cansancio coinciden con voz débil y resfriados frecuentes. ¿Qué dos patrones ilustra el capítulo?",
+        "Los primeros hallazgos orientan a insuficiencia de Qi de Bazo. La voz débil y los resfriados frecuentes orientan a insuficiencia de Qi de Pulmón."
+      ],
+      [
+        "¿Cómo ilustra el dolor menstrual la relación entre categoría clínica y patrón?",
+        "El dolor menstrual puede aparecer con estancamiento de Qi, estasis de Sangre, Frío en Útero o Humedad-Calor. A su vez, el estancamiento de Qi puede aparecer con dolor menstrual o con dolor abdominal o hipocondríaco."
+      ],
+      [
+        "¿El dolor epigástrico permite concluir que hay una úlcera gástrica?",
+        "El dolor epigástrico describe una presentación. Para establecer si se debe a una úlcera gástrica u otra causa se requiere valoración biomédica."
+      ],
+      [
+        "¿Qué hallazgos cambian la interpretación de una lengua seca?",
+        "Calor vespertino, sudor nocturno y sed a sorbos orientan a insuficiencia de Yin. Frío, ausencia de sed, manos frías y orina abundante y pálida orientan a insuficiencia de Yang en el otro ejemplo del texto."
+      ],
+      [
+        "¿Qué método describe el carácter general del patrón y cuál puede precisar el órgano funcional?",
+        "Los Ocho Principios clasifican el carácter general. El método de Órganos Internos puede precisar si un Calor por Plenitud se manifiesta, por ejemplo, como Fuego de Hígado."
+      ],
+      [
+        "¿Cómo se distinguen Seis Etapas, Cuatro Niveles y Tres Jiao?",
+        "Seis Etapas se vincula clásicamente al Frío exterior. Cuatro Niveles estudia la profundidad en cuadros febriles por Viento-Calor. Tres Jiao estudia su distribución en las tres regiones y puede combinarse con Cuatro Niveles."
+      ],
+      [
+        "¿Cuándo resulta útil distinguir 12 canales, Ocho Vasos Extraordinarios y Cinco Elementos?",
+        "Los 12 canales orientan ante alteraciones a lo largo de un trayecto. Los Ocho Vasos estudian manifestaciones relacionadas con esos vasos. Los Cinco Elementos examinan cómo se influyen entre sí los Elementos."
+      ],
+      [
+        "¿Qué aporta identificar un patrón además de darle nombre?",
+        "Permite describir su naturaleza y localización, entender su evolución y su relación con otros patrones, y orientar el principio terapéutico y el pronóstico dentro del modelo."
+      ]
     ]
   },
   "en": {
@@ -2172,6 +2214,48 @@
       [
         "How would excessive exiting of Qi affect the abdominal membranes?",
         "It may contribute to Qi stagnation in the membranes, with abdominal distension and pain."
+      ]
+    ],
+    "pattern-identification-introduction": [
+      [
+        "What does bian zheng mean?",
+        "Identifying one or more patterns of disharmony from the full set of signs and symptoms. A pattern helps describe the nature and functional location of the condition."
+      ],
+      [
+        "How do pattern and cause differ?",
+        "The pattern describes how the disharmony presents. The cause explains how it arose. Identifying exterior Wind-Cold also names the exterior factor involved."
+      ],
+      [
+        "Poor appetite, loose stools, and fatigue accompany a weak voice and frequent colds. Which two patterns does the text illustrate?",
+        "The first findings suggest Spleen-Qi deficiency. The weak voice and frequent colds suggest Lung-Qi deficiency."
+      ],
+      [
+        "How does menstrual pain illustrate the relationship between a clinical category and a pattern?",
+        "Menstrual pain can occur with Qi stagnation, Blood stasis, Cold in the Uterus, or Damp-Heat. Qi stagnation can also appear with abdominal or hypochondriac pain."
+      ],
+      [
+        "Does epigastric pain establish that a gastric ulcer is present?",
+        "Epigastric pain describes a presentation. Biomedical assessment determines whether a gastric ulcer or another cause accounts for it."
+      ],
+      [
+        "Which accompanying findings change the interpretation of a dry tongue?",
+        "Afternoon or evening warmth, night sweating, and thirst with small sips suggest Yin deficiency. Cold, no thirst, cold hands, and copious pale urine suggest Yang deficiency in the text’s other example."
+      ],
+      [
+        "Which method describes the general nature of a pattern, and which can identify the functional organ?",
+        "The Eight Principles classify the general nature. The Internal Organ approach can specify, for example, that Full-Heat presents as Liver-Fire."
+      ],
+      [
+        "How do the Six Stages, Four Levels, and Three Burners differ?",
+        "The Six Stages are classically linked with exterior Cold. The Four Levels assess depth in febrile Wind-Heat patterns. The Three Burners assess distribution across three regions and can be combined with the Four Levels."
+      ],
+      [
+        "When is it useful to distinguish the Twelve Channels, Eight Extraordinary Vessels, and Five Elements?",
+        "The Twelve Channels help assess disturbances along a pathway. The Eight Vessels examine manifestations associated with those vessels. The Five Elements examine how the Elements influence one another."
+      ],
+      [
+        "What does pattern identification contribute beyond naming the pattern?",
+        "It helps describe nature and location, understand the course and relationships with other patterns, and guide the treatment principle and prognosis within the model."
       ]
     ]
   }
