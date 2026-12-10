@@ -3,9 +3,16 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$matching = $view === 'matching';
-$title = $matching ? ($spanish ? 'Práctica de emparejamiento' : 'Matching Practice')
-    : ($spanish ? 'Quiz de Foundations' : 'Foundations Quiz');
+$matching = $view !== 'quiz';
+$comparison = $view === 'patterns' || $view === 'pathology';
+$patterntitle = $spanish ? 'Comparaciones de patrones' : 'Pattern Comparisons';
+$pathologytitle = $spanish ? 'Comparaciones de patologías' : 'Pathology Comparisons';
+$title = match ($view) {
+    'patterns' => $patterntitle,
+    'pathology' => $pathologytitle,
+    'matching' => $spanish ? 'Práctica de emparejamiento' : 'Matching Practice',
+    default => $spanish ? 'Quiz de Foundations' : 'Foundations Quiz',
+};
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
@@ -39,6 +46,21 @@ if (!$matching) {
 }
 if (!$bank && is_readable($bankpath)) {
     $bank = json_decode(require($bankpath), true) ?: [];
+}
+if ($comparison) {
+    $pathologygroups = [
+        'Patterns according to the six stages, four level and san jiao',
+        'Patterns according to the eight extraordinary channels',
+        'Menses quality according to the gynecology patterns',
+        'Treatment Strategies. Matching',
+        'Pathogenic Factors',
+        'Patterns according to the gynecology',
+        'ICD and CPT Codes',
+        'Patterns in Ophthalmology',
+        'Western Medication',
+    ];
+    $bank = array_values(array_filter($bank, static fn(array $group): bool =>
+        in_array($group['name'], $pathologygroups, true) === ($view === 'pathology')));
 }
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
@@ -114,6 +136,11 @@ echo $OUTPUT->header();
         <h2 id="foundations-quiz-title"><?php echo s($title); ?></h2>
         <nav class="foundations-quiz__actions" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
             <a href="<?php echo $guideurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
+            <?php if ($comparison): ?>
+                <a href="<?php echo (new moodle_url($route, array_replace($params, [
+                    'view' => $view === 'patterns' ? 'pathology' : 'patterns',
+                ])))->out(); ?>"><?php echo s($view === 'patterns' ? $pathologytitle : $patterntitle); ?></a>
+            <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
                 <?php echo $spanish ? 'English' : 'Español'; ?>
             </a>
@@ -139,7 +166,8 @@ echo $OUTPUT->header();
 
     <?php if (!$bank): ?>
         <p class="foundations-quiz__panel"><?php
-            echo $spanish ? 'El banco del quiz está pendiente de cargar.' : 'The quiz question bank has not been loaded.';
+            echo $matching ? ($spanish ? 'El banco de comparaciones está pendiente de cargar.' : 'The comparison bank has not been loaded.')
+                : ($spanish ? 'El banco del quiz está pendiente de cargar.' : 'The quiz question bank has not been loaded.');
         ?></p>
     <?php else: ?>
         <section class="foundations-quiz__panel" data-quiz-setup aria-label="<?php echo $spanish ? 'Configurar quiz' : 'Set up quiz'; ?>">
@@ -147,7 +175,7 @@ echo $OUTPUT->header();
                 <legend><?php echo $spanish ? 'Qué quieres practicar' : 'Practice focus'; ?></legend>
                 <div class="foundations-quiz__choices">
                     <button type="button" data-quiz-focus="all" aria-pressed="true"><?php
-                        echo $spanish ? 'Banco completo' : 'Full bank';
+                        echo $comparison ? ($spanish ? 'Todos los grupos' : 'All groups') : ($spanish ? 'Banco completo' : 'Full bank');
                     ?></button>
                     <button type="button" data-quiz-focus="group" aria-pressed="false"><?php
                         echo $spanish ? 'Por grupo' : 'By group';

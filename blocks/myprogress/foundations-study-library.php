@@ -8,7 +8,7 @@ $spanish = preg_match('/^es(?:[_-]|$)/i', $requestedlang) === 1;
 $language = $spanish ? 'es' : 'en';
 $suffix = $spanish ? '-es' : '';
 $view = optional_param('view', 'library', PARAM_ALPHA);
-if ($view === 'quiz' || $view === 'matching') {
+if (in_array($view, ['quiz', 'matching', 'patterns', 'pathology'], true)) {
     require(__DIR__ . '/foundations-quiz.php');
     return;
 }
@@ -61,20 +61,15 @@ $groups = [
     [
         'title' => $spanish ? 'Comparaciones' : 'Comparison',
         'links' => [
-            ...(is_readable(__DIR__ . '/foundations-matching-bank.php') ? [[
-                $spanish ? 'Práctica de emparejamiento' : 'Matching Practice',
-                '',
-                new moodle_url($route, array_replace($params, ['view' => 'matching'])),
-            ]] : []),
             [
                 $spanish ? 'Comparaciones de patrones' : 'Pattern Comparisons',
                 $spanish ? 'Distingue patrones parecidos por sus hallazgos' : 'Distinguish similar patterns by their findings',
-                null,
+                new moodle_url($route, array_replace($params, ['view' => 'patterns'])),
             ],
             [
                 $spanish ? 'Comparaciones de patologías' : 'Pathology Comparisons',
                 $spanish ? 'Compara presentaciones clínicas' : 'Compare clinical presentations',
-                null,
+                new moodle_url($route, array_replace($params, ['view' => 'pathology'])),
             ],
         ],
     ],
