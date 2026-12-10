@@ -10,8 +10,36 @@ $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
+$pageurl = new moodle_url($route, $params);
+$context = context_system::instance();
 $bankpath = __DIR__ . ($matching ? '/foundations-matching-bank.php' : '/foundations-quiz-bank.php');
-$bank = is_readable($bankpath) ? json_decode(require($bankpath), true) : [];
+$bank = [];
+$importerror = '';
+$canimport = !$matching && has_capability('moodle/site:config', $context);
+if (!$matching) {
+    $uploadpath = $CFG->dataroot . '/foundations-quiz/question-bank.json';
+    if (isset($_FILES['quizbank'])) {
+        require_capability('moodle/site:config', $context);
+        require_sesskey();
+        require_once(__DIR__ . '/foundations-quiz-import.php');
+        try {
+            $count = block_myprogress_import_foundations_quiz($_FILES['quizbank'], $uploadpath);
+            $message = $spanish ? "Se cargaron $count preguntas." : "$count questions loaded.";
+            redirect($pageurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
+        } catch (InvalidArgumentException $error) {
+            $importerror = $spanish ? 'No se pudo importar. Revisa el archivo y vuelve a subir el XML de opción múltiple.'
+                : 'Import failed. Check the file and upload the multiple-choice Moodle XML again.';
+        } catch (RuntimeException $error) {
+            $importerror = $spanish ? 'Moodle no pudo guardar el banco de preguntas.' : 'Moodle could not save the question bank.';
+        }
+    }
+    if (is_readable($uploadpath)) {
+        $bank = json_decode(file_get_contents($uploadpath), true) ?: [];
+    }
+}
+if (!$bank && is_readable($bankpath)) {
+    $bank = json_decode(require($bankpath), true) ?: [];
+}
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
     'all' => 'Todas',
@@ -32,8 +60,8 @@ $copy = $spanish ? [
     'choose' => 'Select a match',
 ];
 
-$PAGE->set_url(new moodle_url($route, $params));
-$PAGE->set_context(context_system::instance());
+$PAGE->set_url($pageurl);
+$PAGE->set_context($context);
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
@@ -77,6 +105,9 @@ echo $OUTPUT->header();
 @media(max-width:640px){.foundations-quiz__pair{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz__feedback{margin:8px 0 0;font-weight:700}
 .foundations-quiz__score{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}
+.foundations-quiz__import summary{cursor:pointer;font-weight:750}
+.foundations-quiz__import form{display:grid;justify-items:start;gap:8px;margin-top:12px}
+.foundations-quiz__import input[type=file]{max-width:100%}
 </style>
 <main class="foundations-quiz" lang="<?php echo s($language); ?>" aria-labelledby="foundations-quiz-title">
     <header class="foundations-quiz__panel foundations-quiz__header">
@@ -88,6 +119,23 @@ echo $OUTPUT->header();
             </a>
         </nav>
     </header>
+
+    <?php if ($canimport): ?>
+        <details class="foundations-quiz__panel foundations-quiz__import"<?php if (!$bank || $importerror) { echo ' open'; } ?>>
+            <summary><?php echo $spanish ? 'Cargar banco de preguntas' : 'Upload Question Bank'; ?></summary>
+            <?php if ($importerror): ?>
+                <p class="alert alert-danger" role="alert"><?php echo s($importerror); ?></p>
+            <?php endif; ?>
+            <form method="post" action="<?php echo $pageurl->out(); ?>" enctype="multipart/form-data">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <label for="foundations-quiz-bank-file"><?php echo $spanish ? 'Archivo Moodle XML' : 'Moodle XML file'; ?></label>
+                <input type="file" name="quizbank" id="foundations-quiz-bank-file" accept=".xml,application/xml,text/xml" required>
+                <button class="foundations-quiz__primary" type="submit"><?php
+                    echo $spanish ? 'Importar preguntas' : 'Import Questions';
+                ?></button>
+            </form>
+        </details>
+    <?php endif; ?>
 
     <?php if (!$bank): ?>
         <p class="foundations-quiz__panel"><?php

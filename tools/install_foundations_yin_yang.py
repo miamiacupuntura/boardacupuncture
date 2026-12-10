@@ -16,6 +16,7 @@ from urllib.request import urlopen
 CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
+QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
 QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
 MATCHING_BANK = 'blocks/myprogress/foundations-matching-bank.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
@@ -130,12 +131,13 @@ def install(args):
         target = args.moodle / LIBRARY
         if not target.is_file() or target.read_bytes() != library:
             changes[target] = library
-        quiz = download(args.source_url, QUIZ)
-        if b'foundations-quiz-title' not in quiz:
-            raise ValueError('El archivo descargado no contiene el quiz de Foundations.')
-        target = args.moodle / QUIZ
-        if not target.is_file() or target.read_bytes() != quiz:
-            changes[target] = quiz
+        for path, marker in ((QUIZ_IMPORT, b'block_myprogress_import_foundations_quiz'), (QUIZ, b'foundations-quiz-title')):
+            quiz = download(args.source_url, path)
+            if marker not in quiz:
+                raise ValueError(f'El archivo descargado no contiene el componente esperado: {path}.')
+            target = args.moodle / path
+            if not target.is_file() or target.read_bytes() != quiz:
+                changes[target] = quiz
         for path, destination in ((args.quiz_bank, QUIZ_BANK), (args.matching_bank, MATCHING_BANK)):
             if not path:
                 continue
