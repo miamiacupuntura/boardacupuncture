@@ -25,6 +25,34 @@
     .lesson-diagram__bars span + span::before { background: #087d75; }
     .lesson-diagram__bars .higher::before { height: 3.5rem; }
     .lesson-diagram__bars .lower::before { height: 2rem; }
+    .body-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-top: .75rem; }
+    .body-view { padding: .75rem; border: 1px solid var(--line); border-radius: .5rem; text-align: center; }
+    .body-view h3 { margin: 0 0 .75rem; font-size: 1rem; }
+    .body-view__diagram { display: grid; grid-template-columns: 1fr 4rem 1fr; align-items: center; gap: .5rem; max-width: 23rem; margin: 0 auto; }
+    .body-view__label { font-size: .85rem; line-height: 1.35; }
+    .body-view__yin { color: #365e8c; }
+    .body-view__yang { color: #05665c; }
+    .body-view__shape { display: block; width: 4rem; height: 9rem; }
+    .body-view__shape--profile {
+      background: linear-gradient(90deg, #365e8c 50%, #087d75 50%);
+      clip-path: polygon(46% 1%, 62% 3%, 68% 8%, 67% 14%, 61% 20%, 66% 24%, 69% 35%, 64% 45%, 72% 54%, 68% 66%, 58% 77%, 55% 94%, 59% 100%, 31% 100%, 31% 97%, 43% 93%, 43% 78%, 38% 61%, 33% 53%, 36% 41%, 32% 33%, 36% 26%, 42% 20%, 36% 19%, 34% 14%, 29% 13%, 35% 8%, 38% 3%);
+    }
+    .body-view__shape--front {
+      background: linear-gradient(#087d75 44%, #365e8c 44%);
+      clip-path: polygon(42% 1%, 58% 1%, 64% 6%, 62% 15%, 57% 19%, 58% 22%, 76% 25%, 83% 34%, 93% 57%, 89% 61%, 82% 59%, 70% 39%, 66% 44%, 72% 54%, 65% 72%, 64% 93%, 71% 99%, 53% 99%, 50% 63%, 47% 99%, 29% 99%, 36% 93%, 35% 72%, 28% 54%, 34% 44%, 30% 39%, 18% 59%, 11% 61%, 7% 57%, 17% 34%, 24% 25%, 42% 22%, 43% 19%, 38% 15%, 36% 6%);
+    }
+    .body-view__diagram--front { grid-template-columns: 1fr 4rem 1fr; grid-template-rows: 3.96rem 5.04rem; gap: 0 .5rem; position: relative; }
+    .body-view__diagram--front::after { content: ""; position: absolute; inset-inline: 0; top: 3.96rem; border-top: 1px dashed var(--muted); }
+    .body-view__diagram--front .body-view__shape { grid-column: 2; grid-row: 1 / 3; }
+    .body-view__diagram--front .body-view__label { grid-column: 3; grid-row: 1; text-align: start; }
+    .body-view__diagram--front .body-view__yin { grid-row: 2; }
+    .spleen-flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; align-items: center; margin-top: .75rem; }
+    .spleen-flow .guide-flow__item { height: 100%; box-sizing: border-box; }
+    .spleen-flow__arrow { font-size: 1.6rem; color: #05665c; }
+    @media (max-width: 520px) {
+      .spleen-flow { grid-template-columns: 1fr; }
+      .spleen-flow__arrow { justify-self: center; transform: rotate(90deg); }
+    }
   </style>
 </head>
 <body>
@@ -76,6 +104,28 @@
           </tbody>
         </table>
       </div>
+      <figure class="lesson-diagram" aria-labelledby="body-views-title">
+        <figcaption id="body-views-title">How to read the two views of the body</figcaption>
+        <div class="body-views">
+          <div class="body-view">
+            <h3>Side view</h3>
+            <div class="body-view__diagram">
+              <span class="body-view__label body-view__yin">Front of the body<br><strong>Yin</strong></span>
+              <span class="body-view__shape body-view__shape--profile" aria-hidden="true"></span>
+              <span class="body-view__label body-view__yang">Back of the body<br><strong>Yang</strong></span>
+            </div>
+          </div>
+          <div class="body-view">
+            <h3>Front view</h3>
+            <div class="body-view__diagram body-view__diagram--front">
+              <span class="body-view__shape body-view__shape--front" aria-hidden="true"></span>
+              <span class="body-view__label body-view__yang">Above the waist<br><strong>Yang</strong></span>
+              <span class="body-view__label body-view__yin">Below the waist<br><strong>Yin</strong></span>
+            </div>
+          </div>
+        </div>
+        <p>Each view uses a different reference. In the side view, the front of the body is Yin relative to the back, which is Yang. In the front view, the waist serves as the reference. The upper region is Yang and the lower region is Yin. The chest can therefore be Yin compared with the back and Yang compared with the region below the waist.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="relationships">
       <h2 id="relationships">The four relationships</h2>
@@ -95,7 +145,22 @@
     <section class="guide-section" aria-labelledby="application">
       <h2 id="application">Applying Yin and Yang to clinical findings</h2>
       <p>In Chinese medicine, Qi is relatively Yang when compared with Blood. Qi warms, protects, and moves. Blood nourishes and moistens. The same comparison can be made within Qi itself. Defensive Qi is relatively Yang because it warms and protects the exterior. Nutritive Qi is relatively Yin because it nourishes the body.</p>
-      <p>The Zang organs are relatively Yin in their role of storing vital substances. The Fu organs are relatively Yang in their roles of transforming and moving food and fluids. Within each organ, structure belongs to Yin and functional activity to Yang. For instance, the Spleen's ability to transform and transport nutrients is a Yang function that supports the formation of Blood, which is Yin.</p>
+      <p>The Zang organs are relatively Yin in their role of storing vital substances. The Fu organs are relatively Yang in their roles of transforming and moving food and fluids. Within each organ, structure belongs to Yin and functional activity to Yang.</p>
+      <figure class="lesson-diagram" aria-labelledby="spleen-flow-title">
+        <figcaption id="spleen-flow-title">The Spleen as an example of Yang function and Yin substance</figcaption>
+        <div class="spleen-flow">
+          <div class="guide-flow__item">
+            <h3 class="body-view__yang">Yang function</h3>
+            <p>The Spleen transforms and transports Food Qi (Gu Qi).</p>
+          </div>
+          <span class="spleen-flow__arrow" aria-hidden="true">→</span>
+          <div class="guide-flow__item">
+            <h3 class="body-view__yin">Yin aspect</h3>
+            <p>Food Qi contributes to the formation of Blood.</p>
+          </div>
+        </div>
+        <p>Read the diagram from the activity to its result. Transformation and transport correspond to Yang. The Blood that forms corresponds to Yin because of its nourishing role. Both aspects apply within the same organ in the Chinese medicine model.</p>
+      </figure>
       <p>Fire and Water offer another example of opposition. In this model, physiological Fire warms and supports transformation, while Water cools and moistens. Their interaction helps explain the balance between warmth and moisture.</p>
       <h3>What changes first in each imbalance?</h3>
       <div class="guide-table-wrap lesson-summary">
