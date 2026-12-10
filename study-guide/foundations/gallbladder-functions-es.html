@@ -7,6 +7,25 @@
   <title>Las funciones de la Vesícula Biliar | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="gallbladder-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .gb-decision { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .5rem; margin: .65rem 0; }
+    .gb-decision div { padding: .55rem .65rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .gb-decision dt { font-weight: 700; }
+    .gb-decision dd { margin: .18rem 0 0; }
+    .gb-decision-result { display: flex; flex-direction: column; gap: .3rem; align-items: center; text-align: center; }
+    .gb-decision-result strong { padding: .45rem .85rem; border-radius: .45rem; background: #e5f3ef; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,55 +38,100 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Las funciones de la Vesícula Biliar</h1>
       <p>Maciocia describe tres funciones de la Vesícula Biliar: almacenar y liberar la bilis, intervenir en la toma de decisiones y aportar Qi a los tendones. En el modelo tradicional se incluye entre los seis Fu y también entre los órganos Yang extraordinarios, porque almacena una sustancia refinada: la bilis.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="bile">
-      <h2 id="bile">Almacenamiento y liberación de la bilis</h2>
-      <p>El Hígado produce la bilis. La Vesícula Biliar la recibe, la almacena y la libera hacia los intestinos durante la digestión. En las fuentes clásicas, el término «Esencia Central» designa aquí la bilis como líquido refinado. La Esencia (Jing) de los Riñones se estudia por separado.</p>
-      <p>En el marco tradicional, el Fuego Ministerial procede de Ming Men y llega a la Vesícula Biliar, que transmite ese calor al Bazo y a los Intestinos para favorecer la digestión. Esta explicación describe el calor fisiológico. En los Cinco Elementos, la Vesícula Biliar y el Hígado corresponden a Madera.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="decision">
-      <h2 id="decision">La capacidad de decidir</h2>
-      <p>El Hígado organiza y planifica. La Vesícula Biliar permite tomar una decisión y da la iniciativa y el valor para llevarla a cabo. El Intestino Delgado aporta el discernimiento para comparar las opciones, y el Corazón da claridad e integración para orientar la decisión. Maciocia también incluye el Zhi de los Riñones como fuente de motivación y fuerza de voluntad.</p>
-      <div class="guide-table-wrap">
+      <nav aria-label="En esta lección"><a href="#bile">Bilis</a> · <a href="#decision">Decisión</a> · <a href="#sinews">Tendones</a> · <a href="#mind">Hun y Shen</a> · <a href="#liver">Hígado</a> · <a href="#review">Autoevaluación</a></nav>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Funciones de la Vesícula Biliar">
         <table class="guide-table">
-          <caption>Cinco aportes a una decisión</caption>
-          <thead>
-            <tr><th scope="col">Órgano</th><th scope="col">Aporte en el modelo de Maciocia</th></tr>
-          </thead>
+          <caption>Funciones de la Vesícula Biliar</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué describe el capítulo</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Hígado · Hun</th><td>Generar ideas y formular un plan.</td></tr>
-            <tr><th scope="row">Riñones · Zhi</th><td>Aportar motivación y fuerza de voluntad.</td></tr>
-            <tr><th scope="row">Intestino Delgado</th><td>Distinguir y valorar las alternativas.</td></tr>
-            <tr><th scope="row">Vesícula Biliar</th><td>Elegir y reunir el valor para actuar.</td></tr>
-            <tr><th scope="row">Corazón · Shen</th><td>Integrar la información y orientar la elección.</td></tr>
+            <tr><th scope="row">Almacena y libera la bilis</th><td>Recibe del Hígado un líquido refinado, lo almacena y lo libera hacia los intestinos.</td></tr>
+            <tr><th scope="row">Favorece la determinación</th><td>Aporta iniciativa y valor para tomar una decisión y actuar.</td></tr>
+            <tr><th scope="row">Aporta Qi a los tendones</th><td>Favorece su movimiento y agilidad.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+    <section class="guide-section" aria-labelledby="bile">
+      <h2 id="bile">Almacenamiento y liberación de la bilis</h2>
+      <p>Entre los seis Fu, la Vesícula Biliar se distingue por almacenar bilis, un líquido refinado. Por esa función de almacenamiento, el capítulo también la incluye entre los órganos Yang extraordinarios. La expresión clásica «Esencia Central» designa aquí la bilis. La <a href="kidney-functions-es.html">lección de los Riñones</a> explica el Jing, la Esencia heredada y adquirida que se asocia con los Riñones.</p>
+      <figure class="fu-diagram" id="bile-path">
+        <figcaption>La bilis y el calor que favorece la digestión</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Recorrido de la bilis</strong><span class="fu-diagram__node">El Hígado produce la bilis</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">La Vesícula Biliar la almacena y libera</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">La bilis llega a los intestinos durante la digestión</span></div>
+          <div class="fu-diagram__panel"><strong>Fuego Ministerial</strong><span class="fu-diagram__node">Ming Men, asociado con los Riñones</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">La Vesícula Biliar transmite el calor</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">El calor apoya al Bazo y los intestinos</span></div>
+        </div>
+        <p>Sigue el primer recorrido desde la producción de bilis hasta su liberación intestinal. El segundo representa el calor fisiológico del Fuego Ministerial en el modelo tradicional de Maciocia. En los Cinco Elementos, el Hígado y la Vesícula Biliar corresponden a Madera.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="decision">
+      <h2 id="decision">La capacidad de decidir</h2>
+      <p>La determinación incluye elegir con resolución y tener el valor de actuar. Maciocia describe la timidez, la indecisión y la falta de iniciativa como manifestaciones tradicionales de deficiencia de Vesícula Biliar. La imagen clásica de la Vesícula Biliar como el funcionario cuyas decisiones guían a los demás órganos expresa ese papel dentro del sistema tradicional.</p>
+      <figure class="fu-diagram" id="decision-map">
+        <figcaption>Cinco aportes a la toma de decisiones</figcaption>
+        <dl class="gb-decision">
+          <div><dt>Hígado · Hun</dt><dd>Imagina posibilidades y formula planes.</dd></div>
+          <div><dt>Riñones · Zhi</dt><dd>Aportan motivación y fuerza de voluntad.</dd></div>
+          <div><dt>Intestino Delgado</dt><dd>Discierne y valora las opciones.</dd></div>
+          <div><dt>Vesícula Biliar</dt><dd>Decide con resolución y aporta valor para actuar.</dd></div>
+          <div><dt>Corazón · Shen</dt><dd>Integra y orienta con claridad.</dd></div>
+        </dl>
+        <div class="gb-decision-result">
+          <span class="fu-diagram__arrow" aria-hidden="true">↓</span>
+          <strong>Tomar una decisión y llevarla a cabo</strong>
+        </div>
+        <p>Cada casilla identifica un aporte a la misma decisión. En el capítulo, la Vesícula Biliar aporta la resolución para actuar una vez que las opciones se han valorado.</p>
+      </figure>
+    </section>
     <section class="guide-section" aria-labelledby="sinews">
       <h2 id="sinews">Qi y Sangre en los tendones</h2>
-      <p>El Hígado nutre los tendones con Sangre. La Vesícula Biliar les aporta Qi para favorecer el movimiento y la agilidad. El capítulo relaciona esta función con VB-34 Yanglingquan, el punto Hui de los tendones, situado en el canal de Vesícula Biliar.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Qué aportan el Hígado y la Vesícula Biliar a los tendones">
+        <table class="guide-table">
+          <caption>Qué aportan el Hígado y la Vesícula Biliar a los tendones</caption>
+          <thead><tr><th scope="col">Órgano</th><th scope="col">Aporte</th><th scope="col">Función</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hígado</th><td>Sangre</td><td>Nutre los tendones.</td></tr>
+            <tr><th scope="row">Vesícula Biliar</th><td>Qi</td><td>Favorece el movimiento y la agilidad.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Maciocia relaciona esta función con VB-34 (GB-34), Yanglingquan, el punto Hui de los tendones del canal de Vesícula Biliar.</p>
     </section>
     <section class="guide-section" aria-labelledby="mind">
       <h2 id="mind">Aspecto mental y sueño</h2>
-      <p>En el modelo de Maciocia, el Qi de Vesícula Biliar favorece el ascenso del Qi de Hígado y, en el plano mental, el movimiento del Hun. El Hun aporta ideas y planes, y el Shen los integra. La Vesícula Biliar da el impulso para actuar, y la claridad del Shen ayuda a moderar ese impulso.</p>
-      <p>El capítulo incluye el despertar temprano con dificultad para volver a dormir entre las asociaciones tradicionales de insuficiencia de Vesícula Biliar. También recoge referencias clásicas a los sueños. La interpretación de los hallazgos corresponde a patrones y semiología.</p>
+      <figure class="fu-diagram" id="hun-shen">
+        <figcaption>El Hun y el Shen en la relación entre Vesícula Biliar, Hígado y Corazón</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Ideas y planificación</strong><span class="fu-diagram__node">El Qi de Vesícula Biliar apoya el ascenso del Qi de Hígado</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">El Hun aporta inspiración y planes al Shen</span></div>
+          <div class="fu-diagram__panel"><strong>Claridad y determinación</strong><span class="fu-diagram__node">La Vesícula Biliar aporta valor para actuar</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">El Shen del Corazón integra y modera el impulso</span></div>
+        </div>
+        <p>Sigue primero la relación con el Hígado. El ascenso de su Qi se vincula con el movimiento del Hun y con la inspiración, las ideas y la planificación. Luego sigue la relación con el Corazón. El Shen integra esas ideas y orienta el impulso para actuar.</p>
+      </figure>
+      <p>El capítulo asocia la deficiencia de Vesícula Biliar con despertar temprano y dificultad para volver a dormir. Entre las imágenes oníricas que cita del <cite>Eje Espiritual</cite> figuran las peleas y los juicios.</p>
     </section>
     <section class="guide-section" aria-labelledby="liver">
       <h2 id="liver">Relación con el Hígado</h2>
-      <p>Hígado y Vesícula Biliar forman una pareja interior–exterior de canales. La libre circulación del Qi de Hígado favorece el flujo de bilis hacia los intestinos. A su vez, el Qi de Vesícula Biliar apoya el ascenso y la libre circulación del Qi de Hígado.</p>
-      <p>En condiciones fisiológicas, esta cooperación favorece el descenso del Qi de Estómago y el ascenso y la transformación del Bazo. Para repasar la relación, sigue por separado el recorrido de la bilis y el movimiento del Qi.</p>
+      <p>El Hígado y la Vesícula Biliar forman una pareja interior-exterior de canales y pertenecen a Madera. En el capítulo, la cooperación entre ambos apoya la digestión del Estómago y la transformación del Bazo.</p>
+      <figure class="fu-diagram" id="liver-qi">
+        <figcaption>Apoyo mutuo entre Hígado y Vesícula Biliar</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Del Hígado a la Vesícula Biliar</strong><span class="fu-diagram__node">Libre flujo del Qi de Hígado</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Favorece la secreción y la liberación de la bilis</span></div>
+          <div class="fu-diagram__panel"><strong>De la Vesícula Biliar al Hígado</strong><span class="fu-diagram__node">Qi de Vesícula Biliar</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Apoya el ascenso y el libre flujo del Qi de Hígado</span></div>
+        </div>
+        <p>Lee cada panel desde el órgano que aporta el apoyo. El libre flujo del Qi de Hígado favorece el recorrido de la bilis. En el otro sentido, el Qi de Vesícula Biliar favorece el ascenso fisiológico y el libre flujo del Qi de Hígado.</p>
+      </figure>
+      <p>En el modelo tradicional, esta cooperación facilita el descenso del Qi de Estómago y el ascenso del Qi de Bazo. Si el Qi de Hígado se estanca, el capítulo vincula la dificultad del descenso del Qi de Estómago con náuseas y eructos.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Por qué la Vesícula Biliar también se clasifica como órgano Yang extraordinario?</summary><p>Porque almacena la bilis, considerada una sustancia refinada.</p></details>
-      <details><summary>¿Qué órgano produce la bilis y cuál la almacena y libera?</summary><p>El Hígado la produce. La Vesícula Biliar la almacena y la libera hacia los intestinos.</p></details>
-      <details><summary>¿Qué papel tiene el Fuego Ministerial en este capítulo?</summary><p>En el modelo tradicional, el calor que llega desde Ming Men a través de la Vesícula Biliar favorece la digestión.</p></details>
-      <details><summary>¿Cómo se distinguen el discernimiento y la decisión?</summary><p>El Intestino Delgado ayuda a comparar y distinguir las opciones. La Vesícula Biliar ayuda a elegir y a actuar.</p></details>
-      <details><summary>¿Qué aportan el Hígado y la Vesícula Biliar a los tendones?</summary><p>El Hígado aporta Sangre para nutrirlos. La Vesícula Biliar aporta Qi para favorecer su movilidad.</p></details>
-      <details><summary>¿Cómo se apoyan el Hígado y la Vesícula Biliar en ambas direcciones?</summary><p>El libre fluir del Qi de Hígado facilita la liberación de bilis. El Qi de Vesícula Biliar favorece el ascenso y el libre fluir del Qi de Hígado.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p>Responde antes de abrir cada pregunta. Puedes volver al <a href="#bile-path">recorrido de la bilis</a> o al <a href="#decision-map">esquema de la toma de decisiones</a>.</p>
+      <details><summary>¿Qué distingue a la Vesícula Biliar de los demás órganos Yang?</summary><p>Almacena bilis, un líquido refinado. Por esa función de almacenamiento se incluye también entre los órganos Yang extraordinarios.</p></details>
+      <details><summary>¿Qué papel tiene la Vesícula Biliar en la digestión?</summary><p>Almacena la bilis que produce el Hígado y la libera hacia los intestinos. En el modelo tradicional también transmite el calor del Fuego Ministerial que favorece la digestión.</p></details>
+      <details><summary>¿Qué aportan el Hígado y la Vesícula Biliar a los tendones?</summary><p>El Hígado aporta Sangre para nutrirlos. La Vesícula Biliar aporta Qi para favorecer el movimiento y la agilidad.</p></details>
+      <details><summary>¿Cómo puede manifestarse en el plano mental la deficiencia de Vesícula Biliar según Maciocia?</summary><p>El capítulo la relaciona con la indecisión, la timidez y la falta de valor o iniciativa para actuar.</p></details>
+      <details><summary>¿Cómo se vincula el Qi de Vesícula Biliar con el Hun y el Shen?</summary><p>El Qi de Vesícula Biliar favorece el ascenso del Qi de Hígado y ayuda al movimiento del Hun. El Hun aporta inspiración y planes, y el Shen del Corazón integra y orienta el impulso de la Vesícula Biliar para actuar.</p></details>
+      <details><summary>¿Qué aporta la Vesícula Biliar a la toma de decisiones?</summary><p>La determinación para elegir y el valor para llevar la elección a la práctica una vez valoradas las opciones.</p></details>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, capítulo 16, «Las funciones de la Vesícula Biliar», pp. 253–258.</p>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo 16, «Functions of the Gall Bladder», pp. 209–213.</p>
     <p><a class="guide-button guide-button--outline" href="large-intestine-functions-es.html">← Lección anterior · Las funciones del Intestino Grueso</a></p>
     <p><a class="guide-button" href="bladder-functions-es.html">Siguiente lección · Las funciones de la Vejiga →</a></p>
   </main>
