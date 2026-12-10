@@ -77,9 +77,18 @@ DIAGNOSTIC_LESSON_SLUGS = {
 }
 YIN_YANG_IMBALANCE_LESSON = 'The Pathology of Yin–Yang Imbalance'
 YIN_YANG_IMBALANCE_SLUG = 'pathology-of-yin-yang-imbalance'
-YIN_YANG_IMBALANCE_FILES = (f'{YIN_YANG_IMBALANCE_SLUG}.html', f'{YIN_YANG_IMBALANCE_SLUG}-es.html')
+QI_MECHANISM_LESSON = 'Pathology of the Qi Mechanism'
+QI_MECHANISM_SLUG = 'pathology-of-the-qi-mechanism'
+PATHOLOGY_CHAPTER_SLUGS = {
+    YIN_YANG_IMBALANCE_LESSON: YIN_YANG_IMBALANCE_SLUG,
+    QI_MECHANISM_LESSON: QI_MECHANISM_SLUG,
+}
 PATHOLOGY_LESSON = 'Pathology'
-PATHOLOGY_SLUGS = ('pathology-introduction', 'pathology-of-full-and-empty-conditions', YIN_YANG_IMBALANCE_SLUG)
+PATHOLOGY_SLUGS = (
+    'pathology-introduction',
+    'pathology-of-full-and-empty-conditions',
+    *PATHOLOGY_CHAPTER_SLUGS.values(),
+)
 PATHOLOGY_FILES = tuple(f'{slug}{suffix}.html' for slug in PATHOLOGY_SLUGS for suffix in ('', '-es'))
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -306,8 +315,9 @@ def install(args):
     source = original.decode('utf-8')
     changes = {}
     chapterfiles = LESSON_FILES.get(args.lesson, PAGE_FILES)
-    if args.lesson == YIN_YANG_IMBALANCE_LESSON:
-        chapterfiles = YIN_YANG_IMBALANCE_FILES
+    pathology_chapter = PATHOLOGY_CHAPTER_SLUGS.get(args.lesson)
+    if pathology_chapter:
+        chapterfiles = (f'{pathology_chapter}.html', f'{pathology_chapter}-es.html')
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     if lesson_only:
         updated = original
@@ -418,9 +428,9 @@ def install(args):
         navigation = stage_lesson_navigation(
             args, release, changes, PATHOLOGY_GROUP, PATHOLOGY_SLUGS, insert_before=INTRODUCTION_GROUPS_END
         )
-    elif args.lesson == YIN_YANG_IMBALANCE_LESSON:
+    elif pathology_chapter:
         navigation = stage_lesson_navigation(
-            args, release, changes, PATHOLOGY_GROUP, (YIN_YANG_IMBALANCE_SLUG,)
+            args, release, changes, PATHOLOGY_GROUP, (pathology_chapter,)
         )
     elif args.lesson in DIAGNOSTIC_LESSON_SLUGS:
         slug = DIAGNOSTIC_LESSON_SLUGS[args.lesson]
@@ -542,6 +552,8 @@ if __name__ == '__main__':
                        help='Publica el bloque completo de Patología con sus tarjetas.')
     scope.add_argument('--yin-yang-imbalance', dest='lesson', action='store_const', const=YIN_YANG_IMBALANCE_LESSON,
                        help='Añade el capítulo sobre el desequilibrio de Yin y Yang al bloque de Patología instalado.')
+    scope.add_argument('--qi-mechanism', dest='lesson', action='store_const', const=QI_MECHANISM_LESSON,
+                       help='Añade el capítulo sobre el mecanismo del Qi al bloque de Patología instalado.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

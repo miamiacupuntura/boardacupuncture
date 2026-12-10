@@ -336,6 +336,12 @@ if ($summaries || $zangfutips) {
                     : 'Four imbalances, Cold and Heat, and treatment principles',
                 'pathology-of-yin-yang-imbalance',
             ],
+            [
+                $spanish ? 'Patología del mecanismo del Qi' : 'Pathology of the Qi Mechanism',
+                $spanish ? 'Ascenso, descenso, entrada y salida en órganos, canales y tejidos'
+                    : 'Ascent, descent, entering, and exiting in organs, channels, and tissues',
+                'pathology-of-the-qi-mechanism',
+            ],
         ],
     ]];
 
