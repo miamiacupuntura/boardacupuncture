@@ -8,11 +8,23 @@
   <link rel="alternate" hreflang="es" href="yin-yang-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
   <style>
+    .lesson-summary caption { padding: .65rem .75rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
     .lesson-review ol { padding-inline-start: 1.5rem; }
     .lesson-review li + li { margin-top: .5rem; }
     .lesson-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
     .lesson-review summary:hover { background: #e5f3ef; }
     .lesson-review details p { margin: .55rem .75rem .75rem; }
+    .lesson-diagram { margin: 1.25rem 0; }
+    .lesson-diagram figcaption { padding: .65rem .75rem; border-top: 3px solid var(--teal); background: #e5f3ef; font-weight: 700; }
+    .lesson-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; margin: .75rem 0; padding: 0; list-style: none; }
+    .lesson-diagram__panels li { padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; text-align: center; }
+    .lesson-diagram__bars { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: .25rem 0; }
+    .lesson-diagram__bars::before { content: ""; position: absolute; top: 1rem; inset-inline: 0; border-top: 1px dashed currentColor; }
+    .lesson-diagram__bars span { display: grid; justify-items: center; align-content: end; height: 5rem; font-size: .85rem; line-height: 1.25rem; }
+    .lesson-diagram__bars span::before { content: ""; width: 1.1rem; height: 2.75rem; background: #365e8c; }
+    .lesson-diagram__bars span + span::before { background: #087d75; }
+    .lesson-diagram__bars .higher::before { height: 3.5rem; }
+    .lesson-diagram__bars .lower::before { height: 2rem; }
   </style>
 </head>
 <body>
@@ -38,8 +50,20 @@
     <section class="guide-section" aria-labelledby="comparison">
       <h2 id="comparison">What Yin and Yang describe</h2>
       <p>The traditional image is a hillside with a shaded slope (Yin) and a sunlit slope (Yang). As sunlight shifts, the balance between shade and light changes. In the daily cycle, Yang builds from dawn to midday. From midday onward, Yin gradually gains as the day moves toward night. The Tai Ji symbol expresses this relationship by placing a trace of each aspect within the other.</p>
+      <div class="guide-table-wrap lesson-summary">
+        <table class="guide-table">
+          <caption>Yin and Yang through the four seasons</caption>
+          <thead><tr><th scope="col">Season</th><th scope="col">Yin–Yang relationship</th><th scope="col">Phase of the cycle</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Spring</th><td>Yang within Yin</td><td>Yang grows</td></tr>
+            <tr><th scope="row">Summer</th><td>Yang within Yang</td><td>Yang reaches its peak</td></tr>
+            <tr><th scope="row">Autumn</th><td>Yin within Yang</td><td>Yin grows</td></tr>
+            <tr><th scope="row">Winter</th><td>Yin within Yin</td><td>Yin reaches its peak</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>Yin and Yang can also describe qualities present at the same time. Water in a lake is more condensed (Yin) compared with the vapor rising above it (Yang). The classification depends on the comparison. The chest is Yang relative to the abdomen and Yin relative to the head.</p>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap lesson-summary">
         <table class="guide-table">
           <caption>Relative associations in Chinese medicine</caption>
           <thead><tr><th scope="col">Aspect</th><th scope="col">Yin</th><th scope="col">Yang</th></tr></thead>
@@ -55,16 +79,18 @@
     </section>
     <section class="guide-section" aria-labelledby="relationships">
       <h2 id="relationships">The four relationships</h2>
-      <dl>
-        <dt><strong>Opposition</strong></dt>
-        <dd>Warmth and coolness are opposite tendencies. A region or finding is warmer or cooler relative to a specific reference.</dd>
-        <dt><strong>Interdependence</strong></dt>
-        <dd>Each aspect supports the other. In the Chinese medicine model, Liver Blood (Yin) nourishes the Liver and supports its function. The smooth flow of Liver Qi (Yang) helps keep Blood moving.</dd>
-        <dt><strong>Mutual consumption</strong></dt>
-        <dd>Yin and Yang adjust as conditions change. When body temperature rises, sweating helps cool the body. In the traditional model of the menstrual cycle, Yin builds during menstruation and afterward, while Yang builds around ovulation and through the premenstrual phase. In a pathological example, Excess Heat (Yang) can deplete Body Fluids (Yin).</dd>
-        <dt><strong>Intertransformation</strong></dt>
-        <dd>One aspect can give way to the other when the internal conditions and timing allow it. Day turns into night as the daily cycle progresses. In Chinese medicine, an exterior Cold pattern can develop into Heat as the condition progresses.</dd>
-      </dl>
+      <div class="guide-table-wrap lesson-summary">
+        <table class="guide-table">
+          <caption>Four ways Yin and Yang relate</caption>
+          <thead><tr><th scope="col">Relationship</th><th scope="col">Meaning and example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Opposition</th><td>Warmth and coolness are opposite tendencies. A region or finding is warmer or cooler relative to a specific reference.</td></tr>
+            <tr><th scope="row">Interdependence</th><td>Each aspect supports the other. In the Chinese medicine model, Liver Blood (Yin) nourishes the Liver and supports its function. The smooth flow of Liver Qi (Yang) helps keep Blood moving.</td></tr>
+            <tr><th scope="row">Mutual consumption</th><td>Yin and Yang adjust as conditions change. When body temperature rises, sweating helps cool the body. In the traditional model of the menstrual cycle, Yin builds during menstruation and afterward, while Yang builds around ovulation and through the premenstrual phase. In a pathological example, Excess Heat (Yang) can deplete Body Fluids (Yin).</td></tr>
+            <tr><th scope="row">Intertransformation</th><td>One aspect can give way to the other when the internal conditions and timing allow it. Day turns into night as the daily cycle progresses. In Chinese medicine, an exterior Cold pattern can develop into Heat as the condition progresses.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="application">
       <h2 id="application">Applying Yin and Yang to clinical findings</h2>
@@ -72,7 +98,7 @@
       <p>The Zang organs are relatively Yin in their role of storing vital substances. The Fu organs are relatively Yang in their roles of transforming and moving food and fluids. Within each organ, structure belongs to Yin and functional activity to Yang. For instance, the Spleen's ability to transform and transport nutrients is a Yang function that supports the formation of Blood, which is Yin.</p>
       <p>Fire and Water offer another example of opposition. In this model, physiological Fire warms and supports transformation, while Water cools and moistens. Their interaction helps explain the balance between warmth and moisture.</p>
       <h3>What changes first in each imbalance?</h3>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap lesson-summary">
         <table class="guide-table">
           <caption>Four basic imbalances and their general treatment principles</caption>
           <thead><tr><th scope="col">Primary change</th><th scope="col">Effect on the other aspect</th><th scope="col">Pattern</th><th scope="col">General principle</th></tr></thead>
@@ -84,6 +110,17 @@
           </tbody>
         </table>
       </div>
+      <figure class="lesson-diagram">
+        <figcaption>How to read the Yin and Yang bars</figcaption>
+        <ul class="lesson-diagram__panels">
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span>Yin</span><span>Yang</span></div><strong>Balance</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="higher">Yin</span><span class="lower">Yang</span></div><strong>Excess Yin</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="lower">Yin</span><span class="higher">Yang</span></div><strong>Excess Yang</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span>Yin</span><span class="lower">Yang</span></div><strong>Yang deficiency</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="lower">Yin</span><span>Yang</span></div><strong>Yin deficiency</strong></li>
+        </ul>
+        <p>The dashed line is a reference for reading the diagram. With excess Yin, the Yin bar rises and the Yang bar falls. With Yang deficiency, only the Yang bar falls. Both patterns can present with Cold. To compare the two forms of Heat, look for a rising Yang bar or a falling Yin bar on its own. The bars show relative changes. In practice, Yin and Yang can be balanced in different proportions.</p>
+      </figure>
       <h3>Compare two presentations of Heat</h3>
       <p>Strong thirst for cold drinks, a red tongue with a thick yellow coating, and a forceful, rapid pulse support Excess Heat. Afternoon warmth, night sweats, a red tongue with scant coating, and a thin, rapid pulse support Heat from Yin deficiency.</p>
       <p>A single sign such as facial redness can appear in both presentations. Use the history, tongue, pulse, and other findings together. The Eight Principles and Zang Fu patterns help refine the initial Yin–Yang assessment.</p>
@@ -94,7 +131,7 @@
         <li><details><summary>What image helps explain the Chinese characters for Yin and Yang?</summary><p>Think of two slopes of a hill. The shaded side represents Yin and the sunlit side represents Yang.</p></details></li>
         <li><details><summary>Why was the left associated with Yang and the right with Yin?</summary><p>Traditional Chinese cosmology used a south-facing reference. In that orientation, east is on the left and west is on the right. The rising sun relates east to Yang, and the setting sun relates west to Yin.</p></details></li>
         <li><details><summary>Where does the traditional association of roundness with Yang and squareness with Yin come from?</summary><p>Heaven was pictured as a round vault and associated with Yang. The earth was pictured as a flat, square plane and associated with Yin.</p></details></li>
-        <li><details><summary>How does the balance of Yin and Yang shift over the seasons?</summary><p>Yang grows in spring and reaches a peak in summer. Yin grows in autumn and reaches a peak in winter.</p></details></li>
+        <li><details><summary>How does the balance of Yin and Yang shift over the seasons?</summary><p>In spring, Yang grows within Yin. In summer, Yang reaches its peak, which is Yang within Yang. In autumn, Yin grows within Yang. In winter, Yin reaches its peak, which is Yin within Yin.</p></details></li>
         <li><details><summary>At a lake on a hot day, how would you compare the water and the rising vapor?</summary><p>The condensed water is relatively Yin. The more dispersed, rising vapor is relatively Yang. Heat promotes the change from liquid to vapor.</p></details></li>
         <li><details><summary>What happens to Yin when Yang becomes excessive?</summary><p>Excess Yang can consume Yin. Excess Heat depleting Body Fluids is one example.</p></details></li>
         <li><details><summary>Why can Heat appear when Yin is deficient?</summary><p>As Yin's cooling and moistening influence declines, Yang becomes relatively predominant. The primary change is the loss of Yin.</p></details></li>

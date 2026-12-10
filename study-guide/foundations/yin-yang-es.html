@@ -8,11 +8,23 @@
   <link rel="alternate" hreflang="en" href="yin-yang.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
   <style>
+    .lesson-summary caption { padding: .65rem .75rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
     .lesson-review ol { padding-inline-start: 1.5rem; }
     .lesson-review li + li { margin-top: .5rem; }
     .lesson-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
     .lesson-review summary:hover { background: #e5f3ef; }
     .lesson-review details p { margin: .55rem .75rem .75rem; }
+    .lesson-diagram { margin: 1.25rem 0; }
+    .lesson-diagram figcaption { padding: .65rem .75rem; border-top: 3px solid var(--teal); background: #e5f3ef; font-weight: 700; }
+    .lesson-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; margin: .75rem 0; padding: 0; list-style: none; }
+    .lesson-diagram__panels li { padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; text-align: center; }
+    .lesson-diagram__bars { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: .25rem 0; }
+    .lesson-diagram__bars::before { content: ""; position: absolute; top: 1rem; inset-inline: 0; border-top: 1px dashed currentColor; }
+    .lesson-diagram__bars span { display: grid; justify-items: center; align-content: end; height: 5rem; font-size: .85rem; line-height: 1.25rem; }
+    .lesson-diagram__bars span::before { content: ""; width: 1.1rem; height: 2.75rem; background: #365e8c; }
+    .lesson-diagram__bars span + span::before { background: #087d75; }
+    .lesson-diagram__bars .higher::before { height: 3.5rem; }
+    .lesson-diagram__bars .lower::before { height: 2rem; }
   </style>
 </head>
 <body>
@@ -38,8 +50,20 @@
     <section class="guide-section" aria-labelledby="comparison">
       <h2 id="comparison">Qué describen Yin y Yang</h2>
       <p>La imagen tradicional es la de una colina con una ladera en sombra (Yin) y otra al sol (Yang). A medida que se desplaza la luz solar, cambia la proporción de sombra y luz. En el ciclo diario, Yang crece desde el amanecer hasta el mediodía. A partir de entonces, Yin aumenta gradualmente hasta la noche. El símbolo del Tai Ji expresa esa relación al mostrar una parte de cada aspecto dentro del otro.</p>
+      <div class="guide-table-wrap lesson-summary">
+        <table class="guide-table">
+          <caption>Yin y Yang en las cuatro estaciones</caption>
+          <thead><tr><th scope="col">Estación</th><th scope="col">Relación Yin–Yang</th><th scope="col">Fase del ciclo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Primavera</th><td>Yang dentro de Yin</td><td>Yang crece</td></tr>
+            <tr><th scope="row">Verano</th><td>Yang dentro de Yang</td><td>Yang alcanza su máximo</td></tr>
+            <tr><th scope="row">Otoño</th><td>Yin dentro de Yang</td><td>Yin crece</td></tr>
+            <tr><th scope="row">Invierno</th><td>Yin dentro de Yin</td><td>Yin alcanza su máximo</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>Yin y Yang también describen cualidades presentes al mismo tiempo. El agua de un lago está más condensada (Yin) que el vapor que asciende sobre ella (Yang). La clasificación depende de la comparación. El tórax es Yang respecto al abdomen y Yin respecto a la cabeza.</p>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap lesson-summary">
         <table class="guide-table">
           <caption>Asociaciones relativas en medicina china</caption>
           <thead><tr><th scope="col">Aspecto</th><th scope="col">Yin</th><th scope="col">Yang</th></tr></thead>
@@ -55,16 +79,18 @@
     </section>
     <section class="guide-section" aria-labelledby="relationships">
       <h2 id="relationships">Las cuatro relaciones</h2>
-      <dl>
-        <dt><strong>Oposición</strong></dt>
-        <dd>El calor y el frío son tendencias opuestas. Una región o un hallazgo es más cálido o más frío con respecto a una referencia concreta.</dd>
-        <dt><strong>Interdependencia</strong></dt>
-        <dd>Cada aspecto sostiene al otro. En medicina china, la Sangre de Hígado (Yin) nutre al Hígado y sostiene su función. La libre circulación del Qi de Hígado (Yang) ayuda a mantener la Sangre en movimiento.</dd>
-        <dt><strong>Consumo mutuo</strong></dt>
-        <dd>Las proporciones de Yin y Yang se ajustan cuando cambian las condiciones. Cuando sube la temperatura corporal, la sudoración ayuda a enfriar el cuerpo. En el modelo tradicional del ciclo menstrual, Yin aumenta durante la menstruación y después de ella. Yang aumenta alrededor de la ovulación y durante la fase premenstrual. En un desequilibrio, el Calor por Exceso (Yang) puede agotar los Líquidos Orgánicos (Yin).</dd>
-        <dt><strong>Intertransformación</strong></dt>
-        <dd>Un aspecto puede dar paso al otro cuando se dan las condiciones internas y llega el momento adecuado. El día da paso a la noche a medida que avanza el ciclo. En medicina china, un patrón de Frío Exterior puede transformarse en Calor conforme evoluciona el cuadro.</dd>
-      </dl>
+      <div class="guide-table-wrap lesson-summary">
+        <table class="guide-table">
+          <caption>Cuatro formas en que se relacionan Yin y Yang</caption>
+          <thead><tr><th scope="col">Relación</th><th scope="col">Significado y ejemplo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Oposición</th><td>El calor y el frío son tendencias opuestas. Una región o un hallazgo es más cálido o más frío con respecto a una referencia concreta.</td></tr>
+            <tr><th scope="row">Interdependencia</th><td>Cada aspecto sostiene al otro. En medicina china, la Sangre de Hígado (Yin) nutre al Hígado y sostiene su función. La libre circulación del Qi de Hígado (Yang) ayuda a mantener la Sangre en movimiento.</td></tr>
+            <tr><th scope="row">Consumo mutuo</th><td>Las proporciones de Yin y Yang se ajustan cuando cambian las condiciones. Cuando sube la temperatura corporal, la sudoración ayuda a enfriar el cuerpo. En el modelo tradicional del ciclo menstrual, Yin aumenta durante la menstruación y después de ella. Yang aumenta alrededor de la ovulación y durante la fase premenstrual. En un desequilibrio, el Calor por Exceso (Yang) puede agotar los Líquidos Orgánicos (Yin).</td></tr>
+            <tr><th scope="row">Intertransformación</th><td>Un aspecto puede dar paso al otro cuando se dan las condiciones internas y llega el momento adecuado. El día da paso a la noche a medida que avanza el ciclo. En medicina china, un patrón de Frío Exterior puede transformarse en Calor conforme evoluciona el cuadro.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="application">
       <h2 id="application">Cómo aplicar Yin y Yang a los hallazgos clínicos</h2>
@@ -72,7 +98,7 @@
       <p>Los órganos Zang son relativamente Yin por su función de almacenar sustancias vitales. Los órganos Fu son relativamente Yang porque transforman y movilizan alimentos y líquidos. Dentro de cada órgano, la estructura corresponde a Yin y la actividad a Yang. Por ejemplo, la transformación y el transporte de nutrientes por el Bazo son una función Yang que contribuye a la formación de la Sangre, que es Yin.</p>
       <p>Fuego y Agua ofrecen otro ejemplo de oposición. En este modelo, el Fuego fisiológico calienta y sostiene la transformación, mientras que el Agua refresca y humedece. Su relación ayuda a explicar el equilibrio entre el calor y la humedad.</p>
       <h3>¿Qué cambia primero en cada desequilibrio?</h3>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap lesson-summary">
         <table class="guide-table">
           <caption>Cuatro desequilibrios básicos y sus principios generales de tratamiento</caption>
           <thead><tr><th scope="col">Cambio inicial</th><th scope="col">Efecto sobre el otro aspecto</th><th scope="col">Patrón</th><th scope="col">Principio general</th></tr></thead>
@@ -84,6 +110,17 @@
           </tbody>
         </table>
       </div>
+      <figure class="lesson-diagram">
+        <figcaption>Cómo leer las barras de Yin y Yang</figcaption>
+        <ul class="lesson-diagram__panels">
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span>Yin</span><span>Yang</span></div><strong>Equilibrio</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="higher">Yin</span><span class="lower">Yang</span></div><strong>Exceso de Yin</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="lower">Yin</span><span class="higher">Yang</span></div><strong>Exceso de Yang</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span>Yin</span><span class="lower">Yang</span></div><strong>Deficiencia de Yang</strong></li>
+          <li><div class="lesson-diagram__bars" aria-hidden="true"><span class="lower">Yin</span><span>Yang</span></div><strong>Deficiencia de Yin</strong></li>
+        </ul>
+        <p>La línea punteada es una referencia didáctica. En el exceso de Yin, la barra de Yin sube y la de Yang baja. En la deficiencia de Yang, solo baja la barra de Yang. Los dos casos pueden presentar Frío. Para comparar las dos formas de Calor, busca si sube la barra de Yang o si baja solo la de Yin. Las barras muestran cambios relativos. En la práctica, Yin y Yang pueden estar en equilibrio en distintas proporciones.</p>
+      </figure>
       <h3>Dos presentaciones de Calor</h3>
       <p>La sed intensa con preferencia por bebidas frías, la lengua roja con saburra amarilla gruesa y el pulso rápido y fuerte orientan hacia Calor por Exceso. El calor vespertino, los sudores nocturnos, la lengua roja con poca saburra y el pulso rápido y fino orientan hacia Calor por Deficiencia de Yin.</p>
       <p>Un signo aislado como el enrojecimiento de la cara puede aparecer en ambos cuadros. Considera en conjunto la historia clínica, la lengua, el pulso y los demás hallazgos. Los Ocho Principios y los patrones Zang Fu ayudan a precisar la valoración inicial de Yin y Yang.</p>
@@ -94,7 +131,7 @@
         <li><details><summary>¿Qué imagen ayuda a entender los caracteres chinos de Yin y Yang?</summary><p>Imagina las dos laderas de una colina. La ladera en sombra representa Yin y la que recibe el sol representa Yang.</p></details></li>
         <li><details><summary>¿Por qué se asociaba el lado izquierdo con Yang y el derecho con Yin?</summary><p>La cosmología china tradicional tomaba como referencia a una persona orientada hacia el sur. Así, el este queda a la izquierda y el oeste a la derecha. La salida del sol vincula el este con Yang, y la puesta del sol vincula el oeste con Yin.</p></details></li>
         <li><details><summary>¿De dónde viene la asociación tradicional de lo redondo con Yang y de lo cuadrado con Yin?</summary><p>El cielo se imaginaba como una bóveda redonda y se asociaba con Yang. La tierra se imaginaba como una superficie plana y cuadrada y se asociaba con Yin.</p></details></li>
-        <li><details><summary>¿Cómo cambia el equilibrio entre Yin y Yang a lo largo de las estaciones?</summary><p>Yang crece en primavera y alcanza su máximo en verano. Yin crece en otoño y alcanza su máximo en invierno.</p></details></li>
+        <li><details><summary>¿Cómo cambia el equilibrio entre Yin y Yang a lo largo de las estaciones?</summary><p>En primavera, Yang crece dentro de Yin. En verano, Yang alcanza su máximo, lo que corresponde a Yang dentro de Yang. En otoño, Yin crece dentro de Yang. En invierno, Yin alcanza su máximo, lo que corresponde a Yin dentro de Yin.</p></details></li>
         <li><details><summary>En un día caluroso, ¿cómo compararías el agua de un lago y el vapor que se eleva sobre ella?</summary><p>El agua condensada es relativamente Yin. El vapor, más disperso y ascendente, es relativamente Yang. El calor favorece el paso del estado líquido al vapor.</p></details></li>
         <li><details><summary>¿Qué le ocurre a Yin cuando Yang aumenta en exceso?</summary><p>El exceso de Yang puede consumir Yin. Un ejemplo es el Calor por Exceso que agota los Líquidos Orgánicos.</p></details></li>
         <li><details><summary>¿Por qué puede aparecer Calor cuando hay Deficiencia de Yin?</summary><p>Al disminuir la capacidad de Yin para enfriar y humedecer, Yang pasa a predominar en términos relativos. El cambio inicial es la disminución de Yin.</p></details></li>
