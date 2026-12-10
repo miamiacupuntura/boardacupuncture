@@ -96,9 +96,11 @@ PATHOLOGY_SLUGS = (
 PATHOLOGY_FILES = tuple(f'{slug}{suffix}.html' for slug in PATHOLOGY_SLUGS for suffix in ('', '-es'))
 PATTERN_IDENTIFICATION_LESSON = 'Introduction to Pattern Identification'
 PATTERN_IDENTIFICATION_SLUG = 'pattern-identification-introduction'
-PATTERN_IDENTIFICATION_FILES = (
-    f'{PATTERN_IDENTIFICATION_SLUG}.html',
-    f'{PATTERN_IDENTIFICATION_SLUG}-es.html',
+QI_BLOOD_FLUID_PATTERNS_LESSON = 'Patterns of Qi, Blood, and Body Fluids'
+QI_BLOOD_FLUID_PATTERNS_SLUG = 'patterns-of-qi-blood-and-body-fluids'
+PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, QI_BLOOD_FLUID_PATTERNS_SLUG)
+PATTERN_IDENTIFICATION_FILES = tuple(
+    f'{slug}{suffix}.html' for slug in PATTERN_IDENTIFICATION_SLUGS for suffix in ('', '-es')
 )
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -332,6 +334,8 @@ def install(args):
     pathology_chapter = PATHOLOGY_CHAPTER_SLUGS.get(args.lesson)
     if pathology_chapter:
         chapterfiles = (f'{pathology_chapter}.html', f'{pathology_chapter}-es.html')
+    if args.lesson == QI_BLOOD_FLUID_PATTERNS_LESSON:
+        chapterfiles = (f'{QI_BLOOD_FLUID_PATTERNS_SLUG}.html', f'{QI_BLOOD_FLUID_PATTERNS_SLUG}-es.html')
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     if lesson_only:
         updated = original
@@ -443,8 +447,12 @@ def install(args):
         )
     elif args.lesson == PATTERN_IDENTIFICATION_LESSON:
         navigation = stage_lesson_navigation(
-            args, release, changes, PATTERN_IDENTIFICATION_GROUP, (PATTERN_IDENTIFICATION_SLUG,),
+            args, release, changes, PATTERN_IDENTIFICATION_GROUP, PATTERN_IDENTIFICATION_SLUGS,
             insert_before=(INTRODUCTION_GROUPS_END,),
+        )
+    elif args.lesson == QI_BLOOD_FLUID_PATTERNS_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, PATTERN_IDENTIFICATION_GROUP, (QI_BLOOD_FLUID_PATTERNS_SLUG,)
         )
     elif pathology_chapter:
         navigation = stage_lesson_navigation(
@@ -574,9 +582,12 @@ if __name__ == '__main__':
                        help='Añade el capítulo sobre el mecanismo del Qi al bloque de Patología instalado.')
     scope.add_argument('--pattern-identification', dest='lesson', action='store_const',
                        const=PATTERN_IDENTIFICATION_LESSON,
-                       help='Publica la introducción a la identificación de patrones y sus tarjetas.')
+                       help='Publica el bloque completo de Identificación de patrones con sus tarjetas.')
     scope.add_argument('--eight-principles', dest='lesson', action='store_const', const=EIGHT_PRINCIPLES_LESSON,
                        help='Actualiza Ocho Principios en ambos idiomas y sus tarjetas del capítulo 30.')
+    scope.add_argument('--qi-blood-body-fluids', dest='lesson', action='store_const',
+                       const=QI_BLOOD_FLUID_PATTERNS_LESSON,
+                       help='Añade el capítulo 31 al bloque de Identificación de patrones instalado.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

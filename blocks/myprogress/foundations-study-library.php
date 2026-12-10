@@ -352,6 +352,12 @@ if ($summaries || $zangfutips) {
                     : 'Bian zheng, clinical categories, and ten methods',
                 'pattern-identification-introduction',
             ],
+            [
+                $spanish ? 'Patrones de Qi, Sangre y Líquidos Corporales' : 'Patterns of Qi, Blood, and Body Fluids',
+                $spanish ? 'Insuficiencia, estancamiento, estasis, edema y Flema'
+                    : 'Deficiency, stagnation, stasis, oedema, and Phlegm',
+                'patterns-of-qi-blood-and-body-fluids',
+            ],
         ],
     ]];
 

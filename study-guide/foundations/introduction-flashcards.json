@@ -1192,6 +1192,48 @@
         "¿Qué aporta identificar un patrón además de darle nombre?",
         "Permite describir su naturaleza y localización, entender su evolución y su relación con otros patrones, y orientar el principio terapéutico y el pronóstico dentro del modelo."
       ]
+    ],
+    "patterns-of-qi-blood-and-body-fluids": [
+      [
+        "¿Cuáles son los cuatro patrones patológicos de Qi?",
+        "Insuficiencia, hundimiento, estancamiento y Qi a contracorriente o rebelde."
+      ],
+      [
+        "Da tres síntomas de estancamiento de Qi.",
+        "Distensión, dolor distensivo que cambia de lugar y suspiros frecuentes. También pueden aparecer irritabilidad o cambios del ánimo."
+      ],
+      [
+        "Una persona tiene tez pálida y apagada, mala memoria, insomnio, desánimo y ansiedad leve. ¿Qué patrón sugiere?",
+        "Insuficiencia de Sangre, con signos que orientan especialmente a insuficiencia de Sangre de Corazón."
+      ],
+      [
+        "¿Qué órgano se ve afectado con más frecuencia por estasis de Sangre según el capítulo?",
+        "El Hígado."
+      ],
+      [
+        "¿Qué manifestaciones caracterizan el Calor en la Sangre de Hígado?",
+        "Erupciones rojas o pápulas con picor, calor y enrojecimiento. El capítulo también menciona irritabilidad."
+      ],
+      [
+        "¿Qué factores de la alimentación pueden favorecer una insuficiencia de Líquidos Corporales?",
+        "Comer de forma irregular y consumir en exceso alimentos considerados desecantes en el texto, como algunas preparaciones al horno."
+      ],
+      [
+        "¿Cuáles son los signos esenciales de Flema?",
+        "Lengua hinchada con capa pegajosa y pulso resbaladizo o de cuerda. Otros signos, como opresión torácica o pesadez, dependen del cuadro."
+      ],
+      [
+        "¿Cuál es el síntoma principal de la Flema sin forma en los canales?",
+        "El entumecimiento."
+      ],
+      [
+        "¿Qué órganos suelen verse afectados por Flema-Calor según el capítulo?",
+        "Pulmón, Estómago y Corazón."
+      ],
+      [
+        "¿Cuáles son los signos y síntomas principales de Qi-Flema?",
+        "Sensación de bulto en la garganta sin hinchazón visible, dificultad para tragar, opresión en el tórax o diafragma, cambios del ánimo y pulso de cuerda."
+      ]
     ]
   },
   "en": {
@@ -2386,6 +2428,48 @@
       [
         "What does pattern identification contribute beyond naming the pattern?",
         "It helps describe nature and location, understand the course and relationships with other patterns, and guide the treatment principle and prognosis within the model."
+      ]
+    ],
+    "patterns-of-qi-blood-and-body-fluids": [
+      [
+        "What are the four pathological Qi patterns?",
+        "Qi deficiency, Qi sinking, Qi stagnation, and rebellious or counterflow Qi."
+      ],
+      [
+        "Give three symptoms of Qi stagnation.",
+        "Distension, distending pain that shifts location, and frequent sighing. Irritability and mood changes can also occur."
+      ],
+      [
+        "A person has a dull, sallow complexion, poor memory, insomnia, low mood, and mild anxiety. What pattern does this suggest?",
+        "Blood deficiency, with signs pointing particularly toward Heart-Blood deficiency."
+      ],
+      [
+        "Which organ is most frequently affected by Blood stasis in the chapter?",
+        "The Liver."
+      ],
+      [
+        "What findings characterize Heat in Liver-Blood?",
+        "Red eruptions or papules with itching, heat, and redness. The chapter also mentions irritability."
+      ],
+      [
+        "What dietary factors may contribute to Body Fluid deficiency?",
+        "Irregular eating and excessive intake of foods the text describes as drying, such as some baked foods."
+      ],
+      [
+        "What are the essential signs of Phlegm?",
+        "A swollen tongue with a sticky coating and a Slippery or Wiry pulse. Other signs, such as chest oppression or heaviness, depend on the presentation."
+      ],
+      [
+        "What is the main symptom of non-substantial Phlegm in the channels?",
+        "Numbness."
+      ],
+      [
+        "Which organs are commonly affected by Phlegm-Heat in the chapter?",
+        "Lung, Stomach, and Heart."
+      ],
+      [
+        "What are the main signs and symptoms of Qi-Phlegm?",
+        "A lump sensation in the throat without visible swelling, difficulty swallowing, chest or diaphragm oppression, mood changes, and a Wiry pulse."
       ]
     ]
   }
