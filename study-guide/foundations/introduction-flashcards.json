@@ -537,6 +537,62 @@
         "Un hallazgo aislado puede tener varias interpretaciones. Se reúnen los datos antes de formular un patrón.",
         "Repaso de la guía de Foundations"
       ]
+    ],
+    "causes-of-disease-introduction": [
+      [
+        "¿Qué orienta la búsqueda de la causa después de identificar un patrón?",
+        "El momento de inicio, la evolución y el contexto, incluidos los hábitos y las exposiciones."
+      ],
+      [
+        "¿Por qué la deficiencia de Qi de Bazo del ejemplo se clasifica como patrón?",
+        "Agrupa los hallazgos de heces sueltas, cansancio y poco apetito. Después se investigan los factores que pudieron contribuir a ese patrón."
+      ],
+      [
+        "¿Cuáles son las tres etapas que utiliza la introducción?",
+        "Etapa prenatal, infancia y adolescencia, y vida adulta."
+      ]
+    ],
+    "internal-causes-of-disease": [
+      [
+        "¿Qué efecto inicial atribuye el capítulo a la ira sobre el Qi?",
+        "Hace ascender el Qi."
+      ],
+      [
+        "¿Qué emoción se asocia con el descenso del Qi?",
+        "El miedo."
+      ],
+      [
+        "¿Por qué puede aparecer una punta de lengua roja en el razonamiento tradicional del capítulo?",
+        "Porque todas las emociones se vinculan también con el Corazón, que alberga el Shen. Maciocia menciona la punta roja entre los hallazgos que asocia con Calor o Fuego de Corazón."
+      ],
+      [
+        "¿Cómo explica Maciocia la expresión «las cinco emociones pueden transformarse en Fuego»?",
+        "Si la tensión se prolonga, el Qi puede estancarse y generar Calor. En el modelo del capítulo, ese Calor puede intensificarse y convertirse en Fuego."
+      ],
+      [
+        "¿Qué tres manifestaciones da el capítulo como ejemplos del ascenso del Qi por ira?",
+        "Cefalea, mareo y enrojecimiento facial. También se mencionan tinnitus y rigidez de cuello."
+      ],
+      [
+        "¿Qué tres manifestaciones vincula el capítulo con la sobreexcitación que afecta al Corazón?",
+        "Palpitaciones, inquietud e insomnio."
+      ],
+      [
+        "Completa la relación de la tristeza con el Qi y los órganos.",
+        "La tristeza disuelve o agota el Qi y se asocia con los Pulmones y el Corazón."
+      ],
+      [
+        "En el ejemplo de preocupación, poco apetito, distensión abdominal y cansancio, ¿qué relación destaca Maciocia?",
+        "La preocupación anuda el Qi. El conjunto de hallazgos digestivos orienta a su efecto sobre el Bazo en este modelo."
+      ],
+      [
+        "¿Cómo relaciona el capítulo el miedo persistente con palpitaciones, insomnio, sudor nocturno y sequedad de boca?",
+        "Maciocia lo vincula con deficiencia de Yin de Riñón y Calor por Vacío que afecta al Corazón."
+      ],
+      [
+        "¿Qué cualidad del pulso menciona Maciocia en el sobresalto?",
+        "Un pulso Móvil, que describe como corto, rápido y con sensación de vibración."
+      ]
     ]
   },
   "en": {
@@ -1076,6 +1132,62 @@
         "Why combine the findings from all four methods?",
         "An isolated finding can have multiple interpretations. Findings are combined before forming a pattern.",
         "Foundations Study Guide review"
+      ]
+    ],
+    "causes-of-disease-introduction": [
+      [
+        "After identifying a pattern, what guides inquiry into its cause?",
+        "Its onset, course, and circumstances, including habits and exposures."
+      ],
+      [
+        "Why is the example of Spleen Qi deficiency classified as a pattern?",
+        "It groups the findings of loose stools, tiredness, and poor appetite. Inquiry then explores possible contributing factors."
+      ],
+      [
+        "Which three stages does the introduction use to organize the history?",
+        "The prenatal period, childhood and adolescence, and adult life."
+      ]
+    ],
+    "internal-causes-of-disease": [
+      [
+        "What initial effect does the chapter attribute to anger?",
+        "It makes Qi rise."
+      ],
+      [
+        "Which emotion is associated with Qi descending?",
+        "Fear."
+      ],
+      [
+        "Why might a red tongue tip appear in the chapter’s traditional reasoning?",
+        "All emotions are also linked with the Heart, which houses Shen. Maciocia mentions a red tip among the findings he associates with Heart Heat or Fire."
+      ],
+      [
+        "How does Maciocia explain the saying that the five emotions can turn into Fire?",
+        "With prolonged strain, Qi may stagnate and generate Heat. In the chapter’s model this Heat can intensify into Fire."
+      ],
+      [
+        "What three signs does the chapter give as examples of anger making Qi rise?",
+        "Headache, dizziness, and a red face. It also mentions tinnitus and neck stiffness."
+      ],
+      [
+        "What three signs does the chapter associate with overstimulation affecting the Heart?",
+        "Palpitations, restlessness, and insomnia."
+      ],
+      [
+        "Complete the relationship between sadness, Qi, and the organs.",
+        "Sadness dissolves or depletes Qi and is associated with the Lungs and Heart."
+      ],
+      [
+        "What relationship does Maciocia emphasize when worry accompanies poor appetite, abdominal distension, and tiredness?",
+        "Worry knots Qi. The digestive findings point to its effect on the Spleen in this model."
+      ],
+      [
+        "How does the chapter relate persistent fear to palpitations, insomnia, night sweats, and a dry mouth?",
+        "Maciocia relates it to Kidney Yin deficiency and Empty-Heat affecting the Heart."
+      ],
+      [
+        "Which pulse quality does Maciocia mention in shock?",
+        "A Moving pulse, which he describes as short and rapid with a vibrating quality."
       ]
     ]
   }

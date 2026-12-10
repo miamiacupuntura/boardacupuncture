@@ -49,6 +49,12 @@ GALLBLADDER_FILES = ('gallbladder-functions.html', 'gallbladder-functions-es.htm
 BLADDER_FILES = ('bladder-functions.html', 'bladder-functions-es.html')
 SAN_JIAO_FILES = ('san-jiao-functions.html', 'san-jiao-functions-es.html')
 EXTRAORDINARY_ORGANS_FILES = ('extraordinary-yang-organs.html', 'extraordinary-yang-organs-es.html')
+CAUSES_LESSON = 'Causes of Disease'
+CAUSES_SLUGS = ('causes-of-disease-introduction', 'internal-causes-of-disease')
+CAUSES_FILES = tuple(f'{slug}{suffix}.html' for slug in CAUSES_SLUGS for suffix in ('', '-es'))
+INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
+DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
+CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -68,6 +74,7 @@ LESSON_FILES = {
     'Functions of the Bladder': BLADDER_FILES,
     'Functions of the San Jiao': SAN_JIAO_FILES,
     'The Six Extraordinary Yang Organs and the Four Seas': EXTRAORDINARY_ORGANS_FILES,
+    CAUSES_LESSON: CAUSES_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -194,6 +201,37 @@ def read_zang_fu_tips(path):
     return encode_php_data(organs)
 
 
+def stage_causes_navigation(args, release, changes):
+    library = args.moodle / LIBRARY
+    original = library.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    normalized = source.replace('\r\n', '\n')
+    if CAUSES_GROUP not in normalized:
+        template = download(args.source_url, LIBRARY).decode('utf-8')
+        start = template.index(CAUSES_GROUP)
+        end = template.index(DIAGNOSTIC_GROUP, start)
+        if normalized.count(DIAGNOSTIC_GROUP) != 1 or any(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
+            raise ValueError('No se pudo incorporar el grupo de causas al índice de Introduction.')
+        updated = normalized.replace(DIAGNOSTIC_GROUP, template[start:end] + DIAGNOSTIC_GROUP, 1)
+        changes[library] = updated.replace('\n', newline).encode('utf-8')
+    elif not all(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
+        raise ValueError('El grupo de causas del índice no contiene las dos lecciones.')
+
+    flashcards = release / INTRO_FLASHCARDS
+    previous = flashcards.read_bytes() if flashcards.is_file() else None
+    template = json.loads(download(args.source_url, f'study-guide/{INTRO_FLASHCARDS}'))
+    decks = json.loads(previous) if previous is not None else template
+    for language in ('en', 'es'):
+        localized = decks.setdefault(language, {})
+        for slug in CAUSES_SLUGS:
+            localized[slug] = template[language][slug]
+    content = (json.dumps(decks, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    if content != previous:
+        changes[flashcards] = content
+    return {library: original, flashcards: previous}
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -265,8 +303,7 @@ def install(args):
         target = release / illustration
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
-        flashcards = 'foundations/introduction-flashcards.json'
-        content = download(args.source_url, f'study-guide/{flashcards}')
+        content = download(args.source_url, f'study-guide/{INTRO_FLASHCARDS}')
         decks = json.loads(content)
         chapters = {
             Path(page).stem
@@ -284,7 +321,7 @@ def install(args):
                 for cards in localized.values()
             ):
                 raise ValueError(f'El catálogo de tarjetas de Introduction no coincide con los capítulos ({language}).')
-        target = release / flashcards
+        target = release / INTRO_FLASHCARDS
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     else:
@@ -305,6 +342,9 @@ def install(args):
         target = release / page
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
+    navigation = {}
+    if args.lesson == CAUSES_LESSON:
+        navigation = stage_causes_navigation(args, release, changes)
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
@@ -335,6 +375,10 @@ def install(args):
                 subprocess.run(['php', '-l', str(draft)], check=True)
         if args.guide.resolve(strict=True) != release or catalog.read_bytes() != original:
             raise ValueError('El catálogo o la publicación activa cambiaron durante la instalación.')
+        for target, previous in navigation.items():
+            current = target.read_bytes() if target.is_file() else None
+            if current != previous:
+                raise ValueError(f'Cambió el archivo de navegación durante la instalación: {target.name}.')
 
         args.backups.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix='foundations-yin-yang-', dir=args.backups))
@@ -402,6 +446,8 @@ if __name__ == '__main__':
     scope.add_argument('--extraordinary-organs', dest='lesson', action='store_const',
                        const='The Six Extraordinary Yang Organs and the Four Seas',
                        help='Publica la lección de los órganos Yang extraordinarios y los Cuatro Mares en ambos idiomas.')
+    scope.add_argument('--causes-of-disease', dest='lesson', action='store_const', const=CAUSES_LESSON,
+                       help='Publica la introducción y las causas internas de la enfermedad en ambos idiomas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

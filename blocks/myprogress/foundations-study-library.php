@@ -248,6 +248,20 @@ if ($summaries || $zangfutips) {
             ],
         ],
     ], [
+        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',
+        'links' => [
+            [
+                $spanish ? 'Introducción a las causas de la enfermedad' : 'Introduction to the Causes of Disease',
+                $spanish ? 'Del patrón a la causa y las etapas de la vida' : 'From the presenting pattern to the cause and stages of life',
+                'causes-of-disease-introduction',
+            ],
+            [
+                $spanish ? 'Causas internas de la enfermedad' : 'Internal Causes of Disease',
+                $spanish ? 'Emociones, órganos internos y efectos sobre el Qi' : 'Emotions, internal organs, and effects on Qi',
+                'internal-causes-of-disease',
+            ],
+        ],
+    ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
         'links' => [
             [
