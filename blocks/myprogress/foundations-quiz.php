@@ -82,7 +82,16 @@ if ($matching) {
                 && str_contains($question[0], 'Tai Chi breathing');
             $topic = $taichibreathing ? 'Miscellaneous' : $name;
             $topics[$topic] ??= ['name' => $topic, 'questions' => []];
-            $topics[$topic]['questions'][] = $question;
+            $pairs = $question[1];
+            $size = match (count($pairs)) {
+                4 => 2,
+                5, 6 => 3,
+                default => count($pairs),
+            };
+            foreach (array_chunk($pairs, $size) as $part) {
+                $question[1] = $part;
+                $topics[$topic]['questions'][] = $question;
+            }
         }
     }
     uksort($topics, static fn(string $a, string $b): int =>
