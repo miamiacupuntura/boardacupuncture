@@ -63,13 +63,7 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Comparaciones' : 'Comparison',
-        'links' => [
-            [
-                $spanish ? 'Emparejamiento por tema' : 'Matching by Topic',
-                $spanish ? 'Temas de Exams List' : 'Exams List topics',
-                new moodle_url($route, array_replace($params, ['view' => 'matching'])),
-            ],
-        ],
+        'links' => [],
     ],
     [
         'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
@@ -83,11 +77,18 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
-        'links' => [[
-            $spanish ? 'Opción múltiple' : 'Multiple Choice',
-            '',
-            new moodle_url($route, array_replace($params, ['view' => 'quiz'])),
-        ]],
+        'links' => [
+            [
+                $spanish ? 'Opción múltiple' : 'Multiple Choice',
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'quiz'])),
+            ],
+            [
+                $spanish ? 'Emparejamiento' : 'Matching',
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'matching'])),
+            ],
+        ],
     ],
     [
         'title' => $spanish ? 'Exámenes de práctica' : 'Mock Exam',
