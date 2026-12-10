@@ -7,6 +7,26 @@
   <title>Functions of the Heart | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="heart-functions-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-table:focus-visible, .heart-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .heart-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+    .heart-relation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: .5rem; margin: .8rem auto; max-width: 44rem; text-align: center; }
+    .heart-relation strong { padding: .5rem; border: 1px solid #c4d9e2; border-radius: .5rem; background: #f2f8fa; }
+    .heart-relation__arrows { display: grid; gap: .4rem; }
+    .heart-relation__arrows span { padding: .4rem; border-radius: .4rem; background: #e5f3ef; color: #16594c; }
+    .heart-tongue { padding: .9rem .75rem; border: 1px solid var(--line); border-radius: .6rem; text-align: center; }
+    .heart-tongue strong { display: block; margin: .65rem 0 .25rem; }
+    .heart-tongue__shape { width: 4.3rem; height: 5.4rem; position: relative; margin: 0 auto; border: 1px solid #a6666c; border-radius: 26% 26% 47% 47% / 14% 14% 48% 48%; background: linear-gradient(130deg, #f4b9bc, #e59ca6); }
+    .heart-tongue__shape--fissure::after { content: ""; position: absolute; top: 12%; bottom: 12%; left: 49%; width: 2px; border-radius: 2px; background: #87404b; }
+    .heart-tongue__shape--pale { width: 3.4rem; background: linear-gradient(130deg, #f5d4d6, #e9bdc4); }
+    .heart-tongue__shape--red { background: radial-gradient(ellipse at 50% 84%, #c44555 0 25%, transparent 62%), linear-gradient(130deg, #efa8ad, #de8390); }
+    .heart-review ol { padding-inline-start: 1.55rem; }
+    .heart-review li + li { margin-top: .5rem; }
+    .heart-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .heart-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,53 +38,191 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Functions of the Heart</h1>
-      <p>Chapter 6 moves from the general Zang Fu framework to the Heart’s specific functions.</p>
+      <p>In the Zang Fu model, the Heart governs Blood and the vessels and houses the Mind (Shen). The chapter uses the complexion, tongue, sweat, and sleep to show how these functions are related.</p>
       <h2>Learning objectives</h2>
       <ul>
-        <li>Explain what it means for the Heart to govern Blood and control the vessels.</li>
-        <li>Distinguish Shen as Mind from its broader meaning in Maciocia.</li>
-        <li>Group findings from the complexion, tongue, sleep and sweating before comparing patterns.</li>
+        <li>Explain how the Heart relates to Blood, vessels, and the complexion.</li>
+        <li>Distinguish the two meanings of Shen and describe the roles of the five mental and spiritual aspects.</li>
+        <li>Compare the chapter’s findings in the tongue, speech, sleep, and sweating.</li>
+        <li>Interpret the Heart’s other correspondences alongside the rest of a study case.</li>
       </ul>
     </section>
     <section class="guide-section" aria-labelledby="blood-vessels">
       <h2 id="blood-vessels">Blood and the vessels</h2>
-      <p>In Maciocia’s traditional model, the Heart participates in the formation of Blood from Food Qi and governs its circulation through the vessels. Keep that role distinct from the Liver storing Blood and the Spleen and Kidneys contributing to its formation.</p>
-      <p>The vessel function connects circulation with findings such as pulse quality. A weak pulse can support deficiency in a study case. Use the rest of the findings to establish which system is involved.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Summary of Heart functions">
+        <table class="guide-table">
+          <caption>Summary of Heart functions</caption>
+          <thead><tr><th scope="col">Function</th><th scope="col">What to remember</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Governs Blood</th><td>Participates in its formation and governs its circulation. Heart Blood supports the Mind and contributes indirectly to menstrual flow.</td></tr>
+            <tr><th scope="row">Controls the vessels</th><td>The chapter relates the condition of vessels and the quality of the pulse to Heart Qi and Blood.</td></tr>
+            <tr><th scope="row">Manifests in the complexion</th><td>The color and luster of the face can offer clues about Blood.</td></tr>
+            <tr><th scope="row">Houses the Mind (Shen)</th><td>Connects consciousness, thought, memory, emotion, and sleep with the Heart.</td></tr>
+            <tr><th scope="row">Opens into the tongue</th><td>Relates to the tongue’s appearance, taste, and speech.</td></tr>
+            <tr><th scope="row">Relates to sweat</th><td>Sweat is a Body Fluid. It relates to Blood through their shared origin and mutual support.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Food Qi reaches the Heart after passing through the Lungs. In this model the Heart participates in its transformation into Blood and then governs circulation. The Liver stores Blood, and the Spleen and Kidneys contribute to its formation. For menstruation, the chapter distinguishes the Liver’s role in storing Blood from the Heart’s indirect role in coordinating downward movement.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Blood vessels and pulse in the chapter">
+        <table class="guide-table">
+          <caption>Blood vessels and pulse in the chapter</caption>
+          <thead><tr><th scope="col">Finding</th><th scope="col">Traditional reading</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Full, regular pulse</th><td>May reflect strong Heart Qi and ample Blood.</td></tr>
+            <tr><th scope="row">Feeble or irregular pulse</th><td>Can appear when Heart Qi is weak.</td></tr>
+            <tr><th scope="row">Choppy pulse</th><td>The chapter associates it with Blood deficiency.</td></tr>
+            <tr><th scope="row">Hard vessels or a hard pulse</th><td>The chapter discusses these as possible clues to Heart Blood stasis in its traditional framework.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The vessels are also one of five layers in this model. From surface to depth, the chapter lists skin, muscles, sinews, vessels, and bones.</p>
     </section>
     <section class="guide-section" aria-labelledby="complexion">
       <h2 id="complexion">The Heart manifests in the complexion</h2>
-      <p>Maciocia associates a pale complexion with possible Heart Blood deficiency, a dusky or purplish complexion with possible Blood stasis, and marked redness with possible Heat. Other systems can influence complexion, so compare it with the rest of the case.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Read the complexion with the other findings">
+        <table class="guide-table">
+          <caption>Read the complexion with the other findings</caption>
+          <thead><tr><th scope="col">Appearance</th><th scope="col">Association in the chapter</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Dull pale</th><td>Heart Blood deficiency.</td></tr>
+            <tr><th scope="row">Bright white</th><td>Heart Yang deficiency.</td></tr>
+            <tr><th scope="row">Purplish or dark</th><td>Heart Blood stasis.</td></tr>
+            <tr><th scope="row">Red</th><td>Heart Heat. Heat in the Lungs or Liver can also redden the face.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="shen">
       <h2 id="shen">The Heart houses the Mind (Shen)</h2>
-      <p>In the narrower sense, Shen refers to the Mind associated with the Heart, including awareness, thinking and memory. In the wider sense, it includes the mental and spiritual aspects of all the Yin organs. Heart Blood provides support for the Mind in this account, which helps explain why sleep can enter the assessment.</p>
+      <p>Here Shen in the narrow sense means the Mind housed in the Heart. Its five main functions in the chapter are mental and emotional activity, consciousness, memory, thinking, and sleep. In the broader sense, Shen refers to the five mental and spiritual aspects associated with the Yin organs.</p>
+      <figure class="qi-figure">
+        <figcaption>Read the Heart Blood–Shen relationship in both directions</figcaption>
+        <div class="heart-relation">
+          <strong>Heart Blood</strong>
+          <div class="heart-relation__arrows">
+            <span>Nourishes and anchors →</span>
+            <span>← Mental state can influence the Heart</span>
+          </div>
+          <strong>Shen</strong>
+        </div>
+      <p>Follow the top arrow to see why the chapter links Heart Blood deficiency with restless sleep or excessive dreaming. Follow the return arrow to see how persistent emotional strain can affect the Heart in the traditional model.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Five mental and spiritual aspects">
+        <table class="guide-table">
+          <caption>Five mental and spiritual aspects</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Yin organ</th><th scope="col">Role in the chapter</th><th scope="col">Outer Bladder channel reference</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Shen · Mind</th><td>Heart</td><td>Consciousness, thinking, feelings, memory, and sleep.</td><td>BL-44 Shentang</td></tr>
+            <tr><th scope="row">Hun · Ethereal Soul</th><td>Liver</td><td>Dreams, plans, imagination, and inspiration.</td><td>BL-47 Hunmen</td></tr>
+            <tr><th scope="row">Po · Corporeal Soul</th><td>Lungs</td><td>Physical sensations and the entering and exiting of Essence (Jing).</td><td>BL-42 Pohu</td></tr>
+            <tr><th scope="row">Yi · Intellect</th><td>Spleen</td><td>Study, concentration, and applied thinking.</td><td>BL-49 Yishe</td></tr>
+            <tr><th scope="row">Zhi · Willpower</th><td>Kidneys</td><td>Drive and perseverance.</td><td>BL-52 Zhishi</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In this model, Heart Blood, Essence, and Qi support the Mind. The chapter also notes that some Chinese physicians from the Ming period onward attributed functions such as intelligence and memory to the brain.</p>
     </section>
     <section class="guide-section" aria-labelledby="joy">
       <h2 id="joy">Joy and overstimulation</h2>
-      <p>Maciocia distinguishes ordinary joy, which he presents as beneficial, from excessive excitement that may unsettle the Mind in his traditional account. Record the person&#x27;s experience, the timing, and any related changes in sleep or activity.</p>
+      <p>The chapter treats ordinary joy as beneficial. It reserves “excess joy” for sustained or sudden overstimulation that can unsettle the Mind. Palpitations, agitation, or difficulty sleeping can be considered with other findings in a study case.</p>
     </section>
     <section class="guide-section" aria-labelledby="tongue-sweat">
       <h2 id="tongue-sweat">The tongue and sweating</h2>
-      <p>The Heart opens into the tongue in the Zang Fu framework. Changes in the tip of the tongue or in speech can enter the comparison alongside the other findings. The relationship with sweating follows from the connection between Blood and Body Fluids.</p>
-      <p>Spontaneous sweating appears in the chapter under Heart Qi or Yang deficiency, and night sweating under Heart Yin deficiency. Other systems may account for sweating as well. Ask about timing, exertion and accompanying findings before drawing a conclusion.</p>
+      <figure class="qi-figure">
+        <figcaption>Which feature are you looking at?</figcaption>
+        <div class="heart-cards">
+          <div class="heart-tongue">
+            <div class="heart-tongue__shape heart-tongue__shape--fissure" aria-hidden="true"></div>
+            <strong>Fine midline fissure</strong>
+            <span>A long, shallow line is described as a possible constitutional clue.</span>
+          </div>
+          <div class="heart-tongue">
+            <div class="heart-tongue__shape heart-tongue__shape--pale" aria-hidden="true"></div>
+            <strong>Pale, thin tongue</strong>
+            <span>Can fit Heart Blood deficiency in the traditional reading.</span>
+          </div>
+          <div class="heart-tongue">
+            <div class="heart-tongue__shape heart-tongue__shape--red" aria-hidden="true"></div>
+            <strong>Redder tip</strong>
+            <span>A red or swollen tip can be a clue to Heat.</span>
+          </div>
+        </div>
+      <p>The tongue tip is at the bottom of each drawing. Look first at where the line runs, then at the overall color and shape, and finally at the tip. Interpret any finding with the history, pulse, and other tongue observations.</p>
+      </figure>
+      <p>The chapter also relates the Heart to taste and speech. Painful tongue ulcers can appear in a Heat presentation. Observe speech alongside the other findings.</p>
+      <figure class="qi-figure">
+        <figcaption>Why the chapter links Blood and sweat</figcaption>
+        <div class="heart-relation">
+          <strong>Blood</strong>
+          <div class="heart-relation__arrows">
+            <span>Nourishes and supplements fluids →</span>
+            <span>← Fluids replenish Blood</span>
+          </div>
+          <strong>Body Fluids, including sweat</strong>
+        </div>
+      <p>The arrows show shared origin and mutual support in the traditional model. This relationship explains why prolonged fluid loss is considered alongside Blood when studying sweating.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sweating patterns to compare">
+        <table class="guide-table">
+          <caption>Sweating patterns to compare</caption>
+          <thead><tr><th scope="col">Finding</th><th scope="col">Interpretation to consider</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Spontaneous sweating</th><td>May accompany Heart Qi or Heart Yang deficiency. Lung Qi deficiency can also present this way.</td></tr>
+            <tr><th scope="row">Night sweats</th><td>May accompany Heart Yin deficiency. Compare with sleep, warmth, and the tongue and pulse.</td></tr>
+            <tr><th scope="row">Excessive sweating that worsens with tension</th><td>The chapter considers Heart Heat when other signs, such as insomnia and a red tongue, support it. It also considers Heat and Damp-Heat in other organs.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="correspondences">
       <h2 id="correspondences">Other Heart correspondences</h2>
-      <p>Maciocia also connects the Heart with Fire and lists red, bitter taste, laughter, a burnt odor and heat among its correspondences. Use them to recall the model, then compare any observed sign with the examination and the person&#x27;s report.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Traditional Heart correspondences">
+        <table class="guide-table">
+          <caption>Traditional Heart correspondences</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Correspondence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Color</th><td>Red</td></tr>
+            <tr><th scope="row">Taste</th><td>Bitter</td></tr>
+            <tr><th scope="row">Odor</th><td>Scorched</td></tr>
+            <tr><th scope="row">Climate</th><td>Heat</td></tr>
+            <tr><th scope="row">Sound</th><td>Laughter</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A bitter taste can also occur in a Liver pattern. The chapter interprets laughter, like facial color, in relation to the pattern as a whole. Frequent brief bursts of laughter can occur in both deficiency and excess accounts.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sleep, dreams, and classical sayings">
+        <table class="guide-table">
+          <caption>Sleep, dreams, and classical sayings</caption>
+          <thead><tr><th scope="col">Topic</th><th scope="col">How to read it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sleep and dreams</th><td>The chapter relates difficulty falling asleep, restless sleep, and abundant dreaming to the nourishment of Shen. Images of fire and laughter are examples from the classical descriptions of dreams.</td></tr>
+            <tr><th scope="row">The Heart dislikes heat</th><td>The saying introduces the Heart’s association with Heat. In the classical description, exterior Heat can reach the Pericardium.</td></tr>
+            <tr><th scope="row">The Heart influences speech</th><td>The saying connects the tongue and Shen with patterns involving talkativeness or difficulty speaking.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="study-case">
-      <h2 id="study-case">Compare two study cases</h2>
-      <p>Both cases include palpitations and difficulty sleeping. The first adds a pale complexion, a pale tongue and a thin weak pulse. Those findings support consideration of Heart Blood deficiency. The second adds night sweats, a red tongue with scant coating and a thin rapid pulse. Those findings favor consideration of Heart Yin deficiency.</p>
+      <h2 id="study-case">Study cases · look for a group of findings</h2>
+      <p>In the chapter’s case, sweating affected the head and chest and worsened with stress. Insomnia accompanied it, and examination recorded a red tongue and wiry pulse. The author initially considered Stomach Heat, then reconsidered Heart Heat in light of the sleep and emotional findings.</p>
+      <p>Compare two other study presentations that both include palpitations and poor sleep. Pallor, a pale tongue, and a thin weak pulse support Heart Blood deficiency. Night sweats, a red tongue with scant coating, and a thin rapid pulse support Heart Yin deficiency.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>How do the Heart and Liver relate differently to Blood?</summary><p>The Heart governs Blood and its circulation. The Liver stores Blood.</p></details>
-      <details><summary>What does Shen mean in the narrow sense here?</summary><p>The Mind associated with the Heart, including awareness, thought and memory.</p></details>
-      <details><summary>Why does the chapter relate the Heart to sweat?</summary><p>Sweat is a Body Fluid, and Body Fluids and Blood are interrelated in the traditional model.</p></details>
-      <details><summary>Which tongue and pulse findings favor Heart Yin deficiency in the study case?</summary><p>A red tongue with scant coating and a thin rapid pulse, together with night sweats.</p></details>
-      <details><summary>How does Maciocia distinguish joy from overstimulation?</summary><p>Ordinary joy is beneficial in his account. Excessive excitement may unsettle the Mind.</p></details>
+    <section class="guide-section heart-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>In what two ways does the Heart govern Blood?</summary><p>It participates in transforming Food Qi into Blood and governs Blood circulation in the vessels.</p></details></li>
+        <li><details><summary>How does the chapter connect the Heart to the blood vessels?</summary><p>The vessels depend on Heart Qi and Blood for circulation. In the traditional reading, variations in pulse quality can offer clues.</p></details></li>
+        <li><details><summary>What can hard vessels suggest in the traditional model?</summary><p>The chapter discusses them as a possible clue to Heart Blood stasis. Consider the other findings before interpreting it as a pattern.</p></details></li>
+        <li><details><summary>Which pattern can a dull-pale complexion suggest?</summary><p>Heart Blood deficiency is the chapter’s association. Correlate it with the tongue, pulse, and other signs.</p></details></li>
+        <li><details><summary>What five functions does the chapter associate with Shen?</summary><p>Mental and emotional activity, consciousness, memory, thinking, and sleep.</p></details></li>
+        <li><details><summary>What aspect of the Heart helps explain its relationship with sleep?</summary><p>The Heart houses Shen, and Heart Blood nourishes and anchors the Mind. Poor nourishment can be associated with restless sleep.</p></details></li>
+        <li><details><summary>What might frequent laughter during a consultation suggest?</summary><p>The chapter treats it as a possible Heart-related clue that can appear in either deficiency or excess. Compare it with the rest of the case.</p></details></li>
+        <li><details><summary>Why does the chapter say that all emotions affect the Heart?</summary><p>The Heart houses Shen, which experiences and recognizes emotions. Individual emotions also have associations with other Yin organs.</p></details></li>
+        <li><details><summary>What kind of sweating can accompany Heart Yang deficiency?</summary><p>Spontaneous sweating. The chapter associates night sweats more closely with possible Heart Yin deficiency.</p></details></li>
+      </ol>
     </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, “Las funciones del Corazón,” beginning on p. 151.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter on the functions of the Heart.</p>
     <p><a class="guide-button guide-button--outline" href="zang-fu.html">← Previous lesson · Zang Fu Organs</a></p>
     <p><a class="guide-button" href="liver-functions.html">Next lesson · Functions of the Liver →</a></p>
   </main>
