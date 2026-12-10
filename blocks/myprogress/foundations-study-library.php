@@ -20,14 +20,17 @@ $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
 $summaries = $view === 'summaries';
-$landing = !$introduction && !$practice && !$flashcards && !$summaries;
+$zangfutips = $view === 'zangfutips';
+$landing = !$introduction && !$practice && !$flashcards && !$summaries && !$zangfutips;
 $practicetitle = $spanish ? 'Práctica de introducción' : 'Introduction Practice';
 $summariestitle = $spanish ? 'Resúmenes de introducción' : 'Introduction Summaries';
+$zangfutipstitle = $spanish ? 'Claves de los patrones Zang Fu' : 'Zang Fu Patterns Tips';
 $title = match (true) {
     $introduction => $spanish ? 'Introducción' : 'Introduction',
     $practice => $practicetitle,
     $flashcards => 'Flashcards',
     $summaries => $summariestitle,
+    $zangfutips => $zangfutipstitle,
     default => $spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide',
 };
 $route = '/blocks/myprogress/study-guide.php';
@@ -63,7 +66,11 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Comparaciones' : 'Comparison',
-        'links' => [],
+        'links' => [[
+            $zangfutipstitle,
+            '',
+            new moodle_url($route, array_replace($params, ['view' => 'zangfutips'])),
+        ]],
     ],
     [
         'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
@@ -110,7 +117,7 @@ $groups = [
 ];
 
 $readingurl = null;
-if ($summaries) {
+if ($summaries || $zangfutips) {
     $groups = [];
 } else if (!$landing) {
     $groups = [[
@@ -486,6 +493,10 @@ echo $OUTPUT->header();
         </script>
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
+    <?php elseif ($zangfutips): ?>
+        <p class="foundations-library__group foundations-library__status"><?php
+            echo $spanish ? 'Pendiente de contenido' : 'Content pending';
+        ?></p>
     <?php else: ?>
     <?php if ($theorycards): ?>
         <section class="foundations-theory foundations-theory--summaries" aria-labelledby="foundations-theory-title">
