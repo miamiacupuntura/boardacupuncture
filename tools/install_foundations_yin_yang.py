@@ -50,7 +50,12 @@ BLADDER_FILES = ('bladder-functions.html', 'bladder-functions-es.html')
 SAN_JIAO_FILES = ('san-jiao-functions.html', 'san-jiao-functions-es.html')
 EXTRAORDINARY_ORGANS_FILES = ('extraordinary-yang-organs.html', 'extraordinary-yang-organs-es.html')
 CAUSES_LESSON = 'Causes of Disease'
-CAUSES_SLUGS = ('causes-of-disease-introduction', 'internal-causes-of-disease', 'external-causes-of-disease')
+CAUSES_SLUGS = (
+    'causes-of-disease-introduction',
+    'internal-causes-of-disease',
+    'external-causes-of-disease',
+    'miscellaneous-causes-of-disease',
+)
 CAUSES_FILES = tuple(f'{slug}{suffix}.html' for slug in CAUSES_SLUGS for suffix in ('', '-es'))
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"

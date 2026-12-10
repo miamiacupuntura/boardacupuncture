@@ -266,6 +266,12 @@ if ($summaries || $zangfutips) {
                     : 'Climatic factors, exterior patterns, and classical schools',
                 'external-causes-of-disease',
             ],
+            [
+                $spanish ? 'Otras causas de la enfermedad' : 'Miscellaneous Causes of Disease',
+                $spanish ? 'Constitución, actividad, dieta, traumatismos y tratamientos'
+                    : 'Constitution, activity, diet, trauma, and treatment',
+                'miscellaneous-causes-of-disease',
+            ],
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
