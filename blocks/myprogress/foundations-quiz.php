@@ -91,7 +91,6 @@ if ($bank) {
 }
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
-    'all' => 'Todas',
     'progress' => '{answered} de {total} respondidas',
     'result' => '{correct} de {total} correctas · {percent}%',
     'unanswered' => 'Sin responder: {count}',
@@ -100,7 +99,6 @@ $copy = $spanish ? [
     'choose' => 'Selecciona la correspondencia',
 ] : [
     'available' => '{count} questions available',
-    'all' => 'All',
     'progress' => '{answered} of {total} answered',
     'result' => '{correct} of {total} correct · {percent}%',
     'unanswered' => 'Unanswered: {count}',
@@ -211,11 +209,6 @@ echo $OUTPUT->header();
                 <fieldset>
                     <legend><?php echo $spanish ? 'Elige un tema de Exams List' : 'Choose an Exams List topic'; ?></legend>
                     <div class="foundations-quiz__topics" data-matching-topics>
-                        <label>
-                            <input type="radio" name="matchingtopic" value="all" checked>
-                            <span><?php echo $spanish ? 'Todos los temas' : 'All topics'; ?></span>
-                            <small><?php echo array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)); ?></small>
-                        </label>
                         <?php foreach ($bank as $index => $group): ?>
                             <label>
                                 <input type="radio" name="matchingtopic" value="<?php echo (int) $index; ?>">
@@ -223,6 +216,11 @@ echo $OUTPUT->header();
                                 <small><?php echo count($group['questions']); ?></small>
                             </label>
                         <?php endforeach; ?>
+                        <label>
+                            <input type="radio" name="matchingtopic" value="all" checked>
+                            <span><?php echo $spanish ? 'Todos los temas' : 'All topics'; ?></span>
+                            <small><?php echo array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)); ?></small>
+                        </label>
                     </div>
                 </fieldset>
             <?php else: ?>
@@ -254,7 +252,7 @@ echo $OUTPUT->header();
                     <?php foreach ([10, 25, 50, 100] as $size): ?>
                         <button type="button" data-quiz-size="<?php echo $size; ?>" aria-pressed="false"><?php echo $size; ?></button>
                     <?php endforeach; ?>
-                    <button type="button" data-quiz-size="all" aria-pressed="false"><?php echo s($copy['all']); ?></button>
+                    <button type="button" data-quiz-size="max" aria-pressed="false" hidden></button>
                 </div>
             </fieldset>
             <?php if (!$matching): ?>
@@ -343,19 +341,27 @@ echo $OUTPUT->header();
                 return selected === 'all' ? fullBank : bank[Number(selected)].questions;
             }
 
+            function sessionSize(available) {
+                return Math.min(available, 100, size === 'max' ? 100 : Number(size));
+            }
+
             function updateFilters() {
                 const available = selectedBank().length;
-                if (size !== 'all' && Number(size) > available) {
-                    size = 'all';
-                }
+                const limit = Math.min(available, 100);
+                const selected = sessionSize(available);
                 if (groupField) {
                     groupField.hidden = focus === 'all';
                 }
                 topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
                 for (const button of sizes) {
-                    const value = button.dataset.quizSize;
-                    button.disabled = value !== 'all' && Number(value) > available;
-                    button.setAttribute('aria-pressed', String(value === size));
+                    const dynamic = button.dataset.quizSize === 'max';
+                    const value = dynamic ? limit : Number(button.dataset.quizSize);
+                    if (dynamic) {
+                        button.hidden = sizes.some(choice => Number(choice.dataset.quizSize) === limit);
+                        button.textContent = limit;
+                    }
+                    button.disabled = value > limit || button.hidden;
+                    button.setAttribute('aria-pressed', String(!button.disabled && value === selected));
                 }
                 root.querySelector('[data-quiz-available]').textContent = copy.available.replace('{count}', available);
             }
@@ -406,10 +412,8 @@ echo $OUTPUT->header();
             }
 
             function startQuiz() {
-                active = shuffled(selectedBank());
-                if (size !== 'all') {
-                    active = active.slice(0, Number(size));
-                }
+                const selected = selectedBank();
+                active = shuffled(selected).slice(0, sessionSize(selected.length));
 
                 questionList.replaceChildren();
                 for (const [index, [prompt, options, , topic, details]] of active.entries()) {
