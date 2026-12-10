@@ -7,6 +7,28 @@
   <title>Relationships Between the Yin Organs | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="yin-organ-relationships-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .yin-pair-figure, .yin-pair-table { margin: 1rem 0; }
+    .yin-pair-table th, .yin-pair-table td { overflow-wrap: anywhere; }
+    .yin-pair-figure figcaption, .yin-pair-table caption { padding: .6rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .yin-pair-flow, .yin-cycle { display: grid; gap: .45rem; list-style: none; margin: .6rem 0 0; padding: 0; }
+    .yin-pair-flow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr); align-items: stretch; }
+    .yin-pair-node, .yin-cycle li { display: grid; align-content: center; padding: .5rem .65rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #f1f8fa; color: #254957; overflow-wrap: anywhere; }
+    .yin-pair-node--action { background: #e5f3ef; }
+    .yin-pair-arrow { align-self: center; justify-self: center; color: #086d60; font-weight: 700; }
+    .yin-cycle { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+    .yin-cycle li { align-content: start; gap: .2rem; }
+    .yin-cycle li:nth-child(odd) { border-color: #d7b796; background: #f9eee1; color: #664325; }
+    .yin-review details + details { margin-block-start: .5rem; }
+    .yin-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .yin-review details p { margin: .55rem .75rem .75rem; }
+    .yin-review summary:focus-visible, .yin-pair-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    @media (max-width: 35rem) {
+      .yin-pair-flow { grid-template-columns: 1fr; }
+      .yin-pair-flow + .yin-pair-flow { margin-top: 1rem; }
+      .yin-pair-arrow { line-height: 1; transform: rotate(90deg); }
+    }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,60 +40,307 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Relationships Between the Yin Organs</h1>
-      <p>Each pair shows how one organ’s function depends on another. Trace what they share first—Qi, Blood, Essence or fluids—then identify the direction of movement. The ten pairs follow the order of Maciocia’s chapter 12.</p>
-      <p>Identify what each organ contributes, distinguish relationships that share one organ and explain how the ascending and descending movements of Qi work together.</p>
+      <p>In Maciocia’s account of traditional Chinese medicine, the five Yin organs depend on one another. For each pair, identify what the organs share and follow what moves, warms, nourishes or transforms.</p>
+      <p>Use the table to compare the ten pairs, then follow the diagrams and check your recall.</p>
+      <nav aria-label="In this lesson"><a href="#pair-map">Ten Yin organ relationships at a glance</a> · <a href="#review">Self-assessment by pair</a></nav>
+    </section>
+    <section class="guide-section" aria-labelledby="pair-map">
+      <h2 id="pair-map">Ten Yin organ relationships at a glance</h2>
+      <div class="guide-table-wrap yin-pair-table" role="region" tabindex="0" aria-labelledby="pair-map">
+        <table class="guide-table">
+          <thead><tr><th scope="col">Organ pair</th><th scope="col">What connects them</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#pair-1">Heart and Lungs</a></th><td>Qi and Blood</td></tr>
+            <tr><th scope="row"><a href="#pair-2">Heart and Liver</a></th><td>Blood, Shen and Hun</td></tr>
+            <tr><th scope="row"><a href="#pair-3">Heart and Kidneys</a></th><td>Fire and Water, Shen and Jing, and the menstrual cycle</td></tr>
+            <tr><th scope="row"><a href="#pair-4">Liver and Lungs</a></th><td>Qi and Blood, and coordinated ascent and descent</td></tr>
+            <tr><th scope="row"><a href="#pair-5">Liver and Spleen</a></th><td>Free flow, transformation, and Blood</td></tr>
+            <tr><th scope="row"><a href="#pair-6">Liver and Kidneys</a></th><td>Blood, Essence and Tian Gui</td></tr>
+            <tr><th scope="row"><a href="#pair-7">Spleen and Lungs</a></th><td>Food Qi, Gathering Qi and Phlegm</td></tr>
+            <tr><th scope="row"><a href="#pair-8">Spleen and Kidneys</a></th><td>Pre-Heaven and Post-Heaven Qi, warmth and fluids</td></tr>
+            <tr><th scope="row"><a href="#pair-9">Lungs and Kidneys</a></th><td>Reception of Qi and circulation of fluids</td></tr>
+            <tr><th scope="row"><a href="#pair-10">Spleen and Heart</a></th><td>Making, governing and moving Blood</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="pair-1">
       <h2 id="pair-1">Heart and Lungs</h2>
-      <p>The Heart governs Blood and the Lungs govern Qi. Qi moves and warms Blood, while Blood nourishes Qi and gives it a medium in which to circulate. Gathering Qi (Zong Qi) in the chest links respiratory and circulatory functions in this model. With the support of the Lungs, Food Qi from the Spleen contributes to Blood formation in the Heart.</p>
+      <figure class="yin-pair-figure" id="diagram-1">
+        <figcaption>How the relationship works · Qi and Blood</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Lungs govern Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Qi warms and moves Blood</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Heart governs Blood</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Heart governs Blood</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Blood nourishes Qi and provides a medium for circulation</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Lungs govern Qi</strong></li>
+        </ol>
+        <p>Follow both directions. Qi supplies movement and warmth. Blood nourishes Qi and gives it a liquid medium in which to circulate. These are the two sides of the sayings about Qi commanding Blood and Blood being the mother of Qi.</p>
+      </figure>
+      <p>Gathering Qi (Zong Qi) in the chest supports both respiration and circulation. The movement of Lung Qi also helps Food Qi (Gu Qi) from the Spleen reach the Heart for Blood formation.</p>
+      <p>In the chapter’s model, weak Lung Qi may lead to stagnation of Heart Qi and then Blood stasis. Excess Heart Fire can dry Lung fluids. Maciocia also relates sadness to depletion of both Heart and Lung Qi.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-2">
       <h2 id="pair-2">Heart and Liver</h2>
-      <p>The Heart governs Blood circulation. The Liver stores Blood and regulates its availability. Maciocia also links the Heart’s Shen with integrating emotional experience and relates the Liver’s Hun and free flow of Qi to the movement of emotional life.</p>
+      <figure class="yin-pair-figure" id="diagram-2">
+        <figcaption>How the relationship works · Blood, Shen and Hun</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Heart</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Governs Blood and houses Shen</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Recognizes and integrates emotions</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Liver</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Stores Blood and houses Hun</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Supports the smooth flow of Qi and emotions</strong></li>
+        </ol>
+        <p>Compare the first two boxes in each track for the roles of the organs in Blood. The last box shows the role Maciocia associates with each organ in emotional life.</p>
+      </figure>
+      <p>The Heart governs Blood circulation and the Liver stores Blood and regulates its availability. Liver Blood deficiency can leave the Heart undernourished. Conversely, Heart Blood deficiency may affect the Liver’s regulation of Blood.</p>
+      <p>The Hun is linked to inspiration, planning and the ability to engage with others. The Shen directs and integrates these activities. The Liver’s free flow of Qi helps emotions move and be expressed.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-3">
       <h2 id="pair-3">Heart and Kidneys</h2>
-      <p>Heart Yang descends toward the Kidneys and Kidney Yin rises to nourish the Heart. This communication illustrates the mutual support of Fire and Water. Jing provides a foundation for Shen. Maciocia also relates Shen to Zhi, the willpower associated with the Kidneys.</p>
-      <p>Maciocia applies the Heart–Kidney relationship to the menstrual cycle. The Kidneys supply Tian Gui and the basis for the changing balance of Yin and Yang. The Heart helps drive the transitions from Yin to Yang around ovulation and from Yang to Yin at the onset of menstruation. This is part of the traditional physiological model.</p>
+      <figure class="yin-pair-figure" id="diagram-3">
+        <figcaption>How the relationship works · Fire and Water, Shen and Jing, and the menstrual cycle</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Heart Yang · Fire</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Descends to warm</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Kidney Yin · Water</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Kidney Yin · Water</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Ascends to nourish and cool</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Heart</strong></li>
+        </ol>
+        <p>Start at the top of each track. Heart Yang descends and Kidney Yin ascends. The two directions illustrate mutual support between Fire and Water in the organ model.</p>
+      </figure>
+      <p>The Five Elements controlling cycle describes Water controlling Fire. Here Maciocia describes their physiological cooperation. When Kidney Yang is weak, fluids may rise and disturb the Heart. When Kidney Yin fails to nourish Heart Yin, the chapter describes Empty Heat of the Heart.</p>
+      <p>Kidney Essence (Jing) provides the material basis for the Heart’s Shen. The Shen in turn directs Essence in the chapter’s account. Maciocia connects this reciprocity with Zhi, the willpower associated with the Kidneys. In the menstrual cycle the Kidneys provide Tian Gui and the basis for the changes of Yin and Yang. The Heart provides the impetus for the transitions, and its Qi and Blood descend at menstruation and ovulation in this account.</p>
+      <figure class="yin-pair-figure" id="menstrual-cycle">
+        <figcaption>Four phases of the menstrual cycle in the chapter’s model</figcaption>
+        <ol class="yin-cycle" role="list">
+          <li><strong>1. Menstruation</strong><span>At onset, Yang turns to Yin. Heart Qi and Blood descend to support menstrual flow.</span></li>
+          <li><strong>2. Postmenstrual phase</strong><span>Kidney Yin builds toward its peak at ovulation.</span></li>
+          <li><strong>3. Mid-cycle · ovulation</strong><span>Yin turns to Yang. The chapter links the descent of Heart Qi and Blood to the release of the egg.</span></li>
+          <li><strong>4. Premenstrual phase</strong><span>Yang increases toward its peak before the next period.</span></li>
+        </ol>
+        <p>Read the four phases in order. Focus on the two transitions: the onset of menstruation and ovulation. The chapter presents the Heart’s specific role at these transitions as a modern interpretation within Chinese medicine.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="pair-4">
       <h2 id="pair-4">Liver and Lungs</h2>
-      <p>Lung Qi helps move the Blood stored by the Liver. Liver Blood nourishes and moistens Lung Qi. Liver Qi ascends and Lung Qi descends, and the two directions support each other.</p>
+      <figure class="yin-pair-figure" id="diagram-4">
+        <figcaption>How the relationship works · Qi and Blood, and coordinated ascent and descent</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Lung Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Descends</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Supports the free flow of Liver Qi</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Liver Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Ascends</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Supports the descent of Lung Qi</strong></li>
+        </ol>
+        <p>The middle box names the direction in each track. The last box identifies the function supported in the other organ.</p>
+      </figure>
+      <p>The Liver relies on Lung Qi to move Blood. Liver Blood provides the moisture and nourishment that support Lung Qi.</p>
+      <p>The normal ascent of Liver Qi in this pair is physiological. If Lung Qi fails to descend and Liver Qi stagnates, the chapter describes Metal failing to control Wood. If Liver Qi stagnates and interferes with Lung Qi descending, it describes Wood insulting Metal.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-5">
       <h2 id="pair-5">Liver and Spleen</h2>
-      <p>The free flow of Liver Qi supports the Spleen’s transformation and transportation. The ascent of Spleen Qi, in turn, supports that free flow. The Spleen provides material for the formation of Blood and the Liver stores it.</p>
+      <figure class="yin-pair-figure" id="diagram-5">
+        <figcaption>How the relationship works · Free flow, transformation, and Blood</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Liver Qi flows freely</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Supports transformation and transportation</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Spleen</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Spleen Qi ascends</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Supports free flow</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Liver</strong></li>
+        </ol>
+        <p>In the first track, free flow helps the Spleen process and distribute food and fluids. In the second, the normal ascent of Spleen Qi helps Liver Qi move freely.</p>
+      </figure>
+      <p>The Liver assists digestion through the free flow of Qi and the smooth flow of bile. The Spleen contributes to Blood formation and the Liver stores Blood.</p>
+      <p>Stagnant Liver Qi impairing Spleen transformation and ascent is Wood overacting on Earth. Weak Spleen Qi may allow food and Dampness to accumulate and obstruct Liver Qi in the Middle Burner. The chapter describes this direction as Earth insulting Wood.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-6">
       <h2 id="pair-6">Liver and Kidneys</h2>
-      <p>Liver Blood replenishes Kidney Essence, and Kidney Essence and Original Qi contribute to the formation of Blood. Kidney Yin nourishes Liver Yin. In his account of menstruation, Maciocia associates the Kidneys with Tian Gui and the Liver with supplying Blood to the Uterus.</p>
+      <figure class="yin-pair-figure" id="diagram-6">
+        <figcaption>How the relationship works · Blood, Essence and Tian Gui</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Liver stores Blood</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Blood nourishes and replenishes</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Kidney Essence</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Kidneys store Essence</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Essence contributes to Blood formation, supported by Original Qi</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Blood stored by the Liver</strong></li>
+        </ol>
+        <p>Read the two tracks as a cycle. Liver Blood replenishes Essence and Kidney Essence contributes to the formation of Blood that the Liver stores.</p>
+      </figure>
+      <p>Kidney Yin nourishes Liver Yin, including Liver Blood. This illustrates Water nourishing Wood. In the chapter’s account, insufficient Kidney Yin can leave Liver Yin deficient and allow Liver Yang to rise.</p>
+      <p>For menstruation, the Kidneys are associated with Tian Gui and the Liver supplies Blood to the Uterus. Maciocia links both channels with the Directing and Penetrating Vessels (Ren Mai and Chong Mai).</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-7">
       <h2 id="pair-7">Spleen and Lungs</h2>
-      <p>The Spleen raises Food Qi (Gu Qi) to the Lungs, where it combines with inhaled air to form Gathering Qi. The descent of Lung Qi supports the Spleen’s transformation and transportation. When transportation is impaired, the resulting Phlegm can affect the Lungs.</p>
+      <figure class="yin-pair-figure" id="diagram-7">
+        <figcaption>How the relationship works · Food Qi, Gathering Qi and Phlegm</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Spleen raises Food Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Food Qi combines with inhaled air in the Lungs</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Gathering Qi (Zong Qi)</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Lung Qi descends</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Assists transformation and transportation</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Spleen processes food and fluids</strong></li>
+        </ol>
+        <p>Follow the first track for formation of Gathering Qi. The second shows what the Lungs send back in functional terms: their descending Qi supports the Spleen’s work.</p>
+      </figure>
+      <p>Weak Spleen Qi gives less Food Qi to the Lungs, described as Earth failing to produce Metal. Impaired transformation can produce Phlegm that affects the Lungs. This is the context of the saying that the Spleen produces Phlegm and the Lungs store it.</p>
+      <p>When Lung Qi fails to descend, the Spleen’s handling of fluids may suffer, contributing to edema in the chapter’s model.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-8">
       <h2 id="pair-8">Spleen and Kidneys</h2>
-      <p>The Spleen is the root of Post-Heaven Qi and the Kidneys are the root of Pre-Heaven Qi. Kidney Yang warms the Spleen so it can transform and transport. Spleen Qi supports the Kidneys in transforming and excreting fluids.</p>
+      <figure class="yin-pair-figure" id="diagram-8">
+        <figcaption>How the relationship works · Pre-Heaven and Post-Heaven Qi, warmth and fluids</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Kidneys · root of Pre-Heaven Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Kidney Yang provides warmth</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Spleen transforms food and fluids</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Spleen · root of Post-Heaven Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Food-derived Qi supports Essence and Spleen Qi assists fluid handling</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Kidneys</strong></li>
+        </ol>
+        <p>Follow the first track for the warmth needed for transformation. In the second, nourishment from food supports Kidney Essence, and Spleen Qi assists the Kidneys with fluid transformation and excretion.</p>
+      </figure>
+      <p>Weak Kidney Yang can leave the Spleen without enough warmth for transformation. The chapter calls this Fire failing to produce Earth and associates it with diarrhea and chilliness. Weak Spleen Qi can also leave Kidney Essence with insufficient nourishment.</p>
+      <p>When transformation is impaired, retained fluid can become Dampness or edema. This illustrates why the two organs are studied together in the regulation of Body Fluids.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-9">
       <h2 id="pair-9">Lungs and Kidneys</h2>
-      <p>The Lungs descend Qi and the Kidneys receive and hold it. Gathering Qi in the chest communicates with Original Qi in the abdomen. The Lungs also descend fluids. In Maciocia’s account, Kidney Yang transforms some of these fluids and returns moisture to the Lungs.</p>
+      <figure class="yin-pair-figure" id="diagram-9">
+        <figcaption>How the relationship works · Reception of Qi and circulation of fluids</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Breathing · Lung Qi descends</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Kidneys receive and hold the Qi</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Supports inhalation</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Water passages · Lungs send fluids down</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Kidney Yang transforms part of the fluids</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Moisture returns upward to the Lungs</strong></li>
+        </ol>
+        <p>The first track follows Qi in breathing. The second starts with the descent of fluids and ends with the return of moisture upward.</p>
+      </figure>
+      <p>Gathering Qi in the chest communicates with Original Qi in the lower abdomen. If the Kidneys cannot hold descending Qi, the chapter describes it rebelling upward, with breathing difficulty especially on inhalation.</p>
+      <p>The Lungs send fluids downward. In this account Kidney Yang transforms some of them and returns moisture to the Lungs. Weak Kidney Yang can allow fluids to accumulate, while Kidney Yin deficiency can leave the Lungs insufficiently moistened.</p>
     </section>
     <section class="guide-section" aria-labelledby="pair-10">
       <h2 id="pair-10">Spleen and Heart</h2>
-      <p>The Spleen supplies Food Qi for Blood formation and the Heart governs Blood. Heart Blood nourishes the Spleen, and the descent of Heart Qi supports transformation and transportation.</p>
+      <figure class="yin-pair-figure" id="diagram-10">
+        <figcaption>How the relationship works · Making, governing and moving Blood</figcaption>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Spleen supplies Food Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Supports Blood formation</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Heart governs Blood</strong></li>
+        </ol>
+        <ol class="yin-pair-flow" role="list">
+          <li class="yin-pair-node"><strong>Heart Blood and Heart Qi</strong></li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node yin-pair-node--action">Blood nourishes the Spleen and Qi descends</li>
+          <li class="yin-pair-arrow" aria-hidden="true">→</li>
+          <li class="yin-pair-node"><strong>Spleen transforms and transports</strong></li>
+        </ol>
+        <p>Follow the first track to see how the Spleen supports Blood formation. The second shows how the Heart supports the Spleen in return.</p>
+      </figure>
+      <p>Heart Yang moves Blood in the vessels. Heart Blood nourishes the Spleen, and descending Heart Qi assists transformation and transportation.</p>
+      <p>If the Spleen supplies too little material for Blood formation, Maciocia relates this to Heart Blood deficiency, with examples such as palpitations, poor memory and insomnia.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>How does the Heart–Lung relationship differ from the Heart–Liver relationship?</summary><p>Heart–Lung illustrates cooperation between Qi and Blood. Heart–Liver concerns governing and storing Blood, along with the relationship between Shen and Hun.</p></details>
-      <details><summary>What rises and what descends in Heart–Kidney communication?</summary><p>Kidney Yin rises and Heart Yang descends.</p></details>
-      <details><summary>Which pair explains how Food Qi reaches the chest to form Gathering Qi?</summary><p>The Spleen and Lungs. Food Qi ascends from the Spleen and combines with inhaled air.</p></details>
-      <details><summary>What changes when you compare the Spleen’s fluid relationships with the Lungs and Kidneys?</summary><p>With the Lungs, the emphasis is on coordinated ascent and descent. With the Kidneys, it is on warmth for transformation and the Spleen’s support for excretion.</p></details>
-      <details><summary>Which relationship emphasizes the mutual support of Blood and Essence?</summary><p>The Liver and Kidneys.</p></details>
-      <details><summary>What are the two aspects of the Lung–Kidney relationship?</summary><p>In breathing, the Kidneys receive the Qi that descends. In fluid regulation, some of the descending fluid is transformed and returns to moisten the Lungs.</p></details>
+    <section class="guide-section yin-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment by pair</h2>
+      <p>Answer before opening each question. The pair headings link back to the diagrams.</p>
+      <h3><a href="#diagram-1">Heart and Lungs</a></h3>
+      <details><summary>How do Qi and Blood support one another?</summary><p>Qi moves and warms Blood. Blood nourishes Qi and provides a medium through which it circulates.</p></details>
+      <details><summary>How do the Lungs assist the Heart in making Blood?</summary><p>The movement of Lung Qi helps Food Qi from the Spleen reach the Heart, where it contributes to Blood formation.</p></details>
+      <h3><a href="#diagram-2">Heart and Liver</a></h3>
+      <details><summary>How can Liver Blood deficiency affect the Heart?</summary><p>It may leave the Heart insufficiently nourished and contribute to Heart Blood deficiency, which the chapter associates with palpitations and insomnia.</p></details>
+      <details><summary>How do Shen and Hun relate to emotional life?</summary><p>The Heart’s Shen recognizes and integrates emotions. The Liver’s Hun gives direction and movement to mental life, while the free flow of Liver Qi supports emotional expression.</p></details>
+      <h3><a href="#diagram-3">Heart and Kidneys</a></h3>
+      <p><a href="#menstrual-cycle">Four phases of the menstrual cycle in the chapter’s model</a></p>
+      <details><summary>What rises and what descends in the communication between Heart and Kidneys?</summary><p>Kidney Yin rises to nourish and cool the Heart. Heart Yang descends to warm Kidney Yin.</p></details>
+      <details><summary>How are the Kidneys and the Heart related to menstruation and ovulation here?</summary><p>The Kidneys provide Tian Gui and the basis for the Yin–Yang cycle. At the onset of menstruation Yang turns to Yin, and at ovulation Yin turns to Yang. Maciocia links the impetus for both transitions to the Heart.</p></details>
+      <details><summary>What links Jing, Shen and Zhi?</summary><p>Kidney Essence provides the material basis for Shen, and Shen directs Essence in Maciocia’s account. The chapter connects this reciprocity to the influence of Shen and Kidney willpower (Zhi) on each other.</p></details>
+      <h3><a href="#diagram-4">Liver and Lungs</a></h3>
+      <details><summary>How do Lung Qi and Liver Blood help each other?</summary><p>Lung Qi moves Blood, and Liver Blood nourishes and moistens Lung Qi.</p></details>
+      <details><summary>What can happen when stagnant Liver Qi blocks Lung Qi descent?</summary><p>The chapter groups cough, breathlessness and distension at the sides of the chest under this relationship and describes it as Wood insulting Metal.</p></details>
+      <h3><a href="#diagram-5">Liver and Spleen</a></h3>
+      <details><summary>How does Liver Qi help the Spleen, and how does Spleen Qi reciprocate?</summary><p>Free Liver Qi and the smooth flow of bile aid digestion. Ascending Spleen Qi helps Liver Qi flow freely.</p></details>
+      <details><summary>How do you distinguish Wood overacting on Earth from Earth insulting Wood?</summary><p>In the first, stagnant Liver Qi disrupts the Spleen. In the second, weak Spleen transformation and the resulting retention or Dampness interfere with Liver Qi.</p></details>
+      <h3><a href="#diagram-6">Liver and Kidneys</a></h3>
+      <details><summary>How do Blood and Essence support each other?</summary><p>Liver Blood replenishes Kidney Essence. Kidney Essence contributes to Blood formation, and Original Qi also assists that process.</p></details>
+      <details><summary>How do the Liver and Kidneys contribute to menstruation in the chapter?</summary><p>The Kidneys are associated with Tian Gui, while the Liver supplies Blood to the Uterus. Both channels are closely linked to Ren Mai and Chong Mai.</p></details>
+      <h3><a href="#diagram-7">Spleen and Lungs</a></h3>
+      <details><summary>How do the Spleen and Lungs form Gathering Qi?</summary><p>The Spleen raises Food Qi to the Lungs, where it combines with inhaled air to form Gathering Qi.</p></details>
+      <details><summary>What does it mean that the Spleen produces Phlegm and the Lungs store it?</summary><p>Impaired Spleen transformation allows fluids to accumulate and form Phlegm. The resulting Phlegm can settle in the Lungs and impair their functions.</p></details>
+      <h3><a href="#diagram-8">Spleen and Kidneys</a></h3>
+      <details><summary>How do Pre-Heaven and Post-Heaven Qi support each other?</summary><p>Kidney Yang provides warmth for digestion and transformation. Qi derived from food by the Spleen continually supports Kidney Essence.</p></details>
+      <details><summary>How do these organs cooperate in handling fluids?</summary><p>Kidney Yang warms the Spleen so it can transform and transport fluids. Spleen Qi supports the Kidneys in transforming and excreting fluids.</p></details>
+      <h3><a href="#diagram-9">Lungs and Kidneys</a></h3>
+      <details><summary>How do the Lungs and Kidneys cooperate in breathing?</summary><p>The Lungs direct Qi down. The Kidneys receive and hold it, supporting inhalation. The chapter also relates this to communication between Gathering Qi in the chest and Original Qi below.</p></details>
+      <details><summary>How do the two organs cooperate in fluid regulation?</summary><p>The Lungs send fluids down. Kidney Yang transforms some of the fluids, and moisture returns upward to nourish the Lungs.</p></details>
+      <h3><a href="#diagram-10">Spleen and Heart</a></h3>
+      <details><summary>What does each organ contribute to Blood?</summary><p>The Spleen supplies Food Qi for Blood formation. The Heart governs Blood, and Heart Yang moves it in the vessels.</p></details>
+      <details><summary>What can happen to the Heart when weak Spleen Qi impairs Blood formation?</summary><p>Heart Blood may become deficient. The chapter associates this with palpitations, insomnia, poor memory and dizziness.</p></details>
     </section>
-    <p>Source consulted. Giovanni Maciocia, excerpt from the Spanish translation of <cite>The Foundations of Chinese Medicine</cite>, chapter 12, “Relationships Between the Yin Organs.”</p>
+    <p>Source consulted. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter 12, “Yin Organ Interrelationships,” pp. 175–187.</p>
     <p><a class="guide-button guide-button--outline" href="pericardium-functions.html">← Previous lesson · Functions of the Pericardium</a></p>
     <p><a class="guide-button" href="yang-organs-introduction.html">Next lesson · Introduction to the Yang Organs (Fu) →</a></p>
   </main>
