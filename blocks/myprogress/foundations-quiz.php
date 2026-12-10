@@ -5,7 +5,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $matching = $view === 'matching';
 $title = $matching ? ($spanish ? 'Emparejamiento por tema' : 'Matching by Topic')
-    : ($spanish ? 'Quiz de Foundations' : 'Foundations Quiz');
+    : ($spanish ? 'Opción múltiple' : 'Multiple Choice');
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);

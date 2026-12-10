@@ -84,7 +84,7 @@ $groups = [
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
         'links' => [[
-            $spanish ? 'Quiz de Foundations' : 'Foundations Quiz',
+            $spanish ? 'Opción múltiple' : 'Multiple Choice',
             '',
             new moodle_url($route, array_replace($params, ['view' => 'quiz'])),
         ]],
