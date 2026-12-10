@@ -7,6 +7,22 @@
   <title>Los seis órganos Yang extraordinarios y los Cuatro Mares | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="extraordinary-yang-organs.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .organ-cycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .5rem; margin: .65rem 0; padding: 0; list-style: none; }
+    .organ-cycle li { display: grid; gap: .2rem; align-content: start; padding: .55rem .65rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .organ-cycle li:nth-child(odd) { border-color: #d7b796; background: #f9eee1; color: #664325; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,84 +35,141 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Los seis órganos Yang extraordinarios y los Cuatro Mares</h1>
       <p>En el modelo descrito por Maciocia, los seis órganos Yang extraordinarios conservan sustancias refinadas, una función asociada al Yin. Su forma o su capacidad de contener recuerda a los órganos Yang. La Vesícula Biliar pertenece también a los seis Fu y su almacenamiento de bilis explica su inclusión en ambos grupos.</p>
+      <nav aria-label="En esta lección"><a href="#classification">Los seis órganos</a> · <a href="#uterus">Útero</a> · <a href="#cycle">Ciclo menstrual</a> · <a href="#brain">Cerebro y Médula</a> · <a href="#seas">Cuatro Mares</a> · <a href="#review">Autoevaluación</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="classification">
       <h2 id="classification">Los seis órganos y sus relaciones</h2>
-      <p>Las relaciones de la tabla indican qué órganos internos ayudan a explicar la función de cada estructura. Los Riñones intervienen directamente a través de la Esencia o de forma indirecta a través de su contribución a la formación de Sangre.</p>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Relaciones principales de los seis órganos">
         <table class="guide-table">
-          <caption>Correspondencias principales</caption>
-          <thead>
-            <tr><th scope="col">Órgano extraordinario</th><th scope="col">Relación principal</th></tr>
-          </thead>
+          <caption>Relaciones principales de los seis órganos</caption>
+          <thead><tr><th scope="col">Órgano extraordinario</th><th scope="col">Relación principal</th><th scope="col">Función descrita en el capítulo</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Útero</th><td>Riñones e Hígado</td></tr>
-            <tr><th scope="row">Cerebro</th><td>Riñones</td></tr>
-            <tr><th scope="row">Médula</th><td>Riñones</td></tr>
-            <tr><th scope="row">Huesos</th><td>Riñones</td></tr>
-            <tr><th scope="row">Vasos sanguíneos</th><td>Corazón</td></tr>
-            <tr><th scope="row">Vesícula Biliar</th><td>Vesícula Biliar como Fu</td></tr>
+            <tr><th scope="row">Útero</th><td>Riñones e Hígado</td><td>Sangre y, durante el embarazo, el feto.</td></tr>
+            <tr><th scope="row">Cerebro</th><td>Riñones</td><td>Lo llena la Médula y también lo nutre la Sangre de Corazón.</td></tr>
+            <tr><th scope="row">Médula</th><td>Riñones</td><td>Se origina en la Esencia y nutre el Cerebro, la médula espinal y los Huesos.</td></tr>
+            <tr><th scope="row">Huesos</th><td>Riñones</td><td>Albergan la Médula y sostienen el cuerpo.</td></tr>
+            <tr><th scope="row">Vasos Sanguíneos</th><td>Corazón</td><td>Contienen Sangre y permiten su circulación.</td></tr>
+            <tr><th scope="row">Vesícula Biliar</th><td>Vesícula Biliar como Fu</td><td>Almacena bilis, un líquido refinado.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
     <section class="guide-section" aria-labelledby="uterus">
       <h2 id="uterus">Útero (Zi Bao)</h2>
-      <p>El Útero regula la menstruación y acoge y nutre al feto durante el embarazo. Maciocia distingue una función de conservar, que se aprecia en la gestación, y una de liberar, que se aprecia en la menstruación y el parto.</p>
-      <p>En el modelo de los vasos extraordinarios, el Ren Mai aporta Qi, Yin y Esencia. El Chong Mai aporta Sangre y vincula el Útero con el Estómago. El Du Mai aporta Yang de Riñón y, en la explicación tradicional, calor para la transición de la ovulación. El Bao Luo conecta el Útero con los Riñones y el Bao Mai lo conecta con el Corazón.</p>
-      <p>Los Riñones aportan Esencia y son la raíz del Tian Gui. El Hígado almacena y aporta Sangre al Útero y el Bazo contribuye a formarla. El Corazón gobierna la Sangre y su descenso ayuda a explicar las transiciones del ciclo en este modelo. Maciocia también describe el Bao en el hombre como la «Habitación de la Esencia», una noción funcional ligada al Dan Tian inferior.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="cycle">
-      <h2 id="cycle">El ciclo menstrual en el modelo Yin–Yang</h2>
-      <p>Al comenzar el sangrado se describe una transición de Yang a Yin y el movimiento de la Sangre. En la fase posmenstrual, el Yin vuelve a aumentar. Alrededor de la ovulación, el Yin alcanza su punto máximo y comienza la transición de Yin a Yang. En la fase premenstrual predomina el crecimiento del Yang y se moviliza el Qi. Estas fases describen relaciones dentro del modelo tradicional.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="brain">
-      <h2 id="brain">Cerebro y Mar de la Médula</h2>
-      <p>El Cerebro se llama Mar de la Médula porque la Médula lo llena y nutre. Maciocia lo vincula con la memoria, la claridad mental y los sentidos. El modelo relaciona su nutrición con la Esencia de Riñón, que genera Médula, y con la Sangre que gobierna el Corazón. Esto ayuda a situar el papel del Cerebro junto al del Shen del Corazón.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="marrow-bones">
-      <h2 id="marrow-bones">Médula y huesos</h2>
-      <p>La Médula (Sui) es un concepto tradicional que abarca la matriz común del Cerebro, la médula espinal y la médula ósea. La Esencia de Riñón es su raíz y las esencias del Cielo Posterior también contribuyen. Maciocia le atribuye tres funciones: nutrir el Cerebro, llenar y nutrir los huesos y contribuir a la formación de Sangre.</p>
-      <p>Los huesos dan sostén al cuerpo y alojan la Médula. En el modelo, el vínculo Riñones → Esencia → Médula ayuda a explicar la relación funcional de los huesos con los Riñones.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="vessels-bile">
-      <h2 id="vessels-bile">Vasos sanguíneos y Vesícula Biliar</h2>
-      <p>Los vasos contienen la Sangre y permiten que circule para nutrir los tejidos. El Corazón gobierna la Sangre en los vasos y los Pulmones aportan el Qi que facilita su movimiento. La relación con los Riñones es indirecta, a través de la Esencia, la Médula y el Yuan Qi, que participa en la formación de Sangre.</p>
-      <p>La Vesícula Biliar recibe la bilis del Hígado, la almacena y la libera. En este capítulo, lo decisivo para clasificarla entre los órganos extraordinarios es que la bilis se considera un líquido refinado. Su relación con la decisión y con el Hun se desarrolla en la lección de Vesícula Biliar.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="seas">
-      <h2 id="seas">Los Cuatro Mares</h2>
-      <p>El Eje espiritual compara los canales con ríos que desembocan en cuatro mares. Cada Mar se asocia con una estructura o región y con puntos de referencia. El Chong Mai aparece en el pasaje clásico como Mar de los Doce Canales y Maciocia lo identifica con el Mar de la Sangre.</p>
-      <p>En el Mar del Qi, la falta de aliento aparece en más de un cuadro tradicional. La desgana al hablar orienta al ejemplo de insuficiencia, mientras que el capítulo asocia plenitud torácica y cara roja con Exceso o Qi rebelde. Para la insuficiencia del Mar de la Médula, menciona mareos, acúfenos y debilidad de las piernas. La diferenciación detallada queda para patrones y semiología.</p>
-      <p>Para el Mar de los Alimentos, el texto contrasta la plenitud abdominal del Exceso con el hambre sin ganas de comer de la Insuficiencia. En el Mar de la Sangre, recoge sensaciones subjetivas de agrandamiento o disminución del cuerpo, respectivamente. La descripción clásica de un Mar de la Médula lleno destaca la agilidad y la sensación de fortaleza.</p>
-      <div class="guide-table-wrap">
+      <p>El Útero (Zi Bao) regula la menstruación e interviene en la concepción y el embarazo. En el capítulo, su capacidad de contener Sangre y alojar al feto ilustra su aspecto Yin. La menstruación y el parto ilustran su aspecto de descarga.</p>
+      <figure class="fu-diagram" id="bao-connections">
+        <figcaption>Dos conexiones del Útero con los órganos internos</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Bao Luo · Canal del Útero</strong><span class="fu-diagram__node">Riñones · Esencia y raíz del Tian Gui</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Útero</span></div>
+          <div class="fu-diagram__panel"><strong>Bao Mai · Vaso del Útero</strong><span class="fu-diagram__node">Corazón · descenso de Qi y Sangre</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Útero</span></div>
+        </div>
+        <p>Empieza por el órgano de cada panel. El Bao Luo enlaza el Útero con los Riñones. El Bao Mai lo enlaza con el Corazón.</p>
+      </figure>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Qué aportan los tres vasos extraordinarios al Útero">
         <table class="guide-table">
-          <caption>Los Cuatro Mares y sus puntos de referencia</caption>
-          <thead>
-            <tr><th scope="col">Mar</th><th scope="col">Correspondencia</th><th scope="col">Puntos de referencia</th></tr>
-          </thead>
+          <caption>Qué aportan los tres vasos extraordinarios al Útero</caption>
+          <thead><tr><th scope="col">Vaso</th><th scope="col">Aporte en el capítulo</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Qi</th><td>Centro del tórax · Zong Qi</td><td>Du-15 Yamen y Du-14 Dazhui (superiores). E-9 Renying (anterior).</td></tr>
-            <tr><th scope="row">Alimentos</th><td>Estómago</td><td>E-30 Qichong (superior) y E-36 Zusanli (inferior).</td></tr>
-            <tr><th scope="row">Sangre</th><td>Chong Mai</td><td>V-11 Dashu (superior). E-37 Shangjuxu y E-39 Xiajuxu (inferiores).</td></tr>
-            <tr><th scope="row">Médula</th><td>Cerebro</td><td>Du-20 Baihui (superior) y Du-16 Fengfu (inferior).</td></tr>
+            <tr><th scope="row">Ren Mai · Vaso Director</th><td>Lleva Qi, Yin y Esencia.</td></tr>
+            <tr><th scope="row">Chong Mai · Vaso Penetrante</th><td>Aporta Sangre y vincula el Útero con el Estómago.</td></tr>
+            <tr><th scope="row">Du Mai · Vaso Gobernador</th><td>Lleva Yang de Riñón, asociado con el calor de la transición ovulatoria.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Maciocia añade Ren-17 Shanzhong por su ubicación en el centro del tórax. El pasaje del Eje espiritual citado en el capítulo enumera Du-15, Du-14 y E-9 para el Mar del Qi.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Órganos internos y sus aportes al Útero">
+        <table class="guide-table">
+          <caption>Órganos internos y sus aportes al Útero</caption>
+          <thead><tr><th scope="col">Órgano</th><th scope="col">Aporte en el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Riñones</th><td>Su Esencia es el origen del Tian Gui, base de la Sangre menstrual en este modelo.</td></tr>
+            <tr><th scope="row">Corazón</th><td>Gobierna la Sangre. Su Qi y Sangre descienden en la menstruación y la ovulación. El capítulo atribuye a ese descenso el impulso de ambas transiciones y relaciona el Yang de Corazón con la Esencia de Riñón en la formación del Tian Gui.</td></tr>
+            <tr><th scope="row">Hígado</th><td>Almacena y aporta Sangre al Útero. Su Qi mueve la Sangre en la fase premenstrual.</td></tr>
+            <tr><th scope="row">Bazo</th><td>Contribuye a formar la Sangre que nutre al Útero y complementa el Tian Gui.</td></tr>
+            <tr><th scope="row">Estómago</th><td>El Chong Mai lo vincula con el Útero. Maciocia usa este vínculo para explicar algunas náuseas del embarazo o de la menstruación en su modelo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El capítulo también usa Bao para la «Cámara de la Esencia» masculina, un concepto tradicional situado en el Dan Tian inferior.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Cuáles son los seis órganos Yang extraordinarios?</summary><p>Útero, Cerebro, Médula, Huesos, Vasos Sanguíneos y Vesícula Biliar.</p></details>
-      <details><summary>¿Por qué aparece la Vesícula Biliar en dos grupos?</summary><p>Es uno de los seis Fu y, como almacena bilis, también se clasifica como órgano Yang extraordinario.</p></details>
-      <details><summary>¿Qué aportan Ren Mai, Chong Mai y Du Mai al Útero?</summary><p>Ren Mai aporta Qi, Yin y Esencia. Chong Mai aporta Sangre. Du Mai aporta Yang.</p></details>
-      <details><summary>¿Qué une al Útero con los Riñones y qué lo une con el Corazón?</summary><p>El Bao Luo lo conecta con los Riñones. El Bao Mai lo conecta con el Corazón.</p></details>
-      <details><summary>¿Cómo se relacionan la Esencia, la Médula y el Cerebro?</summary><p>La Esencia de Riñón da origen a la Médula, que llena y nutre el Cerebro, llamado Mar de la Médula.</p></details>
-      <details><summary>¿Qué diferencia la función de los huesos de la de los vasos sanguíneos?</summary><p>Los huesos dan sostén y alojan la Médula. Los vasos contienen la Sangre y permiten que circule.</p></details>
-      <details><summary>¿Qué corresponde al Mar del Qi, al de los Alimentos, al de la Sangre y al de la Médula?</summary><p>El centro del tórax, el Estómago, el Chong Mai y el Cerebro, respectivamente.</p></details>
-      <details><summary>¿Qué punto del Mar del Qi añade Maciocia a los citados en el pasaje clásico?</summary><p>Ren-17 Shanzhong, por su ubicación en el centro del tórax.</p></details>
+    <section class="guide-section" aria-labelledby="cycle">
+      <h2 id="cycle">El ciclo menstrual en el modelo Yin–Yang</h2>
+      <figure class="fu-diagram" id="cycle-phases">
+        <figcaption>Cuatro fases del ciclo menstrual en el modelo del capítulo</figcaption>
+        <ol class="organ-cycle" role="list">
+          <li><strong>1. Menstruación</strong><span>La Sangre se mueve. Al inicio, el Yang se transforma en Yin.</span></li>
+          <li><strong>2. Fase posmenstrual</strong><span>La Sangre y el Yin están relativamente bajos. El Yin empieza a aumentar.</span></li>
+          <li><strong>3. Mitad del ciclo · ovulación</strong><span>El Yin alcanza su máximo y el Yang empieza a crecer. Se produce la transición de Yin a Yang.</span></li>
+          <li><strong>4. Fase premenstrual</strong><span>El Yang aumenta hasta su máximo y el Qi mueve la Sangre.</span></li>
+        </ol>
+        <p>Lee las fases en orden. El capítulo destaca dos transiciones, al inicio de la menstruación y en la ovulación. Durante el embarazo, atribuye la nutrición del feto a la Esencia y la Sangre que llegan mediante el Ren Mai y el Chong Mai.</p>
+      </figure>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, traducción española de <cite>Los fundamentos de la medicina china</cite>, parte 2, introducción a la sección 3 y capítulo 19, pp. 279–291.</p>
+    <section class="guide-section" aria-labelledby="brain">
+      <h2 id="brain">Cerebro y Mar de la Médula</h2>
+      <p>El Cerebro se llama Mar de la Médula porque la Médula lo llena y nutre. Maciocia lo relaciona con la inteligencia, la memoria, la concentración, la vista, el oído, el olfato, el gusto y el habla. En su modelo, estas funciones también se relacionan con el Shen del Corazón y con la Sangre que este gobierna.</p>
+      <figure class="fu-diagram" id="marrow-route">
+        <figcaption>De la Esencia de Riñón a la Médula</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Nutrición del Cerebro</strong><span class="fu-diagram__node">Esencia de Riñón</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Médula (Sui)</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Médula espinal y Cerebro</span></div>
+          <div class="fu-diagram__panel"><strong>Huesos y Sangre</strong><span class="fu-diagram__node">Esencia de Riñón</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Médula (Sui)</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Nutrición de los Huesos y contribución a la formación de Sangre</span></div>
+        </div>
+        <p>La Esencia de Riñón es el origen de la Médula (Sui) en el esquema. Las esencias del Cielo Posterior también contribuyen. La Médula se presenta como la matriz común del Cerebro, la médula espinal y la médula ósea.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="marrow-bones">
+      <h2 id="marrow-bones">Médula y huesos</h2>
+      <p>Los Huesos sostienen el cuerpo y albergan la Médula. En la explicación tradicional de Maciocia sobre la fragilidad ósea en la vejez, el descenso de la Esencia de Riñón reduce la nutrición que llega a los Huesos a través de la Médula.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="vessels-bile">
+      <h2 id="vessels-bile">Vasos sanguíneos y Vesícula Biliar</h2>
+      <p>Los Vasos Sanguíneos contienen Sangre y permiten que el Qi, la Sangre y las esencias alimenticias refinadas lleguen a los tejidos. El Corazón gobierna la Sangre y el Qi de Pulmón favorece su circulación. Los Riñones se vinculan indirectamente a través de la Esencia, la Médula y el Yuan Qi.</p>
+      <p>La Vesícula Biliar pertenece a los seis Fu y también a los Yang extraordinarios por almacenar bilis. Su relación con el Hun y el valor para actuar se desarrolla en la <a href="gallbladder-functions-es.html">lección de la Vesícula Biliar</a>.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="seas">
+      <h2 id="seas">Los Cuatro Mares</h2>
+      <p>El <cite>Eje Espiritual</cite> compara los canales con ríos que desembocan en cuatro Mares. Maciocia identifica el Mar de los Doce Canales (Chong Mai) con el Mar de la Sangre.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Correspondencias y puntos de los Cuatro Mares">
+        <table class="guide-table">
+          <caption>Correspondencias y puntos de los Cuatro Mares</caption>
+          <thead><tr><th scope="col">Mar</th><th scope="col">Correspondencia</th><th scope="col">Puntos citados</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi</th><td>Centro del tórax · Pulmones y Zong Qi</td><td>Du-15 Yamen y Du-14 Dazhui, superiores. E-9 (ST-9) Renying, anterior.</td></tr>
+            <tr><th scope="row">Alimentos</th><td>Estómago</td><td>E-30 (ST-30) Qichong, superior. E-36 (ST-36) Zusanli, inferior.</td></tr>
+            <tr><th scope="row">Sangre</th><td>Chong Mai</td><td>V-11 (BL-11) Dashu, superior. E-37 (ST-37) Shangjuxu y E-39 (ST-39) Xiajuxu, inferiores.</td></tr>
+            <tr><th scope="row">Médula</th><td>Cerebro · Du Mai</td><td>Du-20 Baihui, superior. Du-16 Fengfu, inferior.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Para el Mar del Qi, Maciocia propone además Ren-17 Shanzhong por su ubicación en el centro del tórax. El pasaje citado del <cite>Eje Espiritual</cite> enumera Du-15, Du-14 y E-9.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Manifestaciones clásicas de los Cuatro Mares">
+        <table class="guide-table">
+          <caption>Manifestaciones clásicas de los Cuatro Mares</caption>
+          <thead><tr><th scope="col">Mar</th><th scope="col">Exceso o plenitud</th><th scope="col">Deficiencia</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi</th><td>Plenitud torácica, cara roja y falta de aire.</td><td>Falta de aire y pocas ganas de hablar.</td></tr>
+            <tr><th scope="row">Alimentos</th><td>Plenitud abdominal.</td><td>Hambre con pocas ganas de comer.</td></tr>
+            <tr><th scope="row">Sangre</th><td>Sensación de que el cuerpo se agranda.</td><td>Sensación de que el cuerpo se encoge.</td></tr>
+            <tr><th scope="row">Médula</th><td>Ligereza, agilidad y sensación de fuerza.</td><td>Mareo, tinnitus, visión borrosa, piernas débiles y ganas de acostarse.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Maciocia también relaciona la plenitud torácica, la cara roja y la falta de aire con el ascenso a contracorriente del Qi de Pulmón. En la deficiencia del Mar del Qi, el texto destaca las pocas ganas de hablar.</p>
+    </section>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p>Puedes volver a los <a href="#bao-connections">vínculos del Útero</a>, al <a href="#marrow-route">esquema de la Médula</a> y a las <a href="#seas">tablas de los Cuatro Mares</a>.</p>
+      <details><summary>¿Por qué estos órganos Yang se llaman extraordinarios?</summary><p>Porque su forma o capacidad de contener se asocia a los Fu, mientras que su función de conservar sustancias refinadas se asocia a los Zang.</p></details>
+      <details><summary>¿Cómo explica el capítulo la amenorrea asociada a Esencia de Riñón débil?</summary><p>Si la Esencia de Riñón es insuficiente, el Ren Mai y el Chong Mai pueden aportar menos Esencia y Sangre al Útero. El capítulo relaciona esa falta de nutrición con la ausencia de menstruación.</p></details>
+      <details><summary>¿Cuál es el origen de la Sangre menstrual o Tian Gui en este modelo?</summary><p>La Esencia de Riñón. El Hígado aporta Sangre al Útero y el Bazo contribuye a formarla.</p></details>
+      <details><summary>¿Cómo influye el Corazón en el Útero según el capítulo?</summary><p>Por el Bao Mai. Su Qi y Sangre descienden para apoyar las transiciones de la menstruación y la ovulación. La Sangre de Corazón nutre el Útero, y su Yang se relaciona con la formación del Tian Gui.</p></details>
+      <details><summary>¿Cómo relaciona Maciocia al Hígado con menstruaciones dolorosas y sangre oscura con coágulos?</summary><p>En su modelo, el estancamiento de Qi de Hígado puede dar lugar a estasis de Sangre de Hígado, que afecta la circulación de Sangre en el Útero.</p></details>
+      <details><summary>¿Qué dos órganos Yin se relacionan más estrechamente con el Cerebro?</summary><p>Los Riñones, cuya Esencia genera la Médula que llena el Cerebro, y el Corazón, cuya Sangre lo nutre.</p></details>
+      <details><summary>¿Cómo explica el capítulo la fragilidad ósea de la vejez a partir de la Esencia y la Médula?</summary><p>La disminución de Esencia de Riñón reduce la Médula disponible para nutrir los Huesos, que pierden sostén en este modelo tradicional.</p></details>
+      <details><summary>¿Por qué los Vasos Sanguíneos se clasifican como un órgano Yang extraordinario?</summary><p>Contienen la Sangre y permiten que circule. Su forma de conducto y su función de contener reúnen las dos características del grupo.</p></details>
+      <details><summary>¿Qué manifestaciones se citan en la deficiencia del Mar del Qi?</summary><p>Falta de aire y pocas ganas de hablar.</p></details>
+      <details><summary>¿Qué dos puntos cita el capítulo para el Mar de la Médula?</summary><p>Du-20 Baihui como punto superior y Du-16 Fengfu como punto inferior.</p></details>
+    </section>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, introducción de la sección 3 y capítulo 19, pp. 234–245.</p>
     <p><a class="guide-button guide-button--outline" href="san-jiao-functions-es.html">← Lección anterior · Las funciones del San Jiao</a></p>
     <p><a class="guide-button" href="eight-principles-es.html">Siguiente lección · Ocho Principios →</a></p>
   </main>

@@ -48,6 +48,7 @@ LARGE_INTESTINE_FILES = ('large-intestine-functions.html', 'large-intestine-func
 GALLBLADDER_FILES = ('gallbladder-functions.html', 'gallbladder-functions-es.html')
 BLADDER_FILES = ('bladder-functions.html', 'bladder-functions-es.html')
 SAN_JIAO_FILES = ('san-jiao-functions.html', 'san-jiao-functions-es.html')
+EXTRAORDINARY_ORGANS_FILES = ('extraordinary-yang-organs.html', 'extraordinary-yang-organs-es.html')
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -66,6 +67,7 @@ LESSON_FILES = {
     'Functions of the Gallbladder': GALLBLADDER_FILES,
     'Functions of the Bladder': BLADDER_FILES,
     'Functions of the San Jiao': SAN_JIAO_FILES,
+    'The Six Extraordinary Yang Organs and the Four Seas': EXTRAORDINARY_ORGANS_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -249,8 +251,6 @@ def install(args):
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/yin-organ-relationships.html', 'chapter-title'),
             ('foundations/yin-organ-relationships-es.html', 'chapter-title'),
-            ('foundations/extraordinary-yang-organs.html', 'chapter-title'),
-            ('foundations/extraordinary-yang-organs-es.html', 'chapter-title'),
             ('foundations/four-seas-flashcards.html', 'deck-title'),
             ('foundations/four-seas-flashcards-es.html', 'deck-title'),
             ('foundations/four-examinations.html', 'chapter-title'),
@@ -399,6 +399,9 @@ if __name__ == '__main__':
                        help='Publica las dos versiones de Functions of the Bladder.')
     scope.add_argument('--san-jiao', dest='lesson', action='store_const', const='Functions of the San Jiao',
                        help='Publica las dos versiones de Functions of the San Jiao.')
+    scope.add_argument('--extraordinary-organs', dest='lesson', action='store_const',
+                       const='The Six Extraordinary Yang Organs and the Four Seas',
+                       help='Publica la lección de los órganos Yang extraordinarios y los Cuatro Mares en ambos idiomas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
