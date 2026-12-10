@@ -48,6 +48,7 @@ if ($matching) {
     ];
     $topicorder = array_flip([
         'Yin Yang Theory',
+        'Miscellaneous',
         'Five Elements',
         'Zang fu theory',
         'Zang- Fu, Qi, Blood and Body Fluid.',
@@ -71,7 +72,6 @@ if ($matching) {
         'Eight extraordinary vessels',
         'Standard terminologies on traditional medicine',
         'Patterns according to the gynecology',
-        'Miscellaneous',
     ]);
     $topics = [];
     foreach ($bank as $group) {
