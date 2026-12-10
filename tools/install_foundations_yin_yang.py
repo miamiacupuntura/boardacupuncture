@@ -21,6 +21,7 @@ QUIZ_EDITORIAL = 'blocks/myprogress/foundations-quiz-editorial.php'
 QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
 MATCHING_BANK = 'blocks/myprogress/foundations-matching-bank.php'
 MULTIPLE_RESPONSE_BANK = 'blocks/myprogress/foundations-multiple-response-bank.php'
+ZANG_FU_TIPS = 'blocks/myprogress/foundations-zang-fu-tips-data.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
 DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
                       r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
@@ -122,9 +123,34 @@ def read_quiz_bank(path, mode):
         groups.setdefault(group, []).append([prompt, options, correct[0]])
     if not groups:
         raise ValueError('No se encontraron preguntas en el banco.')
-    data = json.dumps([{'name': group, 'questions': questions} for group, questions in groups.items()], ensure_ascii=True)
+    return encode_php_data([{'name': group, 'questions': questions} for group, questions in groups.items()])
+
+
+def encode_php_data(records):
+    data = json.dumps(records, ensure_ascii=True)
     return ("<?php\ndefined('MOODLE_INTERNAL') || die();\nreturn <<<'FOUNDATIONS_BANK'\n"
             + data + '\nFOUNDATIONS_BANK;\n').encode('utf-8')
+
+
+def read_zang_fu_tips(path):
+    def rows(value, length, required):
+        return (isinstance(value, list) and len(value) == length
+                and all(isinstance(item, str) for item in value)
+                and all(item.strip() for item in value[:required]))
+
+    organs = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(organs, list) or not organs:
+        raise ValueError('Se necesita al menos una ficha Zang Fu.')
+    for card in organs:
+        if (not isinstance(card, dict) or not rows(card.get('organ'), 2, 2)
+                or not isinstance(card.get('groups'), list) or not card['groups']):
+            raise ValueError('Ficha Zang Fu sin órgano o grupos válidos.')
+        for group in card['groups']:
+            if (not isinstance(group, dict) or not rows(group.get('name'), 2, 2)
+                    or not isinstance(group.get('patterns'), list) or not group['patterns']
+                    or not all(rows(pattern, 4, 1) for pattern in group['patterns'])):
+                raise ValueError('Grupo Zang Fu sin nombre o patrones válidos.')
+    return encode_php_data(organs)
 
 
 def install(args):
@@ -167,6 +193,11 @@ def install(args):
             target = args.moodle / destination
             if not target.is_file() or target.read_bytes() != bank:
                 changes[target] = bank
+        if args.zang_fu_tips:
+            tips = read_zang_fu_tips(args.zang_fu_tips)
+            target = args.moodle / ZANG_FU_TIPS
+            if not target.is_file() or target.read_bytes() != tips:
+                changes[target] = tips
         pages.extend([
             ('foundations/five-elements.html', 'chapter-title'),
             ('foundations/five-elements-es.html', 'chapter-title'),
@@ -299,8 +330,10 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    print('Publicado. Abre Foundations → Study Guide → Introduction.' if args.library else
-          'Publicado. Abre Foundations → Study Guide → Yin and Yang.')
+    section = 'Introduction' if args.library else 'Yin and Yang'
+    if args.zang_fu_tips:
+        section = 'Comparison → Zang Fu Patterns Tips'
+    print(f'Publicado. Abre Foundations → Study Guide → {section}.')
     print(f'Respaldo en {backup}')
 
 
@@ -311,13 +344,14 @@ if __name__ == '__main__':
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
+    parser.add_argument('--zang-fu-tips', type=Path, help='Fichas Zang Fu en formato JSON. Requiere --library.')
     parser.add_argument('--moodle', type=Path, default='/var/www/html/moodle')
     parser.add_argument('--guide', type=Path, default='/var/www/acupuncturetests-study-guide/current')
     parser.add_argument('--backups', type=Path, default='/var/backups/acupuncturetests')
     try:
         args = parser.parse_args()
-        if (args.quiz_bank or args.matching_bank or args.multiple_response_bank) and not args.library:
-            parser.error('--quiz-bank, --matching-bank y --multiple-response-bank requieren --library')
+        if (args.quiz_bank or args.matching_bank or args.multiple_response_bank or args.zang_fu_tips) and not args.library:
+            parser.error('Los bancos de preguntas y las fichas Zang Fu requieren --library')
         install(args)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
         raise SystemExit(f'No se pudo publicar Yin y Yang. {error}') from error

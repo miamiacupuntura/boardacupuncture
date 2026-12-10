@@ -392,6 +392,20 @@ echo $OUTPUT->header();
 .foundations-theory--summaries .foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 0}
 .foundations-theory--summaries .foundations-theory__card dt{color:#16665c;font-size:.92rem}
 .foundations-theory--summaries .foundations-theory__card dd{line-height:1.5}
+.foundations-theory--zangfu .foundations-theory__card[open]{grid-column:1/-1}
+.foundations-zangfu__name{display:grid;gap:4px}
+.foundations-zangfu__count{color:#48637a;font-size:.78em;font-weight:400}
+.foundations-zangfu__body{display:grid;gap:18px;padding:16px}
+.foundations-zangfu__scroll{overflow-x:auto;border:1px solid #cee2dd;border-radius:8px}
+.foundations-zangfu__table{width:100%;margin:0;border-collapse:collapse;line-height:1.45}
+.foundations-zangfu__table caption{caption-side:top;padding:8px 12px;background:#f4faf9;color:#164d47;font-weight:700;text-align:start}
+.foundations-zangfu__table th,.foundations-zangfu__table td{padding:9px 12px;border-top:1px solid #e1ebee;text-align:start;vertical-align:top}
+.foundations-zangfu__table thead{background:#e5f4ef;color:#164d47}
+.foundations-zangfu__table tbody th{color:#164d47}
+.foundations-zangfu__table tbody tr:nth-child(even){background:#f5f8fa}
+.foundations-zangfu__table th:first-child{width:24%}
+.foundations-zangfu__table th:nth-child(n+3){width:18%}
+@media(max-width:660px){.foundations-zangfu__table{min-width:37rem}}
 @media(max-width:760px){.foundations-theory__cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.foundations-theory__card dl>div{grid-template-columns:minmax(0,1fr);gap:0}}
 .foundations-library__group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
@@ -494,9 +508,67 @@ echo $OUTPUT->header();
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
     <?php elseif ($zangfutips): ?>
-        <p class="foundations-library__group foundations-library__status"><?php
-            echo $spanish ? 'Pendiente de contenido' : 'Content pending';
-        ?></p>
+        <?php
+        $tipspath = __DIR__ . '/foundations-zang-fu-tips-data.php';
+        $organcards = is_readable($tipspath) ? json_decode(require($tipspath), true) : [];
+        $labelindex = $spanish ? 1 : 0;
+        $columns = $spanish ? ['Patrón', 'Hallazgos clínicos', 'Lengua', 'Pulso']
+            : ['Pattern', 'Clinical findings', 'Tongue', 'Pulse'];
+        ?>
+        <?php if ($organcards): ?>
+            <p class="foundations-library__intro-note"><?php
+                echo $spanish ? 'Abre una ficha para comparar los patrones de un órgano. Un guion indica un dato sin especificar.'
+                    : 'Open a card to compare patterns by organ. A dash indicates an unspecified finding.';
+            ?></p>
+            <div class="foundations-theory foundations-theory--summaries foundations-theory--zangfu">
+                <div class="foundations-theory__cards">
+                    <?php foreach ($organcards as $card): ?>
+                        <?php $count = array_sum(array_map(static fn($group) => count($group['patterns']), $card['groups'])); ?>
+                        <details class="foundations-theory__card">
+                            <summary class="foundations-theory__toggle">
+                                <span class="foundations-zangfu__name">
+                                    <?php echo s($card['organ'][$labelindex]); ?>
+                                    <small class="foundations-zangfu__count">
+                                        <?php echo $count . ($spanish ? ' patrones' : ' patterns'); ?>
+                                    </small>
+                                </span>
+                            </summary>
+                            <div class="foundations-zangfu__body">
+                                <?php foreach ($card['groups'] as $group): ?>
+                                    <div class="foundations-zangfu__scroll" role="region" tabindex="0"
+                                         aria-label="<?php echo s($card['organ'][$labelindex] . ' · ' . $group['name'][$labelindex]); ?>">
+                                        <table class="foundations-zangfu__table">
+                                            <caption><?php echo s($group['name'][$labelindex]); ?></caption>
+                                            <thead>
+                                                <tr>
+                                                    <?php foreach ($columns as $column): ?>
+                                                        <th scope="col"><?php echo s($column); ?></th>
+                                                    <?php endforeach; ?>
+                                                </tr>
+                                            </thead>
+                                            <tbody lang="en">
+                                                <?php foreach ($group['patterns'] as [$pattern, $findings, $tongue, $pulse]): ?>
+                                                    <tr>
+                                                        <th scope="row"><?php echo s($pattern); ?></th>
+                                                        <td><?php echo s($findings ?: '—'); ?></td>
+                                                        <td><?php echo s($tongue ?: '—'); ?></td>
+                                                        <td><?php echo s($pulse ?: '—'); ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php else: ?>
+            <p class="foundations-library__group foundations-library__status"><?php
+                echo $spanish ? 'Las fichas Zang Fu todavía no se han cargado.' : 'The Zang Fu cards have not been loaded yet.';
+            ?></p>
+        <?php endif; ?>
     <?php else: ?>
     <?php if ($theorycards): ?>
         <section class="foundations-theory foundations-theory--summaries" aria-labelledby="foundations-theory-title">
