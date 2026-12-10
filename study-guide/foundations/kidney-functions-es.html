@@ -7,6 +7,36 @@
   <title>Las funciones de los Riñones | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="kidney-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-table:focus-visible, .kidney-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .kidney-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+    .kidney-panels .guide-flow__item h3 { margin-top: 0; }
+    .qi-flow { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: .3rem; margin: .55rem 0; }
+    .qi-node { display: grid; padding: .45rem .6rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #f1f8fa; color: #254957; overflow-wrap: anywhere; }
+    .qi-node small { margin-top: .15rem; line-height: 1.3; }
+    .qi-arrow { color: #086d60; font-size: 1.15rem; font-weight: 700; }
+    .qi-flow .qi-arrow { align-self: center; transform: rotate(90deg); }
+    .kidney-positions { display: flex; align-items: stretch; gap: .35rem; text-align: center; }
+    .kidney-positions .qi-node { flex: 1 1 0; padding-inline: .25rem; }
+    .kidney-positions__men { background: #faecdf; }
+    .kidney-lamp { margin: .75rem 0; padding: 1rem; border: 1px solid #bed5dc; border-radius: .65rem; background: #fbf8f2; }
+    .kidney-lamp__drawing { position: relative; width: 11rem; height: 7rem; margin: .2rem auto; }
+    .kidney-lamp__drawing span { position: absolute; }
+    .kidney-lamp__handle { bottom: 1.9rem; left: .3rem; width: 2.5rem; height: 2.4rem; border: .45rem solid #885a29; border-radius: 55%; }
+    .kidney-lamp__body { bottom: 1rem; left: 2rem; width: 8.4rem; height: 2.4rem; border: 2px solid #885a29; border-radius: 20% 12% 48% 48% / 28% 28% 88% 88%; background: linear-gradient(#e4b87c,#c99157); transform: rotate(-6deg); }
+    .kidney-lamp__oil { bottom: 2.9rem; left: 2.4rem; width: 6.1rem; height: .85rem; border: 2px solid #996b36; border-radius: 55%; background: #e5c187; transform: rotate(-6deg); }
+    .kidney-lamp__flame { bottom: 3.1rem; right: .55rem; width: 1.15rem; height: 2.2rem; border-radius: 75% 10% 60% 45%; background: radial-gradient(ellipse at 55% 79%, #ffe0a3 12%, #f6a45e 44%, #bc4a33 78%); transform: rotate(-13deg); }
+    .kidney-lamp__key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin: .75rem 0 0; }
+    .kidney-lamp__key div { padding: .55rem; border-radius: .45rem; background: #fff; }
+    .kidney-lamp__key dt { font-weight: 700; color: #744b24; }
+    .kidney-lamp__key dd { margin: .2rem 0 0; }
+    .kidney-review ol { padding-inline-start: 1.55rem; }
+    .kidney-review li + li { margin-top: .5rem; }
+    .kidney-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .kidney-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -17,70 +47,318 @@
   </header>
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
-      <h1 id="chapter-title">Las funciones de los Riñones</h1>
-      <p>En el modelo de Maciocia, los Riñones almacenan la Esencia y proporcionan la base del Yin y el Yang de los demás órganos. Estas ideas ayudan a entender por qué la misma lección reúne el desarrollo, los huesos, los líquidos y la respiración.</p>
+      <h1 id="chapter-title">Funciones de los Riñones</h1>
+      <p>En el modelo Zang Fu, los Riñones almacenan la Esencia (Jing) y constituyen la base del Yin y el Yang de los demás órganos. El capítulo conecta así el desarrollo, los huesos, la regulación de los líquidos, la respiración y el calor fisiológico.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Distinguir la Esencia, el Yin de Riñón, el Yang de Riñón y el Fuego de la Puerta de la Vida.</li>
-        <li>Explicar cómo la Esencia se relaciona con el desarrollo, la Médula y los huesos.</li>
-        <li>Comparar la regulación del Agua con la recepción del Qi y reconocer el papel de Pulmones, Bazo y Vejiga.</li>
+        <li>Explicar la interdependencia del Yin y el Yang de Riñón y cómo el capítulo relaciona el Agua con el Fuego fisiológico.</li>
+        <li>Seguir la relación de la Esencia de Riñón con el desarrollo, la reproducción, la Médula, el cerebro y los huesos.</li>
+        <li>Distinguir la regulación del Agua, la recepción del Qi y el control de los orificios inferiores.</li>
+        <li>Describir la Puerta de la Vida, Zhi y las correspondencias externas del capítulo.</li>
       </ul>
+      <nav aria-label="En esta lección"><a href="#yin-yang">Yin y Yang de Riñón</a> · <a href="#essence">Esencia</a> · <a href="#marrow">Médula</a> · <a href="#water">Agua</a> · <a href="#receiving-qi">Recepción del Qi</a> · <a href="#ming-men">Ming Men</a> · <a href="#review">Autoevaluación</a></nav>
+    </section>
+    <section class="guide-section" aria-labelledby="functions">
+      <h2 id="functions">Funciones principales</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Funciones de los Riñones de un vistazo">
+        <table class="guide-table">
+          <caption>Funciones de los Riñones de un vistazo</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué relaciona el capítulo con ella</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Almacenan la Esencia</th><td>Constitución, crecimiento, maduración sexual, reproducción, desarrollo y envejecimiento.</td></tr>
+            <tr><th scope="row">Producen Médula</th><td>Cerebro, médula espinal, médula ósea, huesos y dientes en el modelo tradicional.</td></tr>
+            <tr><th scope="row">Gobiernan el Agua</th><td>Transformación, distribución y eliminación de líquidos.</td></tr>
+            <tr><th scope="row">Reciben el Qi</th><td>Colaboran con los Pulmones para sostener el Qi que desciende y favorecer la inhalación.</td></tr>
+            <tr><th scope="row">Se abren en los oídos y se manifiestan en el cabello</th><td>Audición y nutrición del cabello.</td></tr>
+            <tr><th scope="row">Se relacionan con la saliva espesa y los orificios inferiores</th><td>Tuo y las funciones de la uretra, la salida reproductiva y el ano.</td></tr>
+            <tr><th scope="row">Albergan Zhi y gobiernan Ming Men</th><td>Voluntad y calor fisiológico para transformar.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="yin-yang">
       <h2 id="yin-yang">Yin y Yang de Riñón</h2>
-      <p>El Yin de Riñón aporta la base material que sostiene el crecimiento y la reproducción. El Yang de Riñón aporta el calor y la actividad que permiten transformar esa base y movilizar los líquidos. Maciocia los llama Yin y Yang primarios porque sirven de fundamento a las funciones Yin y Yang de los demás órganos.</p>
-      <p>Dentro de los Cinco Elementos, los Riñones se corresponden con el Agua. La Puerta de la Vida explica cómo el Fuego fisiológico también tiene su raíz en el sistema de los Riñones.</p>
+      <figure class="qi-figure" id="oil-lamp">
+        <figcaption>Cómo leer la lámpara de aceite</figcaption>
+        <div class="kidney-lamp">
+          <div class="kidney-lamp__drawing" aria-hidden="true">
+            <span class="kidney-lamp__handle"></span><span class="kidney-lamp__body"></span>
+            <span class="kidney-lamp__oil"></span><span class="kidney-lamp__flame"></span>
+          </div>
+          <dl class="kidney-lamp__key">
+            <div><dt>Aceite · Yin de Riñón</dt><dd>Base material que sostiene la llama.</dd></div>
+            <div><dt>Llama · Yang de Riñón</dt><dd>Calor y actividad que permiten la transformación.</dd></div>
+          </dl>
+        </div>
+      <p>Empieza por el aceite, que aporta la base material. Si disminuye el aceite, la llama se debilita. Luego mira la llama, que representa el calor que permite transformar esa base material. La analogía muestra por qué Yin y Yang se necesitan mutuamente.</p>
+      </figure>
+      <figure class="qi-figure">
+        <figcaption>Yin primario y Yang primario sostienen a otros órganos</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Base material</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Yin de Riñón · Agua</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Sostiene el Yin de Hígado, Corazón y Pulmones</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Calor fisiológico</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Yang de Riñón · Fuego</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Sostiene el Yang de Bazo, Pulmones y Corazón</strong></div></div>
+          </div>
+        </div>
+      <p>Lee los dos paneles como fundamentos paralelos. En los Cinco Elementos, los Riñones corresponden al Agua. En la explicación del calor fisiológico del capítulo, el Fuego de Ming Men también tiene su raíz en el sistema de Riñón.</p>
+      </figure>
+      <p>En la comparación de fórmulas clásicas del capítulo, Liu Wei Di Huang Wan da prioridad al Yin de Riñón, mientras que Jin Gui Shen Qi Wan parte de la misma base y da más énfasis a calentar el Yang. La comparación ilustra cómo se consideran ambos aspectos conjuntamente.</p>
     </section>
     <section class="guide-section" aria-labelledby="essence">
-      <h2 id="essence">La Esencia y las etapas de la vida</h2>
-      <p>La Esencia de Riñón (Jing) tiene una base heredada del Cielo Anterior y recibe el aporte de la Esencia del Cielo Posterior, derivada de los alimentos. La primera contribuye a la constitución. La segunda permite sostener la Esencia a lo largo de la vida.</p>
-      <p>Maciocia utiliza esta función para explicar la maduración, la reproducción y los cambios del envejecimiento dentro del modelo tradicional. El Tian Gui se vincula con la maduración reproductiva y ayuda a situar la pubertad y la menopausia dentro de esa secuencia.</p>
+      <h2 id="essence">Esencia y etapas de la vida</h2>
+      <figure class="qi-figure">
+        <figcaption>Dos aportes a la Esencia de Riñón y la rama de Tian Gui</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Dos aportes</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Esencia prenatal heredada + Esencia posnatal de la nutrición</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Esencia de Riñón (Jing)</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Maduración reproductiva</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Esencia de Riñón (Jing)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Tian Gui</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Esperma, óvulos y sangre menstrual en el relato del capítulo</strong></div></div>
+          </div>
+        </div>
+      <p>Lee la primera rama como dos aportes de distinto origen. La segunda sigue la relación con la maduración reproductiva. El capítulo denomina a los Riñones raíz del Qi prenatal porque almacenan la Esencia heredada.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Funciones atribuidas a la Esencia de Riñón">
+        <table class="guide-table">
+          <caption>Funciones atribuidas a la Esencia de Riñón</caption>
+          <thead><tr><th scope="col">Ámbito</th><th scope="col">Qué describe el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Constitución y desarrollo</th><td>Sostiene el crecimiento, la maduración y la vitalidad a lo largo de la vida.</td></tr>
+            <tr><th scope="row">Reproducción</th><td>Se relaciona con la pubertad, la concepción, el embarazo y la menopausia en el relato clásico.</td></tr>
+            <tr><th scope="row">Ciclos vitales y envejecimiento</th><td>Los ciclos clásicos de siete y ocho años organizan las etapas de la vida y describen una disminución gradual de la Esencia.</td></tr>
+            <tr><th scope="row">Aspectos Yin y Yang</th><td>La Esencia proporciona la base material. El calor del Yang ayuda a transformar el Yin de Riñón en Qi de Riñón.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="marrow">
       <h2 id="marrow">Médula, cerebro y huesos</h2>
-      <p>La Esencia produce la Médula (Sui). En medicina china, este concepto reúne el cerebro, la médula espinal y la médula ósea dentro de un mismo marco funcional. El cerebro se denomina Mar de la Médula. La nutrición de los huesos se explica a través de la relación entre Esencia y Médula.</p>
+      <figure class="qi-figure">
+        <figcaption>Sigue la Esencia hasta la Médula y sus destinos</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Estructuras centrales</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Esencia de Riñón</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Médula (Sui)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Cerebro y médula espinal</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Huesos</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Esencia de Riñón</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Médula (Sui)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Médula ósea y huesos</strong></div></div>
+          </div>
+        </div>
+      <p>Sigue la casilla común de las dos rutas. Sui es un término clásico que abarca varias estructuras, y al cerebro se le llama Mar de la Médula. El modelo usa esta relación para estudiar huesos y dientes, memoria y concentración.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Dos aplicaciones del modelo Esencia–Médula">
+        <table class="guide-table">
+          <caption>Dos aplicaciones del modelo Esencia–Médula</caption>
+          <thead><tr><th scope="col">Enfoque de estudio</th><th scope="col">Ejemplo del capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Huesos y dientes</th><td>El capítulo relaciona la Esencia insuficiente con desarrollo óseo débil, huesos frágiles o dientes flojos. Usa ese modelo para estudiar cambios óseos con el envejecimiento.</td></tr>
+            <tr><th scope="row">Cerebro y memoria</th><td>La Esencia adecuada sostiene la Médula en el modelo. El capítulo relaciona una nutrición insuficiente con dificultades de memoria o concentración.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="water">
-      <h2 id="water">Gobiernan el Agua</h2>
-      <p>Los Riñones regulan la transformación y la excreción de líquidos en el Jiao Inferior. Su Qi sostiene la función urinaria de la Vejiga, y su Yang contribuye a la separación de los líquidos en los Intestinos y a la transformación y el transporte del Bazo.</p>
-      <p>Los Pulmones hacen descender líquidos hacia los Riñones. En el esquema de Maciocia, una parte se elimina y otra vuelve hacia los Pulmones después de transformarse. La imagen de la compuerta resume la regulación de la salida de líquidos.</p>
+      <h2 id="water">Regulación del Agua</h2>
+      <figure class="qi-figure">
+        <figcaption>Sigue la regulación del Agua</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Desde Pulmones hacia abajo</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones hacen descender los líquidos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Riñones transforman una parte y favorecen la eliminación</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Vejiga · eliminación de orina</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Desde Riñones hacia arriba</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Yang de Riñón transforma parte de los líquidos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Una parte vuelve a subir para humedecer los Pulmones</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Apoyo a otros órganos</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Yang de Riñón aporta calor</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Bazo transforma y transporta · Intestinos separan los líquidos</strong></div></div>
+          </div>
+        </div>
+      <p>Las rutas ascendente y descendente se refieren a líquidos. Sigue la última para ver por qué el capítulo estudia los Riñones junto con el Bazo, los Intestinos y la Vejiga. El Estómago recibe los líquidos al inicio del proceso, lo que ayuda a entender el dicho de que los Riñones son la puerta del Estómago.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="La analogía de la puerta para la micción">
+        <table class="guide-table">
+          <caption>La analogía de la puerta para la micción</caption>
+          <thead><tr><th scope="col">Estado de la puerta</th><th scope="col">Lectura tradicional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Apertura y cierre regulados</th><td>El equilibrio de Yin y Yang de Riñón favorece una cantidad y un color normales de la orina.</td></tr>
+            <tr><th scope="row">Demasiado abierta</th><td>En este ejemplo, el capítulo asocia la orina abundante y clara con Deficiencia de Yang de Riñón.</td></tr>
+            <tr><th scope="row">Demasiado cerrada</th><td>En este ejemplo, el capítulo asocia la orina escasa y oscura con Deficiencia de Yin de Riñón.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="receiving-qi">
-      <h2 id="receiving-qi">Reciben y sujetan el Qi</h2>
-      <p>Los Pulmones hacen descender el Qi y los Riñones lo reciben y lo sujetan abajo. Esta cooperación da un lugar a los Riñones en la explicación tradicional de la inspiración. La función de recibir el Qi se refiere a la respiración, mientras que gobernar el Agua se refiere a la transformación y el movimiento de líquidos.</p>
+      <h2 id="receiving-qi">Recepción y sostén del Qi</h2>
+      <figure class="qi-figure">
+        <figcaption>Del descenso de Pulmón a la recepción de Riñón</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Movimiento coordinado</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones hacen descender el Qi</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Riñones lo reciben y lo mantienen abajo</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Favorece la inhalación</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Falla la recepción</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Riñones tienen dificultad para sostener el Qi abajo</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El Qi puede volver a subir</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Falta de aire en los ejemplos de patrones del capítulo</strong></div></div>
+          </div>
+        </div>
+      <p>Compara estas flechas con las de las vías del Agua. En este esquema desciende el Qi y la función estudiada es la respiración. El esquema de las vías del Agua sigue el movimiento de los líquidos.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="correspondences">
-      <h2 id="correspondences">Oídos, pelo, saliva y orificios inferiores</h2>
-      <ul>
-        <li><strong>Oídos y pelo.</strong> La Esencia nutre los oídos. El pelo es una manifestación externa vinculada con la Esencia y con la nutrición de la Sangre.</li>
-        <li><strong>Saliva espesa.</strong> Maciocia asocia el <em>tuo</em> con los Riñones y la saliva más fluida (<em>xian</em>) con el Bazo.</li>
-        <li><strong>Orificios inferiores.</strong> El anterior se relaciona con funciones urinarias y reproductivas. El posterior se relaciona con la evacuación y la continencia.</li>
-      </ul>
-      <p>Otras correspondencias del capítulo son el color oscuro, el sabor salado, el Frío, el gemido y el olor putrefacto. Se interpretan junto con el resto de los hallazgos.</p>
+      <h2 id="correspondences">Oídos, cabello, saliva y los orificios inferiores</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Oídos, cabello y saliva espesa">
+        <table class="guide-table">
+          <caption>Oídos, cabello y saliva espesa</caption>
+          <thead><tr><th scope="col">Asociación</th><th scope="col">Lectura del capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Oídos</th><td>En el modelo, la Esencia de Riñón nutre los oídos. La disminución de la audición o los acúfenos pueden orientar según el contexto.</td></tr>
+            <tr><th scope="row">Cabello</th><td>Su crecimiento, brillo y color se asocian con la Esencia. La Sangre de Hígado también contribuye a nutrir el cabello.</td></tr>
+            <tr><th scope="row">Saliva espesa (tuo)</th><td>El líquido asociado a Riñón humedece la parte posterior de la lengua y la garganta. La saliva fluida y clara (xian) se asocia con el Bazo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Cómo leer los dos orificios inferiores">
+        <table class="guide-table">
+          <caption>Cómo leer los dos orificios inferiores</caption>
+          <thead><tr><th scope="col">Región</th><th scope="col">Ejemplo si falla la contención</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Anterior · uretra</th><td>El Qi de Riñón débil puede acompañarse de escapes de orina o enuresis.</td></tr>
+            <tr><th scope="row">Anterior · salida reproductiva</th><td>Entre los ejemplos clásicos figuran las emisiones seminales involuntarias.</td></tr>
+            <tr><th scope="row">Posterior · ano</th><td>El capítulo relaciona la debilidad del sostén y el control con heces sueltas, escapes de heces o prolapso en este modelo.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="zhi">
-      <h2 id="zhi">Zhi y fuerza de voluntad</h2>
-      <p>El Zhi se expresa en la determinación, la perseverancia y la capacidad de sostener un propósito. Maciocia vincula también este término con la memoria. Compáralo con el Yi del Bazo, que destaca el estudio, la concentración y el pensamiento aplicado.</p>
+      <h2 id="zhi">Zhi y voluntad</h2>
+      <p>Zhi alude a la determinación, la iniciativa y la perseverancia. El capítulo también usa el término para la retención y la evocación de recuerdos. Compáralo con el Yi del Bazo, que se refiere al estudio, la concentración y la memorización de lo aprendido.</p>
     </section>
     <section class="guide-section" aria-labelledby="ming-men">
       <h2 id="ming-men">Ming Men, la Puerta de la Vida</h2>
-      <p>Maciocia describe el Fuego de Ming Men como raíz del Qi Original (Yuan Qi) y fuente de calor fisiológico. Ese calor apoya la transformación de líquidos en el Jiao Inferior, la función de Bazo y Estómago, la reproducción y la recepción del Qi. Así se conecta esta función con la lección de transformación del Qi.</p>
+      <figure class="qi-figure">
+        <figcaption>Dos ubicaciones históricas de Ming Men</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Relato clásico temprano</h3>
+            <div class="kidney-positions">
+              <div class="qi-node"><strong>Riñón izquierdo</strong></div>
+              <div class="qi-node kidney-positions__men"><strong>Riñón derecho</strong><small>Puerta de la Vida</small></div>
+            </div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Relato de la época Ming</h3>
+            <div class="kidney-positions">
+              <div class="qi-node"><strong>Riñón izquierdo</strong></div>
+              <div class="qi-node kidney-positions__men"><strong>Ming Men</strong><small>Entre ambos Riñones</small></div>
+              <div class="qi-node"><strong>Riñón derecho</strong></div>
+            </div>
+          </div>
+        </div>
+      <p>Compara los rótulos de ubicación. Ambos relatos vinculan la Puerta de la Vida con los Riñones. El capítulo llama Fuego Ministerial a su Fuego fisiológico y Fuego Imperial al Fuego del Corazón en el modelo de los Cinco Elementos.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Siete funciones de la Puerta de la Vida">
+        <table class="guide-table">
+          <caption>Siete funciones de la Puerta de la Vida</caption>
+          <thead><tr><th scope="col">Dónde actúa su calor</th><th scope="col">Función descrita en el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi Original (Yuan Qi)</th><td>Raíz del Qi Original y fuente del calor que sostiene su actividad.</td></tr>
+            <tr><th scope="row">Órganos internos</th><td>Fuente de Fuego fisiológico para sus actividades.</td></tr>
+            <tr><th scope="row">Jiao Inferior y Vejiga</th><td>Los calienta para favorecer la transformación y eliminación de líquidos.</td></tr>
+            <tr><th scope="row">Estómago y Bazo</th><td>Aporta calor para la digestión, la transformación y el transporte.</td></tr>
+            <tr><th scope="row">Esencia y Útero</th><td>Calienta ambos y participa en la función reproductiva dentro del modelo.</td></tr>
+            <tr><th scope="row">Recepción del Qi</th><td>Sostiene la acción del Yang de Riñón necesaria para recibir el Qi que desciende.</td></tr>
+            <tr><th scope="row">Corazón y Shen</th><td>Aporta calor que ayuda al Corazón a albergar la Mente.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Dos ejemplos del apoyo de Ming Men a la transformación</figcaption>
+        <div class="kidney-panels">
+          <div class="guide-flow__item">
+            <h3>Transformación de líquidos</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Calor de Ming Men</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Jiao Inferior y Vejiga</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Transformación y eliminación de líquidos</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Digestión</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Calor de Ming Men</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Bazo y Estómago</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Transformación y transporte de nutrientes</strong></div></div>
+          </div>
+        </div>
+      <p>Empieza por la misma fuente de calor en ambos paneles. La última casilla identifica la función que recibe apoyo. En un caso de estudio, la combinación de frío marcado, cansancio y edema invita a examinar juntos el Yang y la transformación de los líquidos.</p>
+      </figure>
     </section>
-    <section class="guide-section" aria-labelledby="case">
-      <h2 id="case">Dos situaciones para aplicar la teoría</h2>
-      <p><strong>Situación A.</strong> Una pregunta de estudio destaca el descenso del Qi de Pulmón y la dificultad de mantenerlo abajo durante la inspiración. La relación que se está poniendo a prueba es la recepción del Qi por los Riñones.</p>
-      <p><strong>Situación B.</strong> Una pregunta describe la transformación de los líquidos y el papel de la Vejiga en la micción. Aquí se está poniendo a prueba cómo los Riñones gobiernan el Agua.</p>
+    <section class="guide-section" aria-labelledby="point-references">
+      <h2 id="point-references">Referencias de puntos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Referencias de puntos del capítulo">
+        <table class="guide-table">
+          <caption>Referencias de puntos del capítulo</caption>
+          <thead><tr><th scope="col">Asociación de estudio</th><th scope="col">Referencias de puntos</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Aspecto Yin de la Esencia</th><td>REN-4 Guanyuan.</td></tr>
+            <tr><th scope="row">Aspecto Yang y Puerta de la Vida</th><td>DU-4 Mingmen. El capítulo también menciona KI-3 Taixi al estudiar Yin y Yang de Riñón.</td></tr>
+            <tr><th scope="row">Esencia, Médula y huesos</th><td>BL-23 Shenshu, KI-3 Taixi y BL-11 Dashu en la nota sobre huesos. DU-20 Baihui aparece entre las referencias de cerebro y memoria.</td></tr>
+            <tr><th scope="row">Recepción del Qi</th><td>KI-7 Fuliu, REN-4 Guanyuan y KI-13 Qixue.</td></tr>
+            <tr><th scope="row">Zhi</th><td>BL-52 Zhishi.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Qué dos aportes confluyen en la Esencia de Riñón?</summary><p>La base heredada del Cielo Anterior y el aporte del Cielo Posterior, derivado de los alimentos.</p></details>
-      <details><summary>¿Cómo se relacionan la Esencia, la Médula y el cerebro?</summary><p>La Esencia produce la Médula. El cerebro se denomina Mar de la Médula.</p></details>
-      <details><summary>¿Qué hacen los Pulmones y los Riñones durante la recepción del Qi?</summary><p>Los Pulmones hacen descender el Qi. Los Riñones lo reciben y sujetan abajo.</p></details>
-      <details><summary>¿Cómo ayuda el Yang de Riñón al Bazo?</summary><p>Aporta calor para la transformación y el transporte de los líquidos.</p></details>
-      <details><summary>¿Qué diferencia establece Maciocia entre tuo y xian?</summary><p>El tuo es la saliva espesa asociada con los Riñones. El xian es la saliva más fluida asociada con el Bazo.</p></details>
-      <details><summary>¿Cómo se relacionan Ming Men y Yuan Qi?</summary><p>El Fuego de la Puerta de la Vida se describe como raíz del Yuan Qi y fuente de calor para los procesos de transformación.</p></details>
+    <section class="guide-section" aria-labelledby="other-correspondences">
+      <h2 id="other-correspondences">Otras correspondencias, sueños y dichos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Correspondencias tradicionales de los Riñones">
+        <table class="guide-table">
+          <caption>Correspondencias tradicionales de los Riñones</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Asociación</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Elemento</th><td>Agua</td></tr>
+            <tr><th scope="row">Color</th><td>Oscuro o negro</td></tr>
+            <tr><th scope="row">Sabor</th><td>Salado</td></tr>
+            <tr><th scope="row">Clima</th><td>Frío</td></tr>
+            <tr><th scope="row">Sonido</th><td>Gemido</td></tr>
+            <tr><th scope="row">Olor</th><td>Pútrido</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sueños y dichos clásicos">
+        <table class="guide-table">
+          <caption>Sueños y dichos clásicos</caption>
+          <thead><tr><th scope="col">Dicho o tema</th><th scope="col">Cómo lo interpreta el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Apertura y cierre</th><td>La analogía de la puerta se aplica a la regulación de la micción y a los orificios inferiores.</td></tr>
+            <tr><th scope="row">Fuerza y habilidad</th><td>El capítulo relaciona la fuerza constitucional y la capacidad para actividades sostenidas o hábiles con el sistema de Riñón.</td></tr>
+            <tr><th scope="row">Raíz del Qi prenatal</th><td>Los Riñones almacenan la Esencia heredada.</td></tr>
+            <tr><th scope="row">A los Riñones les desagrada la Sequedad</th><td>El capítulo vincula la pérdida prolongada de líquidos, la sequedad externa y la insuficiencia de líquidos de Estómago con un posible desgaste del Yin de Riñón.</td></tr>
+            <tr><th scope="row">Puerta del Estómago</th><td>El Estómago recibe los líquidos y los Riñones los transforman y ayudan a eliminarlos.</td></tr>
+            <tr><th scope="row">Sueños</th><td>Nadar o quedar sumergido en agua aparece en los ejemplos clásicos de sueños. Interpreta esas imágenes en el contexto del cuadro.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Las funciones de los Riñones», capítulo 10.</p>
+    <section class="guide-section kidney-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p><a href="#oil-lamp">Consulta el dibujo de la lámpara para la pregunta 1</a></p>
+      <ol>
+        <li><details><summary>En el dibujo de la lámpara, ¿qué representan el aceite y la llama y cómo dependen entre sí?</summary><p>El aceite representa el Yin de Riñón, la base material. La llama representa el Yang de Riñón, el calor que permite transformar. Al disminuir el aceite, la llama se debilita.</p></details></li>
+        <li><details><summary>¿Por qué compara el capítulo fórmulas que sostienen tanto el Yin como el Yang de Riñón?</summary><p>El modelo los considera interdependientes. La base material sostiene el calor y el calor favorece la transformación de esa base. Las fórmulas tradicionales difieren en el énfasis.</p></details></li>
+        <li><details><summary>¿Qué etapas y procesos se vinculan con la Esencia de Riñón?</summary><p>El capítulo la relaciona con la constitución, el crecimiento, el desarrollo, la maduración sexual, la reproducción, el embarazo, la menopausia y el envejecimiento.</p></details></li>
+        <li><details><summary>¿Cómo usa el capítulo la Esencia y la Médula para explicar la pérdida de fortaleza ósea con la edad?</summary><p>En el modelo tradicional, al disminuir la Esencia, la Médula recibe menos nutrición y sostiene peor a los huesos. Así explica el capítulo por qué los huesos pueden volverse más frágiles.</p></details></li>
+        <li><details><summary>Da tres ejemplos de cómo los Riñones gobiernan el Agua.</summary><p>Apoyan a la Vejiga en la eliminación, ayudan a los Intestinos a separar líquidos y aportan calor para la transformación de líquidos por el Bazo. También reciben líquidos que descienden desde Pulmones.</p></details></li>
+        <li><details><summary>¿Qué puede ocurrir si los Riñones no reciben el Qi que desciende desde los Pulmones?</summary><p>El capítulo describe que el Qi puede volver a subir y lo relaciona con falta de aire en el modelo tradicional de patrones.</p></details></li>
+        <li><details><summary>¿Qué hallazgos pueden indicar un control débil de los orificios inferiores en un caso de estudio?</summary><p>Algunos ejemplos son escapes de orina o enuresis, emisiones seminales involuntarias y heces sueltas o escapes de heces.</p></details></li>
+        <li><details><summary>¿Por qué pueden estudiarse juntos el cansancio, el frío marcado y el edema?</summary><p>Pueden orientar hacia debilidad del Yang de Riñón y calor insuficiente para transformar los líquidos en el modelo del capítulo. Los demás hallazgos ayudan a precisar el patrón.</p></details></li>
+        <li><details><summary>¿Qué olor, color, sabor, clima y sonido se asocian con los Riñones?</summary><p>Olor pútrido, color oscuro o negro, sabor salado, Frío y gemido.</p></details></li>
+        <li><details><summary>¿Cómo puede surgir la Sequedad interna y cómo la relaciona el capítulo con los Riñones?</summary><p>El capítulo da como ejemplos la insuficiencia de líquidos de Estómago y la pérdida sostenida de líquidos. Relaciona la sequedad prolongada con el desgaste del Yin de Riñón.</p></details></li>
+      </ol>
+    </section>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre las funciones de los Riñones.</p>
     <p><a class="guide-button guide-button--outline" href="spleen-functions-es.html">← Lección anterior · Las funciones del Bazo</a></p>
     <p><a class="guide-button" href="pericardium-functions-es.html">Siguiente lección · Las funciones del Pericardio →</a></p>
   </main>
