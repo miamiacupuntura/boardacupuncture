@@ -35,6 +35,7 @@ ZANG_FU_FILES = ('zang-fu.html', 'zang-fu-es.html')
 HEART_FILES = ('heart-functions.html', 'heart-functions-es.html')
 LIVER_FILES = ('liver-functions.html', 'liver-functions-es.html')
 LUNGS_FILES = ('lung-functions.html', 'lung-functions-es.html')
+SPLEEN_FILES = ('spleen-functions.html', 'spleen-functions-es.html')
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -43,6 +44,7 @@ LESSON_FILES = {
     'Functions of the Heart': HEART_FILES,
     'Functions of the Liver': LIVER_FILES,
     'Functions of the Lungs': LUNGS_FILES,
+    'Functions of the Spleen': SPLEEN_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -222,8 +224,6 @@ def install(args):
         pages.extend([
             ('foundations/eight-principles.html', 'chapter-title'),
             ('foundations/eight-principles-es.html', 'chapter-title'),
-            ('foundations/spleen-functions.html', 'chapter-title'),
-            ('foundations/spleen-functions-es.html', 'chapter-title'),
             ('foundations/kidney-functions.html', 'chapter-title'),
             ('foundations/kidney-functions-es.html', 'chapter-title'),
             ('foundations/pericardium-functions.html', 'chapter-title'),
@@ -372,6 +372,8 @@ if __name__ == '__main__':
                        help='Publica las dos versiones de Functions of the Liver.')
     scope.add_argument('--lungs', dest='lesson', action='store_const', const='Functions of the Lungs',
                        help='Publica las dos versiones de Functions of the Lungs.')
+    scope.add_argument('--spleen', dest='lesson', action='store_const', const='Functions of the Spleen',
+                       help='Publica las dos versiones de Functions of the Spleen.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

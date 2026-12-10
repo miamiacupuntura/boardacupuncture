@@ -7,6 +7,33 @@
   <title>Las funciones del Bazo | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="spleen-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-table:focus-visible, .spleen-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .spleen-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+    .spleen-panels .guide-flow__item h3 { margin-top: 0; }
+    .qi-flow { display: flex; flex-direction: column; align-items: stretch; gap: .3rem; margin: .5rem 0; text-align: center; }
+    .qi-node { display: grid; padding: .45rem .6rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #f1f8fa; color: #254957; overflow-wrap: anywhere; }
+    .qi-node small { margin-top: .15rem; line-height: 1.3; }
+    .qi-arrow { color: #086d60; font-size: 1.15rem; font-weight: 700; }
+    .qi-flow .qi-arrow { align-self: center; transform: rotate(90deg); }
+    .spleen-axis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: .4rem; text-align: center; max-width: 31rem; margin: .75rem auto; }
+    .spleen-axis__end { justify-self: center; }
+    .spleen-axis__end:first-child { grid-area: 1 / 1; }
+    .spleen-axis__end:last-child { grid-area: 5 / 2; }
+    .spleen-axis__up { grid-area: 2 / 1; }
+    .spleen-axis__down { grid-area: 4 / 2; }
+    .spleen-axis__center:nth-child(3) { grid-column: 1; }
+    .spleen-axis__center:nth-child(4) { grid-column: 2; }
+    .spleen-axis__center { grid-row: 3; background: #e5f3ef; }
+    .spleen-limbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; max-width: 26rem; margin: .75rem auto; text-align: center; }
+    .spleen-limbs__center { grid-column: 1 / -1; justify-self: center; background: #e5f3ef; }
+    .spleen-review ol { padding-inline-start: 1.55rem; }
+    .spleen-review li + li { margin-top: .5rem; }
+    .spleen-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .spleen-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -17,56 +44,244 @@
   </header>
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
-      <h1 id="chapter-title">Las funciones del Bazo</h1>
-      <p>Empieza por el trabajo del Bazo con los alimentos y los líquidos. Desde ahí, sigue cómo los productos refinados ascienden, llegan a las extremidades y contribuyen a formar Qi y Sangre.</p>
+      <h1 id="chapter-title">Funciones del Bazo</h1>
+      <p>En el modelo Zang Fu, Bazo y Estómago son la raíz del Qi posnatal. Sigue qué ocurre con los alimentos y las bebidas y distingue el ascenso de lo aprovechable, el sostén de los órganos y la contención de la Sangre.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Explicar cómo la transformación y el transporte contribuyen a formar Qi y Sangre y a movilizar los líquidos.</li>
-        <li>Distinguir el ascenso del Qi claro, la elevación de los órganos y la contención de la Sangre en los vasos.</li>
-        <li>Relacionar los músculos, la boca, los labios y el Yi con las funciones del Bazo en el marco tradicional.</li>
+        <li>Seguir cómo el Bazo transforma alimentos y líquidos y contribuye a formar Qi y Sangre.</li>
+        <li>Distinguir el ascenso de lo claro, el sostén de los órganos y la contención de la Sangre en los vasos.</li>
+        <li>Explicar la coordinación de Bazo y Estómago y relacionar el Bazo con músculos, extremidades, boca, labios y saliva.</li>
+        <li>Comparar el papel de Yi en la memoria con Shen y Zhi, y describir cómo interpreta el capítulo el pensamiento repetitivo.</li>
       </ul>
+      <nav aria-label="En esta lección"><a href="#transformation">Transformación y transporte</a> · <a href="#qi-ascent">Ascenso del Qi</a> · <a href="#blood">Contención de la Sangre</a> · <a href="#muscles-mouth">Extremidades y boca</a> · <a href="#yi">Yi y memoria</a> · <a href="#review">Autoevaluación</a></nav>
+    </section>
+    <section class="guide-section" aria-labelledby="functions">
+      <h2 id="functions">Funciones principales</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Funciones principales del Bazo">
+        <table class="guide-table">
+          <caption>Funciones principales del Bazo</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué explica en el modelo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Transforma y transporta (Yun Hua)</th><td>Extrae el Gu Qi y participa en la separación y el transporte de los líquidos.</td></tr>
+            <tr><th scope="row">Eleva lo claro y sostiene los órganos</th><td>Lo refinado asciende y la acción de elevación ayuda a sostener los órganos en su sitio.</td></tr>
+            <tr><th scope="row">Controla la Sangre</th><td>Aporta Gu Qi para formar Sangre y ayuda a mantenerla dentro de los vasos.</td></tr>
+            <tr><th scope="row">Nutre los músculos y las extremidades</th><td>Lleva nutrición a los músculos, en especial a los de brazos y piernas.</td></tr>
+            <tr><th scope="row">Se abre en la boca</th><td>Influye en la masticación y el gusto, se manifiesta en los labios y se relaciona con la saliva fluida (xian).</td></tr>
+            <tr><th scope="row">Alberga el Intelecto (Yi)</th><td>Se asocia con el pensamiento aplicado, la concentración y el aprendizaje.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="transformation">
       <h2 id="transformation">Transformación y transporte</h2>
-      <p>El Estómago recibe y procesa los alimentos y las bebidas. En la explicación de Maciocia, el Bazo extrae el Qi de los Alimentos (Gu Qi) y transporta los productos refinados. En los Pulmones, ese Qi se combina con el aire inspirado para formar el Qi de Reunión. También contribuye a la formación de Sangre en el Corazón.</p>
-      <p>En conjunto, el Bazo y el Estómago se describen como la raíz del Qi del Cielo Posterior. El Bazo también transforma y transporta los líquidos. La alteración del transporte ayuda a explicar cómo pueden acumularse Humedad o Flema en el modelo tradicional.</p>
+      <figure class="qi-figure">
+        <figcaption>El Gu Qi contribuye a formar Qi y Sangre</figcaption>
+        <div class="spleen-panels">
+          <div class="guide-flow__item">
+            <h3>Ruta del Qi</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Bazo extrae el Qi de los alimentos (Gu Qi)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Pulmones · Gu Qi se combina con el aire inspirado</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Qi de Reunión (Zong Qi)</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Ruta de la Sangre</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Bazo transporta Gu Qi hacia arriba</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Corazón · transformación con ayuda del Qi Original</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Sangre</strong></div></div>
+          </div>
+        </div>
+      <p>Ambas rutas parten del Gu Qi. Sigue las casillas finales para distinguir dónde sitúa el capítulo la formación de Zong Qi y la de Sangre. Esta es la base para llamar a Bazo y Estómago la raíz del Qi posnatal.</p>
+      </figure>
+      <figure class="qi-figure">
+        <figcaption>Sigue las dos rutas de los líquidos</figcaption>
+        <div class="spleen-panels">
+          <div class="guide-flow__item">
+            <h3>La fracción clara asciende</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Bazo transforma y separa</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Pulmones distribuyen los líquidos claros</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Piel y espacio entre la piel y los músculos</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>La fracción turbia desciende</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Jiao Medio separa las fracciones</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los intestinos siguen procesando la fracción que desciende</strong></div></div>
+          </div>
+        </div>
+      <p>La primera ruta sigue los líquidos aprovechables hacia arriba. La segunda sigue lo que desciende para volver a separarse. Cuando fallan la transformación y el transporte, el capítulo describe la acumulación como Humedad, Flema o edema dentro de este modelo.</p>
+      </figure>
+      <p>El capítulo presenta el poco apetito, la distensión abdominal, la mala digestión y las heces sueltas como ejemplos de transformación y transporte deficientes. Una nota histórica compara algunas funciones digestivas del Bazo del modelo Zang Fu con funciones pancreáticas.</p>
     </section>
     <section class="guide-section" aria-labelledby="qi-ascent">
-      <h2 id="qi-ascent">El ascenso del Qi claro</h2>
-      <p>El Qi de Bazo asciende para llevar hacia arriba los productos refinados de los alimentos y los líquidos. El Qi de Estómago desciende para hacer avanzar el contenido. Juntos, estos movimientos coordinan el Jiao Medio y permiten que las partes clara y turbia sigan sus respectivas direcciones.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="blood">
-      <h2 id="blood">El Bazo controla la Sangre</h2>
-      <p>En el capítulo, esta función tiene dos sentidos. El Qi de los Alimentos que aporta el Bazo contribuye a formar la Sangre y el Qi de Bazo ayuda a contenerla dentro de los vasos. Compara estas funciones con el Corazón, que gobierna la circulación, y el Hígado, que almacena la Sangre.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="muscles-mouth">
-      <h2 id="muscles-mouth">Músculos, extremidades, boca, labios y saliva</h2>
-      <p>Los productos refinados nutren los músculos, sobre todo los de las extremidades. Maciocia usa esta relación para explicar por qué el poco apetito y la pesadez o debilidad de las extremidades pueden formar parte del mismo cuadro.</p>
-      <p>El Bazo se abre en la boca y se manifiesta en los labios. En este capítulo, xian es la saliva relativamente fina y clara asociada al Bazo. Compara el apetito, el gusto, la humedad y el aspecto de los labios con el resto de la exploración.</p>
+      <h2 id="qi-ascent">Ascenso del Qi</h2>
+      <figure class="qi-figure">
+        <figcaption>Dos direcciones a través del Jiao Medio</figcaption>
+        <div class="spleen-axis">
+          <div class="qi-node spleen-axis__end"><strong>Jiao Superior</strong><small>Pulmones y Corazón</small></div>
+          <span class="qi-arrow spleen-axis__up" aria-hidden="true">↑</span>
+          <div class="qi-node spleen-axis__center"><strong>El Qi de Bazo asciende</strong><small>Lleva lo claro</small></div>
+          <div class="qi-node spleen-axis__center"><strong>El Qi de Estómago desciende</strong><small>Envía el contenido hacia abajo</small></div>
+          <span class="qi-arrow spleen-axis__down" aria-hidden="true">↓</span>
+          <div class="qi-node spleen-axis__end"><strong>Jiao Inferior</strong><small>Intestinos</small></div>
+        </div>
+      <p>Lee desde el centro. El Qi de Bazo lleva la fracción clara hacia Pulmones y Corazón. El Qi de Estómago lleva su contenido hacia los intestinos. La coordinación permite que suba lo aprovechable y baje lo que aún necesita procesamiento.</p>
+      </figure>
+      <figure class="qi-figure">
+        <figcaption>El Yang claro asciende a las aberturas superiores</figcaption>
+        <div class="spleen-panels">
+          <div class="guide-flow__item">
+            <h3>Nutrición ascendente en el modelo clásico</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Bazo eleva el Yang claro</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Ojos, nariz, boca y oídos</strong></div></div>
+          </div>
+        </div>
+      <p>Sigue la dirección hacia la cabeza. Si la Humedad obstruye el ascenso o el movimiento hacia arriba es débil, el capítulo describe posible pesadez, cefalea sorda o sensación de embotamiento.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="lifting">
-      <h2 id="lifting">La acción elevadora del Qi de Bazo</h2>
-      <p>Maciocia presenta la elevación como otra expresión del ascenso del Qi de Bazo. Al explicar cómo los órganos se mantienen en su posición, destaca la acción de sostén. Al explicar el transporte de productos refinados, destaca el movimiento ascendente del Qi claro.</p>
+      <h2 id="lifting">Elevación y sostén de los órganos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Tres ideas que conviene distinguir">
+        <table class="guide-table">
+          <caption>Tres ideas que conviene distinguir</caption>
+          <thead><tr><th scope="col">Acción</th><th scope="col">Qué cambia</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Eleva lo claro</th><td>Mueve hacia arriba lo refinado, el Qi y los líquidos.</td></tr>
+            <tr><th scope="row">Eleva y sostiene los órganos</th><td>La acción de elevación ayuda a mantener los órganos en su sitio. En este modelo, el hundimiento del Qi puede asociarse con prolapso.</td></tr>
+            <tr><th scope="row">Contiene la Sangre</th><td>Mantiene la Sangre dentro de los vasos. Cuando falla la contención, el capítulo contempla posibles sangrados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="guide-section" aria-labelledby="blood">
+      <h2 id="blood">Contención de la Sangre</h2>
+      <figure class="qi-figure">
+        <figcaption>Dos sentidos de controlar la Sangre</figcaption>
+        <div class="spleen-panels">
+          <div class="guide-flow__item">
+            <h3>Formación</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Bazo aporta Gu Qi</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El Gu Qi contribuye a formar Sangre</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Contención</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Bazo favorece la contención</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>La Sangre permanece dentro de los vasos</strong></div></div>
+          </div>
+        </div>
+      <p>La primera ruta muestra el aporte para formar Sangre. La segunda muestra cómo se mantiene dentro de los vasos la Sangre que ya circula. El capítulo relaciona la contención débil con un ascenso insuficiente y vincula Tian Gui, en la explicación clásica de la menstruación y la reproducción, con la Esencia de Riñón.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="muscles-mouth">
+      <h2 id="muscles-mouth">Extremidades y boca</h2>
+      <figure class="qi-figure">
+        <figcaption>La nutrición llega a las cuatro extremidades</figcaption>
+        <div class="spleen-limbs">
+          <div class="qi-node"><strong>Brazo izquierdo</strong></div>
+          <div class="qi-node"><strong>Brazo derecho</strong></div>
+          <div class="qi-node spleen-limbs__center"><strong>↑ El Bazo distribuye Gu Qi ↓</strong></div>
+          <div class="qi-node"><strong>Pierna izquierda</strong></div>
+          <div class="qi-node"><strong>Pierna derecha</strong></div>
+        </div>
+      <p>Empieza en el centro y sigue la distribución hacia brazos y piernas. El capítulo usa esta ruta para relacionar el transporte de nutrientes por el Bazo con la fuerza muscular. Un transporte insuficiente ayuda a explicar el cansancio y la debilidad de las extremidades en un caso de estudio.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Boca, labios y saliva">
+        <table class="guide-table">
+          <caption>Boca, labios y saliva</caption>
+          <thead><tr><th scope="col">Observación</th><th scope="col">Asociación tradicional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Boca y gusto</th><td>Masticar prepara los alimentos para su transformación. Considera la reducción del gusto, la dificultad para masticar o el poco apetito junto con los demás hallazgos.</td></tr>
+            <tr><th scope="row">Labios rosados y húmedos</th><td>Qi y Sangre de Bazo adecuados.</td></tr>
+            <tr><th scope="row">Labios pálidos</th><td>Posible Deficiencia de Sangre de Bazo según el capítulo.</td></tr>
+            <tr><th scope="row">Labios secos, o rojos y secos</th><td>La sequedad puede asociarse con Deficiencia de Yin de Bazo. El enrojecimiento con sequedad puede asociarse con Calor.</td></tr>
+            <tr><th scope="row">Saliva fluida (xian)</th><td>El líquido del Bazo humedece la boca y se mezcla con los alimentos. El capítulo asocia la saliva más espesa (tuo) con los Riñones.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="yi">
-      <h2 id="yi">Yi, reflexión y otras correspondencias</h2>
-      <p>Maciocia llama al Yi Intelecto y lo asocia con el estudio, la concentración y la memoria. También relaciona con el Bazo el pensamiento repetitivo o darle vueltas a las preocupaciones. Integra estas asociaciones con el apetito, las deposiciones y la energía para entender el conjunto.</p>
-      <p>El Bazo pertenece a Tierra, con el amarillo, el sabor dulce, la Humedad y el canto entre sus correspondencias tradicionales. Úsalas para recordar el modelo e interpreta cada observación en su contexto.</p>
+      <h2 id="yi">Yi y memoria</h2>
+      <figure class="qi-figure">
+        <figcaption>Tres aportes a la memoria en el modelo tradicional</figcaption>
+        <div class="spleen-panels">
+          <div class="guide-flow__item">
+            <h3>Bazo · Yi</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Estudio y concentración</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Memorizar lo aprendido</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Corazón · Shen</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Claridad de pensamiento</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Recuerdo de acontecimientos lejanos</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Riñones · Zhi</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>La Esencia nutre el cerebro en este modelo</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Recuerdo de acontecimientos recientes</strong></div></div>
+          </div>
+        </div>
+      <p>Compara las casillas finales. El capítulo distingue aprender y memorizar contenidos de recordar acontecimientos, y describe cómo se superponen los tres aportes. El Qi y la Sangre posnatales sostienen el Yi en el modelo.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Concentración y pensamiento repetitivo">
+        <table class="guide-table">
+          <caption>Concentración y pensamiento repetitivo</caption>
+          <thead><tr><th scope="col">Uso del pensamiento</th><th scope="col">Relación en el capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Concentración aplicada (Yi)</th><td>Favorece el estudio, el enfoque, la memorización y la generación de ideas.</td></tr>
+            <tr><th scope="row">Reflexión excesiva o rumiación</th><td>Darle vueltas a lo mismo de forma repetida o prolongada puede restringir el Qi en el Jiao Medio y acompañarse de mala digestión o distensión epigástrica.</td></tr>
+            <tr><th scope="row">Influencia mutua</th><td>El modelo también describe la debilidad del Bazo como un factor que puede favorecer el pensamiento repetitivo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="guide-section" aria-labelledby="correspondences">
+      <h2 id="correspondences">Correspondencias, sueños y dichos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Correspondencias tradicionales del Bazo">
+        <table class="guide-table">
+          <caption>Correspondencias tradicionales del Bazo</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Asociación y ejemplos</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Elemento</th><td>Tierra</td></tr>
+            <tr><th scope="row">Olor</th><td>Fragante, a veces con un matiz dulzón.</td></tr>
+            <tr><th scope="row">Color</th><td>Amarillo. El capítulo vincula el amarillo pálido y apagado con Deficiencia, el más intenso con Humedad-Calor y un amarillo apagado sin otros signos de Calor con Humedad crónica.</td></tr>
+            <tr><th scope="row">Sabor</th><td>Dulce. El sabor dulce en la boca aparece en el apartado sobre Humedad.</td></tr>
+            <tr><th scope="row">Clima</th><td>Humedad. El capítulo considera tanto el clima como los ambientes húmedos.</td></tr>
+            <tr><th scope="row">Sonido</th><td>Canto o tono de voz cantado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sueños y dichos clásicos">
+        <table class="guide-table">
+          <caption>Sueños y dichos clásicos</caption>
+          <thead><tr><th scope="col">Tema</th><th scope="col">Cómo interpretarlo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Cuatro extremidades</th><td>«El Bazo gobierna las cuatro extremidades» resume cómo lo refinado llega a los músculos.</td></tr>
+            <tr><th scope="row">Líquidos para el Estómago</th><td>El Estómago recibe alimentos y bebidas. En el modelo, el Bazo transforma y transporta sus líquidos.</td></tr>
+            <tr><th scope="row">Raíz del Qi posnatal y sostén del desarrollo</th><td>La nutrición posnatal sostiene el crecimiento al aportar Qi y Sangre. El capítulo la relaciona con el sostén del Qi Original.</td></tr>
+            <tr><th scope="row">Elevar el Yang claro</th><td>El dicho describe el transporte ascendente del Qi refinado, las esencias de los alimentos y los líquidos.</td></tr>
+            <tr><th scope="row">Al Bazo le desagrada la Humedad y le favorece la sequedad</th><td>La Humedad puede dificultar la transformación. El capítulo distingue esta preferencia funcional de la necesidad de humedad del Estómago.</td></tr>
+            <tr><th scope="row">Sueños</th><td>Entre los ejemplos clásicos aparecen sueños de hambre en Deficiencia y de canto o pesadez en Exceso. Interprétalos con el resto de la presentación.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="study-case">
-      <h2 id="study-case">Compara dos conjuntos de hallazgos</h2>
-      <p>En un caso de práctica, el poco apetito, la fatiga y las heces blandas apoyan considerar Deficiencia de Qi de Bazo. En otro, el mismo cuadro incluye pesadez marcada y saburra pegajosa. Esos signos adicionales sugieren que la Humedad puede complicar la debilidad de la transformación y el transporte.</p>
+      <h2 id="study-case">Aplica las funciones en un caso de estudio</h2>
+      <p>El poco apetito, el cansancio, la distensión y las heces sueltas sirven como caso de estudio de transformación y transporte débiles. Si se acompañan de pesadez marcada y saburra pegajosa, considera si también hay Humedad en el patrón.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Referencias de puntos del capítulo">
+        <table class="guide-table">
+          <caption>Referencias de puntos del capítulo</caption>
+          <thead><tr><th scope="col">Asociación de estudio</th><th scope="col">Referencias de puntos</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Transformación digestiva y cansancio persistente</th><td>ST-36 Zusanli y SP-6 Sanyinjiao. La nota sobre cansancio también incluye BL-20 Pishu y BL-21 Weishu.</td></tr>
+            <tr><th scope="row">Ascenso y sostén de los órganos</th><td>DU-20 Baihui, REN-12 Zhongwan y REN-6 Qihai.</td></tr>
+            <tr><th scope="row">Contención de la Sangre</th><td>REN-12 Zhongwan, ST-36 Zusanli y SP-10 Xuehai.</td></tr>
+            <tr><th scope="row">Humedad y pensamiento repetitivo</th><td>SP-9 Yinlingquan en la nota sobre Humedad y BL-49 Yishe en la de pensamiento repetitivo.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Por qué se llama al Bazo y al Estómago raíz del Qi del Cielo Posterior?</summary><p>Procesan la nutrición después del nacimiento. El Bazo extrae el Qi de los Alimentos, que contribuye a formar Qi y Sangre.</p></details>
-      <details><summary>¿Cómo se complementan las direcciones del Qi de Bazo y de Estómago?</summary><p>El Qi de Bazo eleva los productos claros. El Qi de Estómago hace descender su contenido.</p></details>
-      <details><summary>¿Cuáles son los dos aspectos de la relación del Bazo con la Sangre?</summary><p>Contribuye a formar la Sangre mediante el Qi de los Alimentos y su Qi ayuda a contenerla dentro de los vasos.</p></details>
-      <details><summary>¿Cuándo destaca Maciocia la elevación frente al transporte ascendente?</summary><p>Cuando explica cómo el Qi de Bazo sostiene los órganos en posición. El transporte ascendente describe el movimiento de los productos refinados.</p></details>
-      <details><summary>¿Qué funciones asocia Maciocia con el Yi?</summary><p>Estudio, pensamiento aplicado, concentración y memoria.</p></details>
-      <details><summary>¿Qué hallazgos sugieren Humedad en el segundo caso?</summary><p>La pesadez marcada y la saburra pegajosa, junto con los hallazgos digestivos y de energía.</p></details>
+    <section class="guide-section spleen-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Cómo contribuyen la transformación y el transporte a formar Qi y Sangre?</summary><p>El Gu Qi del Bazo llega a los Pulmones para formar Zong Qi con aire. También contribuye a formar Sangre en el Corazón.</p></details></li>
+        <li><details><summary>¿Cómo influye el Bazo en el manejo de los líquidos?</summary><p>Transforma y separa líquidos. La parte clara asciende hacia Pulmones y la turbia desciende a los intestinos para seguir procesándose.</p></details></li>
+        <li><details><summary>¿Adónde lleva lo refinado el ascenso del Qi de Bazo?</summary><p>Asciende hacia el Jiao Superior, en especial hacia Pulmones y Corazón.</p></details></li>
+        <li><details><summary>¿Cómo se coordina el Bazo con el Estómago?</summary><p>El Bazo eleva lo claro y el Estómago hace descender su contenido. Juntos coordinan el movimiento en el Jiao Medio.</p></details></li>
+        <li><details><summary>¿Qué dos sentidos tiene controlar la Sangre?</summary><p>El Bazo aporta Gu Qi para formar Sangre y ayuda a mantenerla dentro de los vasos.</p></details></li>
+        <li><details><summary>¿Por qué se pueden asociar la pesadez de cabeza y el embotamiento con el Bazo en este modelo?</summary><p>La Humedad o un ascenso débil pueden impedir que el Yang claro llegue a la cabeza y las aberturas superiores.</p></details></li>
+        <li><details><summary>¿Cómo influye el Qi de Bazo en los músculos de las extremidades?</summary><p>Les transporta nutrición. Un transporte insuficiente puede acompañarse de cansancio, debilidad o extremidades frías.</p></details></li>
+        <li><details><summary>¿Qué puede ocurrir si falla la elevación del Qi de Bazo?</summary><p>El Qi puede hundirse y perder el sostén de los órganos, lo que el capítulo asocia con posible prolapso.</p></details></li>
+        <li><details><summary>¿Qué funciones principales se atribuyen al Yi?</summary><p>Pensamiento aplicado, concentración, estudio y memorización de lo aprendido.</p></details></li>
+        <li><details><summary>¿Qué es el pensamiento repetitivo y cómo lo relaciona el capítulo con el Bazo?</summary><p>Es darle vueltas a lo mismo de forma sostenida. El capítulo lo relaciona con la restricción del Qi en el Jiao Medio y también considera que la debilidad del Bazo puede favorecerlo.</p></details></li>
+      </ol>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Las funciones del Bazo», capítulo 9. El apartado de funciones comienza en la p. 192.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre las funciones del Bazo.</p>
     <p><a class="guide-button guide-button--outline" href="lung-functions-es.html">← Lección anterior · Las funciones de los Pulmones</a></p>
     <p><a class="guide-button" href="kidney-functions-es.html">Siguiente lección · Las funciones de los Riñones →</a></p>
   </main>
