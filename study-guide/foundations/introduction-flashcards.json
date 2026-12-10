@@ -853,6 +853,88 @@
         "¿Qué patrón sugiere dolor después de la menstruación?",
         "Insuficiencia de Sangre."
       ]
+    ],
+    "diagnosis-by-palpation": [
+      [
+        "¿Cuáles son las tres lecturas tradicionales de las profundidades del pulso?",
+        "Superficial: Qi y órganos Yang, Exterior, Corazón y Pulmón. Media: Sangre, Estómago y Bazo. Profunda: Yin y órganos Yin, Interior, Hígado y Riñón en la lectura de Li Shi Zhen (sobre todo Riñón)."
+      ],
+      [
+        "¿Cuáles son los cuatro movimientos de los dedos y para qué se usan?",
+        "Elevar para valorar la superficie. Presionar para explorar los niveles medio y profundo. Desplazar de lado a lado para distinguir la forma. Rodar de proximal a distal y viceversa para valorar la longitud o localizar un pulso móvil. Para contar la frecuencia se mantienen quietos."
+      ],
+      [
+        "¿Cómo compara el capítulo el pulso de quien realiza trabajo físico intenso con el de quien realiza trabajo intelectual?",
+        "En la comparación tradicional se espera un pulso más fuerte en quien realiza trabajo físico intenso. Conviene considerar también la actividad reciente."
+      ],
+      [
+        "¿Qué quiere decir que el pulso tiene raíz?",
+        "Se percibe con claridad a nivel profundo y en la posición posterior (chi). En el modelo tradicional refleja la Esencia y el estado de Riñón."
+      ],
+      [
+        "¿Cuáles son las seis etapas básicas de la toma del pulso?",
+        "Valorar el conjunto. Buscar Qi de Estómago, espíritu y raíz. Explorar las tres profundidades y las tres posiciones. Valorar la fuerza. Reconocer una cualidad general si la hay. Revisar la cualidad en cada posición."
+      ],
+      [
+        "Si el pulso es flotante y tenso y la persona refiere un resfriado, ¿qué patrón sugiere?",
+        "Viento-Frío exterior."
+      ],
+      [
+        "¿Qué indica un pulso profundo y débil?",
+        "Insuficiencia de Qi y Yang. La profundidad orienta a Interior y la debilidad a Insuficiencia."
+      ],
+      [
+        "¿Qué indica un pulso lento y débil? ¿Y uno lento y lleno?",
+        "Lento y débil: Frío por Insuficiencia de Yang. Lento y lleno: Frío por Plenitud."
+      ],
+      [
+        "¿Qué frecuencia aproximada da la tabla del capítulo para una persona de 55 años?",
+        "Aproximadamente 68 latidos por minuto en la tabla del capítulo. Es un valor orientativo del texto."
+      ],
+      [
+        "¿Qué cualidades esperaría en una aparente insuficiencia de Yin con Calor por Insuficiencia?",
+        "Rápido y flotante, con vacío al presionar. Puede sentirse desbordante en superficie y perder fuerza en profundidad."
+      ],
+      [
+        "¿Cuáles son las cuatro asociaciones principales del pulso resbaladizo?",
+        "Flema, Humedad, retención de alimentos y embarazo."
+      ],
+      [
+        "¿Qué dos condiciones puede indicar un pulso fino?",
+        "Insuficiencia de Sangre o Humedad con insuficiencia marcada de Qi."
+      ],
+      [
+        "¿Qué tres condiciones se asocian con el pulso de cuerda?",
+        "Desequilibrio de Hígado, dolor y Flema."
+      ],
+      [
+        "¿Cómo se siente el pulso anudado y qué indica?",
+        "Es lento y presenta pausas irregulares. Sugiere Frío con insuficiencia de Yang de Corazón."
+      ],
+      [
+        "¿Qué cualidades recuerdas por profundidad, frecuencia, fuerza, tamaño, longitud, forma y ritmo?",
+        "Profundidad: Flotante, Profundo, Oculto, Firme, De cuero. Frecuencia: Lento, Rápido, Pausado, Apresurado, Móvil. Fuerza: Vacío, Lleno, Débil, Disperso. Tamaño: Desbordante, Fino, Minúsculo, Blando superficial. Longitud: Largo, Corto, Móvil. Forma: Resbaladizo, Áspero, De cuerda, Tenso, Móvil, Hueco, Firme. Ritmo: Anudado, Precipitado, Intermitente."
+      ],
+      [
+        "¿Qué sugiere que las cuatro extremidades estén frías al tacto?",
+        "Según el apartado sobre temperatura de la piel, insuficiencia de Yang de Bazo y Estómago."
+      ],
+      [
+        "¿Qué distingue al frío de las extremidades por estancamiento de Qi de Hígado?",
+        "El frío destaca en los dedos de manos y pies."
+      ],
+      [
+        "¿Qué refleja la palpación justo por debajo del xifoides?",
+        "El Qi de Pulmón y Corazón y el Qi de Reunión en el Jiao Superior. La zona suele ser relativamente blanda. Dureza o tensión orientan a estancamiento. Blandura excesiva sugiere insuficiencia de Corazón."
+      ],
+      [
+        "¿Qué sospecharías ante dolor a la palpación ligera de Ren-17 (Shanzhong)?",
+        "Estasis de Sangre de Corazón en la diferenciación tradicional del capítulo."
+      ],
+      [
+        "¿Qué indica un abdomen inferior blando y flácido?",
+        "Insuficiencia de Qi Original (Yuan Qi), en la interpretación del capítulo."
+      ]
     ]
   },
   "en": {
@@ -1708,6 +1790,88 @@
       [
         "What pattern does pain after menstruation suggest?",
         "Blood deficiency."
+      ]
+    ],
+    "diagnosis-by-palpation": [
+      [
+        "What are the three traditional readings of pulse depth?",
+        "Superficial: Qi and Yang organs, Exterior, Heart and Lung. Middle: Blood, Stomach and Spleen. Deep: Yin and Yin organs, Interior, Liver and Kidney in Li Shi Zhen’s reading (especially Kidney)."
+      ],
+      [
+        "What are the four finger movements, and what is each used for?",
+        "Lift to assess the surface. Press to explore the middle and deep levels. Move side to side to distinguish shape. Roll lengthwise to assess length or locate a Moving pulse. Keep the fingers still to count the rate."
+      ],
+      [
+        "How does the chapter compare the pulses of a manual worker and an academic?",
+        "The traditional comparison expects a stronger pulse in someone who does heavy physical work. Recent exertion also matters."
+      ],
+      [
+        "What does it mean for the pulse to have root?",
+        "It is clearly palpable at the deep level and in the rear (chi) position. In the traditional model this reflects Essence and the state of the Kidneys."
+      ],
+      [
+        "What are the six basic stages of pulse assessment?",
+        "Feel the pulse as a whole. Check Stomach-Qi, spirit, and root. Explore three depths and three positions. Assess strength. Identify an overall quality if present. Check the quality at each position."
+      ],
+      [
+        "What pattern does a Floating and Tight pulse suggest when the person reports catching a cold?",
+        "Exterior Wind-Cold."
+      ],
+      [
+        "What does a Deep and Weak pulse indicate?",
+        "Qi and Yang deficiency. Depth points to Interior and weakness to deficiency."
+      ],
+      [
+        "What do a Slow and Weak pulse and a Slow and Full pulse indicate?",
+        "Slow and Weak: Empty-Cold from Yang deficiency. Slow and Full: Full-Cold."
+      ],
+      [
+        "What approximate rate does the chapter’s table give for someone aged 55?",
+        "About 68 beats per minute in the chapter’s table. This is an approximate reference from the text."
+      ],
+      [
+        "What pulse qualities would you expect with apparent Yin deficiency and Empty-Heat?",
+        "Rapid and Floating, empty on pressure. It may feel Overflowing at the surface and lose strength at depth."
+      ],
+      [
+        "What are the four main associations of a Slippery pulse?",
+        "Phlegm, Dampness, food retention, and pregnancy."
+      ],
+      [
+        "What two conditions may a Fine pulse indicate?",
+        "Blood deficiency or Dampness with marked Qi deficiency."
+      ],
+      [
+        "What three conditions are associated with a Wiry pulse?",
+        "Liver disharmony, pain, and Phlegm."
+      ],
+      [
+        "What does a Knotted pulse feel like, and what does it indicate?",
+        "It is slow with irregular pauses. It suggests Cold with Heart-Yang deficiency."
+      ],
+      [
+        "Which qualities can you recall by depth, rate, strength, size, length, shape, and rhythm?",
+        "Depth: Floating, Deep, Hidden, Firm, Leather. Rate: Slow, Rapid, Slowed-down, Hurried, Moving. Strength: Empty, Full, Weak, Scattered. Size: Overflowing, Fine, Minute, Soggy (Weak-Floating). Length: Long, Short, Moving. Shape: Slippery, Choppy, Wiry, Tight, Moving, Hollow, Firm. Rhythm: Knotted, Hasty, Intermittent."
+      ],
+      [
+        "What might all four limbs feeling cold to the touch suggest?",
+        "In the section on skin temperature, Yang deficiency of the Spleen and Stomach."
+      ],
+      [
+        "What distinguishes cold extremities due to Liver-Qi stagnation?",
+        "The cold is particularly noticeable in the fingers and toes."
+      ],
+      [
+        "What does palpation just below the xiphoid reflect?",
+        "Lung-Qi, Heart-Qi, and Gathering Qi in the Upper Jiao. The area is normally relatively soft. Hardness or tension suggests stagnation. Excessive softness suggests Heart deficiency."
+      ],
+      [
+        "What would you suspect if Ren-17 (Shanzhong) is tender on light palpation?",
+        "Heart-Blood stasis in the chapter’s traditional differentiation."
+      ],
+      [
+        "What does a soft, flabby lower abdomen indicate?",
+        "Original Qi (Yuan Qi) deficiency in the chapter’s interpretation."
       ]
     ]
   }

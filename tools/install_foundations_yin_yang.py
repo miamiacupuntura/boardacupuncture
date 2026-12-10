@@ -63,6 +63,14 @@ OBSERVATION_FILES = (f'{OBSERVATION_SLUG}.html', f'{OBSERVATION_SLUG}-es.html')
 INTERROGATION_LESSON = 'Diagnosis by Interrogation'
 INTERROGATION_SLUG = 'diagnosis-by-interrogation'
 INTERROGATION_FILES = (f'{INTERROGATION_SLUG}.html', f'{INTERROGATION_SLUG}-es.html')
+PALPATION_LESSON = 'Diagnosis by Palpation'
+PALPATION_SLUG = 'diagnosis-by-palpation'
+PALPATION_FILES = (f'{PALPATION_SLUG}.html', f'{PALPATION_SLUG}-es.html')
+DIAGNOSTIC_LESSON_SLUGS = {
+    OBSERVATION_LESSON: OBSERVATION_SLUG,
+    INTERROGATION_LESSON: INTERROGATION_SLUG,
+    PALPATION_LESSON: PALPATION_SLUG,
+}
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
@@ -89,6 +97,7 @@ LESSON_FILES = {
     CAUSES_LESSON: CAUSES_FILES,
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
+    PALPATION_LESSON: PALPATION_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -381,8 +390,8 @@ def install(args):
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, DIAGNOSTIC_GROUP, CAUSES_SLUGS, create_group=True
         )
-    elif args.lesson in (OBSERVATION_LESSON, INTERROGATION_LESSON):
-        slug = OBSERVATION_SLUG if args.lesson == OBSERVATION_LESSON else INTERROGATION_SLUG
+    elif args.lesson in DIAGNOSTIC_LESSON_SLUGS:
+        slug = DIAGNOSTIC_LESSON_SLUGS[args.lesson]
         navigation = stage_lesson_navigation(
             args, release, changes, DIAGNOSTIC_GROUP, INTRODUCTION_GROUPS_END, (slug,)
         )
@@ -493,6 +502,8 @@ if __name__ == '__main__':
                        help='Publica Diagnóstico por observación en ambos idiomas con su entrada y tarjetas.')
     scope.add_argument('--interrogation', dest='lesson', action='store_const', const=INTERROGATION_LESSON,
                        help='Publica Diagnóstico por interrogatorio en ambos idiomas con su entrada y tarjetas.')
+    scope.add_argument('--palpation', dest='lesson', action='store_const', const=PALPATION_LESSON,
+                       help='Publica Diagnóstico por palpación en ambos idiomas con su entrada y tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

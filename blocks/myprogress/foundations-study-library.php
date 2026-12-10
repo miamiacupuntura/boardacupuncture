@@ -300,6 +300,12 @@ if ($summaries || $zangfutips) {
                     : 'Clinical interviewing, 16 areas of inquiry, and self-assessment',
                 'diagnosis-by-interrogation',
             ],
+            [
+                $spanish ? 'Diagnóstico por palpación' : 'Diagnosis by Palpation',
+                $spanish ? 'Pulso radial, 28 cualidades y palpación regional y de puntos'
+                    : 'Radial pulse, 28 qualities, and regional and point palpation',
+                'diagnosis-by-palpation',
+            ],
         ],
     ]];
 
