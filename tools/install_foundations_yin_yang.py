@@ -31,10 +31,12 @@ PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
 VITAL_SUBSTANCES_FILES = ('qi-blood-body-fluids.html', 'qi-blood-body-fluids-es.html')
 QI_TRANSFORMATION_FILES = ('qi-transformation.html', 'qi-transformation-es.html')
+ZANG_FU_FILES = ('zang-fu.html', 'zang-fu-es.html')
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
     'Qi Transformation': QI_TRANSFORMATION_FILES,
+    'Zang Fu Organs': ZANG_FU_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -214,8 +216,6 @@ def install(args):
         pages.extend([
             ('foundations/eight-principles.html', 'chapter-title'),
             ('foundations/eight-principles-es.html', 'chapter-title'),
-            ('foundations/zang-fu.html', 'chapter-title'),
-            ('foundations/zang-fu-es.html', 'chapter-title'),
             ('foundations/heart-functions.html', 'chapter-title'),
             ('foundations/heart-functions-es.html', 'chapter-title'),
             ('foundations/liver-functions.html', 'chapter-title'),
@@ -364,6 +364,8 @@ if __name__ == '__main__':
                        help='Publica las dos versiones de The Vital Substances.')
     scope.add_argument('--qi-transformation', dest='lesson', action='store_const', const='Qi Transformation',
                        help='Publica las dos versiones de Qi Transformation.')
+    scope.add_argument('--zang-fu', dest='lesson', action='store_const', const='Zang Fu Organs',
+                       help='Publica las dos versiones de Zang Fu Organs.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

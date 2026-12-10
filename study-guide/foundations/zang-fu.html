@@ -7,6 +7,35 @@
   <title>Zang Fu Organs | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="zang-fu-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption {
+      padding: .65rem .85rem; border-top: 3px solid var(--teal);
+      background: #e5f3ef; text-align: start; font-weight: 700;
+    }
+    .qi-table:focus-visible, .organ-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .organ-diagrams, .organ-guide {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: .7rem; margin: .75rem 0;
+    }
+    .organ-guide h3 { margin-top: 0; }
+    .organ-guide ul { margin: 0; padding-inline-start: 1.25rem; }
+    .qi-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+    .qi-node { padding: .45rem .65rem; border: 1px solid #c4d9e2; border-radius: .5rem; background: #f2f8fa; color: #254957; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .organ-diagrams .guide-flow__item { display: grid; gap: .4rem; text-align: center; }
+    .organ-diagrams .guide-flow__item h3 { margin-top: 0; }
+    .organ-diagrams .organ-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+    .organ-branches .qi-node { overflow-wrap: anywhere; }
+    .organ-review ol { padding-inline-start: 1.5rem; }
+    .organ-review li + li { margin-top: .5rem; }
+    .organ-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .organ-review details p { margin: .55rem .75rem .75rem; }
+    @media (max-width: 440px) {
+      .qi-flow { flex-direction: column; align-items: flex-start; gap: .3rem; }
+      .qi-flow .qi-arrow { transform: rotate(90deg); margin-inline-start: 1rem; }
+    }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,73 +47,221 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Zang Fu Organs</h1>
-      <p>Maciocia opens the section on the internal organs by showing how the theories of Yin and Yang, the Five Elements and Qi work together. Zang Fu names functional systems that connect the vital substances, tissues, senses and emotions.</p>
+      <p>Zang Fu is the Chinese medicine model of internal organ functions. It links Qi and the other Vital Substances with tissues, sensory openings, emotions, and influences from the environment.</p>
       <h2>Learning objectives</h2>
       <ul>
-        <li>Distinguish the five principal Zang from the six Fu and explain where the Pericardium fits.</li>
-        <li>Match the paired Yin and Yang channels and recall their key functions.</li>
-        <li>Use a group of findings to distinguish Spleen Qi deficiency from Stomach Yin deficiency.</li>
+        <li>Explain how Zang and Fu complement one another in transforming food and preserving Vital Substances.</li>
+        <li>Identify the six channel pairs and distinguish the two Fire pairs.</li>
+        <li>Compare the principal Zang correspondences and use them alongside other findings.</li>
       </ul>
     </section>
     <section class="guide-section" aria-labelledby="parts">
-      <h2 id="parts">How Maciocia organizes the internal organs</h2>
-      <ol>
-        <li>Yin organs. The introduction is followed by Heart, Liver, Lung, Spleen, Kidney, Pericardium and the relationships among the Yin organs.</li>
-        <li>Yang organs. The chapters cover Stomach, Small Intestine, Large Intestine, Gallbladder, Bladder and San Jiao.</li>
-        <li><a href="extraordinary-yang-organs.html">The Six Extraordinary Yang Organs and the Four Seas</a>.</li>
-      </ol>
-      <p>The Zang preserve the refined vital substances. The Fu receive, transform and move material, and pass waste. These are complementary functions. For example, the Stomach receives and processes food, while the Spleen transforms and transports its usable part.</p>
+      <h2 id="parts">The Yin and Yang internal organs</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="How the Zang and Fu work together">
+        <table class="guide-table">
+          <caption>How the Zang and Fu work together</caption>
+          <thead><tr><th scope="col">Group</th><th scope="col">Principal role</th><th scope="col">Digestive example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Zang · Yin organs</th><td>Preserve refined Vital Substances and are associated with structure and storage.</td><td>The Spleen transforms and transports the usable part of food.</td></tr>
+            <tr><th scope="row">Fu · Yang organs</th><td>Receive, move, digest, transform, and excrete. They fill and empty as contents pass through.</td><td>The Stomach receives and processes food, then sends its contents downward.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Follow what is refined and what is eliminated</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Food and drink</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Fu receive and process</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Refined nourishment supports the Zang</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Residue after processing</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Fu move and eliminate waste</strong></div></div>
+      <p>Read the first route as nourishment and the second as passage and elimination. The distinction is relative. The Gallbladder stores bile and is classed among the Fu. Its storage of bile is also why it appears among the Extraordinary Yang Organs.</p>
+      </figure>
+      <p>The five principal Zang are the Heart, Liver, Lungs, Spleen, and Kidneys. Classical organ accounts often discuss the Pericardium under the Heart. In channel theory it has its own Yin channel and pairs with the Yang channel of the San Jiao.</p>
     </section>
     <section class="guide-section" aria-labelledby="pairs">
       <h2 id="pairs">Zang Fu functions and channel pairs</h2>
-      <div class="guide-table-wrap">
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Six Yin–Yang channel pairs">
         <table class="guide-table">
-          <thead><tr><th scope="col">Yin system</th><th scope="col">Paired Fu</th><th scope="col">Functions to distinguish</th></tr></thead>
+          <caption>Six Yin–Yang channel pairs</caption>
+          <thead><tr><th scope="col">Zang or Yin system</th><th scope="col">Paired Fu</th><th scope="col">Element</th><th scope="col">Functions to distinguish</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Heart</th><td>Small Intestine</td><td>Heart governs Blood and vessels and houses the Shen. Small Intestine receives material from the Stomach and separates the clear from the turbid.</td></tr>
-            <tr><th scope="row">Liver</th><td>Gallbladder</td><td>Liver stores Blood and maintains the free flow of Qi. Gallbladder stores and releases bile.</td></tr>
-            <tr><th scope="row">Lung</th><td>Large Intestine</td><td>Lung governs Qi and respiration and helps disperse and descend fluids. Large Intestine receives residue and forms and passes stool.</td></tr>
-            <tr><th scope="row">Spleen</th><td>Stomach</td><td>Spleen transforms and transports food and fluids and raises clear Qi. Stomach receives and ripens food and sends its Qi downward.</td></tr>
-            <tr><th scope="row">Kidney</th><td>Bladder</td><td>Kidney stores Essence, governs water and receives Qi. Bladder stores and excretes urine.</td></tr>
-            <tr><th scope="row">Pericardium</th><td>San Jiao (Triple Burner)</td><td>Pericardium protects the Heart in the traditional framework. San Jiao coordinates the movement of Qi and the passage of fluids across the upper, middle and lower burners.</td></tr>
+            <tr><th scope="row"><a href="heart-functions.html">Heart</a></th><td><a href="small-intestine-functions.html">Small Intestine</a></td><td>Emperor Fire</td><td>Governs Blood and vessels · separates clear from turbid</td></tr>
+            <tr><th scope="row"><a href="liver-functions.html">Liver</a></th><td><a href="gallbladder-functions.html">Gallbladder</a></td><td>Wood</td><td>Stores Blood and promotes free Qi flow · stores and releases bile</td></tr>
+            <tr><th scope="row"><a href="lung-functions.html">Lungs</a></th><td><a href="large-intestine-functions.html">Large Intestine</a></td><td>Metal</td><td>Govern Qi and respiration · forms and passes stool</td></tr>
+            <tr><th scope="row"><a href="spleen-functions.html">Spleen</a></th><td><a href="stomach-functions.html">Stomach</a></td><td>Earth</td><td>Transforms and transports · receives and processes food and sends contents down</td></tr>
+            <tr><th scope="row"><a href="kidney-functions.html">Kidneys</a></th><td><a href="bladder-functions.html">Bladder</a></td><td>Water</td><td>Store Essence and govern water · stores and excretes urine</td></tr>
+            <tr><th scope="row"><a href="pericardium-functions.html">Pericardium</a></th><td><a href="san-jiao-functions.html">San Jiao</a></td><td>Minister Fire</td><td>Protects the Heart · coordinates Qi and fluid pathways</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The five principal Zang are Lung, Spleen, Heart, Kidney and Liver. The Pericardium has its own Yin channel and pairs with San Jiao in the twelve-channel system.</p>
     </section>
     <section class="guide-section" aria-labelledby="relationships">
-      <h2 id="relationships">How the Yin systems relate to the rest of the body</h2>
-      <div class="guide-table-wrap">
+      <h2 id="relationships">Correspondences of the five principal Zang</h2>
+      <p>The organ names connect anatomy with functions and observable associations in the model. Use the following tables to compare what each organ governs, nourishes, or stores and to recognize relationships beyond its anatomical location.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Vital Substances, tissues, and sensory openings">
         <table class="guide-table">
-          <thead><tr><th scope="col">Zang</th><th scope="col">Vital substance or function</th><th scope="col">Tissue</th><th scope="col">Sensory opening</th></tr></thead>
+          <caption>Vital Substances, tissues, and sensory openings</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Vital Substance or function</th><th scope="col">Tissue</th><th scope="col">Sensory opening</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Heart</th><td>Governs Blood</td><td>Vessels</td><td>Tongue</td></tr>
-            <tr><th scope="row">Liver</th><td>Stores Blood</td><td>Tendons</td><td>Eyes</td></tr>
-            <tr><th scope="row">Lung</th><td>Governs Qi and influences the fluids</td><td>Skin</td><td>Nose</td></tr>
-            <tr><th scope="row">Spleen</th><td>Governs Food Qi and holds Blood</td><td>Muscles</td><td>Mouth</td></tr>
-            <tr><th scope="row">Kidney</th><td>Stores Essence and influences the fluids</td><td>Bones</td><td>Ears</td></tr>
+            <tr><th scope="row">Heart</th><td>Governs Blood</td><td>Blood vessels</td><td>Tongue</td></tr>
+            <tr><th scope="row">Liver</th><td>Stores Blood</td><td>Sinews</td><td>Eyes</td></tr>
+            <tr><th scope="row">Lungs</th><td>Govern Qi and influence Body Fluids</td><td>Skin</td><td>Nose</td></tr>
+            <tr><th scope="row">Spleen</th><td>Governs Food Qi (Gu Qi), holds Blood, and influences Body Fluids</td><td>Muscles</td><td>Mouth</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Store Essence (Jing) and influence Body Fluids</td><td>Bones</td><td>Ears</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Distinguish the functions of related systems. Heart and Liver both relate to Blood, but the Heart governs it and the Liver stores it. Spleen and Kidney both influence Body Fluids, with different roles in their transformation and movement.</p>
-      <p>The chapter also relates the Zang to emotions, mental aspects, climates and observable signs. For instance, it links the Heart with the complexion and Shen, and the Liver with the nails and Hun.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Emotions and mental or spiritual aspects">
+        <table class="guide-table">
+          <caption>Emotions and mental or spiritual aspects</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Emotion</th><th scope="col">Associated aspect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Heart</th><td>Joy</td><td>Mind (Shen)</td></tr>
+            <tr><th scope="row">Liver</th><td>Anger</td><td>Ethereal Soul (Hun)</td></tr>
+            <tr><th scope="row">Lungs</th><td>Worry and sadness</td><td>Corporeal Soul (Po)</td></tr>
+            <tr><th scope="row">Spleen</th><td>Pensiveness</td><td>Intellect (Yi)</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Fear</td><td>Willpower (Zhi)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Climates, external signs, and fluids">
+        <table class="guide-table">
+          <caption>Climates, external signs, and fluids</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Climate</th><th scope="col">External manifestation</th><th scope="col">Fluid</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Heart</th><td>Heat</td><td>Complexion</td><td>Sweat</td></tr>
+            <tr><th scope="row">Liver</th><td>Wind</td><td>Nails</td><td>Basal and reflex tears</td></tr>
+            <tr><th scope="row">Lungs</th><td>Dryness</td><td>Body hair</td><td>Normal nasal mucus</td></tr>
+            <tr><th scope="row">Spleen</th><td>Dampness</td><td>Lips</td><td>Thin saliva (xian)</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Cold</td><td>Head hair</td><td>Thicker saliva (tuo)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Thin saliva (xian) moistens the mouth and aids digestion in this account. Thicker saliva (tuo) moistens the back of the mouth and throat. The table refers to basal and reflex tears and the usual secretion that moistens the nose.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Odors, colors, tastes, and sounds">
+        <table class="guide-table">
+          <caption>Odors, colors, tastes, and sounds</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Odor</th><th scope="col">Color</th><th scope="col">Taste</th><th scope="col">Sound</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Heart</th><td>Scorched</td><td>Red</td><td>Bitter</td><td>Laughing</td></tr>
+            <tr><th scope="row">Liver</th><td>Rancid</td><td>Green</td><td>Sour</td><td>Shouting</td></tr>
+            <tr><th scope="row">Lungs</th><td>Rotten</td><td>White</td><td>Pungent</td><td>Crying</td></tr>
+            <tr><th scope="row">Spleen</th><td>Fragrant, sweetish</td><td>Yellow</td><td>Sweet</td><td>Singing</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Putrid</td><td>Dark or black</td><td>Salty</td><td>Groaning</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>How to read the Liver correspondences</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Liver stores Blood</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Blood nourishes eyes and sinews</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>External signs and fluids</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Nails and tears</strong></div></div>
+      <p>Read the first arrow as a functional relationship. Read the second row as clues to observe. For example, brittle nails and dry eyes may prompt you to consider Liver Blood with the rest of the findings.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="body-mind">
+      <h2 id="body-mind">Body, mind, and emotions</h2>
+      <figure class="qi-figure">
+        <figcaption>Two diagrams of body–mind relationships</figcaption>
+        <div class="organ-diagrams">
+          <div class="guide-flow__item">
+            <h3>Autonomic regulation</h3>
+            <div class="qi-node"><strong>Brain and spinal control centers</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↓</span>
+            <div class="organ-branches">
+              <div class="qi-node"><strong>Sympathetic division</strong></div>
+              <div class="qi-node"><strong>Parasympathetic division</strong></div>
+            </div>
+            <span class="qi-arrow" aria-hidden="true">↓</span>
+            <div class="qi-node"><strong>Activity of internal organs</strong></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Organ function and emotions in Zang Fu</h3>
+            <div class="qi-node"><strong>Organs and Vital Substances</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↕</span>
+            <div class="qi-node"><strong>Shen, Hun, Po, Yi, and Zhi</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↕</span>
+            <div class="qi-node"><strong>Emotional and mental activity</strong></div>
+          </div>
+        </div>
+      <p>Read the first panel from top to bottom to trace the autonomic pathway depicted in the chapter. In the second, the double arrows show the mutual influence described in Chinese medicine. Persistent anger can affect the movement of Liver Qi, and a Liver imbalance can be accompanied by irritability.</p>
+      </figure>
+      <p>Shen, in the narrower sense, is the Mind housed in the Heart. In the broader grouping, Shen belongs with Hun, Po, Yi, and Zhi among the five mental and spiritual aspects.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="study-route">
+      <h2 id="study-route">Follow the organ chapters</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="A reading guide for each Yin organ">
+        <table class="guide-table">
+          <caption>A reading guide for each Yin organ</caption>
+          <thead><tr><th scope="col">What to study</th><th scope="col">What to look for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Functions and correspondences</th><td>Qi or Vital Substance, tissue, sensory opening, external manifestation, fluid, emotion, and mental aspect.</td></tr>
+            <tr><th scope="row">Additional observations</th><td>Odor, color, taste, climate, and sound.</td></tr>
+            <tr><th scope="row">Classical study aids</th><td>Dreams, sayings, and any distinctive function of the organ.</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <nav class="organ-guide" aria-label="Internal organ lessons">
+          <section class="guide-flow__item">
+            <h3>Yin organs</h3>
+            <ul>
+              <li><a href="heart-functions.html">Heart</a></li>
+              <li><a href="liver-functions.html">Liver</a></li>
+              <li><a href="lung-functions.html">Lungs</a></li>
+              <li><a href="spleen-functions.html">Spleen</a></li>
+              <li><a href="kidney-functions.html">Kidneys</a></li>
+              <li><a href="pericardium-functions.html">Pericardium</a></li>
+              <li><a href="yin-organ-relationships.html">Relationships among the Yin organs</a></li>
+            </ul>
+          </section>
+          <section class="guide-flow__item">
+            <h3>Yang organs</h3>
+            <ul>
+              <li><a href="yang-organs-introduction.html">Introduction to the Yang organs</a></li>
+              <li><a href="stomach-functions.html">Stomach</a></li>
+              <li><a href="small-intestine-functions.html">Small Intestine</a></li>
+              <li><a href="large-intestine-functions.html">Large Intestine</a></li>
+              <li><a href="gallbladder-functions.html">Gallbladder</a></li>
+              <li><a href="bladder-functions.html">Bladder</a></li>
+              <li><a href="san-jiao-functions.html">San Jiao</a></li>
+            </ul>
+          </section>
+          <section class="guide-flow__item">
+            <h3>Extraordinary Yang organs</h3>
+            <ul>
+              <li><a href="extraordinary-yang-organs.html">The Six Extraordinary Yang Organs and the Four Seas</a></li>
+            </ul>
+          </section>
+        </nav>
     </section>
     <section class="guide-section" aria-labelledby="cases">
-      <h2 id="cases">Compare findings from two digestive patterns</h2>
-      <p><strong>Case A.</strong> Poor appetite, abdominal bloating after eating, loose stools and fatigue, with a pale tongue and a weak pulse. Together these findings favor Spleen Qi deficiency and fit impaired transformation and transport.</p>
-      <p><strong>Case B.</strong> Dry mouth, a dull or burning discomfort in the epigastrium, hunger with little desire to eat and a red tongue with scant coating in the center. The dryness and scant coating favor Stomach Yin deficiency.</p>
-      <p>Both cases involve eating or digestion. Loose stools and a weak pulse support the first pattern. Dryness and loss of tongue coating support the second.</p>
+      <h2 id="cases">Use the correspondences in study cases</h2>
+      <p>Poor appetite, bloating after eating, loose stools, fatigue, a pale tongue, and a weak pulse can support Spleen Qi deficiency in a study case. Dry mouth, dull or burning epigastric discomfort, and a red tongue with scant central coating can support Stomach Yin deficiency.</p>
+      <p>A bitter taste can occur in a Heart Fire or Liver Fire pattern. Palpitations and mouth ulcers may draw attention to the Heart, while red eyes and headache may draw attention to the Liver. Interpret the taste and complexion with the overall pattern.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Clinical associations for review">
+        <table class="guide-table">
+          <caption>Clinical associations for review</caption>
+          <thead><tr><th scope="col">Aim in the model</th><th scope="col">Related organs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Nourish Blood</th><td>The Heart governs Blood and the Liver stores it.</td></tr>
+            <tr><th scope="row">Strengthen Qi</th><td>The Lungs govern Qi and the Spleen provides Gu Qi.</td></tr>
+            <tr><th scope="row">Support Essence</th><td>The Kidneys store Jing.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>How do the Zang and Fu complement each other?</summary><p>The Fu receive, transform and move material. The Zang preserve and use the refined vital substances.</p></details>
-      <details><summary>How do the Heart and Liver relate differently to Blood?</summary><p>The Heart governs Blood and the vessels. The Liver stores Blood.</p></details>
-      <details><summary>Which system receives food and sends its Qi downward?</summary><p>The Stomach. The Spleen transforms and transports food and fluids and raises clear Qi.</p></details>
-      <details><summary>Which Fu stores and excretes urine, and which forms and passes stool?</summary><p>The Bladder stores and excretes urine. The Large Intestine forms and passes stool.</p></details>
-      <details><summary>Why does the table include Pericardium among the Yin systems?</summary><p>It has a Yin channel that pairs with the Yang San Jiao channel. It is listed here to complete the channel pairs.</p></details>
-      <details><summary>Which clues support Spleen Qi deficiency in Case A?</summary><p>Bloating after eating, loose stools and fatigue fit impaired transformation and transport. The pale tongue and weak pulse support deficiency.</p></details>
+    <section class="guide-section organ-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>Which Vital Substance does the Heart govern?</summary><p>It governs Blood and the vessels.</p></details></li>
+        <li><details><summary>Which Vital Substance does the Liver store?</summary><p>The Liver stores Blood. This role helps explain its links with the eyes and sinews.</p></details></li>
+        <li><details><summary>In the correspondence model, which tissue and organ would you consider when studying a stiff elbow with tight sinews?</summary><p>Sinews correspond to the Liver. Consider the rest of the findings when interpreting the stiffness.</p></details></li>
+        <li><details><summary>Which sensory opening is associated with the Lungs?</summary><p>The nose.</p></details></li>
+        <li><details><summary>Which organs are considered when worry and repetitive thinking are prominent?</summary><p>Worry is associated with the Lungs. Pensiveness and repetitive thinking are associated with the Spleen.</p></details></li>
+        <li><details><summary>Which aspects do the Liver and Lungs house?</summary><p>The Liver houses Hun, the Ethereal Soul. The Lungs house Po, the Corporeal Soul.</p></details></li>
+        <li><details><summary>Which climate is associated with the Spleen?</summary><p>Dampness.</p></details></li>
+        <li><details><summary>Which Zang has the nails as an external manifestation?</summary><p>The Liver.</p></details></li>
+        <li><details><summary>Which fluid is associated with the Kidneys?</summary><p>Tuo, the thicker saliva that moistens the back of the mouth and throat.</p></details></li>
+        <li><details><summary>Which odor is traditionally associated with the Heart?</summary><p>A scorched odor.</p></details></li>
+      </ol>
     </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, “The Functions of the Internal Organs. Introduction,” pp. 141–150.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, introduction to the functions of the internal organs.</p>
     <p><a class="guide-button guide-button--outline" href="qi-transformation.html">← Previous lesson · Qi Transformation</a></p>
     <p><a class="guide-button" href="heart-functions.html">Next lesson · Functions of the Heart →</a></p>
   </main>

@@ -7,6 +7,35 @@
   <title>Órganos Zang Fu | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="zang-fu.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption {
+      padding: .65rem .85rem; border-top: 3px solid var(--teal);
+      background: #e5f3ef; text-align: start; font-weight: 700;
+    }
+    .qi-table:focus-visible, .organ-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .organ-diagrams, .organ-guide {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: .7rem; margin: .75rem 0;
+    }
+    .organ-guide h3 { margin-top: 0; }
+    .organ-guide ul { margin: 0; padding-inline-start: 1.25rem; }
+    .qi-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+    .qi-node { padding: .45rem .65rem; border: 1px solid #c4d9e2; border-radius: .5rem; background: #f2f8fa; color: #254957; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .organ-diagrams .guide-flow__item { display: grid; gap: .4rem; text-align: center; }
+    .organ-diagrams .guide-flow__item h3 { margin-top: 0; }
+    .organ-diagrams .organ-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+    .organ-branches .qi-node { overflow-wrap: anywhere; }
+    .organ-review ol { padding-inline-start: 1.5rem; }
+    .organ-review li + li { margin-top: .5rem; }
+    .organ-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .organ-review details p { margin: .55rem .75rem .75rem; }
+    @media (max-width: 440px) {
+      .qi-flow { flex-direction: column; align-items: flex-start; gap: .3rem; }
+      .qi-flow .qi-arrow { transform: rotate(90deg); margin-inline-start: 1rem; }
+    }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,73 +47,221 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Órganos Zang Fu</h1>
-      <p>Maciocia abre la parte de los órganos internos mostrando cómo se integran Yin y Yang, los Cinco Elementos y el Qi. Zang Fu designa sistemas funcionales que relacionan las sustancias vitales, los tejidos, los sentidos y las emociones.</p>
+      <p>Zang Fu es el modelo de las funciones de los órganos internos en medicina china. Vincula el Qi y las demás Sustancias Vitales con los tejidos, los sentidos, las emociones y las influencias del entorno.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Distinguir los cinco Zang principales de los seis Fu y explicar dónde encaja el Pericardio.</li>
-        <li>Identificar las parejas de canales Yin y Yang y recordar sus funciones principales.</li>
-        <li>Usar un conjunto de hallazgos para distinguir Deficiencia de Qi de Bazo de Deficiencia de Yin de Estómago.</li>
+        <li>Explicar cómo se complementan los Zang y los Fu al transformar los alimentos y conservar las Sustancias Vitales.</li>
+        <li>Identificar los seis pares de canales y distinguir los dos pares de Fuego.</li>
+        <li>Comparar las correspondencias principales de los Zang y utilizarlas junto con otros hallazgos.</li>
       </ul>
     </section>
     <section class="guide-section" aria-labelledby="parts">
-      <h2 id="parts">Cómo organiza Maciocia los órganos internos</h2>
-      <ol>
-        <li>Órganos Yin. Después de la introducción aparecen Corazón, Hígado, Pulmón, Bazo, Riñón, Pericardio y las relaciones entre los órganos Yin.</li>
-        <li>Órganos Yang. Los capítulos abarcan Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar, Vejiga y San Jiao.</li>
-        <li><a href="extraordinary-yang-organs-es.html">Los seis órganos Yang extraordinarios y los Cuatro Mares</a>.</li>
-      </ol>
-      <p>Los Zang conservan las sustancias vitales refinadas. Los Fu reciben, transforman y movilizan el contenido, y eliminan los desechos. Son funciones complementarias. Por ejemplo, el Estómago recibe y procesa el alimento, mientras el Bazo transforma y transporta su parte aprovechable.</p>
+      <h2 id="parts">Los órganos internos Yin y Yang</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Cómo se complementan los Zang y los Fu">
+        <table class="guide-table">
+          <caption>Cómo se complementan los Zang y los Fu</caption>
+          <thead><tr><th scope="col">Grupo</th><th scope="col">Función principal</th><th scope="col">Ejemplo digestivo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Zang · órganos Yin</th><td>Conservan las Sustancias Vitales refinadas y se asocian con la estructura y el almacenamiento.</td><td>El Bazo transforma y transporta la parte aprovechable de los alimentos.</td></tr>
+            <tr><th scope="row">Fu · órganos Yang</th><td>Reciben, movilizan, digieren, transforman y excretan. Se llenan y vacían a medida que pasa su contenido.</td><td>El Estómago recibe y procesa los alimentos y luego hace descender su contenido.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Sigue lo refinado y lo que se elimina</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>Alimentos y bebidas</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Fu reciben y procesan</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Lo refinado sostiene a los Zang</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Residuos tras el procesamiento</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Fu desplazan y eliminan los residuos</strong></div></div>
+      <p>Lee la primera ruta como aporte nutritivo y la segunda como paso y eliminación. La distinción es relativa. La Vesícula Biliar almacena bilis y se clasifica entre los Fu. Ese almacenamiento explica que también aparezca entre los órganos Yang extraordinarios.</p>
+      </figure>
+      <p>Los cinco Zang principales son Corazón, Hígado, Pulmones, Bazo y Riñones. Al hablar de los órganos, los textos clásicos suelen incluir el Pericardio en la esfera del Corazón. En la teoría de canales tiene su propio canal Yin, que forma pareja con el canal Yang del San Jiao.</p>
     </section>
     <section class="guide-section" aria-labelledby="pairs">
-      <h2 id="pairs">Funciones Zang Fu y parejas de canales</h2>
-      <div class="guide-table-wrap">
+      <h2 id="pairs">Funciones de Zang Fu y pares de canales</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Seis pares de canales Yin–Yang">
         <table class="guide-table">
-          <thead><tr><th scope="col">Sistema Yin</th><th scope="col">Fu asociado</th><th scope="col">Funciones que debes distinguir</th></tr></thead>
+          <caption>Seis pares de canales Yin–Yang</caption>
+          <thead><tr><th scope="col">Zang o sistema Yin</th><th scope="col">Fu asociado</th><th scope="col">Elemento</th><th scope="col">Funciones que conviene distinguir</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Corazón</th><td>Intestino Delgado</td><td>El Corazón gobierna la Sangre y los vasos y alberga el Shen. El Intestino Delgado recibe el contenido del Estómago y separa lo claro de lo turbio.</td></tr>
-            <tr><th scope="row">Hígado</th><td>Vesícula Biliar</td><td>El Hígado almacena la Sangre y mantiene el libre flujo del Qi. La Vesícula Biliar almacena y libera la bilis.</td></tr>
-            <tr><th scope="row">Pulmón</th><td>Intestino Grueso</td><td>El Pulmón gobierna el Qi y la respiración y ayuda a dispersar y descender los líquidos. El Intestino Grueso recibe los residuos, forma las heces y las evacua.</td></tr>
-            <tr><th scope="row">Bazo</th><td>Estómago</td><td>El Bazo transforma y transporta alimentos y líquidos y eleva el Qi claro. El Estómago recibe y madura los alimentos y hace descender su Qi.</td></tr>
-            <tr><th scope="row">Riñón</th><td>Vejiga</td><td>El Riñón almacena la Esencia, gobierna el agua y recibe el Qi. La Vejiga almacena y excreta la orina.</td></tr>
-            <tr><th scope="row">Pericardio</th><td>San Jiao (Triple Recalentador)</td><td>El Pericardio protege al Corazón en el marco tradicional. El San Jiao coordina el movimiento del Qi y el paso de los líquidos por los recalentadores superior, medio e inferior.</td></tr>
+            <tr><th scope="row"><a href="heart-functions-es.html">Corazón</a></th><td><a href="small-intestine-functions-es.html">Intestino Delgado</a></td><td>Fuego Imperial</td><td>Gobierna Sangre y vasos · separa lo claro de lo turbio</td></tr>
+            <tr><th scope="row"><a href="liver-functions-es.html">Hígado</a></th><td><a href="gallbladder-functions-es.html">Vesícula Biliar</a></td><td>Madera</td><td>Almacena Sangre y favorece la circulación del Qi · almacena y libera bilis</td></tr>
+            <tr><th scope="row"><a href="lung-functions-es.html">Pulmones</a></th><td><a href="large-intestine-functions-es.html">Intestino Grueso</a></td><td>Metal</td><td>Gobiernan Qi y respiración · forma y elimina las heces</td></tr>
+            <tr><th scope="row"><a href="spleen-functions-es.html">Bazo</a></th><td><a href="stomach-functions-es.html">Estómago</a></td><td>Tierra</td><td>Transforma y transporta · recibe y procesa alimentos y hace descender su contenido</td></tr>
+            <tr><th scope="row"><a href="kidney-functions-es.html">Riñones</a></th><td><a href="bladder-functions-es.html">Vejiga</a></td><td>Agua</td><td>Almacenan Esencia y gobiernan el Agua · almacena y elimina la orina</td></tr>
+            <tr><th scope="row"><a href="pericardium-functions-es.html">Pericardio</a></th><td><a href="san-jiao-functions-es.html">San Jiao</a></td><td>Fuego Ministerial</td><td>Protege el Corazón · coordina las vías del Qi y los líquidos</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Los cinco Zang principales son Pulmón, Bazo, Corazón, Riñón e Hígado. El Pericardio tiene su propio canal Yin y forma pareja con el San Jiao en el sistema de doce canales.</p>
     </section>
     <section class="guide-section" aria-labelledby="relationships">
-      <h2 id="relationships">Cómo se relacionan los Zang con el resto del cuerpo</h2>
-      <div class="guide-table-wrap">
+      <h2 id="relationships">Correspondencias de los cinco Zang principales</h2>
+      <p>En este modelo, los nombres de los órganos reúnen la anatomía, sus funciones y sus asociaciones observables. Los cuadros permiten comparar qué gobierna, nutre o almacena cada órgano y reconocer relaciones más allá de su ubicación anatómica.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sustancias Vitales, tejidos y sentidos">
         <table class="guide-table">
-          <thead><tr><th scope="col">Zang</th><th scope="col">Sustancia vital o función</th><th scope="col">Tejido</th><th scope="col">Abertura sensorial</th></tr></thead>
+          <caption>Sustancias Vitales, tejidos y sentidos</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Sustancia Vital o función</th><th scope="col">Tejido</th><th scope="col">Abertura sensorial</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Corazón</th><td>Gobierna la Sangre</td><td>Vasos</td><td>Lengua</td></tr>
+            <tr><th scope="row">Corazón</th><td>Gobierna la Sangre</td><td>Vasos sanguíneos</td><td>Lengua</td></tr>
             <tr><th scope="row">Hígado</th><td>Almacena la Sangre</td><td>Tendones</td><td>Ojos</td></tr>
-            <tr><th scope="row">Pulmón</th><td>Gobierna el Qi e influye en los líquidos</td><td>Piel</td><td>Nariz</td></tr>
-            <tr><th scope="row">Bazo</th><td>Gobierna el Qi de los Alimentos y contiene la Sangre</td><td>Músculos</td><td>Boca</td></tr>
-            <tr><th scope="row">Riñón</th><td>Almacena la Esencia e influye en los líquidos</td><td>Huesos</td><td>Oídos</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Gobiernan el Qi e influyen en los Líquidos Orgánicos</td><td>Piel</td><td>Nariz</td></tr>
+            <tr><th scope="row">Bazo</th><td>Gobierna el Gu Qi, contiene la Sangre e influye en los Líquidos Orgánicos</td><td>Músculos</td><td>Boca</td></tr>
+            <tr><th scope="row">Riñones</th><td>Almacenan la Esencia (Jing) e influyen en los Líquidos Orgánicos</td><td>Huesos</td><td>Oídos</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Distingue las funciones de sistemas relacionados. Corazón e Hígado se relacionan con la Sangre. El Corazón la gobierna y el Hígado la almacena. Bazo y Riñón influyen en los Líquidos Orgánicos, con papeles distintos en su transformación y movimiento.</p>
-      <p>El capítulo también relaciona los Zang con las emociones, los aspectos mentales, los climas y los signos observables. Por ejemplo, vincula el Corazón con la tez y el Shen, y el Hígado con las uñas y el Hun.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Emociones y aspectos mentales o espirituales">
+        <table class="guide-table">
+          <caption>Emociones y aspectos mentales o espirituales</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Emoción</th><th scope="col">Aspecto asociado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Corazón</th><td>Alegría</td><td>Mente (Shen)</td></tr>
+            <tr><th scope="row">Hígado</th><td>Ira</td><td>Alma Etérea (Hun)</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Preocupación y tristeza</td><td>Alma Corpórea (Po)</td></tr>
+            <tr><th scope="row">Bazo</th><td>Reflexión repetitiva</td><td>Intelecto (Yi)</td></tr>
+            <tr><th scope="row">Riñones</th><td>Miedo</td><td>Voluntad (Zhi)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Climas, señales externas y líquidos">
+        <table class="guide-table">
+          <caption>Climas, señales externas y líquidos</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Clima</th><th scope="col">Manifestación externa</th><th scope="col">Líquido</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Corazón</th><td>Calor</td><td>Tez</td><td>Sudor</td></tr>
+            <tr><th scope="row">Hígado</th><td>Viento</td><td>Uñas</td><td>Lágrimas basales y reflejas</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Sequedad</td><td>Vello corporal</td><td>Moco nasal fisiológico</td></tr>
+            <tr><th scope="row">Bazo</th><td>Humedad</td><td>Labios</td><td>Saliva fluida (xian)</td></tr>
+            <tr><th scope="row">Riñones</th><td>Frío</td><td>Cabello</td><td>Saliva más espesa (tuo)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La saliva fluida (xian) humedece la boca y facilita la digestión en este relato. La saliva más espesa (tuo) lubrica el fondo de la boca y la garganta. El cuadro se refiere a las lágrimas basales y reflejas y a la secreción habitual que humedece la nariz.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Olores, colores, sabores y sonidos">
+        <table class="guide-table">
+          <caption>Olores, colores, sabores y sonidos</caption>
+          <thead><tr><th scope="col">Zang</th><th scope="col">Olor</th><th scope="col">Color</th><th scope="col">Sabor</th><th scope="col">Sonido</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Corazón</th><td>Quemado</td><td>Rojo</td><td>Amargo</td><td>Risa</td></tr>
+            <tr><th scope="row">Hígado</th><td>Rancio</td><td>Verde</td><td>Ácido</td><td>Grito</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Podrido</td><td>Blanco</td><td>Picante</td><td>Llanto</td></tr>
+            <tr><th scope="row">Bazo</th><td>Fragante y dulzón</td><td>Amarillo</td><td>Dulce</td><td>Canto</td></tr>
+            <tr><th scope="row">Riñones</th><td>Pútrido</td><td>Oscuro o negro</td><td>Salado</td><td>Gemido</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer las correspondencias del Hígado</figcaption>
+        <div class="qi-flow"><div class="qi-node"><strong>El Hígado almacena Sangre</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>La Sangre nutre ojos y tendones</strong></div></div>
+        <div class="qi-flow"><div class="qi-node"><strong>Señales externas y líquidos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Uñas y lágrimas</strong></div></div>
+      <p>Lee la primera flecha como una relación funcional y la segunda fila como pistas para observar. Por ejemplo, las uñas quebradizas y los ojos secos pueden orientar hacia la Sangre de Hígado al valorar los demás hallazgos.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="body-mind">
+      <h2 id="body-mind">Cuerpo, mente y emociones</h2>
+      <figure class="qi-figure">
+        <figcaption>Dos esquemas de la relación entre cuerpo y mente</figcaption>
+        <div class="organ-diagrams">
+          <div class="guide-flow__item">
+            <h3>Regulación autónoma</h3>
+            <div class="qi-node"><strong>Centros de control encefálicos y medulares</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↓</span>
+            <div class="organ-branches">
+              <div class="qi-node"><strong>Rama simpática</strong></div>
+              <div class="qi-node"><strong>Rama parasimpática</strong></div>
+            </div>
+            <span class="qi-arrow" aria-hidden="true">↓</span>
+            <div class="qi-node"><strong>Actividad de los órganos internos</strong></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Función de los órganos y emociones en Zang Fu</h3>
+            <div class="qi-node"><strong>Órganos y Sustancias Vitales</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↕</span>
+            <div class="qi-node"><strong>Shen, Hun, Po, Yi y Zhi</strong></div>
+            <span class="qi-arrow" aria-hidden="true">↕</span>
+            <div class="qi-node"><strong>Actividad emocional y mental</strong></div>
+          </div>
+        </div>
+      <p>Lee el primer panel de arriba abajo para seguir la vía autónoma que muestra el capítulo. En el segundo, las flechas dobles muestran la influencia mutua descrita en medicina china. La ira persistente puede afectar al movimiento del Qi de Hígado, y un desequilibrio de Hígado puede acompañarse de irritabilidad.</p>
+      </figure>
+      <p>En sentido específico, Shen es la Mente que aloja el Corazón. En la agrupación amplia, Shen forma parte de los cinco aspectos mentales y espirituales junto con Hun, Po, Yi y Zhi.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="study-route">
+      <h2 id="study-route">Recorre los capítulos de órganos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Guía de lectura para cada órgano Yin">
+        <table class="guide-table">
+          <caption>Guía de lectura para cada órgano Yin</caption>
+          <thead><tr><th scope="col">Qué estudiar</th><th scope="col">En qué fijarse</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Funciones y correspondencias</th><td>Qi o Sustancia Vital, tejido, sentido, manifestación externa, líquido, emoción y aspecto mental.</td></tr>
+            <tr><th scope="row">Otras observaciones</th><td>Olor, color, sabor, clima y sonido.</td></tr>
+            <tr><th scope="row">Ayudas de estudio clásicas</th><td>Sueños, dichos y las funciones particulares del órgano.</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <nav class="organ-guide" aria-label="Lecciones de órganos internos">
+          <section class="guide-flow__item">
+            <h3>Órganos Yin</h3>
+            <ul>
+              <li><a href="heart-functions-es.html">Corazón</a></li>
+              <li><a href="liver-functions-es.html">Hígado</a></li>
+              <li><a href="lung-functions-es.html">Pulmones</a></li>
+              <li><a href="spleen-functions-es.html">Bazo</a></li>
+              <li><a href="kidney-functions-es.html">Riñones</a></li>
+              <li><a href="pericardium-functions-es.html">Pericardio</a></li>
+              <li><a href="yin-organ-relationships-es.html">Relaciones entre los órganos Yin</a></li>
+            </ul>
+          </section>
+          <section class="guide-flow__item">
+            <h3>Órganos Yang</h3>
+            <ul>
+              <li><a href="yang-organs-introduction-es.html">Introducción a los órganos Yang</a></li>
+              <li><a href="stomach-functions-es.html">Estómago</a></li>
+              <li><a href="small-intestine-functions-es.html">Intestino Delgado</a></li>
+              <li><a href="large-intestine-functions-es.html">Intestino Grueso</a></li>
+              <li><a href="gallbladder-functions-es.html">Vesícula Biliar</a></li>
+              <li><a href="bladder-functions-es.html">Vejiga</a></li>
+              <li><a href="san-jiao-functions-es.html">San Jiao</a></li>
+            </ul>
+          </section>
+          <section class="guide-flow__item">
+            <h3>Órganos Yang extraordinarios</h3>
+            <ul>
+              <li><a href="extraordinary-yang-organs-es.html">Los Seis Órganos Yang Extraordinarios y los Cuatro Mares</a></li>
+            </ul>
+          </section>
+        </nav>
     </section>
     <section class="guide-section" aria-labelledby="cases">
-      <h2 id="cases">Compara los hallazgos de dos patrones digestivos</h2>
-      <p><strong>Caso A.</strong> Poco apetito, distensión abdominal después de comer, heces blandas y fatiga, con lengua pálida y pulso débil. En conjunto, los hallazgos apoyan Deficiencia de Qi de Bazo y encajan con una alteración de la transformación y el transporte.</p>
-      <p><strong>Caso B.</strong> Boca seca, molestia sorda o ardor en el epigastrio, hambre con pocas ganas de comer y lengua roja con poca saburra en el centro. La sequedad y la escasa saburra apoyan Deficiencia de Yin de Estómago.</p>
-      <p>Ambos casos incluyen cambios relacionados con la alimentación o la digestión. Las heces blandas y el pulso débil apoyan el primer patrón. La sequedad y la pérdida de saburra apoyan el segundo.</p>
+      <h2 id="cases">Usa las correspondencias en casos de estudio</h2>
+      <p>Poco apetito, distensión después de comer, heces sueltas, cansancio, lengua pálida y pulso débil pueden orientar hacia Deficiencia de Qi de Bazo. La boca seca, la molestia epigástrica sorda o urente y la lengua roja con escasa saburra en el centro pueden orientar hacia Deficiencia de Yin de Estómago.</p>
+      <p>El sabor amargo puede aparecer en patrones de Fuego de Corazón o de Hígado. Las palpitaciones y las úlceras bucales pueden orientar hacia Corazón, mientras que los ojos rojos y la cefalea pueden orientar hacia Hígado. Interpreta el sabor y la tez junto con los demás hallazgos.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Asociaciones clínicas de repaso">
+        <table class="guide-table">
+          <caption>Asociaciones clínicas de repaso</caption>
+          <thead><tr><th scope="col">Objetivo en el modelo</th><th scope="col">Órganos relacionados</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Nutrir la Sangre</th><td>Corazón, que la gobierna, e Hígado, que la almacena.</td></tr>
+            <tr><th scope="row">Fortalecer el Qi</th><td>Pulmones, que gobiernan el Qi, y Bazo, que aporta el Gu Qi.</td></tr>
+            <tr><th scope="row">Sostener la Esencia</th><td>Riñones, que almacenan el Jing.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Cómo se complementan los Zang y los Fu?</summary><p>Los Fu reciben, transforman y movilizan el contenido. Los Zang conservan y utilizan las sustancias vitales refinadas.</p></details>
-      <details><summary>¿En qué se distingue la relación del Corazón y del Hígado con la Sangre?</summary><p>El Corazón gobierna la Sangre y los vasos. El Hígado almacena la Sangre.</p></details>
-      <details><summary>¿Qué sistema recibe los alimentos y hace descender su Qi?</summary><p>El Estómago. El Bazo transforma y transporta alimentos y líquidos y eleva el Qi claro.</p></details>
-      <details><summary>¿Qué Fu almacena y excreta la orina y cuál forma y evacua las heces?</summary><p>La Vejiga almacena y excreta la orina. El Intestino Grueso forma y evacua las heces.</p></details>
-      <details><summary>¿Por qué aparece el Pericardio entre los sistemas Yin de la tabla?</summary><p>Tiene un canal Yin que forma pareja con el canal Yang del San Jiao. Se incluye para completar las parejas de canales.</p></details>
-      <details><summary>¿Qué pistas apoyan Deficiencia de Qi de Bazo en el caso A?</summary><p>La distensión después de comer, las heces blandas y la fatiga encajan con una alteración de la transformación y el transporte. La lengua pálida y el pulso débil apoyan Deficiencia.</p></details>
+    <section class="guide-section organ-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Qué Sustancia Vital gobierna el Corazón?</summary><p>Gobierna la Sangre y los vasos sanguíneos.</p></details></li>
+        <li><details><summary>¿Qué Sustancia Vital almacena el Hígado?</summary><p>El Hígado almacena la Sangre. Esta función ayuda a explicar su relación con los ojos y los tendones.</p></details></li>
+        <li><details><summary>En el modelo de correspondencias, ¿qué tejido y órgano considerarías ante un codo rígido con tendones tensos?</summary><p>Los tendones se asocian con el Hígado. Considera los demás hallazgos al interpretar la rigidez.</p></details></li>
+        <li><details><summary>¿Qué abertura sensorial se asocia con los Pulmones?</summary><p>La nariz.</p></details></li>
+        <li><details><summary>¿Qué órganos se consideran cuando predominan la preocupación y el pensamiento repetitivo?</summary><p>La preocupación se asocia con los Pulmones. La reflexión insistente y el pensamiento repetitivo se asocian con el Bazo.</p></details></li>
+        <li><details><summary>¿Qué aspectos albergan el Hígado y los Pulmones?</summary><p>El Hígado alberga Hun, el Alma Etérea. Los Pulmones albergan Po, el Alma Corpórea.</p></details></li>
+        <li><details><summary>¿Qué clima se asocia con el Bazo?</summary><p>La Humedad.</p></details></li>
+        <li><details><summary>¿Qué Zang se manifiesta en las uñas?</summary><p>El Hígado.</p></details></li>
+        <li><details><summary>¿Qué líquido se asocia con los Riñones?</summary><p>Tuo, la saliva más espesa que humedece el fondo de la boca y la garganta.</p></details></li>
+        <li><details><summary>¿Qué olor se asocia tradicionalmente con el Corazón?</summary><p>El olor a quemado.</p></details></li>
+      </ol>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Las funciones de los Órganos Internos. Introducción», pp. 141–150.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, introducción a las funciones de los órganos internos.</p>
     <p><a class="guide-button guide-button--outline" href="qi-transformation-es.html">← Lección anterior · La transformación del Qi</a></p>
     <p><a class="guide-button" href="heart-functions-es.html">Siguiente lección · Las funciones del Corazón →</a></p>
   </main>
