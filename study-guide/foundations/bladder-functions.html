@@ -7,6 +7,23 @@
   <title>Functions of the Bladder | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="bladder-functions-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .bladder-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .65rem 0; text-align: center; }
+    .bladder-flow > div { display: grid; gap: .3rem; align-content: space-between; overflow-wrap: anywhere; }
+    .bladder-flow__result { grid-column: 1 / -1; }
+    .bladder-flow__result .fu-diagram__node { display: block; background: #e5f3ef; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,51 +36,68 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Functions of the Bladder</h1>
       <p>In Maciocia’s account, the Bladder eliminates water through Qi transformation. Its function involves three steps: transforming the fluids it receives, storing urine and excreting it. Kidney Yang supplies the Qi and warmth that enable transformation.</p>
+      <nav aria-label="In this lesson"><a href="#transformation">Qi transformation</a> · <a href="#kidneys">Kidneys and Ming Men</a> · <a href="#urination">Organs and urination</a> · <a href="#other">Mind and dreams</a> · <a href="#review">Self-assessment</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="transformation">
       <h2 id="transformation">Eliminating water through Qi transformation</h2>
-      <p>When tracing the fluid fraction alone, the Small Intestine separates the portion that goes to the Bladder. In the traditional model, the Bladder transforms that portion into urine, stores it and excretes it. Here, “Qi transformation” refers to Qi acting to transform fluids.</p>
-      <p>Chapter 17 uses two labels for the fluid reaching the Bladder. The main text and Box 17.2 call it “clear” when discussing the fluid fraction. Figure 17.1 calls it “turbid.” To use the same frame as the Small Intestine lesson, this lesson uses “clear” when discussing the separation of fluids alone.</p>
+      <figure class="fu-diagram" id="qi-transformation">
+        <figcaption>How the Bladder transforms fluids</figcaption>
+        <div class="bladder-flow">
+          <div><strong>Incoming fluids</strong><span class="fu-diagram__node">Clear portion separated by the Small Intestine</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span></div>
+          <div><strong>Support for transformation</strong><span class="fu-diagram__node">Qi and warmth from Kidney Yang, associated with Ming Men</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span></div>
+          <div class="bladder-flow__result"><strong class="fu-diagram__node">Bladder · transforms fluids into urine, stores it, and excretes it</strong></div>
+        </div>
+        <p>Follow both arrows to the Bladder. One shows the supply of fluid and the other the support required to transform it. The chapter calls this action of Qi on fluids “Qi transformation.”</p>
+      </figure>
+      <p>The text and Box 17.2 call the fluid fraction going to the Bladder “clear,” while the arrow in Figure 17.1 says “turbid.” The diagram in this lesson follows the text, the box, and the <a href="small-intestine-functions.html#fluid-separation">second separation in the Small Intestine lesson</a>.</p>
     </section>
     <section class="guide-section" aria-labelledby="kidneys">
       <h2 id="kidneys">Relationship with the Kidneys and Ming Men</h2>
-      <p>The Kidneys and Bladder are the Zang–Fu pair associated with Water and their channels have an interior–exterior relationship. The Kidneys supply the Qi and warmth associated with the Fire of Ming Men. The Bladder uses that support to transform, move and excrete fluids destined for elimination as urine.</p>
-      <p>To distinguish their roles, recall that the Kidneys govern Water and support transformation. The Bladder carries out the transformation and elimination described in this chapter. In turn, the Kidneys rely on the Bladder to excrete some of those fluids.</p>
+      <p>The Kidneys and Bladder form the Water Zang–Fu pair, and their channels have an interior–exterior relationship. The Kidneys supply the Qi and warmth associated with the Fire of Ming Men. In turn, they rely on the Bladder to move and excrete some of the fluids destined for elimination.</p>
+      <p>In the chapter’s traditional model, abundant, clear urine may suggest Bladder deficiency. Maciocia connects this with the similarity between the signs of Bladder deficiency and weakened Fire of Ming Men.</p>
     </section>
     <section class="guide-section" aria-labelledby="urination">
       <h2 id="urination">How the organs work together in urination</h2>
-      <p>Two questions help trace the process: which organ separates the portion that reaches the Bladder, and which organs support its transformation and release? In the Lower Jiao, the San Jiao keeps the water passages clear and the Bladder stores and excretes urine.</p>
-      <div class="guide-table-wrap">
+      <p>The Small Intestine separates the portion that reaches the Bladder. Other organs provide warmth for transformation or help move fluids and support the excretion of urine.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Six contributions to Bladder function">
         <table class="guide-table">
-          <caption>Organs that support Bladder function</caption>
-          <thead>
-            <tr><th scope="col">Organ or system</th><th scope="col">Contribution in Maciocia’s model</th></tr>
-          </thead>
+          <caption>Six contributions to Bladder function</caption>
+          <thead><tr><th scope="col">Organ or system</th><th scope="col">Contribution in the chapter’s model</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Kidney Yang</th><td>Supplies the Qi and warmth for fluid transformation.</td></tr>
+            <tr><th scope="row">Kidney Yang</th><td>Provides the Qi and warmth required to transform fluids.</td></tr>
             <tr><th scope="row">Small Intestine</th><td>Separates the fluid fraction and sends the portion destined for urine to the Bladder.</td></tr>
-            <tr><th scope="row">Heart</th><td>Its Qi descends toward the Small Intestine and Bladder and supports excretion.</td></tr>
-            <tr><th scope="row">San Jiao</th><td>The Lower Jiao keeps the water passages open and supports fluid transformation and excretion.</td></tr>
-            <tr><th scope="row">Liver</th><td>The free flow of its Qi around the urethral region supports urination.</td></tr>
-            <tr><th scope="row">Lungs</th><td>Their Qi descends toward the Kidneys to support fluid transformation and excretion.</td></tr>
+            <tr><th scope="row">Heart</th><td>Its Qi descends toward the Small Intestine and Bladder and helps excretion.</td></tr>
+            <tr><th scope="row">Triple Burner (San Jiao)</th><td>The Lower Jiao keeps the Water Passages open and assists fluid transformation and excretion.</td></tr>
+            <tr><th scope="row">Liver</th><td>The free flow of Liver Qi in the urethral region supports urination.</td></tr>
+            <tr><th scope="row">Lungs</th><td>Lung Qi descends toward the Kidneys and supports fluid transformation and excretion.</td></tr>
           </tbody>
         </table>
       </div>
+      <figure class="fu-diagram" id="descending-qi">
+        <figcaption>Two routes by which Qi supports urination</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>From the Heart</strong><span class="fu-diagram__node">Heart Qi</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Small Intestine</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Bladder</span></div>
+          <div class="fu-diagram__panel"><strong>From the Lungs</strong><span class="fu-diagram__node">Lung Qi</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Kidneys</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Fluid transformation and excretion</span></div>
+        </div>
+        <p>Follow the Heart track through the Small Intestine and the Lung track through the Kidneys. Both routes support urinary excretion in the traditional model.</p>
+      </figure>
+      <p>The Heart and Small Intestine form the Fire pair. The Small Intestine and Bladder belong to Hand Tai Yang and Foot Tai Yang, respectively. Maciocia uses these relationships to explain how a Heart disharmony can manifest with urinary symptoms in his pattern framework.</p>
+      <p>If Lung Qi is weak, its descent may provide insufficient support for urination. The chapter mentions urinary retention as an example, particularly in older people.</p>
     </section>
     <section class="guide-section" aria-labelledby="other">
       <h2 id="other">Mind and dreams in the classical sources</h2>
-      <p>Maciocia discusses traditional associations between Bladder imbalance and emotions such as mistrust or persistent resentment. He also cites the Spiritual Axis, which associates dreams of travel with Bladder deficiency. These passages illustrate the language of the classical sources.</p>
+      <p>Maciocia records traditional associations with jealousy, suspicion and persistent grudges. The <cite>Spiritual Axis</cite> lists dreams of journeys among the associations with Bladder deficiency.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>What three steps make up the Bladder’s function?</summary><p>It transforms fluids, stores urine and excretes it.</p></details>
-      <details><summary>What does the Small Intestine separate before fluid enters the Bladder?</summary><p>It separates the fluid fraction. In that account, the clear portion goes to the Bladder.</p></details>
-      <details><summary>What supplies the Qi and warmth for transformation in the Bladder?</summary><p>Kidney Yang, associated with the Fire of Ming Men.</p></details>
-      <details><summary>How do the San Jiao and Bladder contribute in different ways?</summary><p>The Lower Jiao supports the flow of fluids through the water passages. The Bladder transforms fluids and stores and excretes urine.</p></details>
-      <details><summary>Through which organs does descending Lung Qi support urination?</summary><p>Through the Kidneys, where descent supports fluid transformation and excretion.</p></details>
-      <details><summary>How do the Heart and Liver support urination in this chapter?</summary><p>The Heart supports excretion through the descent of its Qi. The Liver supports urination through the free flow of its Qi in the urethral region.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <p>Answer before opening each question. You can revisit the diagrams on <a href="#qi-transformation">fluid transformation</a> and <a href="#descending-qi">the routes that support urination</a>.</p>
+      <details><summary>Where does the Bladder get the Qi and warmth to transform fluids?</summary><p>From Kidney Yang, associated with the Fire of Ming Men, or the Gate of Life.</p></details>
+      <details><summary>What sign may suggest Bladder deficiency in this chapter?</summary><p>Abundant, clear urination. Maciocia relates it to weakening of the Fire of Ming Men.</p></details>
+      <details><summary>How does the Heart relate to the Bladder?</summary><p>Heart Qi descends and supports excretion. The chapter explains the link through the Small Intestine, which pairs with the Heart and shares the Tai Yang division with the Bladder.</p></details>
+      <details><summary>Why might weak Lung Qi contribute to urinary retention?</summary><p>If Lung Qi fails to descend strongly enough toward the Kidneys, it provides less support for fluid transformation and urinary excretion in the chapter’s model.</p></details>
+      <details><summary>How do the Bladder and Kidneys support each other?</summary><p>The Kidneys govern Water and provide the Qi and warmth for transformation. The Bladder transforms the fluids it receives, stores the urine, and excretes a portion of the fluids destined for elimination.</p></details>
     </section>
-    <p>Source consulted. Giovanni Maciocia, excerpt from the Spanish translation of <cite>The Foundations of Chinese Medicine</cite>, chapter 17, “Functions of the Bladder,” pp. 259–261.</p>
+    <p>Source consulted. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter 17, “The Functions of the Bladder,” pp. 215–217.</p>
     <p><a class="guide-button guide-button--outline" href="gallbladder-functions.html">← Previous lesson · Functions of the Gallbladder</a></p>
     <p><a class="guide-button" href="san-jiao-functions.html">Next lesson · Functions of the San Jiao →</a></p>
   </main>

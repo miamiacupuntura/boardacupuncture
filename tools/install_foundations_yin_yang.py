@@ -46,6 +46,7 @@ YANG_INTRO_STOMACH_FILES = (
 SMALL_INTESTINE_FILES = ('small-intestine-functions.html', 'small-intestine-functions-es.html')
 LARGE_INTESTINE_FILES = ('large-intestine-functions.html', 'large-intestine-functions-es.html')
 GALLBLADDER_FILES = ('gallbladder-functions.html', 'gallbladder-functions-es.html')
+BLADDER_FILES = ('bladder-functions.html', 'bladder-functions-es.html')
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -62,6 +63,7 @@ LESSON_FILES = {
     'Functions of the Small Intestine': SMALL_INTESTINE_FILES,
     'Functions of the Large Intestine': LARGE_INTESTINE_FILES,
     'Functions of the Gallbladder': GALLBLADDER_FILES,
+    'Functions of the Bladder': BLADDER_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -245,8 +247,6 @@ def install(args):
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/yin-organ-relationships.html', 'chapter-title'),
             ('foundations/yin-organ-relationships-es.html', 'chapter-title'),
-            ('foundations/bladder-functions.html', 'chapter-title'),
-            ('foundations/bladder-functions-es.html', 'chapter-title'),
             ('foundations/san-jiao-functions.html', 'chapter-title'),
             ('foundations/san-jiao-functions-es.html', 'chapter-title'),
             ('foundations/extraordinary-yang-organs.html', 'chapter-title'),
@@ -395,6 +395,8 @@ if __name__ == '__main__':
                        help='Publica las dos versiones de Functions of the Large Intestine.')
     scope.add_argument('--gallbladder', dest='lesson', action='store_const', const='Functions of the Gallbladder',
                        help='Publica las dos versiones de Functions of the Gallbladder.')
+    scope.add_argument('--bladder', dest='lesson', action='store_const', const='Functions of the Bladder',
+                       help='Publica las dos versiones de Functions of the Bladder.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

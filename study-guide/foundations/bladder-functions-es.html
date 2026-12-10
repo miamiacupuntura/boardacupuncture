@@ -7,6 +7,23 @@
   <title>Las funciones de la Vejiga | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="bladder-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .fu-table, .fu-diagram { margin: 1rem 0; }
+    .fu-table caption, .fu-diagram figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .fu-table th, .fu-table td { overflow-wrap: anywhere; }
+    .fu-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; margin: .65rem 0; }
+    .fu-diagram__panel { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid #bed5dc; border-radius: .55rem; text-align: center; background: #f8fbfc; }
+    .fu-diagram__node { padding: .45rem .55rem; border: 1px solid #bed5dc; border-radius: .45rem; background: #ebf5f7; color: #254957; overflow-wrap: anywhere; }
+    .fu-diagram__arrow { color: #086d60; font-weight: 700; line-height: 1.1; }
+    .fu-review details + details { margin-top: .5rem; }
+    .fu-review summary { padding: .55rem .75rem; border-radius: .45rem; background: #edf4f7; cursor: pointer; }
+    .fu-review details p { margin: .55rem .75rem .75rem; }
+    .fu-review summary:focus-visible, .fu-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .bladder-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .65rem 0; text-align: center; }
+    .bladder-flow > div { display: grid; gap: .3rem; align-content: space-between; overflow-wrap: anywhere; }
+    .bladder-flow__result { grid-column: 1 / -1; }
+    .bladder-flow__result .fu-diagram__node { display: block; background: #e5f3ef; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -19,51 +36,68 @@
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Las funciones de la Vejiga</h1>
       <p>En el modelo de Maciocia, la Vejiga elimina el agua mediante la transformación del Qi. Su función reúne tres pasos: transformar los líquidos que recibe, almacenar la orina y excretarla. El Yang de Riñón aporta el Qi y el calor que permiten esa transformación.</p>
+      <nav aria-label="En esta lección"><a href="#transformation">Transformación del Qi</a> · <a href="#kidneys">Riñones y Ming Men</a> · <a href="#urination">Órganos y micción</a> · <a href="#other">Aspecto mental y sueños</a> · <a href="#review">Autoevaluación</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="transformation">
       <h2 id="transformation">Elimina el agua mediante la transformación del Qi</h2>
-      <p>Al seguir solo la fracción líquida, el Intestino Delgado separa la porción que pasa a la Vejiga. En el modelo tradicional, la Vejiga transforma esa porción en orina, la almacena y la elimina. En este contexto, «transformación del Qi» se refiere a la transformación de los líquidos por acción del Qi.</p>
-      <p>El capítulo 17 usa dos rótulos para el líquido que llega a la Vejiga. El texto y el cuadro 17.2 lo llaman «claro» cuando se estudia la fracción líquida. La figura 17.1 lo llama «turbio». Para seguir la misma escala que en el capítulo del Intestino Delgado, esta lección usa «claro» al hablar específicamente de la separación de los líquidos.</p>
+      <figure class="fu-diagram" id="qi-transformation">
+        <figcaption>Cómo transforma los líquidos la Vejiga</figcaption>
+        <div class="bladder-flow">
+          <div><strong>Líquidos que llegan</strong><span class="fu-diagram__node">Parte clara separada por el Intestino Delgado</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span></div>
+          <div><strong>Apoyo para la transformación</strong><span class="fu-diagram__node">Qi y calor del Yang de Riñón, asociado con Ming Men</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span></div>
+          <div class="bladder-flow__result"><strong class="fu-diagram__node">Vejiga · transforma los líquidos en orina, la almacena y la excreta</strong></div>
+        </div>
+        <p>Sigue las dos flechas hacia la Vejiga. Una indica el aporte de líquidos y la otra el apoyo que permite transformarlos. El capítulo llama «transformación del Qi» a la acción del Qi sobre los líquidos.</p>
+      </figure>
+      <p>El texto y el cuadro 17.2 llaman «clara» a la fracción líquida que va a la Vejiga, mientras que la flecha de la figura 17.1 dice «turbia». El esquema de esta lección sigue el texto, el cuadro y la <a href="small-intestine-functions-es.html#fluid-separation">segunda separación del capítulo del Intestino Delgado</a>.</p>
     </section>
     <section class="guide-section" aria-labelledby="kidneys">
       <h2 id="kidneys">Relación con los Riñones y Ming Men</h2>
-      <p>Los Riñones y la Vejiga forman la pareja Zang–Fu del Agua y sus canales se relacionan interior–exteriormente. Los Riñones aportan el Qi y el calor asociados con el Fuego de Ming Men. La Vejiga utiliza ese apoyo para transformar, mover y excretar los líquidos destinados a la orina.</p>
-      <p>Para distinguir sus funciones, recuerda que los Riñones gobiernan el Agua y sostienen la transformación. La Vejiga realiza el trabajo de transformación y eliminación descrito en este capítulo. A su vez, los Riñones dependen de la Vejiga para la excreción de parte de esos líquidos.</p>
+      <p>Los Riñones y la Vejiga forman la pareja Zang–Fu del Agua, y sus canales tienen una relación interior-exterior. Los Riñones aportan el Qi y el calor asociados con el Fuego de Ming Men. A su vez, dependen de la Vejiga para mover y excretar parte de los líquidos destinados a la eliminación.</p>
+      <p>En el modelo tradicional del capítulo, la orina clara y abundante puede sugerir deficiencia de Vejiga. Maciocia lo relaciona con la semejanza entre las manifestaciones de esta deficiencia y las del debilitamiento del Fuego de Ming Men.</p>
     </section>
     <section class="guide-section" aria-labelledby="urination">
       <h2 id="urination">Cómo cooperan los órganos en la micción</h2>
-      <p>Dos preguntas ayudan a seguir el recorrido: ¿qué órgano separa la fracción que llega a la Vejiga y qué órganos facilitan su transformación y salida? En el Jiao Inferior, el San Jiao mantiene las vías del agua despejadas y la Vejiga almacena y excreta la orina.</p>
-      <div class="guide-table-wrap">
+      <p>El Intestino Delgado separa la porción que llega a la Vejiga. Otros órganos aportan el calor necesario para transformarla o favorecen el movimiento de los líquidos y la salida de la orina.</p>
+      <div class="guide-table-wrap fu-table" role="region" tabindex="0" aria-label="Seis aportes a la función de la Vejiga">
         <table class="guide-table">
-          <caption>Órganos que apoyan la función de la Vejiga</caption>
-          <thead>
-            <tr><th scope="col">Órgano o sistema</th><th scope="col">Aporte en el modelo de Maciocia</th></tr>
-          </thead>
+          <caption>Seis aportes a la función de la Vejiga</caption>
+          <thead><tr><th scope="col">Órgano o sistema</th><th scope="col">Aporte en el modelo del capítulo</th></tr></thead>
           <tbody>
             <tr><th scope="row">Yang de Riñón</th><td>Aporta el Qi y el calor para transformar los líquidos.</td></tr>
             <tr><th scope="row">Intestino Delgado</th><td>Separa la fracción líquida y envía a la Vejiga la parte destinada a la orina.</td></tr>
             <tr><th scope="row">Corazón</th><td>Su Qi desciende hacia el Intestino Delgado y la Vejiga y facilita la excreción.</td></tr>
-            <tr><th scope="row">San Jiao</th><td>El Jiao Inferior mantiene abiertas las vías del agua y facilita la transformación y la salida de líquidos.</td></tr>
-            <tr><th scope="row">Hígado</th><td>La libre circulación de su Qi en la región de la uretra favorece la micción.</td></tr>
-            <tr><th scope="row">Pulmones</th><td>Su Qi desciende hacia los Riñones y apoya la transformación de líquidos y la excreción.</td></tr>
+            <tr><th scope="row">Triple Calentador (San Jiao)</th><td>El Jiao Inferior mantiene abiertas las vías del Agua y ayuda a transformar y excretar líquidos.</td></tr>
+            <tr><th scope="row">Hígado</th><td>El libre flujo de su Qi en la región de la uretra favorece la micción.</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Su Qi desciende hacia los Riñones y favorece la transformación de líquidos y la excreción.</td></tr>
           </tbody>
         </table>
       </div>
+      <figure class="fu-diagram" id="descending-qi">
+        <figcaption>Dos recorridos del Qi que apoyan la micción</figcaption>
+        <div class="fu-diagram__panels">
+          <div class="fu-diagram__panel"><strong>Desde el Corazón</strong><span class="fu-diagram__node">Qi de Corazón</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Intestino Delgado</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Vejiga</span></div>
+          <div class="fu-diagram__panel"><strong>Desde los Pulmones</strong><span class="fu-diagram__node">Qi de Pulmón</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Riñones</span><span class="fu-diagram__arrow" aria-hidden="true">↓</span><span class="fu-diagram__node">Transformación de líquidos y excreción</span></div>
+        </div>
+        <p>Sigue el panel del Corazón a través del Intestino Delgado y el de los Pulmones a través de los Riñones. Ambos recorridos apoyan la excreción de orina en el modelo tradicional.</p>
+      </figure>
+      <p>El Corazón y el Intestino Delgado forman la pareja del Fuego. El Intestino Delgado y la Vejiga pertenecen al Tai Yang de la mano y del pie, respectivamente. Maciocia usa estas relaciones para explicar cómo, en su modelo de patrones, un desequilibrio del Corazón puede manifestarse con síntomas urinarios.</p>
+      <p>Si el Qi de Pulmón es débil, su descenso puede resultar insuficiente para favorecer la micción. El capítulo menciona la retención urinaria como ejemplo, especialmente en personas mayores.</p>
     </section>
     <section class="guide-section" aria-labelledby="other">
       <h2 id="other">Aspecto mental y sueños en las fuentes clásicas</h2>
-      <p>Maciocia recoge asociaciones tradicionales entre desequilibrios de la Vejiga y emociones como la desconfianza o el resentimiento persistente. También cita al Eje espiritual, que asocia los sueños de viajes con la insuficiencia de Vejiga. Estos pasajes se estudian como parte del lenguaje de las fuentes clásicas.</p>
+      <p>En el plano mental, Maciocia recoge asociaciones tradicionales con los celos, la suspicacia y el resentimiento persistente. El <cite>Eje Espiritual</cite> menciona los sueños de viajes entre las asociaciones con la deficiencia de Vejiga.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Qué tres pasos reúne la función de la Vejiga?</summary><p>Transforma los líquidos, almacena la orina y la excreta.</p></details>
-      <details><summary>¿Qué separa el Intestino Delgado antes de que el líquido llegue a la Vejiga?</summary><p>Separa la fracción líquida. La parte clara, en ese esquema, se dirige a la Vejiga.</p></details>
-      <details><summary>¿Quién aporta el Qi y el calor para la transformación en la Vejiga?</summary><p>El Yang de Riñón, asociado con el Fuego de Ming Men.</p></details>
-      <details><summary>¿Cómo se distinguen los aportes del San Jiao y de la Vejiga?</summary><p>El Jiao Inferior facilita el paso de los líquidos por las vías del agua. La Vejiga transforma los líquidos y almacena y excreta la orina.</p></details>
-      <details><summary>¿A través de qué órganos desciende el Qi de Pulmón para apoyar la micción?</summary><p>A través de los Riñones, donde ese descenso favorece la transformación de líquidos y la excreción.</p></details>
-      <details><summary>¿Qué dos relaciones ayudan a distinguir al Corazón del Hígado en este capítulo?</summary><p>El Corazón facilita la excreción mediante el descenso de su Qi. El Hígado favorece la micción mediante la libre circulación de su Qi en la región de la uretra.</p></details>
+    <section class="guide-section fu-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <p>Responde antes de abrir cada pregunta. Puedes volver al esquema de <a href="#qi-transformation">transformación de los líquidos</a> y al de <a href="#descending-qi">los recorridos que apoyan la micción</a>.</p>
+      <details><summary>¿De dónde obtiene la Vejiga el Qi y el calor que necesita para transformar los líquidos?</summary><p>Del Yang de Riñón, asociado con el Fuego de Ming Men o Puerta de la Vida.</p></details>
+      <details><summary>¿Qué manifestación puede sugerir una deficiencia de Vejiga en este capítulo?</summary><p>La micción de orina clara y abundante. Maciocia la relaciona con el debilitamiento del Fuego de Ming Men.</p></details>
+      <details><summary>¿Cómo se relacionan el Corazón y la Vejiga?</summary><p>El Qi de Corazón desciende y favorece la excreción. El capítulo explica el vínculo a través del Intestino Delgado, que se empareja con el Corazón y comparte el nivel Tai Yang con la Vejiga.</p></details>
+      <details><summary>¿Por qué podría aparecer retención urinaria si el Qi de Pulmón es débil?</summary><p>Si el Qi de Pulmón no desciende con suficiente fuerza hacia los Riñones, disminuye su apoyo a la transformación de los líquidos y a la excreción de orina en el modelo del capítulo.</p></details>
+      <details><summary>¿Cómo se apoyan la Vejiga y los Riñones?</summary><p>Los Riñones gobiernan el Agua y aportan el Qi y el calor para la transformación. La Vejiga transforma los líquidos que recibe, almacena la orina y excreta parte de los líquidos que deben eliminarse.</p></details>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, capítulo 17, «Las funciones de la Vejiga», pp. 259–261.</p>
+    <p>Fuente consultada. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo 17, «The Functions of the Bladder», pp. 215–217.</p>
     <p><a class="guide-button guide-button--outline" href="gallbladder-functions-es.html">← Lección anterior · Las funciones de la Vesícula Biliar</a></p>
     <p><a class="guide-button" href="san-jiao-functions-es.html">Siguiente lección · Las funciones del San Jiao →</a></p>
   </main>
