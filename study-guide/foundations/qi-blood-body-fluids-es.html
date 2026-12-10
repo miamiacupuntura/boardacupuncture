@@ -7,6 +7,42 @@
   <title>Las Sustancias Vitales | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="qi-blood-body-fluids.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .vital-table, .vital-figure { margin: 1rem 0; }
+    .vital-table caption, .vital-figure figcaption {
+      padding: .65rem .85rem; border-top: 3px solid var(--teal);
+      background: #e5f3ef; text-align: start; font-weight: 700;
+    }
+    .vital-route { padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f8fbfc; }
+    .vital-route + .vital-route { margin-top: .6rem; }
+    .vital-route h3 { margin: 0 0 .55rem; font-size: 1rem; }
+    .vital-route ol { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+    .vital-route li { display: flex; align-items: center; gap: .45rem; }
+    .vital-route:not(.vital-compare) li + li::before { content: "→"; color: #067665; font-weight: 700; }
+    .vital-route li span { padding: .3rem .55rem; border: 1px solid #c4d9e2; border-radius: .45rem; background: #fff; }
+    .vital-figure figcaption + .vital-route { margin-top: .65rem; }
+    .vital-figure p { margin-bottom: .55rem; }
+    .vital-density { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; margin-top: .65rem; }
+    .vital-density div { padding: .6rem; border: 1px solid var(--line); border-radius: .6rem; text-align: center; }
+    .vital-density span { display: block; width: 6rem; height: 3.3rem; margin: .35rem auto; border-radius: .4rem; background: radial-gradient(circle, #315e80 20%, transparent 26%) center / 14px 14px; }
+    .vital-density .vital-density--sparse { background-size: 25px 25px; }
+    .vital-density .vital-density--dense { background-size: 8px 8px; }
+    .vital-cauldron { display: grid; grid-template-columns: auto 1fr; gap: .45rem .85rem; align-items: center; width: fit-content; margin: .8rem auto; padding: .75rem; }
+    .vital-cauldron strong { color: #27475b; }
+    .vital-cauldron__steam, .vital-cauldron__water, .vital-cauldron__fire { display: grid; place-items: center; width: 4rem; min-height: 2rem; font-weight: 700; }
+    .vital-cauldron__steam { color: #587586; font-size: 1.3rem; }
+    .vital-cauldron__water { background: #b9dce8; border: 2px solid #315e80; border-radius: 20% 20% 48% 48%; color: #23465e; }
+    .vital-cauldron__fire { color: #a43b24; font-size: 1.3rem; }
+    .vital-review ol { padding-inline-start: 1.5rem; }
+    .vital-review li + li { margin-top: .5rem; }
+    .vital-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .vital-review summary:focus-visible, .vital-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .vital-review details p { margin: .55rem .75rem .75rem; }
+    @media (max-width: 430px) {
+      .vital-route ol { align-items: flex-start; flex-direction: column; }
+      .vital-route:not(.vital-compare) li + li::before { content: "↓"; }
+    }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,66 +54,360 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Las Sustancias Vitales</h1>
-      <p>Maciocia presenta el concepto de Qi en la filosofía china y luego describe cómo se manifiesta en el marco médico. Estudia, en orden, la Esencia, el Qi, la Sangre, los Líquidos Orgánicos y la Mente.</p>
+      <p>En medicina china, Esencia, Qi, Sangre, Líquidos Orgánicos y Mente describen aspectos relacionados de la vida corporal y mental. Esta lección sigue su origen, sus funciones y sus desequilibrios en ese modelo tradicional.</p>
+      <h2>Objetivos de aprendizaje</h2>
+      <ul>
+        <li>Comparar la Esencia Prenatal, la Posnatal y la de Riñón, y explicar los Tres Tesoros.</li>
+        <li>Seguir la formación del Qi y distinguir sus formas, funciones, movimientos y desequilibrios.</li>
+        <li>Seguir la formación de la Sangre y explicar cómo el Qi la mueve y la contiene.</li>
+        <li>Seguir las vías de los líquidos y distinguir Jin de Ye.</li>
+        <li>Describir las funciones atribuidas al Shen y cómo lo sostienen la Esencia y el Qi.</li>
+      </ul>
+      <nav aria-label="En esta lección"><a href="#concept">El Qi en la filosofía y la medicina</a> · <a href="#essence">Esencia (Jing)</a> · <a href="#forms-of-qi">Formas, funciones y movimientos del Qi</a> · <a href="#blood">Sangre (Xue)</a> · <a href="#fluids">Líquidos Orgánicos (Jin Ye)</a> · <a href="#shen">Mente (Shen) y los Tres Tesoros</a> · <a href="#review">Autoevaluación</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="concept">
-      <h2 id="concept">El concepto de Qi en la filosofía y la medicina</h2>
-      <p>El término Qi abarca manifestaciones que van de lo denso y tangible a lo sutil. Maciocia lo usa para explicar cómo se relacionan cuerpo y mente dentro del mismo marco. En medicina, el nombre de cada forma de Qi ayuda a entender qué hace o dónde actúa.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="essence">
-      <h2 id="essence">Esencia (Jing)</h2>
-      <p>La Esencia del Cielo Anterior se hereda. La Esencia del Cielo Posterior se obtiene de la nutrición después del nacimiento. La Esencia de Riñón se nutre de ambas fuentes y, en el modelo tradicional, sustenta la constitución, el crecimiento, el desarrollo y la reproducción.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="forms-of-qi">
-      <h2 id="forms-of-qi">Qi · Su origen y sus funciones</h2>
-      <p>Maciocia describe una secuencia en la que el Qi de los Alimentos (Gu Qi) y el aire inspirado dan lugar al Qi de Reunión (Zong Qi). El Qi Original (Yuan Qi) favorece su transformación en Qi Verdadero (Zhen Qi). El Qi Verdadero se manifiesta como Qi Nutritivo (Ying Qi) y Qi Defensivo (Wei Qi).</p>
-      <div class="guide-table-wrap">
+      <h2 id="concept">El Qi en la filosofía y la medicina</h2>
+      <p>El carácter tradicional 氣 evoca el vapor que sale del arroz al cocinarse. La imagen ayuda a entender cómo un mismo concepto abarca manifestaciones con distintos grados de densidad. En la filosofía clásica, la condensación da lugar a formas visibles y la dispersión se asocia con manifestaciones más sutiles.</p>
+      <figure class="vital-figure">
+        <figcaption>De la dispersión a la condensación</figcaption>
+        <div class="vital-density">
+          <div><span class="vital-density--sparse" aria-hidden="true"></span>Más disperso</div>
+          <div><span aria-hidden="true"></span>Intermedio</div>
+          <div><span class="vital-density--dense" aria-hidden="true"></span>Más condensado</div>
+        </div>
+        <p>Compara la distancia entre los puntos. Su densidad ilustra un continuo en el modelo clásico, desde las manifestaciones más sutiles hasta las formas más densas.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Dos usos de Qi en medicina">
         <table class="guide-table">
-          <thead><tr><th scope="col">Forma</th><th scope="col">Qué recordar</th></tr></thead>
+          <caption>Dos usos de Qi en medicina</caption>
+          <thead><tr><th scope="col">Uso</th><th scope="col">Ejemplo</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Qi de Reunión</th><td>Se reúne en el tórax y sostiene la respiración y la voz.</td></tr>
-            <tr><th scope="row">Qi Nutritivo</th><td>Nutre los tejidos y circula con la Sangre.</td></tr>
-            <tr><th scope="row">Qi Defensivo</th><td>Protege el Exterior y ayuda a regular la sudoración.</td></tr>
+            <tr><th scope="row">Forma de Qi</th><td>El Qi de Reunión se concentra en el pecho y apoya la respiración y la voz.</td></tr>
+            <tr><th scope="row">Actividad funcional de un órgano</th><td>El Qi de Hígado incluye la función de mantener la libre circulación del Qi.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Las seis funciones generales son transformación, transporte, contención, elevación, protección y calentamiento. Distingue qué función cumple el Qi y en qué dirección se mueve. Por ejemplo, el Bazo eleva el Qi claro y el Estómago hace descender su Qi.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="essence">
+      <h2 id="essence">Esencia (Jing)</h2>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Tres tipos de Esencia">
+        <table class="guide-table">
+          <caption>Tres tipos de Esencia</caption>
+          <thead><tr><th scope="col">Tipo</th><th scope="col">Origen y función</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Esencia Prenatal</th><td>Se hereda en la concepción y sustenta la constitución. El modelo asocia su aspecto Yang con Ming Men y el aspecto Yin con la maduración de la Esencia de Riñón.</td></tr>
+            <tr><th scope="row">Esencia Posnatal</th><td>El aporte refinado que el Bazo y el Estómago extraen de alimentos y bebidas después del nacimiento.</td></tr>
+            <tr><th scope="row">Esencia de Riñón</th><td>Integra ambos aportes. Se almacena en los Riñones y sostiene el crecimiento, la reproducción, el desarrollo, la constitución, el Qi de Riñón y la Médula.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Dos aportes a la Esencia de Riñón</figcaption>
+        <div class="vital-route"><h3>La herencia y la nutrición convergen</h3><ol role="list"><li><span>Esencia Prenatal + Esencia Posnatal</span></li><li><span>Esencia de Riñón</span></li></ol></div>
+        <p>Lee la suma como dos aportes distintos. La Esencia Prenatal se hereda y la Posnatal sostiene la Esencia de Riñón a partir de la nutrición.</p>
+      </figure>
+      <figure class="vital-figure">
+        <figcaption>Cómo leer la analogía del caldero</figcaption>
+        <div class="vital-cauldron">
+          <span class="vital-cauldron__steam" aria-hidden="true">↑ ↑ ↑</span><strong>Vapor · Qi de Riñón</strong>
+          <span class="vital-cauldron__water" aria-hidden="true">≈</span><strong>Agua · Esencia y Yin de Riñón</strong>
+          <span class="vital-cauldron__fire" aria-hidden="true">∿ ∿ ∿</span><strong>Fuego · Yang de Riñón y Ming Men</strong>
+        </div>
+      <p>El agua representa la base material. El fuego representa la acción de calentar. El vapor representa el Qi de Riñón que resulta de esa interacción.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Esencia y Qi en un vistazo">
+        <table class="guide-table">
+          <caption>Esencia y Qi en un vistazo</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Esencia</th><th scope="col">Qi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Origen principal</th><td>Herencia constitucional sostenida por el aporte posnatal.</td><td>Producción cotidiana a partir de alimentos, bebidas y aire, con el apoyo del Qi Original.</td></tr>
+            <tr><th scope="row">Ritmo de cambio</th><td>Cambia gradualmente y cuesta más reponerla.</td><td>Se mueve y varía con mayor rapidez y se renueva día a día.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En este modelo, la Esencia produce Médula, un concepto que abarca cerebro, médula espinal y médula ósea. Los signos tradicionales de Esencia debilitada se relacionan con el desarrollo, la reproducción, los huesos y la fortaleza constitucional.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="forms-of-qi">
+      <h2 id="forms-of-qi">Formas, funciones y movimientos del Qi</h2>
+      <figure class="vital-figure">
+        <figcaption>Cómo seguir la formación del Qi</figcaption>
+        <div class="vital-route">
+          <h3>Los alimentos y el aire convergen en el pecho</h3>
+          <ol role="list"><li><span>Qi de los alimentos (Gu Qi) + aire inspirado</span></li><li><span>Qi de Reunión (Zong Qi)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>El Qi Original facilita la siguiente transformación</h3>
+          <ol role="list"><li><span>Qi de Reunión (Zong Qi)</span></li><li><span>Qi Verdadero (Zhen Qi)</span></li><li><span>Qi Nutritivo (Ying Qi) y Qi Defensivo (Wei Qi)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Distribución del Qi Original</h3>
+          <ol role="list"><li><span>Riñones y Ming Men</span></li><li><span>San Jiao</span></li><li><span>Órganos, canales y puntos Fuente (Yuan)</span></li></ol>
+        </div>
+      <p>Lee las dos primeras filas en orden. El Gu Qi sube desde el Jiao Medio a los Pulmones, donde se combina con el aire. El Yuan Qi facilita la transformación de Zong Qi en Zhen Qi. La última casilla nombra las dos formas del Zhen Qi. La tercera fila sigue el recorrido del propio Yuan Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Formas de Qi y cómo distinguirlas">
+        <table class="guide-table">
+          <caption>Formas de Qi y cómo distinguirlas</caption>
+          <thead><tr><th scope="col">Forma</th><th scope="col">Origen, ubicación o función principal</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi Original (Yuan Qi)</th><td>Expresión dinámica de la Esencia heredada, sostenida por el aporte posnatal. Impulsa la actividad, sustenta el Qi de Riñón, facilita la formación del Qi Verdadero y de la Sangre y llega a los puntos Yuan por el San Jiao y los canales.</td></tr>
+            <tr><th scope="row">Qi de los alimentos (Gu Qi)</th><td>El Bazo lo extrae después de que el Estómago recibe y procesa los alimentos. Es precursor del Qi y de la Sangre.</td></tr>
+            <tr><th scope="row">Qi de Reunión (Zong Qi)</th><td>Se reúne en el pecho. Apoya al Corazón y los Pulmones, la respiración, el habla, la voz y la circulación hacia las extremidades.</td></tr>
+            <tr><th scope="row">Qi Verdadero (Zhen Qi)</th><td>Se refina a partir del Zong Qi con el apoyo del Yuan Qi y se expresa como Ying Qi y Wei Qi.</td></tr>
+            <tr><th scope="row">Qi Nutritivo (Ying Qi)</th><td>Nutre el interior y circula con la Sangre en los vasos y canales.</td></tr>
+            <tr><th scope="row">Qi Defensivo (Wei Qi)</th><td>Calienta y protege el exterior. Regula los poros y la sudoración, y los Pulmones lo difunden entre la piel y los músculos.</td></tr>
+            <tr><th scope="row">Qi Central (Zhong Qi)</th><td>Qi de Bazo y Estómago, con énfasis en la transformación, el transporte y la función ascendente del Bazo.</td></tr>
+            <tr><th scope="row">Qi Correcto (Zheng Qi)</th><td>Término colectivo para la resistencia del cuerpo a los factores patógenos (Xie Qi), sostenida por Wei Qi, Ying Qi y Esencia de Riñón.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>El Qi Defensivo durante el día y la noche</figcaption>
+        <div class="vital-route">
+          <h3>Día · exterior</h3>
+          <ol role="list"><li><span>Tai Yang</span></li><li><span>Shao Yang</span></li><li><span>Yang Ming</span></li><li><span>Yin</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Noche · órganos Yin</h3>
+          <ol role="list"><li><span>Riñones</span></li><li><span>Corazón</span></li><li><span>Pulmones</span></li><li><span>Hígado</span></li><li><span>Bazo</span></li></ol>
+        </div>
+      <p>La descripción clásica cuenta 25 recorridos de día y 25 de noche. En este modelo, el Wei Qi tiene su raíz en el Jiao Inferior (Riñones), se nutre en el Jiao Medio (Bazo y Estómago) y se difunde hacia el exterior desde el Jiao Superior (Pulmones).</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Seis funciones generales del Qi">
+        <table class="guide-table">
+          <caption>Seis funciones generales del Qi</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Transformar</th><td>El Qi de Bazo transforma los nutrientes en Gu Qi.</td></tr>
+            <tr><th scope="row">Transportar</th><td>El Qi de Pulmón distribuye líquidos hacia la piel.</td></tr>
+            <tr><th scope="row">Contener</th><td>El Qi de Bazo ayuda a mantener la Sangre dentro de los vasos.</td></tr>
+            <tr><th scope="row">Elevar</th><td>El Qi de Bazo ayuda a elevar lo claro y a sostener los órganos.</td></tr>
+            <tr><th scope="row">Proteger</th><td>El Wei Qi protege el exterior frente a influencias patógenas.</td></tr>
+            <tr><th scope="row">Calentar</th><td>El Yang de Riñón aporta calor para la transformación de los líquidos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Cómo leer el mecanismo del Qi (Qi Ji)</figcaption>
+        <div class="vital-route vital-compare">
+          <h3>Eje vertical · ascenso y descenso</h3>
+          <ol role="list"><li><span>Bazo eleva lo claro ↑</span></li><li><span>Estómago hace descender su contenido ↓</span></li></ol>
+        </div>
+        <div class="vital-route vital-compare">
+          <h3>En el exterior · entrada y salida</h3>
+          <ol role="list"><li><span>Entrada ↘ hacia el cuerpo</span></li><li><span>Salida ↗ hacia el exterior</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Respiración y movimiento de líquidos</h3>
+          <ol role="list"><li><span>Pulmones hacen descender el Qi</span></li><li><span>Riñones reciben el Qi</span></li></ol>
+        </div>
+        <div class="vital-route vital-compare">
+          <h3>Eje Agua y Fuego</h3>
+          <ol role="list"><li><span>Fuego de Corazón desciende ↓</span></li><li><span>Agua de Riñón asciende ↑</span></li></ol>
+        </div>
+      <p>Lee ↑ y ↓ con respecto al órgano, y la entrada o salida con respecto a una región corporal. En el modelo clásico, ascenso y salida son direcciones Yang, y descenso y entrada, Yin. El Hígado mantiene la libre circulación en todas las direcciones y ayuda a coordinar el ascenso del Qi de Bazo y el descenso del Qi de Estómago.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Cuatro desequilibrios del Qi">
+        <table class="guide-table">
+          <caption>Cuatro desequilibrios del Qi</caption>
+          <thead><tr><th scope="col">Patrón</th><th scope="col">Qué cambia</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deficiencia de Qi</th><td>El Qi carece de fuerza suficiente para cumplir una función.</td></tr>
+            <tr><th scope="row">Hundimiento del Qi</th><td>Fallan el ascenso y el sostén, como en el hundimiento del Qi de Bazo.</td></tr>
+            <tr><th scope="row">Estancamiento de Qi</th><td>Se dificulta la circulación, que suele estudiarse con el ejemplo del Qi de Hígado.</td></tr>
+            <tr><th scope="row">Qi rebelde</th><td>El Qi se mueve en contra de su dirección habitual, como cuando el Qi de Estómago asciende con náuseas.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="blood">
       <h2 id="blood">Sangre (Xue)</h2>
-      <p>La Sangre nutre y humedece. En este marco, también alberga la Mente. El Qi de los Alimentos contribuye a formar la Sangre con ayuda del Qi Original. La Esencia de Riñón contribuye a través de la Médula. El Qi ayuda a formar, movilizar y contener la Sangre.</p>
+      <figure class="vital-figure">
+        <figcaption>Dos aportes a la formación de Sangre</figcaption>
+        <div class="vital-route">
+          <h3>Ruta posnatal</h3>
+          <ol role="list"><li><span>Bazo y Estómago</span></li><li><span>Qi de los alimentos (Gu Qi)</span></li><li><span>Pulmones</span></li><li><span>Corazón</span></li><li><span>Sangre (Xue)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Aporte de Riñón</h3>
+          <ol role="list"><li><span>Esencia de Riñón</span></li><li><span>Médula</span></li><li><span>Contribuye a formar Sangre</span></li></ol>
+        </div>
+      <p>Sigue el Gu Qi desde el Jiao Medio hasta los Pulmones y luego al Corazón. El Qi Original facilita su transformación en Sangre. La segunda ruta muestra el aporte de la Esencia a través de la Médula en este modelo tradicional.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="La Sangre y los órganos internos">
+        <table class="guide-table">
+          <caption>La Sangre y los órganos internos</caption>
+          <thead><tr><th scope="col">Órgano</th><th scope="col">Papel</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Corazón</th><td>Gobierna la Sangre y los vasos. En este modelo, la Sangre nutre y arraiga la Mente.</td></tr>
+            <tr><th scope="row">Bazo</th><td>Aporta Gu Qi para formar Sangre y ayuda a mantenerla en los vasos.</td></tr>
+            <tr><th scope="row">Hígado</th><td>Almacena Sangre, que nutre los ojos y los tendones y sostiene la menstruación mediante su relación con Chong Mai.</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Ayudan a llevar el Gu Qi al Corazón y apoyan la circulación.</td></tr>
+            <tr><th scope="row">Riñones</th><td>Contribuyen mediante la Esencia, la Médula y el Qi Original.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La Sangre nutre y humedece los tejidos y repone la Esencia. El término clásico Tian Gui alude a la expresión reproductiva de la Esencia de Riñón que madura en la pubertad. La Sangre de Hígado y el Chong Mai también sostienen la función menstrual en este modelo.</p>
+      <figure class="vital-figure">
+        <figcaption>Cómo leer la relación Qi–Sangre en ambos sentidos</figcaption>
+        <div class="vital-route">
+          <h3>Del Qi a la Sangre · forma, mueve y contiene</h3>
+          <ol role="list"><li><span>Qi</span></li><li><span>Sangre</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>De la Sangre al Qi · nutre y sostiene</h3>
+          <ol role="list"><li><span>Sangre</span></li><li><span>Qi</span></li></ol>
+        </div>
+      <p>Distingue las tres acciones del Qi. Contener mantiene la Sangre dentro de los vasos. Mover favorece su circulación. La flecha de regreso indica que la Sangre aporta nutrición y una base material al Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Tres desequilibrios de la Sangre">
+        <table class="guide-table">
+          <caption>Tres desequilibrios de la Sangre</caption>
+          <thead><tr><th scope="col">Patrón</th><th scope="col">Distinción principal</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deficiencia de Sangre</th><td>Sangre insuficiente para nutrir y humedecer.</td></tr>
+            <tr><th scope="row">Calor en la Sangre</th><td>El Calor afecta a la Sangre y, en el modelo tradicional, puede propiciar sangrado.</td></tr>
+            <tr><th scope="row">Estasis de Sangre</th><td>Se dificulta la circulación de la Sangre. El dolor fijo y punzante y una lengua violácea pueden orientar en un caso de estudio.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="fluids">
       <h2 id="fluids">Líquidos Orgánicos (Jin Ye)</h2>
-      <p>Maciocia parte de la transformación de los alimentos y bebidas y luego explica cómo los órganos separan, distribuyen y excretan los líquidos. En este esquema, el Bazo los transforma y separa, el Pulmón los difunde y el Riñón participa en su transformación y excreción.</p>
-      <div class="guide-table-wrap">
+      <figure class="vital-figure">
+        <figcaption>Cómo seguir las rutas de los Líquidos Orgánicos</figcaption>
+        <div class="vital-route">
+          <h3>Ruta ascendente · distribución</h3>
+          <ol role="list"><li><span>Alimentos y bebidas</span></li><li><span>Estómago y Bazo</span></li><li><span>Pulmones</span></li><li><span>Piel y músculos</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Ruta descendente desde los Pulmones</h3>
+          <ol role="list"><li><span>Pulmones</span></li><li><span>Riñones</span></li><li><span>Vejiga</span></li><li><span>Orina</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Ruta descendente desde el Jiao Medio</h3>
+          <ol role="list"><li><span>Estómago y Bazo</span></li><li><span>Intestino Delgado</span></li><li><span>Intestino Grueso · reabsorción y heces</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Una rama en el Intestino Delgado</h3>
+          <ol role="list"><li><span>Intestino Delgado</span></li><li><span>Vejiga</span></li><li><span>Orina</span></li></ol>
+        </div>
+      <p>En cada bifurcación, «puro» e «impuro» nombran las fracciones separadas en esa etapa. El Bazo eleva parte de los líquidos hacia los Pulmones. Otros descienden para volver a separarse y eliminarse. En el relato tradicional, el Yang de Riñón facilita esa transformación y parte del líquido vuelve a ascender para humedecer los Pulmones.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Órganos y vías de los líquidos">
         <table class="guide-table">
-          <thead><tr><th scope="col">Tipo</th><th scope="col">Diferencia principal</th></tr></thead>
+          <caption>Órganos y vías de los líquidos</caption>
+          <thead><tr><th scope="col">Órgano o región</th><th scope="col">Papel</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Fluidos (Jin)</th><td>Más ligeros y móviles. Humedecen la piel y los músculos y contribuyen a la parte líquida de la Sangre.</td></tr>
-            <tr><th scope="row">Líquidos (Ye)</th><td>Más densos y de movimiento más lento. Humedecen estructuras profundas, como las articulaciones.</td></tr>
+            <tr><th scope="row">Estómago y Bazo</th><td>El Estómago recibe alimentos y bebidas. El Bazo transforma, separa y transporta.</td></tr>
+            <tr><th scope="row">Pulmones</th><td>Difunden líquidos hacia el exterior y envían una parte hacia los Riñones y la Vejiga.</td></tr>
+            <tr><th scope="row">Riñones</th><td>El Yang de Riñón aporta calor para transformar y separar, y apoya la eliminación.</td></tr>
+            <tr><th scope="row">Intestinos y Vejiga</th><td>El Intestino Delgado separa los líquidos. El Intestino Grueso reabsorbe parte de ellos. La Vejiga almacena y elimina la orina.</td></tr>
+            <tr><th scope="row">San Jiao</th><td>La «niebla» superior sugiere difusión, el «estanque» medio sugiere transformación y el «canal de drenaje» inferior sugiere separación y eliminación.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Comparación de Jin y Ye">
+        <table class="guide-table">
+          <caption>Comparación de Jin y Ye</caption>
+          <thead><tr><th scope="col">Tipo</th><th scope="col">Movimiento y ubicación</th><th scope="col">Función</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Jin</th><td>Claros y ligeros. Más móviles, con el Wei Qi hacia el exterior.</td><td>Humedecen la piel y los músculos y contribuyen a la parte líquida de la Sangre.</td></tr>
+            <tr><th scope="row">Ye</th><td>Más densos y lentos. Con el Ying Qi en el interior.</td><td>Humedecen articulaciones, cerebro, columna, Médula y órganos de los sentidos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Apoyo mutuo entre Qi, Sangre y Líquidos Orgánicos</figcaption>
+        <div class="vital-route">
+          <h3>El Qi transforma, transporta y contiene los líquidos</h3>
+          <ol role="list"><li><span>Qi</span></li><li><span>Líquidos Orgánicos</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Los líquidos sostienen el Qi y reponen la Sangre</h3>
+          <ol role="list"><li><span>Líquidos Orgánicos</span></li><li><span>Qi y Sangre</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>La Sangre nutre y complementa los líquidos</h3>
+          <ol role="list"><li><span>Sangre</span></li><li><span>Líquidos Orgánicos</span></li></ol>
+        </div>
+      <p>La primera flecha explica por qué un Qi debilitado puede dejar escapar líquidos. Las dos flechas entre Sangre y líquidos ayudan a entender por qué la pérdida prolongada de uno puede afectar al otro en este modelo.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Dos desequilibrios de los líquidos">
+        <table class="guide-table">
+          <caption>Dos desequilibrios de los líquidos</caption>
+          <thead><tr><th scope="col">Patrón</th><th scope="col">Hallazgo orientador</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deficiencia de líquidos</th><td>Sequedad, por ejemplo de la boca o los tejidos.</td></tr>
+            <tr><th scope="row">Acumulación de líquidos</th><td>Edema, Humedad o Flema en el vocabulario tradicional de patrones.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
     <section class="guide-section" aria-labelledby="shen">
       <h2 id="shen">Mente (Shen) y los Tres Tesoros</h2>
-      <p>Maciocia traduce Shen como Mente en este capítulo. La asocia con el Corazón y con funciones como la conciencia, el pensamiento y la memoria. Esencia, Qi y Mente forman los Tres Tesoros. Esa agrupación muestra cómo relaciona la constitución, la actividad corporal y la vida mental.</p>
+      <figure class="vital-figure">
+        <figcaption>Cómo leer juntos los Tres Tesoros</figcaption>
+        <div class="vital-route">
+          <h3>Constitución, vitalidad cotidiana y vida mental</h3>
+          <ol role="list"><li><span>Jing · Esencia de Riñón</span></li><li><span>Qi · Bazo y Estómago</span></li><li><span>Shen · Corazón y Mente</span></li></ol>
+        </div>
+      <p>Lee la secuencia como una relación de apoyo. La Esencia aporta la base constitucional y el Qi contribuye a la nutrición y la actividad cotidianas. En el modelo tradicional ambos sostienen el Shen, y la tensión emocional prolongada puede afectar el movimiento del Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Funciones atribuidas al Shen">
+        <table class="guide-table">
+          <caption>Funciones atribuidas al Shen</caption>
+          <thead><tr><th scope="col">Ámbito</th><th scope="col">Ejemplos</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Conciencia y percepción</th><td>Conciencia, integración sensorial y comprensión de uno mismo.</td></tr>
+            <tr><th scope="row">Pensamiento y memoria</th><td>Pensar, recordar, formar ideas y aplicar el juicio. La memoria también se relaciona con Bazo y Riñones.</td></tr>
+            <tr><th scope="row">Vida emocional</th><td>Reconocer sentimientos y experimentar afectos. El modelo clásico vincula la ira con el Hígado y relaciona su experiencia con el Corazón y el Shen.</td></tr>
+            <tr><th scope="row">Sueño</th><td>En este modelo, una Mente tranquila se asocia con un sueño estable.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El Corazón alberga el Shen. En una agrupación tradicional más amplia, el Hígado se asocia con Hun, los Pulmones con Po, el Bazo con Yi y los Riñones con Zhi. Describen distintos aspectos de la vida mental y emocional.</p>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Asociaciones sensoriales y papel del Shen">
+        <table class="guide-table">
+          <caption>Asociaciones sensoriales y papel del Shen</caption>
+          <thead><tr><th scope="col">Sentido</th><th scope="col">Asociación tradicional</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vista</th><td>La Sangre de Hígado nutre los ojos. El Shen se asocia con reconocer lo que vemos.</td></tr>
+            <tr><th scope="row">Oído</th><td>Los Riñones se asocian con el oído y el Shen con el reconocimiento de los sonidos.</td></tr>
+            <tr><th scope="row">Olfato</th><td>Los Pulmones se asocian con la nariz y el Shen con el reconocimiento de los olores.</td></tr>
+            <tr><th scope="row">Gusto</th><td>Bazo y Corazón se asocian con el gusto y el Shen con experimentar los sabores.</td></tr>
+            <tr><th scope="row">Tacto</th><td>El Shen se vincula con integrar sensaciones como presión y temperatura.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En el relato tradicional, una punta de lengua roja puede orientar hacia un posible Calor de Corazón en un cuadro emocional. Interprétala junto con el sueño, el estado emocional, el resto de la lengua, el pulso y otros hallazgos.</p>
     </section>
     <section class="guide-section" aria-labelledby="reasoning">
-      <h2 id="reasoning">Aplica la diferencia a un caso de estudio</h2>
-      <p>Compara la distensión cambiante y los suspiros frecuentes con el dolor fijo y punzante y la lengua violácea. El primer conjunto apoya Estancamiento de Qi y el segundo apoya Estancamiento de Sangre. Cada signo aporta una pista. El patrón depende de cómo encajen los hallazgos.</p>
+      <h2 id="reasoning">Aplica la distinción a un caso de estudio</h2>
+      <p>La distensión cambiante con suspiros frecuentes orienta hacia estancamiento de Qi. El dolor fijo y punzante con lengua violácea orienta hacia Estasis de Sangre. Considera el conjunto de hallazgos al comparar ambos patrones.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿En qué se distinguen la Esencia prenatal y la posnatal?</summary><p>La prenatal se hereda. La posnatal se obtiene de la nutrición después del nacimiento.</p></details>
-      <details><summary>¿Qué contribuye al paso de Qi de Reunión a Qi Verdadero?</summary><p>El Qi Original favorece la transformación. El Qi Verdadero se manifiesta como Qi Nutritivo y Qi Defensivo.</p></details>
-      <details><summary>¿Qué función del Qi ayuda a mantener la Sangre dentro de los vasos?</summary><p>La contención. Es una función distinta de movilizar la Sangre por los vasos.</p></details>
-      <details><summary>¿Qué tipo de líquido es más denso y humedece las articulaciones?</summary><p>Los Ye. Los Jin son más ligeros y móviles.</p></details>
-      <details><summary>¿Qué sustancias componen los Tres Tesoros?</summary><p>Esencia (Jing), Qi y Mente (Shen).</p></details>
-      <details><summary>¿Qué pistas apoyan Estancamiento de Sangre en el caso de estudio?</summary><p>El dolor fijo y punzante y la lengua violácea.</p></details>
+    <section class="guide-section vital-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Qué imagen evoca el carácter 氣?</summary><p>Vapor que sale del arroz. La imagen ayuda a entender el paso entre expresiones densas y sutiles del Qi.</p></details></li>
+        <li><details><summary>Nombra cuatro funciones de la Esencia de Riñón.</summary><p>Sostiene el crecimiento y la reproducción, sirve de base al Qi de Riñón, produce Médula y sostiene la fortaleza constitucional.</p></details></li>
+        <li><details><summary>¿Cuáles son los Tres Tesoros y qué representan?</summary><p>Jing representa la Esencia constitucional, Qi la vitalidad y actividad cotidianas, y Shen la vida mental.</p></details></li>
+        <li><details><summary>Nombra tres funciones del Qi Original.</summary><p>Impulsa la actividad funcional, sustenta el Qi de Riñón y facilita la transformación del Zong Qi en Zhen Qi. También contribuye a formar Sangre.</p></details></li>
+        <li><details><summary>¿De dónde viene el Gu Qi?</summary><p>El Estómago recibe y procesa los alimentos. El Bazo extrae y transporta su Gu Qi.</p></details></li>
+        <li><details><summary>¿Cómo se forma el Zong Qi?</summary><p>El Gu Qi asciende a los Pulmones y se combina con el aire inspirado para formar Zong Qi en el pecho.</p></details></li>
+        <li><details><summary>¿Cómo se forma el Zhen Qi?</summary><p>El Qi Original facilita la transformación de Zong Qi en Zhen Qi. El Zhen Qi se expresa como Ying Qi y Wei Qi.</p></details></li>
+        <li><details><summary>¿En qué se distinguen Ying Qi y Wei Qi?</summary><p>El Ying Qi nutre y circula con la Sangre en los vasos y canales. El Wei Qi protege y calienta el exterior y ayuda a regular los poros.</p></details></li>
+        <li><details><summary>¿Qué es el mecanismo del Qi?</summary><p>Qi Ji es la coordinación del ascenso, el descenso, la entrada y la salida en los órganos y otras regiones del cuerpo.</p></details></li>
+        <li><details><summary>¿Qué movimientos caracterizan al Qi de Corazón, Pulmón e Hígado?</summary><p>El Fuego de Corazón desciende al encuentro del Agua de Riñón. El Qi de Pulmón desciende y también difunde hacia el exterior. El Qi de Hígado favorece la libre circulación en todas las direcciones.</p></details></li>
+        <li><details><summary>Sigue la ruta principal de formación de la Sangre.</summary><p>El Gu Qi asciende a través de los Pulmones hasta el Corazón, donde el Qi Original apoya su transformación en Sangre. La Esencia de Riñón también contribuye por medio de la Médula.</p></details></li>
+        <li><details><summary>¿Qué tres órganos se relacionan más directamente con la Sangre?</summary><p>El Corazón gobierna la Sangre, el Bazo aporta Gu Qi y contiene la Sangre en los vasos, y el Hígado la almacena.</p></details></li>
+        <li><details><summary>¿Cómo se apoyan mutuamente el Qi y la Sangre?</summary><p>El Qi forma, mueve y contiene la Sangre. La Sangre nutre al Qi y le aporta una base material.</p></details></li>
+        <li><details><summary>¿Qué órganos participan principalmente en transformar y transportar los Líquidos Orgánicos?</summary><p>Bazo, Pulmones y Riñones coordinan las funciones principales. Intestino Delgado, Intestino Grueso, Vejiga y San Jiao contribuyen en etapas concretas.</p></details></li>
+        <li><details><summary>¿Por qué los textos clásicos relacionan la sudoración y la pérdida de Sangre?</summary><p>Describen un origen común y una nutrición mutua entre Sangre y Líquidos Orgánicos. En este modelo, la pérdida prolongada de uno puede afectar al otro.</p></details></li>
+        <li><details><summary>¿Cómo se interpreta la punta roja de la lengua en un caso de estudio con tensión emocional?</summary><p>Puede orientar hacia Calor de Corazón en el modelo tradicional. Considera en conjunto el estado emocional, el sueño, el pulso y los demás hallazgos de la lengua.</p></details></li>
+      </ol>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Las Sustancias Vitales», capítulo que comienza en la p. 81. El extracto incluye «Mente (Shen)», desde la p. 110.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre las Sustancias Vitales.</p>
     <p><a class="guide-button guide-button--outline" href="five-elements-es.html">← Lección anterior · Los Cinco Elementos</a></p>
     <p><a class="guide-button" href="qi-transformation-es.html">Siguiente lección · La transformación del Qi →</a></p>
   </main>

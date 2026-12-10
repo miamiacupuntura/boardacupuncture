@@ -7,6 +7,42 @@
   <title>The Vital Substances | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="qi-blood-body-fluids-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .vital-table, .vital-figure { margin: 1rem 0; }
+    .vital-table caption, .vital-figure figcaption {
+      padding: .65rem .85rem; border-top: 3px solid var(--teal);
+      background: #e5f3ef; text-align: start; font-weight: 700;
+    }
+    .vital-route { padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f8fbfc; }
+    .vital-route + .vital-route { margin-top: .6rem; }
+    .vital-route h3 { margin: 0 0 .55rem; font-size: 1rem; }
+    .vital-route ol { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+    .vital-route li { display: flex; align-items: center; gap: .45rem; }
+    .vital-route:not(.vital-compare) li + li::before { content: "→"; color: #067665; font-weight: 700; }
+    .vital-route li span { padding: .3rem .55rem; border: 1px solid #c4d9e2; border-radius: .45rem; background: #fff; }
+    .vital-figure figcaption + .vital-route { margin-top: .65rem; }
+    .vital-figure p { margin-bottom: .55rem; }
+    .vital-density { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; margin-top: .65rem; }
+    .vital-density div { padding: .6rem; border: 1px solid var(--line); border-radius: .6rem; text-align: center; }
+    .vital-density span { display: block; width: 6rem; height: 3.3rem; margin: .35rem auto; border-radius: .4rem; background: radial-gradient(circle, #315e80 20%, transparent 26%) center / 14px 14px; }
+    .vital-density .vital-density--sparse { background-size: 25px 25px; }
+    .vital-density .vital-density--dense { background-size: 8px 8px; }
+    .vital-cauldron { display: grid; grid-template-columns: auto 1fr; gap: .45rem .85rem; align-items: center; width: fit-content; margin: .8rem auto; padding: .75rem; }
+    .vital-cauldron strong { color: #27475b; }
+    .vital-cauldron__steam, .vital-cauldron__water, .vital-cauldron__fire { display: grid; place-items: center; width: 4rem; min-height: 2rem; font-weight: 700; }
+    .vital-cauldron__steam { color: #587586; font-size: 1.3rem; }
+    .vital-cauldron__water { background: #b9dce8; border: 2px solid #315e80; border-radius: 20% 20% 48% 48%; color: #23465e; }
+    .vital-cauldron__fire { color: #a43b24; font-size: 1.3rem; }
+    .vital-review ol { padding-inline-start: 1.5rem; }
+    .vital-review li + li { margin-top: .5rem; }
+    .vital-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .vital-review summary:focus-visible, .vital-table:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .vital-review details p { margin: .55rem .75rem .75rem; }
+    @media (max-width: 430px) {
+      .vital-route ol { align-items: flex-start; flex-direction: column; }
+      .vital-route:not(.vital-compare) li + li::before { content: "↓"; }
+    }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,66 +54,360 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">The Vital Substances</h1>
-      <p>Maciocia introduces Qi in Chinese philosophy and then follows its different expressions in medicine. He studies Essence, Qi, Blood, Body Fluids and the Mind in that order.</p>
+      <p>In Chinese medicine, Essence, Qi, Blood, Body Fluids, and Mind describe connected aspects of bodily and mental life. This lesson follows their origins, functions, and common imbalances within that traditional model.</p>
+      <h2>Learning objectives</h2>
+      <ul>
+        <li>Compare prenatal, postnatal, and Kidney Essence and explain the Three Treasures.</li>
+        <li>Trace the formation of Qi and distinguish its forms, functions, movements, and disorders.</li>
+        <li>Trace the formation of Blood and explain how Qi moves and contains it.</li>
+        <li>Follow the fluid pathways and distinguish Jin from Ye.</li>
+        <li>Describe the functions assigned to Shen and how Essence and Qi support it.</li>
+      </ul>
+      <nav aria-label="In this lesson"><a href="#concept">Qi in philosophy and medicine</a> · <a href="#essence">Essence (Jing)</a> · <a href="#forms-of-qi">Forms, functions, and movements of Qi</a> · <a href="#blood">Blood (Xue)</a> · <a href="#fluids">Body Fluids (Jin Ye)</a> · <a href="#shen">Mind (Shen) and the Three Treasures</a> · <a href="#review">Self-assessment</a></nav>
     </section>
     <section class="guide-section" aria-labelledby="concept">
       <h2 id="concept">Qi in philosophy and medicine</h2>
-      <p>The term Qi covers manifestations ranging from dense and tangible to subtle. It helps Maciocia explain how body and mind relate within the same framework. In medicine, the name of a form of Qi tells you what it does or where it acts.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="essence">
-      <h2 id="essence">Essence (Jing)</h2>
-      <p>Prenatal Essence is inherited. Postnatal Essence comes from nourishment after birth. Kidney Essence draws on these sources and, in the traditional model, underlies constitution, growth, development and reproduction.</p>
-    </section>
-    <section class="guide-section" aria-labelledby="forms-of-qi">
-      <h2 id="forms-of-qi">Qi · Its origin and its functions</h2>
-      <p>Maciocia traces a sequence from Food Qi (Gu Qi) and inhaled air to Gathering Qi (Zong Qi). Original Qi (Yuan Qi) helps transform Gathering Qi into True Qi (Zhen Qi). True Qi is expressed as Nutritive Qi (Ying Qi) and Defensive Qi (Wei Qi).</p>
-      <div class="guide-table-wrap">
+      <p>The traditional character 氣 evokes steam rising from rice. The image helps explain how one concept can encompass manifestations with very different degrees of density. In classical philosophy, condensation gives rise to visible form, while dispersion is associated with subtler manifestations.</p>
+      <figure class="vital-figure">
+        <figcaption>From dispersion to condensation</figcaption>
+        <div class="vital-density">
+          <div><span class="vital-density--sparse" aria-hidden="true"></span>More dispersed</div>
+          <div><span aria-hidden="true"></span>Intermediate</div>
+          <div><span class="vital-density--dense" aria-hidden="true"></span>More condensed</div>
+        </div>
+        <p>Compare the spacing of the dots. Their density illustrates a continuum in the classical model, from subtler manifestations to denser forms.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Two meanings of Qi in medicine">
         <table class="guide-table">
-          <thead><tr><th scope="col">Form</th><th scope="col">What to remember</th></tr></thead>
+          <caption>Two meanings of Qi in medicine</caption>
+          <thead><tr><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Gathering Qi</th><td>Gathers in the chest and supports breathing and the voice.</td></tr>
-            <tr><th scope="row">Nutritive Qi</th><td>Nourishes the tissues and circulates with Blood.</td></tr>
-            <tr><th scope="row">Defensive Qi</th><td>Protects the exterior and helps regulate sweating.</td></tr>
+            <tr><th scope="row">Named form of Qi</th><td>Gathering Qi gathers in the chest and supports breath and voice.</td></tr>
+            <tr><th scope="row">Functional activity of an organ</th><td>Liver Qi includes the function of promoting the smooth flow of Qi.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The six general functions are transformation, transportation, holding, raising, protection and warming. Keep function and direction distinct. For example, the Spleen raises clear Qi and the Stomach sends its Qi downward.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="essence">
+      <h2 id="essence">Essence (Jing)</h2>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Three meanings of Essence">
+        <table class="guide-table">
+          <caption>Three meanings of Essence</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Origin and role</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Prenatal Essence</th><td>Inherited at conception. It underlies constitution. The model associates its Yang aspect with Ming Men and its Yin aspect with maturation of Kidney Essence.</td></tr>
+            <tr><th scope="row">Postnatal Essence</th><td>The refined nourishment obtained from food and drink by the Spleen and Stomach after birth.</td></tr>
+            <tr><th scope="row">Kidney Essence</th><td>Draws on both sources. Stored in the Kidneys, it supports growth, reproduction, development, constitutional strength, Kidney Qi, and Marrow.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Two contributions to Kidney Essence</figcaption>
+        <div class="vital-route"><h3>Inheritance and nourishment converge</h3><ol role="list"><li><span>Prenatal Essence + Postnatal Essence</span></li><li><span>Kidney Essence</span></li></ol></div>
+        <p>Read the plus sign as two distinct inputs. Prenatal Essence is inherited, and Postnatal Essence supports Kidney Essence through nourishment.</p>
+      </figure>
+      <figure class="vital-figure">
+        <figcaption>How to read the cauldron analogy</figcaption>
+        <div class="vital-cauldron">
+          <span class="vital-cauldron__steam" aria-hidden="true">↑ ↑ ↑</span><strong>Steam · Kidney Qi</strong>
+          <span class="vital-cauldron__water" aria-hidden="true">≈</span><strong>Water · Kidney Essence and Yin</strong>
+          <span class="vital-cauldron__fire" aria-hidden="true">∿ ∿ ∿</span><strong>Fire · Kidney Yang and Ming Men</strong>
+        </div>
+      <p>The water represents the material base. The flame represents the warming action. The steam represents Kidney Qi as the outcome of the interaction.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Essence and Qi at a glance">
+        <table class="guide-table">
+          <caption>Essence and Qi at a glance</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Essence</th><th scope="col">Qi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Main source</th><td>Constitutional inheritance supported by postnatal nourishment.</td><td>Day-to-day production from food, drink, and air, supported by Original Qi.</td></tr>
+            <tr><th scope="row">Pace of change</th><td>Changes gradually and is harder to replenish.</td><td>Moves and varies more quickly and is renewed day to day.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In this model, Essence produces Marrow, a concept that includes the brain, spinal cord, and bone marrow. The traditional signs of weakened Essence concern development, reproduction, bones, and constitutional strength.</p>
+    </section>
+    <section class="guide-section" aria-labelledby="forms-of-qi">
+      <h2 id="forms-of-qi">Forms, functions, and movements of Qi</h2>
+      <figure class="vital-figure">
+        <figcaption>Follow the formation of Qi</figcaption>
+        <div class="vital-route">
+          <h3>Food and air converge in the chest</h3>
+          <ol role="list"><li><span>Food Qi (Gu Qi) + inhaled air</span></li><li><span>Gathering Qi (Zong Qi)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Original Qi helps the next transformation</h3>
+          <ol role="list"><li><span>Gathering Qi (Zong Qi)</span></li><li><span>True Qi (Zhen Qi)</span></li><li><span>Nutritive Qi (Ying Qi) and Defensive Qi (Wei Qi)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Distribution of Original Qi</h3>
+          <ol role="list"><li><span>Kidneys and Ming Men</span></li><li><span>San Jiao</span></li><li><span>Organs, channels, and Yuan-Source points</span></li></ol>
+        </div>
+      <p>Read the first two rows in order. Food Qi rises from the Middle Jiao to the Lungs, where it combines with air. Yuan Qi facilitates the conversion of Zong Qi into Zhen Qi. The last tile names the two forms of Zhen Qi. The third row follows Yuan Qi itself.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Forms of Qi and how to tell them apart">
+        <table class="guide-table">
+          <caption>Forms of Qi and how to tell them apart</caption>
+          <thead><tr><th scope="col">Form</th><th scope="col">Source, location, or key role</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Original Qi (Yuan Qi)</th><td>A dynamic expression of inherited Essence, supported by postnatal nourishment. It drives activity, underlies Kidney Qi, assists the formation of True Qi and Blood, and reaches the Yuan points through the San Jiao and channels.</td></tr>
+            <tr><th scope="row">Food Qi (Gu Qi)</th><td>Extracted by the Spleen after the Stomach receives and processes food. It is a precursor of Qi and Blood.</td></tr>
+            <tr><th scope="row">Gathering Qi (Zong Qi)</th><td>Gathers in the chest. It supports the Heart and Lungs, breathing, speech, voice, and circulation to the limbs.</td></tr>
+            <tr><th scope="row">True Qi (Zhen Qi)</th><td>Refined from Zong Qi with support from Yuan Qi and expressed as Ying Qi and Wei Qi.</td></tr>
+            <tr><th scope="row">Nutritive Qi (Ying Qi)</th><td>Nourishes the interior and travels with Blood in the vessels and channels.</td></tr>
+            <tr><th scope="row">Defensive Qi (Wei Qi)</th><td>Warms and protects the exterior. It regulates pores and sweating and is dispersed by the Lungs between skin and muscles.</td></tr>
+            <tr><th scope="row">Central Qi (Zhong Qi)</th><td>Qi of the Spleen and Stomach, with emphasis on transformation, transportation, and the Spleen’s ascending function.</td></tr>
+            <tr><th scope="row">Upright Qi (Zheng Qi)</th><td>Collective term for the body’s resistance to pathogenic factors (Xie Qi), supported by Wei Qi, Ying Qi, and Kidney Essence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Defensive Qi across the day and night</figcaption>
+        <div class="vital-route">
+          <h3>Day · exterior</h3>
+          <ol role="list"><li><span>Tai Yang</span></li><li><span>Shao Yang</span></li><li><span>Yang Ming</span></li><li><span>Yin</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Night · Yin organs</h3>
+          <ol role="list"><li><span>Kidneys</span></li><li><span>Heart</span></li><li><span>Lungs</span></li><li><span>Liver</span></li><li><span>Spleen</span></li></ol>
+        </div>
+      <p>The classical description counts 25 rounds during the day and 25 at night. In this model, Wei Qi is rooted in the Lower Jiao (Kidneys), nourished in the Middle Jiao (Spleen and Stomach), and spread outward from the Upper Jiao (Lungs).</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Six general functions of Qi">
+        <table class="guide-table">
+          <caption>Six general functions of Qi</caption>
+          <thead><tr><th scope="col">Function</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Transforming</th><td>Spleen Qi transforms nourishment into Food Qi.</td></tr>
+            <tr><th scope="row">Transporting</th><td>Lung Qi distributes fluids toward the skin.</td></tr>
+            <tr><th scope="row">Holding</th><td>Spleen Qi helps keep Blood inside the vessels.</td></tr>
+            <tr><th scope="row">Raising</th><td>Spleen Qi helps lift the clear and support the organs.</td></tr>
+            <tr><th scope="row">Protecting</th><td>Wei Qi protects the exterior against pathogenic influences.</td></tr>
+            <tr><th scope="row">Warming</th><td>Kidney Yang provides warmth for fluid transformation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>How to read the Qi Mechanism (Qi Ji)</figcaption>
+        <div class="vital-route vital-compare">
+          <h3>Vertical axis · ascent and descent</h3>
+          <ol role="list"><li><span>Spleen raises the clear ↑</span></li><li><span>Stomach sends its contents down ↓</span></li></ol>
+        </div>
+        <div class="vital-route vital-compare">
+          <h3>At the exterior · entering and exiting</h3>
+          <ol role="list"><li><span>Entering ↘ toward the body</span></li><li><span>Exiting ↗ toward the exterior</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Breathing and fluid movement</h3>
+          <ol role="list"><li><span>Lungs send Qi downward</span></li><li><span>Kidneys receive Qi</span></li></ol>
+        </div>
+        <div class="vital-route vital-compare">
+          <h3>Water and Fire axis</h3>
+          <ol role="list"><li><span>Heart Fire descends ↓</span></li><li><span>Kidney Water rises ↑</span></li></ol>
+        </div>
+      <p>Read ↑ and ↓ relative to the organ, and entrance or exit relative to a body region. In the classical model ascent and exit are Yang directions, and descent and entry are Yin. The Liver maintains free flow in all directions and helps coordinate the ascent of Spleen Qi and descent of Stomach Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Four Qi imbalances">
+        <table class="guide-table">
+          <caption>Four Qi imbalances</caption>
+          <thead><tr><th scope="col">Pattern</th><th scope="col">What changes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi deficiency</th><td>The Qi has insufficient strength to perform a function.</td></tr>
+            <tr><th scope="row">Sinking Qi</th><td>Raising and support fail, as in sinking Spleen Qi.</td></tr>
+            <tr><th scope="row">Qi stagnation</th><td>Flow is impeded, often studied through Liver Qi.</td></tr>
+            <tr><th scope="row">Rebellious Qi</th><td>Qi moves against its usual direction, as when Stomach Qi rises with nausea.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="blood">
       <h2 id="blood">Blood (Xue)</h2>
-      <p>Blood nourishes and moistens. In this framework, it also supports the Mind. Food Qi contributes to Blood formation with the help of Original Qi, and Kidney Essence contributes through Marrow. Qi helps form, move and contain Blood.</p>
+      <figure class="vital-figure">
+        <figcaption>Two contributions to Blood formation</figcaption>
+        <div class="vital-route">
+          <h3>Postnatal route</h3>
+          <ol role="list"><li><span>Spleen and Stomach</span></li><li><span>Food Qi (Gu Qi)</span></li><li><span>Lungs</span></li><li><span>Heart</span></li><li><span>Blood (Xue)</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Kidney contribution</h3>
+          <ol role="list"><li><span>Kidney Essence</span></li><li><span>Marrow</span></li><li><span>Supports Blood formation</span></li></ol>
+        </div>
+      <p>Follow Gu Qi from the Middle Jiao to the Lungs and then the Heart. Original Qi assists its transformation into Blood. The second route shows how Essence contributes through Marrow in this traditional model.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Blood and the internal organs">
+        <table class="guide-table">
+          <caption>Blood and the internal organs</caption>
+          <thead><tr><th scope="col">Organ</th><th scope="col">Role</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Heart</th><td>Governs Blood and vessels. Blood nourishes and anchors the Mind in this model.</td></tr>
+            <tr><th scope="row">Spleen</th><td>Provides Gu Qi for Blood formation and helps keep Blood in the vessels.</td></tr>
+            <tr><th scope="row">Liver</th><td>Stores Blood, which nourishes the eyes and sinews and supports menstruation through its relationship with Chong Mai.</td></tr>
+            <tr><th scope="row">Lungs</th><td>Help convey Food Qi to the Heart and support circulation.</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Contribute through Essence, Marrow, and Original Qi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Blood nourishes and moistens tissues and replenishes Essence. The classical term Tian Gui refers to the reproductive expression of Kidney Essence that matures at puberty. Liver Blood and Chong Mai also support menstrual function in this model.</p>
+      <figure class="vital-figure">
+        <figcaption>Read the Qi–Blood relationship in both directions</figcaption>
+        <div class="vital-route">
+          <h3>Qi to Blood · forms, moves, and holds</h3>
+          <ol role="list"><li><span>Qi</span></li><li><span>Blood</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Blood to Qi · nourishes and supports</h3>
+          <ol role="list"><li><span>Blood</span></li><li><span>Qi</span></li></ol>
+        </div>
+      <p>Notice the three distinct actions of Qi. Holding keeps Blood inside the vessels. Moving supports its circulation. The return arrow means that Blood provides nourishment and a material basis for Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Three Blood imbalances">
+        <table class="guide-table">
+          <caption>Three Blood imbalances</caption>
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Key distinction</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Blood deficiency</th><td>Insufficient Blood to nourish and moisten.</td></tr>
+            <tr><th scope="row">Blood Heat</th><td>Heat affects Blood and may cause bleeding in the traditional model.</td></tr>
+            <tr><th scope="row">Blood stasis</th><td>Blood movement is impeded. Fixed, stabbing pain and a purple tongue can be clues in a study case.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="fluids">
       <h2 id="fluids">Body Fluids (Jin Ye)</h2>
-      <p>Maciocia starts with the transformation of food and drink, then traces how the organs separate, distribute and excrete fluids. In this scheme, the Spleen transforms and separates fluids, the Lung disperses them, and the Kidney contributes to their transformation and excretion.</p>
-      <div class="guide-table-wrap">
+      <figure class="vital-figure">
+        <figcaption>Follow the routes of Body Fluids</figcaption>
+        <div class="vital-route">
+          <h3>Rising route · distribution</h3>
+          <ol role="list"><li><span>Food and drink</span></li><li><span>Stomach and Spleen</span></li><li><span>Lungs</span></li><li><span>Skin and muscles</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Descending route from the Lungs</h3>
+          <ol role="list"><li><span>Lungs</span></li><li><span>Kidneys</span></li><li><span>Bladder</span></li><li><span>Urine</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Descending route from the Middle Jiao</h3>
+          <ol role="list"><li><span>Stomach and Spleen</span></li><li><span>Small Intestine</span></li><li><span>Large Intestine · reabsorption and stool</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>A branch at the Small Intestine</h3>
+          <ol role="list"><li><span>Small Intestine</span></li><li><span>Bladder</span></li><li><span>Urine</span></li></ol>
+        </div>
+      <p>At each fork, “pure” and “impure” name the fractions separated at that stage. The Spleen lifts part of the fluids to the Lungs. Some fluids descend for further separation and elimination. In the traditional account, Kidney Yang assists this transformation and some fluid rises again to moisten the Lungs.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Organs and fluid pathways">
         <table class="guide-table">
-          <thead><tr><th scope="col">Type</th><th scope="col">Key distinction</th></tr></thead>
+          <caption>Organs and fluid pathways</caption>
+          <thead><tr><th scope="col">Organ or region</th><th scope="col">Role</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Jin</th><td>Lighter and more mobile. They moisten the skin and muscles and contribute to the fluid component of Blood.</td></tr>
-            <tr><th scope="row">Ye</th><td>Thicker and slower-moving. They moisten deeper structures such as the joints.</td></tr>
+            <tr><th scope="row">Stomach and Spleen</th><td>The Stomach receives food and drink. The Spleen transforms, separates, and transports.</td></tr>
+            <tr><th scope="row">Lungs</th><td>Diffuse fluids to the exterior and send part down toward the Kidneys and Bladder.</td></tr>
+            <tr><th scope="row">Kidneys</th><td>Kidney Yang provides warmth for transformation and separation and supports excretion.</td></tr>
+            <tr><th scope="row">Intestines and Bladder</th><td>The Small Intestine separates fluids. The Large Intestine reabsorbs part of them. The Bladder stores and excretes urine.</td></tr>
+            <tr><th scope="row">San Jiao</th><td>The upper “mist” suggests diffusion, the middle “pool” suggests processing, and the lower “drainage ditch” suggests separation and elimination.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Jin and Ye compared">
+        <table class="guide-table">
+          <caption>Jin and Ye compared</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Movement and location</th><th scope="col">Function</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Jin</th><td>Clear and light. More mobile, with Wei Qi toward the exterior.</td><td>Moisten skin and muscles and contribute to the fluid part of Blood.</td></tr>
+            <tr><th scope="row">Ye</th><td>Denser and slower. With Ying Qi in the interior.</td><td>Moisten joints, brain, spine, Marrow, and sense organs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="vital-figure">
+        <figcaption>Qi, Blood, and Body Fluids support each other</figcaption>
+        <div class="vital-route">
+          <h3>Qi transforms, transports, and holds fluids</h3>
+          <ol role="list"><li><span>Qi</span></li><li><span>Body Fluids</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Fluids support Qi and replenish Blood</h3>
+          <ol role="list"><li><span>Body Fluids</span></li><li><span>Qi and Blood</span></li></ol>
+        </div>
+        <div class="vital-route">
+          <h3>Blood nourishes and supplements fluids</h3>
+          <ol role="list"><li><span>Blood</span></li><li><span>Body Fluids</span></li></ol>
+        </div>
+      <p>The first arrow explains why weakened Qi may fail to hold fluids. The two Blood–fluid arrows help explain why a prolonged loss of one can affect the other in this model.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Two fluid imbalances">
+        <table class="guide-table">
+          <caption>Two fluid imbalances</caption>
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Key finding</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deficient fluids</th><td>Dryness, such as dry mouth or dry tissues.</td></tr>
+            <tr><th scope="row">Accumulated fluids</th><td>Edema, Dampness, or Phlegm in the traditional pattern vocabulary.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
     <section class="guide-section" aria-labelledby="shen">
       <h2 id="shen">Mind (Shen) and the Three Treasures</h2>
-      <p>Maciocia uses Mind for Shen in this chapter. It is associated with the Heart and includes functions such as awareness, thinking and memory. Essence, Qi and Mind form the Three Treasures. That grouping shows how Maciocia connects constitution, bodily activity and mental life.</p>
+      <figure class="vital-figure">
+        <figcaption>Read the Three Treasures together</figcaption>
+        <div class="vital-route">
+          <h3>Constitution, daily vitality, and mental life</h3>
+          <ol role="list"><li><span>Jing · Kidney Essence</span></li><li><span>Qi · Spleen and Stomach</span></li><li><span>Shen · Heart and Mind</span></li></ol>
+        </div>
+      <p>Read this as a relationship of support. Essence provides the constitutional foundation and Qi contributes daily nourishment and activity. In the traditional model both support Shen, and sustained emotional strain can affect the movement of Qi.</p>
+      </figure>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Functions attributed to Shen">
+        <table class="guide-table">
+          <caption>Functions attributed to Shen</caption>
+          <thead><tr><th scope="col">Domain</th><th scope="col">Examples</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Consciousness and perception</th><td>Awareness, sensory integration, and insight.</td></tr>
+            <tr><th scope="row">Thought and memory</th><td>Thinking, remembering, forming ideas, and applying judgment. Memory is also associated with Spleen and Kidneys.</td></tr>
+            <tr><th scope="row">Emotional life</th><td>Recognizing feelings and experiencing affections. The classical model links anger with Liver and also associates its experience with Heart and Shen.</td></tr>
+            <tr><th scope="row">Sleep</th><td>A calm Mind is associated with settled sleep in this model.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The Heart houses Shen. In a broader traditional grouping, the Liver is associated with Hun, the Lungs with Po, the Spleen with Yi, and the Kidneys with Zhi. These describe different aspects of mental and emotional life.</p>
+      <div class="guide-table-wrap vital-table" role="region" tabindex="0" aria-label="Sensory associations and the role of Shen">
+        <table class="guide-table">
+          <caption>Sensory associations and the role of Shen</caption>
+          <thead><tr><th scope="col">Sense</th><th scope="col">Traditional association</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sight</th><td>Liver Blood nourishes the eyes. Shen is associated with recognizing what is seen.</td></tr>
+            <tr><th scope="row">Hearing</th><td>The Kidneys are associated with hearing, and Shen with recognizing sounds.</td></tr>
+            <tr><th scope="row">Smell</th><td>The Lungs are associated with the nose, and Shen with recognizing smells.</td></tr>
+            <tr><th scope="row">Taste</th><td>Spleen and Heart are associated with taste, and Shen with experiencing it.</td></tr>
+            <tr><th scope="row">Touch</th><td>Shen is linked to integrating sensations such as pressure and temperature.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In the traditional account a red tongue tip can be read as a clue to possible Heart Heat in an emotional presentation. Interpret it alongside sleep, emotional state, the rest of the tongue, pulse, and other signs.</p>
     </section>
     <section class="guide-section" aria-labelledby="reasoning">
       <h2 id="reasoning">Apply the distinction to a study case</h2>
-      <p>Compare shifting distention and frequent sighing with fixed, stabbing pain and a purple tongue. The first group supports Qi stagnation and the second supports Blood stasis. An individual sign is a clue. The pattern depends on how the findings fit together.</p>
+      <p>Shifting distention with frequent sighing supports Qi stagnation. Fixed, stabbing pain with a purple tongue supports Blood stasis. Use the whole set of findings when comparing the two patterns.</p>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>How do prenatal and postnatal Essence differ?</summary><p>Prenatal Essence is inherited. Postnatal Essence is acquired through nourishment after birth.</p></details>
-      <details><summary>What contributes to the transition from Gathering Qi to True Qi?</summary><p>Original Qi supports the transformation. True Qi is expressed as Nutritive and Defensive Qi.</p></details>
-      <details><summary>Which Qi function helps keep Blood within the vessels?</summary><p>Holding. This is distinct from moving Blood through the vessels.</p></details>
-      <details><summary>Which fluid type is denser and moistens the joints?</summary><p>Ye. Jin are lighter and more mobile.</p></details>
-      <details><summary>Which substances constitute the Three Treasures?</summary><p>Essence (Jing), Qi and Mind (Shen).</p></details>
-      <details><summary>Which clues favor Blood stasis in the study case?</summary><p>Fixed, stabbing pain and a purple tongue.</p></details>
+    <section class="guide-section vital-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>What does the character 氣 evoke?</summary><p>Steam rising from rice. The image helps explain the range from dense to more subtle expressions of Qi.</p></details></li>
+        <li><details><summary>Name four functions of Kidney Essence.</summary><p>It supports growth and reproduction, underlies Kidney Qi, produces Marrow, and supports constitutional strength.</p></details></li>
+        <li><details><summary>What are the Three Treasures and what do they represent?</summary><p>Jing represents constitutional Essence, Qi daily vitality and activity, and Shen mental life.</p></details></li>
+        <li><details><summary>Name three roles of Original Qi.</summary><p>It drives functional activity, underlies Kidney Qi, and supports the transformation of Zong Qi into Zhen Qi. It also assists Blood formation.</p></details></li>
+        <li><details><summary>Where does Food Qi come from?</summary><p>The Stomach receives and processes food. The Spleen extracts and transports its Food Qi.</p></details></li>
+        <li><details><summary>How is Gathering Qi formed?</summary><p>Food Qi rises to the Lungs and combines with inhaled air to form Zong Qi in the chest.</p></details></li>
+        <li><details><summary>How is True Qi formed?</summary><p>Original Qi helps transform Gathering Qi into True Qi. True Qi is expressed as Ying Qi and Wei Qi.</p></details></li>
+        <li><details><summary>How do Ying Qi and Wei Qi differ?</summary><p>Ying Qi nourishes and moves with Blood in the vessels and channels. Wei Qi protects and warms the exterior and helps regulate the pores.</p></details></li>
+        <li><details><summary>What is the Qi Mechanism?</summary><p>Qi Ji is the coordination of ascent, descent, entry, and exit in the organs and other body regions.</p></details></li>
+        <li><details><summary>What are characteristic movements of Heart, Lung, and Liver Qi?</summary><p>Heart Fire descends to meet Kidney Water. Lung Qi descends and also diffuses outward. Liver Qi promotes free movement in all directions.</p></details></li>
+        <li><details><summary>Trace the main route of Blood formation.</summary><p>Food Qi rises via the Lungs to the Heart, where Original Qi supports its transformation into Blood. Kidney Essence also contributes through Marrow.</p></details></li>
+        <li><details><summary>Which three organs are most directly related to Blood?</summary><p>The Heart governs Blood, the Spleen provides Food Qi and holds Blood in the vessels, and the Liver stores it.</p></details></li>
+        <li><details><summary>How do Qi and Blood support one another?</summary><p>Qi forms, moves, and holds Blood. Blood nourishes Qi and supplies its material basis.</p></details></li>
+        <li><details><summary>Which organs primarily transform and transport Body Fluids?</summary><p>The Spleen, Lungs, and Kidneys coordinate the main functions. The Small Intestine, Large Intestine, Bladder, and San Jiao contribute to specific stages.</p></details></li>
+        <li><details><summary>Why do the classical texts connect sweating and blood loss?</summary><p>They describe Blood and Body Fluids as sharing an origin and nourishing each other. A prolonged loss of one can therefore affect the other in this model.</p></details></li>
+        <li><details><summary>How is a red tongue tip interpreted in a study case involving emotional strain?</summary><p>It can suggest Heart Heat in the traditional model. Consider emotional state, sleep, pulse, and the remaining tongue findings together.</p></details></li>
+      </ol>
     </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, chapter “Las Sustancias Vitales,” beginning on p. 81. The excerpt includes Mind (Shen), beginning on p. 110.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter on the Vital Substances.</p>
     <p><a class="guide-button guide-button--outline" href="five-elements.html">← Previous lesson · Five Elements</a></p>
     <p><a class="guide-button" href="qi-transformation.html">Next lesson · Qi Transformation →</a></p>
   </main>

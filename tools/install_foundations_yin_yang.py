@@ -29,6 +29,7 @@ DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) ===
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
+VITAL_SUBSTANCES_FILES = ('qi-blood-body-fluids.html', 'qi-blood-body-fluids-es.html')
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
 )
@@ -158,12 +159,17 @@ def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
     original = catalog.read_bytes()
-    template = '' if args.five_elements else download(args.source_url, CATALOG).decode('utf-8')
+    lesson_only = args.five_elements or args.vital_substances
+    template = '' if lesson_only else download(args.source_url, CATALOG).decode('utf-8')
     source = original.decode('utf-8')
     changes = {}
-    chapterfiles = FIVE_ELEMENTS_FILES if args.five_elements else PAGE_FILES
-    pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
+    chapterfiles = PAGE_FILES
     if args.five_elements:
+        chapterfiles = FIVE_ELEMENTS_FILES
+    elif args.vital_substances:
+        chapterfiles = VITAL_SUBSTANCES_FILES
+    pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
+    if lesson_only:
         updated = original
     elif args.library:
         updated = add_library_route(source, template).encode('utf-8')
@@ -202,10 +208,8 @@ def install(args):
             target = args.moodle / ZANG_FU_TIPS
             if not target.is_file() or target.read_bytes() != tips:
                 changes[target] = tips
-        pages.extend((f'foundations/{name}', 'chapter-title') for name in FIVE_ELEMENTS_FILES)
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in FIVE_ELEMENTS_FILES + VITAL_SUBSTANCES_FILES)
         pages.extend([
-            ('foundations/qi-blood-body-fluids.html', 'chapter-title'),
-            ('foundations/qi-blood-body-fluids-es.html', 'chapter-title'),
             ('foundations/qi-transformation.html', 'chapter-title'),
             ('foundations/qi-transformation-es.html', 'chapter-title'),
             ('foundations/eight-principles.html', 'chapter-title'),
@@ -280,7 +284,7 @@ def install(args):
             changes[target] = content
     else:
         updated = insert_chapter(source, template).encode('utf-8')
-    if not args.five_elements:
+    if not lesson_only:
         body_views = 'foundations/yin-yang-body-views.webp'
         image = download(args.source_url, f'study-guide/{body_views}')
         if not image.startswith(b'RIFF') or image[8:12] != b'WEBP':
@@ -301,6 +305,8 @@ def install(args):
     section = 'Introduction' if args.library else 'Yin and Yang'
     if args.five_elements:
         section = 'Introduction → Five Elements'
+    if args.vital_substances:
+        section = 'Introduction → The Vital Substances'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
     if not changes:
@@ -355,6 +361,7 @@ if __name__ == '__main__':
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument('--library', action='store_true')
     scope.add_argument('--five-elements', action='store_true', help='Publica las dos versiones de Five Elements.')
+    scope.add_argument('--vital-substances', action='store_true', help='Publica las dos versiones de The Vital Substances.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
