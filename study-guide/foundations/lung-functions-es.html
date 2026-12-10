@@ -7,6 +7,42 @@
   <title>Las funciones de los Pulmones | Fundamentos | AcupunctureTests</title>
   <link rel="alternate" hreflang="en" href="lung-functions.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-table:focus-visible, .lung-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .lung-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+    .lung-grid .guide-flow__item h3 { margin-top: 0; }
+    .qi-flow { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem; margin: .5rem 0; }
+    .qi-node { padding: .5rem .65rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #f1f8fa; color: #254957; overflow-wrap: anywhere; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .qi-flow .qi-arrow { transform: rotate(90deg); }
+    .lung-chest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; max-width: 29rem; margin: .75rem auto; text-align: center; }
+    .lung-chest > .qi-arrow { justify-self: center; font-size: 1.35rem; line-height: 1.1; }
+    .lung-chest > .qi-arrow:nth-child(3) { transform: rotate(-28deg); }
+    .lung-chest > .qi-arrow:nth-child(4) { transform: rotate(28deg); }
+    .lung-chest__result { grid-column: 1 / -1; }
+    .lung-chest__result .qi-node { background: #e5f3ef; margin: .35rem auto; max-width: 21rem; }
+    .lung-drawing { position: relative; width: 7.8rem; height: 6.4rem; margin: .45rem auto; }
+    .lung-drawing span { position: absolute; }
+    .lung-drawing__lobe { bottom: .45rem; width: 3rem; height: 4.7rem; background: #bddcdf; border: 1px solid #6e9faa; border-radius: 76% 30% 40% 25%; }
+    .lung-drawing__lobe:first-child { left: .52rem; }
+    .lung-drawing__lobe:nth-child(2) { right: .52rem; transform: scaleX(-1); }
+    .lung-drawing__airway { top: .15rem; left: calc(50% - 2px); width: 4px; height: 2.85rem; background: #427684; }
+    .lung-drawing__airway::before, .lung-drawing__airway::after { content: ""; position: absolute; bottom: -.8rem; width: 4px; height: 1.2rem; border-radius: 3px; background: inherit; }
+    .lung-drawing__airway::before { right: .23rem; transform: rotate(33deg); }
+    .lung-drawing__airway::after { left: .23rem; transform: rotate(-33deg); }
+    .lung-drawing__heart { bottom: .55rem; left: calc(50% - .53rem); width: 1.65rem; height: 1.78rem; border: 1px solid #a04d56; border-radius: 65% 45% 60% 50%; background: #e0a4a6; transform: rotate(-20deg); }
+    .skin-stack { display: grid; margin: .75rem auto; max-width: 34rem; gap: .25rem; text-align: center; }
+    .skin-stack span { padding: .55rem; border-radius: .4rem; }
+    .skin-stack__skin { background: #f4e1db; color: #6f402f; }
+    .skin-stack__space { background: #d7efe9; color: #16594c; }
+    .skin-stack__muscle { background: #efdde3; color: #763b51; }
+    .lung-review ol { padding-inline-start: 1.55rem; }
+    .lung-review li + li { margin-top: .5rem; }
+    .lung-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .lung-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -17,54 +53,249 @@
   </header>
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
-      <h1 id="chapter-title">Las funciones de los Pulmones</h1>
-      <p>Usa dos movimientos para relacionar las funciones de los Pulmones. La dispersión lleva el Qi y los líquidos hacia el Exterior. El descenso los dirige hacia las regiones inferiores.</p>
+      <h1 id="chapter-title">Funciones de los Pulmones</h1>
+      <p>Empieza por dos movimientos. En el modelo Zang Fu, los Pulmones difunden Qi y líquidos hacia el exterior y los hacen descender hacia las regiones inferiores. Estas direcciones conectan la respiración con la circulación, los líquidos y la superficie del cuerpo.</p>
       <h2>Objetivos de aprendizaje</h2>
       <ul>
-        <li>Explicar cómo los Pulmones gobiernan la respiración y participan en la formación del Qi de Reunión.</li>
-        <li>Distinguir la dispersión del descenso y relacionar ambos movimientos con la regulación de los líquidos.</li>
-        <li>Relacionar la piel, la nariz y el Po con el sistema de Pulmón e interpretar los hallazgos junto con el resto del caso.</li>
+        <li>Explicar cómo los Pulmones gobiernan el Qi y la respiración y cómo el Zong Qi apoya al Corazón y la voz.</li>
+        <li>Seguir la difusión y el descenso en el mecanismo del Qi y en las vías del Agua.</li>
+        <li>Comparar la regulación de los poros, la sudoración espontánea y las alteraciones de la humedad nasal en el modelo tradicional.</li>
+        <li>Explicar la relación entre Po y Esencia e interpretar las correspondencias emocionales y sensoriales del capítulo.</li>
       </ul>
+      <nav aria-label="En esta lección"><a href="#qi-respiration">Qi y respiración</a> · <a href="#directions">Difusión y descenso</a> · <a href="#regulation">Vías del Agua</a> · <a href="#surface-nose">Piel y nariz</a> · <a href="#po">Po y emociones</a> · <a href="#review">Autoevaluación</a></nav>
+    </section>
+    <section class="guide-section" aria-labelledby="functions">
+      <h2 id="functions">Funciones principales</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Funciones de los Pulmones de un vistazo">
+        <table class="guide-table">
+          <caption>Funciones de los Pulmones de un vistazo</caption>
+          <thead><tr><th scope="col">Función</th><th scope="col">Qué ayuda a explicar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gobiernan el Qi y la respiración</th><td>El intercambio de aire y la formación de Zong Qi.</td></tr>
+            <tr><th scope="row">Influyen en canales y vasos sanguíneos</th><td>El movimiento del Qi y el apoyo a la circulación de la Sangre que gobierna el Corazón.</td></tr>
+            <tr><th scope="row">Difunden y hacen descender</th><td>Las direcciones del Qi, las vías del Agua y el intercambio con el exterior.</td></tr>
+            <tr><th scope="row">Regulan la piel y el Cou Li</th><td>El Wei Qi, la apertura y el cierre de los poros, el sudor y la nutrición del vello corporal.</td></tr>
+            <tr><th scope="row">Se abren en la nariz</th><td>La respiración nasal, el olfato y el moco normal.</td></tr>
+            <tr><th scope="row">Albergan el Po</th><td>Las sensaciones corporales, la respiración y la relación con la preocupación, el duelo y la tristeza.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="qi-respiration">
       <h2 id="qi-respiration">Qi, respiración y circulación</h2>
-      <p>En la explicación de Maciocia, los Pulmones gobiernan la respiración y ayudan a formar el Qi de Reunión (Zong Qi). El aire inspirado se combina en el tórax con el Qi de los Alimentos (Gu Qi) que aporta el Bazo. El Qi de Reunión sostiene la respiración, la fuerza de la voz y la circulación.</p>
-      <p>El capítulo también relaciona los Pulmones con los canales y los vasos. El Qi de Pulmón favorece el movimiento de Qi por los canales y ayuda al Corazón a hacer circular la Sangre.</p>
+      <figure class="qi-figure">
+        <figcaption>Dos aportes forman el Zong Qi en el pecho</figcaption>
+        <div class="lung-chest">
+          <div class="qi-node"><strong>Aire inspirado · Pulmones</strong></div>
+          <div class="qi-node"><strong>Qi de los alimentos (Gu Qi) · Bazo</strong></div>
+          <span class="qi-arrow" aria-hidden="true">↓</span>
+          <span class="qi-arrow" aria-hidden="true">↓</span>
+          <div class="lung-chest__result">
+            <div class="qi-node"><strong>Qi de Reunión (Zong Qi) · pecho</strong></div>
+            <div class="lung-drawing" aria-hidden="true">
+              <span class="lung-drawing__lobe"></span><span class="lung-drawing__lobe"></span>
+              <span class="lung-drawing__airway"></span><span class="lung-drawing__heart"></span>
+            </div>
+            Pulmones y Corazón
+          </div>
+        </div>
+      <p>Sigue las dos flechas hasta el pecho. El aire inspirado se une al Gu Qi que el Bazo envía hacia arriba. En el modelo tradicional, el Zong Qi sostiene la respiración, la voz y el movimiento del Qi y la Sangre hacia las extremidades, especialmente las manos.</p>
+      </figure>
+      <p>El capítulo distingue gobernar la respiración, con su intercambio continuo de aire, de participar en la formación del Qi. Llama al pecho el Mar Superior del Qi porque allí se reúne el Zong Qi.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Qi de Pulmón, canales y vasos">
+        <table class="guide-table">
+          <caption>Qi de Pulmón, canales y vasos</caption>
+          <thead><tr><th scope="col">Relación</th><th scope="col">Cómo interpretarla</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pulmones y Qi</th><td>Gobernar el Qi ayuda a explicar su movimiento por los canales.</td></tr>
+            <tr><th scope="row">Pulmones y Corazón</th><td>Los Pulmones gobiernan el Qi, que ayuda al Corazón a mover la Sangre. El Qi Nutritivo circula estrechamente unido a la Sangre.</td></tr>
+            <tr><th scope="row">El sentido de mai</th><td>En los pasajes clásicos, mai puede referirse a un canal de acupuntura o a un vaso sanguíneo.</td></tr>
+            <tr><th scope="row">Pulso radial</th><td>El capítulo usa la arteria radial, situada en el trayecto del canal de Pulmón en este modelo, para ilustrar la relación entre las dos lecturas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Maciocia compara los Pulmones con el primer ministro y el Corazón con el emperador. Así resume cómo la respiración, los canales y los vasos contribuyen a regular las actividades fisiológicas en el modelo.</p>
     </section>
     <section class="guide-section" aria-labelledby="directions">
-      <h2 id="directions">Dispersión y descenso</h2>
-      <p>La dispersión lleva el Qi y los líquidos hacia la piel y el espacio entre la piel y los músculos. Ayuda a distribuir el Qi Defensivo y aporta líquidos para la sudoración normal.</p>
-      <p>El descenso dirige el Qi hacia los Riñones y envía los líquidos hacia los Riñones y la Vejiga. En este modelo, la coordinación entre el descenso del Qi de Pulmón y la recepción del Qi por el Riñón favorece la respiración.</p>
+      <h2 id="directions">Difusión y descenso</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Qué se mueve y hacia dónde">
+        <table class="guide-table">
+          <caption>Qué se mueve y hacia dónde</caption>
+          <thead><tr><th scope="col">Movimiento</th><th scope="col">Qué se mueve</th><th scope="col">Destino y función</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Difusión</th><td>Qi Defensivo (Wei Qi)</td><td>Hacia el espacio entre piel y músculos, donde calienta y protege el exterior.</td></tr>
+            <tr><th scope="row">Difusión</th><td>Líquidos Orgánicos</td><td>Hacia esa misma superficie, donde humedecen la piel y contribuyen al sudor.</td></tr>
+            <tr><th scope="row">Descenso</th><td>Qi</td><td>Hacia los Riñones, que reciben el Qi y ayudan a coordinar la respiración.</td></tr>
+            <tr><th scope="row">Descenso</th><td>Líquidos Orgánicos</td><td>Hacia los Riñones y la Vejiga para su transformación y eliminación.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Dos ejes del mecanismo del Qi (Qi Ji)</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Exterior · entrada y salida</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones difunden hacia afuera</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Cou Li · entrada y salida en la superficie</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Vertical · ascenso y descenso</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones dirigen el Qi hacia abajo</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Riñones reciben el Qi</strong></div></div>
+          </div>
+        </div>
+      <p>Lee los paneles como direcciones coordinadas. La difusión favorece el intercambio en la superficie. El descenso favorece el movimiento vertical y la coordinación entre Pulmones y Riñones. Cuando falla el descenso, los ejemplos del capítulo incluyen tos, opresión torácica o falta de aire.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="regulation">
-      <h2 id="regulation">El mecanismo del Qi y las Vías del Agua</h2>
-      <p>Maciocia usa la imagen de un primer ministro para describir cómo los Pulmones ayudan a coordinar la actividad fisiológica. La imagen vincula su papel en la respiración, los canales y los vasos con el movimiento general del Qi.</p>
-      <p>El Bazo envía los líquidos refinados hacia arriba. Los Pulmones los distribuyen hacia el Exterior y los dirigen hacia abajo, hacia los Riñones y la Vejiga. Ambas rutas forman parte de la regulación de las Vías del Agua, dentro de la función más amplia del San Jiao.</p>
+      <h2 id="regulation">Las vías del Agua</h2>
+      <figure class="qi-figure">
+        <figcaption>Sigue las vías del Agua desde los Pulmones</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Hacia la superficie</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Bazo eleva los líquidos refinados</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Los Pulmones difunden hacia afuera</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Piel y Cou Li · humedad y sudor</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Hacia abajo, a la Vejiga</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones hacen descender los líquidos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Riñones y Vejiga</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Eliminación como orina</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Retorno hacia los Pulmones</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Riñones reciben parte de los líquidos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>El Yang de Riñón ayuda a transformarlos</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Parte asciende para humedecer los Pulmones</strong></div></div>
+          </div>
+        </div>
+      <p>Lee la primera ruta como difusión, la segunda como descenso y la tercera como retorno de parte de los líquidos. El capítulo llama a los Pulmones la Fuente Superior del Agua porque sus dos movimientos distribuyen líquidos hacia la superficie y las regiones inferiores dentro del modelo del San Jiao.</p>
+      </figure>
+      <p>Juntos, la difusión y el descenso favorecen la libre circulación del Qi, la distribución de la Sangre y los Líquidos Orgánicos y la comunicación con los Riñones. El capítulo usa la difusión alterada para explicar la acumulación de líquidos bajo la piel y el descenso alterado para estudiar cambios en la respiración y la eliminación dentro de su modelo tradicional.</p>
     </section>
     <section class="guide-section" aria-labelledby="surface-nose">
       <h2 id="surface-nose">Piel, vello corporal y nariz</h2>
-      <p>El sistema de Pulmón influye en la piel y el vello corporal al distribuir el Qi y los líquidos. Maciocia llama Cou Li al espacio entre la piel y los músculos. Allí sitúa la distribución del Qi Defensivo y la regulación de la sudoración.</p>
-      <p>Los Pulmones se abren en la nariz. El capítulo compara la humedad nasal normal con la obstrucción o la sequedad cuando cambia el movimiento de los líquidos. Describe el hallazgo nasal y valora cómo encaja con la respiración, la voz y los demás signos.</p>
+      <figure class="qi-figure">
+        <figcaption>Cómo leer las capas del Cou Li</figcaption>
+        <div class="skin-stack">
+          <span class="skin-stack__skin">Superficie de la piel · poros, sudor y vello corporal</span>
+          <span class="skin-stack__space">Cou Li · Wei Qi y líquidos difundidos</span>
+          <span class="skin-stack__muscle">Músculos</span>
+        </div>
+      <p>Lee el esquema desde la superficie hacia dentro. Cou Li es el espacio funcional donde el capítulo sitúa la circulación del Wei Qi y los líquidos. Llama a los poros «puertas del Qi» porque su apertura y cierre ayudan a regular el sudor y el intercambio con el exterior.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Tres estados de los poros">
+        <table class="guide-table">
+          <caption>Tres estados de los poros</caption>
+          <thead><tr><th scope="col">Estado</th><th scope="col">Sudor y hallazgos de superficie</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Apertura y cierre regulados</th><td>El sudor responde normalmente a las condiciones. Los líquidos difundidos humedecen la piel y nutren el vello corporal.</td></tr>
+            <tr><th scope="row">Demasiado abiertos</th><td>La sudoración espontánea puede acompañar la debilidad del Qi de Pulmón o del Wei Qi en este modelo.</td></tr>
+            <tr><th scope="row">Demasiado cerrados u obstruidos</th><td>Poco o ningún sudor. En los ejemplos de Viento externo que obstruye la difusión, el capítulo también menciona aversión al frío y estornudos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Con una buena difusión, el capítulo describe el vello corporal como lustroso. Si disminuyen la nutrición y la humedad, puede volverse seco o quebradizo. Esta correspondencia se refiere al vello del cuerpo.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Abertura nasal, olfato y moco">
+        <table class="guide-table">
+          <caption>Abertura nasal, olfato y moco</caption>
+          <thead><tr><th scope="col">Hallazgo</th><th scope="col">Interpretación tradicional del capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Respiración nasal cómoda y humedad normal</th><td>La difusión y el descenso equilibrados mantienen distribuida la secreción normal.</td></tr>
+            <tr><th scope="row">Olfato disminuido</th><td>Puede aparecer con debilidad del Qi de Pulmón. Otros sistemas, incluido el Bazo, también pueden influir en el olfato.</td></tr>
+            <tr><th scope="row">Secreción acuosa o nariz congestionada</th><td>La alteración del movimiento del Qi y los líquidos puede causar secreción u obstrucción. El capítulo relaciona el Viento externo con secreción y la Humedad con congestión.</td></tr>
+            <tr><th scope="row">Moco amarillo y espeso</th><td>Calor o Flema-Calor en el sistema de Pulmón.</td></tr>
+            <tr><th scope="row">Mucosa nasal seca y poco moco</th><td>Sequedad con humedad insuficiente.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="po">
-      <h2 id="po">Po, duelo y otras correspondencias</h2>
-      <p>Maciocia describe el Po, o Alma Corpórea, como el aspecto corporal de la sensación y la experiencia asociado a los Pulmones. En ese contexto aborda la preocupación, el duelo y la tristeza. Integra la historia de la persona y los demás hallazgos al interpretar cambios emocionales o respiratorios.</p>
-      <p>El capítulo también asocia el sistema de Pulmón con el Metal, el blanco, el sabor picante, la sequedad, el llanto y el olor a podrido. Estas correspondencias ayudan a organizar el modelo tradicional.</p>
+      <h2 id="po">El Alma Corpórea (Po) y las emociones</h2>
+      <figure class="qi-figure">
+        <figcaption>Cómo relaciona el capítulo el Po y la Esencia</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Expresión corporal</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Pulmones albergan el Alma Corpórea (Po)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Respiración y sensación física</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Base constitucional</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Los Riñones almacenan la Esencia (Jing)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Por medio del Po, la Esencia participa en la actividad corporal</strong></div></div>
+          </div>
+        </div>
+      <p>Maciocia describe el Po como la «entrada y salida de la Esencia». Lee la frase como una explicación tradicional de cómo la base constitucional participa en las sensaciones, la respiración y otras funciones corporales. El Po se considera relativamente Yin respecto al Alma Etérea (Hun).</p>
+      </figure>
+      <figure class="qi-figure">
+        <figcaption>Dos rutas emocionales hacia el Qi de Pulmón</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Preocupación</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Pulmón se «anuda»</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Opresión en el pecho o tensión de hombros</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Duelo y tristeza</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>El Qi de Pulmón se debilita</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Respiración superficial, cansancio o voz débil</strong></div></div>
+          </div>
+        </div>
+      <p>Compara los cambios en las casillas intermedias. La preocupación se describe como una restricción del Qi, mientras que el duelo y la tristeza pueden debilitarlo. El capítulo también contempla opresión en el pecho en ambas rutas. Considera el conjunto de hallazgos al interpretar el ejemplo.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="correspondences">
+      <h2 id="correspondences">Correspondencias, sueños y dichos</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Otras correspondencias de los Pulmones">
+        <table class="guide-table">
+          <caption>Otras correspondencias de los Pulmones</caption>
+          <thead><tr><th scope="col">Aspecto</th><th scope="col">Asociación</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Elemento</th><td>Metal</td></tr>
+            <tr><th scope="row">Color</th><td>Blanco</td></tr>
+            <tr><th scope="row">Sabor</th><td>Picante o acre</td></tr>
+            <tr><th scope="row">Clima</th><td>Sequedad</td></tr>
+            <tr><th scope="row">Sonido</th><td>Llanto</td></tr>
+            <tr><th scope="row">Olor</th><td>A podrido</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Sueños y dichos clásicos">
+        <table class="guide-table">
+          <caption>Sueños y dichos clásicos</caption>
+          <thead><tr><th scope="col">Dicho o tema</th><th scope="col">Lectura del capítulo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Los Pulmones gobiernan los cien vasos</th><td>Este dicho relaciona la circulación del Qi en los canales con el movimiento de la Sangre en los vasos.</td></tr>
+            <tr><th scope="row">A los Pulmones les desagrada el frío</th><td>La relación con el exterior explica por qué el capítulo vincula Viento-Frío con la difusión de Pulmón.</td></tr>
+            <tr><th scope="row">Los Pulmones gobiernan la voz</th><td>La voz débil puede acompañar a un Qi deficiente. En el capítulo, la voz apagada se asocia con Flema que obstruye los Pulmones.</td></tr>
+            <tr><th scope="row">Los Pulmones son delicados</th><td>El capítulo distingue la afectación de la capa externa, donde circula el Wei Qi, de la afectación de las funciones de Pulmón en el interior.</td></tr>
+            <tr><th scope="row">Sueños</th><td>El llanto, el vuelo y las imágenes de Metal u objetos blancos aparecen en los relatos clásicos citados en el capítulo.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="study-case">
-      <h2 id="study-case">Compara las funciones detrás de dos conjuntos de hallazgos</h2>
-      <p>En un caso de práctica, la voz débil, la falta de aire con el esfuerzo y la fatiga sugieren una Deficiencia de Qi de Pulmón. En otro, una tos reciente con congestión nasal invita a considerar si están alterados el descenso y la dispersión. Para desarrollar la comparación, revisa el inicio, la fuerza de la voz, las características de las secreciones y los demás hallazgos.</p>
+      <h2 id="study-case">Compara hallazgos en casos de estudio</h2>
+      <p>En un caso de estudio, la voz débil, la falta de aire con esfuerzo y el cansancio pueden encajar con Deficiencia de Qi de Pulmón. En otro, una tos reciente con congestión puede reflejar cambios en el descenso y la difusión. Compara el inicio, la fuerza de la voz, el tipo de secreción y los demás hallazgos.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Referencias de puntos del capítulo">
+        <table class="guide-table">
+          <caption>Referencias de puntos del capítulo</caption>
+          <thead><tr><th scope="col">Asociación de estudio</th><th scope="col">Referencias</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qi de Reunión</th><td>REN-17 Shanzhong.</td></tr>
+            <tr><th scope="row">Difusión y descenso</th><td>LU-7 Lieque.</td></tr>
+            <tr><th scope="row">Regulación de los poros y Cou Li</th><td>LU-9 Taiyuan y BL-13 Feishu en la nota del espacio demasiado abierto. LU-7 Lieque y LI-4 Hegu en la nota del espacio demasiado cerrado.</td></tr>
+            <tr><th scope="row">Po y asociaciones emocionales</th><td>LU-7 Lieque y BL-42 Pohu.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Comprueba lo que recuerdas</h2>
-      <details><summary>¿Qué se combina para formar el Qi de Reunión?</summary><p>El aire inspirado y el Qi de los Alimentos que aporta el Bazo.</p></details>
-      <details><summary>¿Qué movimiento del Pulmón distribuye el Qi Defensivo hacia el Exterior?</summary><p>La dispersión. También distribuye líquidos hacia la piel y el espacio Cou Li.</p></details>
-      <details><summary>¿Cómo se relacionan la dispersión y el descenso con las Vías del Agua?</summary><p>La dispersión lleva líquidos hacia la piel. El descenso los dirige hacia los Riñones y la Vejiga.</p></details>
-      <details><summary>¿Qué es el Cou Li?</summary><p>El término tradicional para el espacio entre la piel y los músculos, relacionado aquí con el Qi Defensivo y la sudoración.</p></details>
-      <details><summary>¿Qué representa el Po en este capítulo?</summary><p>El Alma Corpórea, el aspecto corporal de la sensación y la experiencia asociado a los Pulmones.</p></details>
-      <details><summary>¿Qué función de los Pulmones vincula la voz débil con la falta de aire al esfuerzo en el primer caso?</summary><p>Gobernar el Qi y la respiración, incluido el aporte del Qi de Reunión a la respiración y la voz.</p></details>
+    <section class="guide-section lung-review" aria-labelledby="review">
+      <h2 id="review">Autoevaluación</h2>
+      <ol>
+        <li><details><summary>¿Qué ayuda a reconocer la debilidad de la función de los Pulmones de gobernar el Qi?</summary><p>Una voz débil, el cansancio y una ligera falta de aire pueden apoyar esa interpretación si encajan con los demás hallazgos.</p></details></li>
+        <li><details><summary>¿Cómo influyen los Pulmones en los vasos si el Corazón gobierna la Sangre?</summary><p>Los Pulmones gobiernan el Qi, que ayuda al Corazón a mover la Sangre. El Qi Nutritivo y la Sangre circulan estrechamente relacionados.</p></details></li>
+        <li><details><summary>¿Qué dos cosas difunden los Pulmones hacia el exterior?</summary><p>Qi Defensivo, que calienta y protege, y Líquidos Orgánicos, que humedecen la piel y contribuyen al sudor.</p></details></li>
+        <li><details><summary>¿Cuáles son los dos aspectos principales del descenso de Pulmón?</summary><p>El Qi desciende hacia los Riñones para apoyar la respiración. Los líquidos descienden hacia Riñones y Vejiga para su transformación y eliminación.</p></details></li>
+        <li><details><summary>¿Cómo ayudan la difusión y el descenso al mecanismo del Qi?</summary><p>La difusión favorece la entrada y salida en la superficie. El descenso ayuda a coordinar el movimiento vertical y la relación entre Pulmones y Riñones.</p></details></li>
+        <li><details><summary>¿Qué resume la comparación con el «primer ministro»?</summary><p>Los Pulmones ayudan a regular las actividades fisiológicas al gobernar el Qi y la respiración, influir en canales y vasos y coordinar los movimientos del Qi.</p></details></li>
+        <li><details><summary>¿Cómo regulan la difusión y el descenso las vías del Agua?</summary><p>La difusión envía líquidos a la piel y el Cou Li. El descenso los dirige a Riñones y Vejiga. En este modelo tradicional, parte vuelve a ascender para humedecer los Pulmones.</p></details></li>
+        <li><details><summary>¿Qué relación hay entre el Po y la Esencia?</summary><p>El Po se describe como la entrada y salida de la Esencia. En este modelo, expresa la base constitucional mediante las sensaciones, la respiración y las funciones físicas.</p></details></li>
+        <li><details><summary>¿Cómo influyen los Pulmones en el Cou Li?</summary><p>Difunden Wei Qi y líquidos entre la piel y los músculos. Con ello favorecen el calor superficial, la apertura y el cierre de los poros y la regulación del sudor.</p></details></li>
+      </ol>
     </section>
-    <p>Fuente consultada. Giovanni Maciocia, extracto de la traducción española de <cite>Los fundamentos de la medicina china</cite>, «Las funciones de los Pulmones», capítulo 8, desde la p. 175.</p>
+    <p>Lectura complementaria. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, capítulo sobre las funciones de los Pulmones.</p>
     <p><a class="guide-button guide-button--outline" href="liver-functions-es.html">← Lección anterior · Las funciones del Hígado</a></p>
     <p><a class="guide-button" href="spleen-functions-es.html">Siguiente lección · Las funciones del Bazo →</a></p>
   </main>

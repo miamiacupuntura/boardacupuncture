@@ -7,6 +7,42 @@
   <title>Functions of the Lungs | Foundations | AcupunctureTests</title>
   <link rel="alternate" hreflang="es" href="lung-functions-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .qi-table, .qi-figure { margin: 1rem 0; }
+    .qi-table caption, .qi-figure figcaption { padding: .65rem .85rem; border-top: 3px solid var(--teal); background: #e5f3ef; text-align: start; font-weight: 700; }
+    .qi-table:focus-visible, .lung-review summary:focus-visible { outline: 2px solid #1d66b0; outline-offset: 2px; }
+    .lung-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; margin: .75rem 0; }
+    .lung-grid .guide-flow__item h3 { margin-top: 0; }
+    .qi-flow { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem; margin: .5rem 0; }
+    .qi-node { padding: .5rem .65rem; border: 1px solid #bed5dc; border-radius: .5rem; background: #f1f8fa; color: #254957; overflow-wrap: anywhere; }
+    .qi-arrow { color: #086d60; font-weight: 700; }
+    .qi-flow .qi-arrow { transform: rotate(90deg); }
+    .lung-chest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; max-width: 29rem; margin: .75rem auto; text-align: center; }
+    .lung-chest > .qi-arrow { justify-self: center; font-size: 1.35rem; line-height: 1.1; }
+    .lung-chest > .qi-arrow:nth-child(3) { transform: rotate(-28deg); }
+    .lung-chest > .qi-arrow:nth-child(4) { transform: rotate(28deg); }
+    .lung-chest__result { grid-column: 1 / -1; }
+    .lung-chest__result .qi-node { background: #e5f3ef; margin: .35rem auto; max-width: 21rem; }
+    .lung-drawing { position: relative; width: 7.8rem; height: 6.4rem; margin: .45rem auto; }
+    .lung-drawing span { position: absolute; }
+    .lung-drawing__lobe { bottom: .45rem; width: 3rem; height: 4.7rem; background: #bddcdf; border: 1px solid #6e9faa; border-radius: 76% 30% 40% 25%; }
+    .lung-drawing__lobe:first-child { left: .52rem; }
+    .lung-drawing__lobe:nth-child(2) { right: .52rem; transform: scaleX(-1); }
+    .lung-drawing__airway { top: .15rem; left: calc(50% - 2px); width: 4px; height: 2.85rem; background: #427684; }
+    .lung-drawing__airway::before, .lung-drawing__airway::after { content: ""; position: absolute; bottom: -.8rem; width: 4px; height: 1.2rem; border-radius: 3px; background: inherit; }
+    .lung-drawing__airway::before { right: .23rem; transform: rotate(33deg); }
+    .lung-drawing__airway::after { left: .23rem; transform: rotate(-33deg); }
+    .lung-drawing__heart { bottom: .55rem; left: calc(50% - .53rem); width: 1.65rem; height: 1.78rem; border: 1px solid #a04d56; border-radius: 65% 45% 60% 50%; background: #e0a4a6; transform: rotate(-20deg); }
+    .skin-stack { display: grid; margin: .75rem auto; max-width: 34rem; gap: .25rem; text-align: center; }
+    .skin-stack span { padding: .55rem; border-radius: .4rem; }
+    .skin-stack__skin { background: #f4e1db; color: #6f402f; }
+    .skin-stack__space { background: #d7efe9; color: #16594c; }
+    .skin-stack__muscle { background: #efdde3; color: #763b51; }
+    .lung-review ol { padding-inline-start: 1.55rem; }
+    .lung-review li + li { margin-top: .5rem; }
+    .lung-review summary { padding: .55rem .75rem; border-radius: .5rem; background: #edf4f7; cursor: pointer; }
+    .lung-review details p { margin: .55rem .75rem .75rem; }
+  </style>
 </head>
 <body>
   <header class="guide-topbar">
@@ -18,53 +54,248 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="chapter-title">
       <h1 id="chapter-title">Functions of the Lungs</h1>
-      <p>Use two movements to connect the functions of the Lungs. Dispersing takes Qi and fluids toward the exterior. Descending directs them toward the lower regions.</p>
+      <p>Start with two movements. In the Zang Fu model, the Lungs diffuse Qi and fluids toward the exterior and direct them down toward the lower regions. These directions connect respiration with the chapters on circulation, fluids, and the body surface.</p>
       <h2>Learning objectives</h2>
       <ul>
-        <li>Explain how the Lungs govern respiration and participate in the formation of Gathering Qi.</li>
-        <li>Distinguish dispersing from descending and connect both movements to fluid regulation.</li>
-        <li>Relate the skin, nose and Po to the Lung system and interpret findings alongside the rest of a case.</li>
+        <li>Explain how the Lungs govern Qi and respiration and how Gathering Qi supports the Heart and voice.</li>
+        <li>Follow diffusion and descent through the Qi Mechanism and the Water Passages.</li>
+        <li>Compare regulated pores, spontaneous sweating, and impaired nasal moisture in the traditional model.</li>
+        <li>Explain the relationship between Po and Essence and interpret the chapter’s emotional and sensory correspondences.</li>
       </ul>
+      <nav aria-label="In this lesson"><a href="#qi-respiration">Qi and respiration</a> · <a href="#directions">Diffusion and descent</a> · <a href="#regulation">Water Passages</a> · <a href="#surface-nose">Skin and nose</a> · <a href="#po">Po and emotions</a> · <a href="#review">Self-assessment</a></nav>
+    </section>
+    <section class="guide-section" aria-labelledby="functions">
+      <h2 id="functions">Core functions</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Lung functions at a glance">
+        <table class="guide-table">
+          <caption>Lung functions at a glance</caption>
+          <thead><tr><th scope="col">Function</th><th scope="col">What it helps explain</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Govern Qi and respiration</th><td>Air exchange and the formation of Gathering Qi.</td></tr>
+            <tr><th scope="row">Influence channels and blood vessels</th><td>The movement of Qi and support for the Heart’s circulation of Blood.</td></tr>
+            <tr><th scope="row">Diffuse and descend</th><td>The directions of Qi, Water Passages, and exchange with the exterior.</td></tr>
+            <tr><th scope="row">Regulate the skin and Cou Li</th><td>Defensive Qi, pore opening and closing, sweat, and nourishment of body hair.</td></tr>
+            <tr><th scope="row">Open into the nose</th><td>Nasal breathing, smell, and normal mucus.</td></tr>
+            <tr><th scope="row">House the Po</th><td>Bodily sensation, breathing, and the chapter’s links with worry, grief, and sadness.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="qi-respiration">
-      <h2 id="qi-respiration">Qi, respiration and circulation</h2>
-      <p>In Maciocia’s account, the Lungs govern breathing and help form Gathering Qi (Zong Qi). Inhaled air combines in the chest with Food Qi (Gu Qi) supplied by the Spleen. Gathering Qi supports respiration, the strength of the voice and circulation.</p>
-      <p>The chapter also links the Lungs with the channels and vessels. Lung Qi helps move Qi through the channels and assists the Heart in circulating Blood.</p>
+      <h2 id="qi-respiration">Qi, respiration, and circulation</h2>
+      <figure class="qi-figure">
+        <figcaption>Two inputs form Gathering Qi in the chest</figcaption>
+        <div class="lung-chest">
+          <div class="qi-node"><strong>Inhaled air · Lungs</strong></div>
+          <div class="qi-node"><strong>Food Qi (Gu Qi) · Spleen</strong></div>
+          <span class="qi-arrow" aria-hidden="true">↓</span>
+          <span class="qi-arrow" aria-hidden="true">↓</span>
+          <div class="lung-chest__result">
+            <div class="qi-node"><strong>Gathering Qi (Zong Qi) · chest</strong></div>
+            <div class="lung-drawing" aria-hidden="true">
+              <span class="lung-drawing__lobe"></span><span class="lung-drawing__lobe"></span>
+              <span class="lung-drawing__airway"></span><span class="lung-drawing__heart"></span>
+            </div>
+            Lungs and Heart
+          </div>
+        </div>
+      <p>Follow both arrows to the chest. Inhaled air joins the Food Qi sent upward by the Spleen. In the traditional model, Gathering Qi supports breathing, the voice, and the movement of Qi and Blood toward the limbs, especially the hands.</p>
+      </figure>
+      <p>The chapter distinguishes governing respiration, with its ongoing exchange of air, from participating in the formation of Qi. It calls the chest the Upper Sea of Qi because this is where Zong Qi gathers.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Pulmonary Qi, channels, and vessels">
+        <table class="guide-table">
+          <caption>Pulmonary Qi, channels, and vessels</caption>
+          <thead><tr><th scope="col">Relationship</th><th scope="col">How to read it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Lungs and Qi</th><td>Governing Qi helps explain the movement of Qi through the channels.</td></tr>
+            <tr><th scope="row">Lungs and Heart</th><td>The Lungs govern Qi, which assists the Heart in moving Blood. Nutritive Qi travels closely with Blood.</td></tr>
+            <tr><th scope="row">The meaning of mai</th><td>In the classical passages, mai can mean an acupuncture channel or a blood vessel.</td></tr>
+            <tr><th scope="row">Radial pulse</th><td>The chapter uses the radial artery, which lies along the Lung channel in this model, to illustrate the relationship of the two readings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Maciocia uses the image of the Lungs as prime minister and the Heart as emperor. The comparison summarizes how breathing, channels, and vessels help regulate physiological activities in the model.</p>
     </section>
     <section class="guide-section" aria-labelledby="directions">
-      <h2 id="directions">Dispersing and descending</h2>
-      <p>Dispersing takes Qi and fluids outward toward the skin and the space between the skin and muscles. It helps distribute Defensive Qi and provides fluid for normal sweating.</p>
-      <p>Descending directs Qi downward toward the Kidneys and sends fluids toward the Kidneys and Bladder. In this model, the coordination of Lung descent and the Kidney’s reception of Qi supports breathing.</p>
+      <h2 id="directions">Diffusion and descent</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="What moves and where it goes">
+        <table class="guide-table">
+          <caption>What moves and where it goes</caption>
+          <thead><tr><th scope="col">Movement</th><th scope="col">What moves</th><th scope="col">Destination and role</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Diffusion</th><td>Defensive Qi (Wei Qi)</td><td>Toward the space between skin and muscles, where it warms and protects the exterior.</td></tr>
+            <tr><th scope="row">Diffusion</th><td>Body Fluids</td><td>Toward the same surface, where they moisten the skin and contribute to sweat.</td></tr>
+            <tr><th scope="row">Descent</th><td>Qi</td><td>Toward the Kidneys, which receive Qi and help coordinate breathing.</td></tr>
+            <tr><th scope="row">Descent</th><td>Body Fluids</td><td>Toward the Kidneys and Bladder for transformation and elimination.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="qi-figure">
+        <figcaption>Two axes of the Qi Mechanism (Qi Ji)</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Exterior · entering and exiting</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lungs diffuse outward</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Cou Li · entry and exit at the surface</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Vertical · ascending and descending</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lungs direct Qi down</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Kidneys receive Qi</strong></div></div>
+          </div>
+        </div>
+      <p>Read the panels as coordinated directions. Diffusion supports exchange at the surface. Descent supports the vertical movement of Qi and the coordination between Lungs and Kidneys. When descent is impaired, cough, chest oppression, or breathlessness can occur in the chapter’s pattern examples.</p>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="regulation">
-      <h2 id="regulation">The Qi mechanism and the Water Passages</h2>
-      <p>Maciocia uses the image of a prime minister to describe how the Lungs help coordinate physiological activity. The image connects their role in breathing, channels and vessels with the wider movement of Qi.</p>
-      <p>The Spleen sends refined fluids upward. The Lungs distribute them to the exterior and send them downward toward the Kidneys and Bladder. Both routes are part of regulating the Water Passages, within the broader work of the San Jiao.</p>
+      <h2 id="regulation">The Water Passages</h2>
+      <figure class="qi-figure">
+        <figcaption>Follow the Water Passages from the Lungs</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Toward the surface</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Spleen sends refined fluids up</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Lungs diffuse outward</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Skin and Cou Li · moisture and sweat</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Down toward the Bladder</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lungs send fluids down</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Kidneys and Bladder</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Excretion as urine</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Return toward the Lungs</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Kidneys receive part of the fluids</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Kidney Yang helps transform them</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Part rises to moisten the Lungs</strong></div></div>
+          </div>
+        </div>
+      <p>Read the first route as diffusion, the second as descent, and the third as the return of part of the fluids. The chapter calls the Lungs the Upper Source of Water because their two movements distribute fluids toward the surface and lower regions within the wider San Jiao model.</p>
+      </figure>
+      <p>Together, diffusion and descent support free movement of Qi, the distribution of Blood and Body Fluids, and communication with the Kidneys. The chapter uses impaired diffusion to explain fluid accumulation under the skin and uses impaired descent to discuss changes in breathing and elimination in its traditional model.</p>
     </section>
     <section class="guide-section" aria-labelledby="surface-nose">
-      <h2 id="surface-nose">Skin, body hair and the nose</h2>
-      <p>The Lung system influences the skin and body hair through its distribution of Qi and fluids. Maciocia calls the space between the skin and muscles Cou Li. It is where he discusses the distribution of Defensive Qi and the regulation of sweating.</p>
-      <p>The Lungs open into the nose. The chapter compares normal nasal moisture with obstruction or dryness when fluid movement changes. Describe the nasal finding and consider it alongside breathing, voice and other signs.</p>
+      <h2 id="surface-nose">Skin, body hair, and the nose</h2>
+      <figure class="qi-figure">
+        <figcaption>How to read the Cou Li layers</figcaption>
+        <div class="skin-stack">
+          <span class="skin-stack__skin">Skin surface · pores, sweat, and body hair</span>
+          <span class="skin-stack__space">Cou Li · Wei Qi and dispersed fluids</span>
+          <span class="skin-stack__muscle">Muscles</span>
+        </div>
+      <p>Read the diagram from the surface inward. Cou Li is the functional space where the chapter places the movement of Defensive Qi and fluids. It calls the pores “doors of Qi” because their opening and closing help regulate sweat and exchange with the exterior.</p>
+      </figure>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Three states of the pores">
+        <table class="guide-table">
+          <caption>Three states of the pores</caption>
+          <thead><tr><th scope="col">State</th><th scope="col">Sweat and surface findings</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Regulated opening and closing</th><td>Sweating responds normally to conditions. Diffused fluids moisten the skin and nourish body hair.</td></tr>
+            <tr><th scope="row">Too open</th><td>Spontaneous sweating can accompany weak Lung Qi or Defensive Qi in this model.</td></tr>
+            <tr><th scope="row">Too closed or obstructed</th><td>Little or no sweat. In examples of exterior Wind obstructing diffusion, the chapter also discusses aversion to cold and sneezing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>With good diffusion, the chapter describes the body hair as lustrous. When nourishment and moisture are reduced, it may become dry or brittle. The association here refers to body hair.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Nasal openings, smell, and mucus">
+        <table class="guide-table">
+          <caption>Nasal openings, smell, and mucus</caption>
+          <thead><tr><th scope="col">Finding</th><th scope="col">Traditional interpretation discussed in the chapter</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Comfortable nasal breathing and normal moisture</th><td>Balanced diffusion and descent keep normal mucus distributed.</td></tr>
+            <tr><th scope="row">Weaker sense of smell</th><td>May occur with weak Lung Qi. Other systems, including the Spleen, can affect smell.</td></tr>
+            <tr><th scope="row">Runny or blocked nose</th><td>Impaired movement of Qi and fluids can lead to discharge or obstruction. The chapter discusses exterior Wind with runny nose and Dampness with blockage.</td></tr>
+            <tr><th scope="row">Thick yellow mucus</th><td>Heat or Phlegm-Heat in the Lung system.</td></tr>
+            <tr><th scope="row">Dry nasal lining and scant mucus</th><td>Dryness with insufficient moisture.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="po">
-      <h2 id="po">Po, grief and other correspondences</h2>
-      <p>Maciocia describes the Po, or Corporeal Soul, as the bodily aspect of sensation and experience associated with the Lungs. He discusses worry, grief and sadness in this context. Use the person’s history together with the other findings when interpreting emotional or respiratory changes.</p>
-      <p>The chapter also associates the Lung system with Metal, white, pungent taste, dryness, weeping and a putrid odor. These correspondences help organize the traditional model.</p>
+      <h2 id="po">The Corporeal Soul (Po) and emotions</h2>
+      <figure class="qi-figure">
+        <figcaption>How the chapter connects Po and Essence</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Bodily expression</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lungs house the Corporeal Soul (Po)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Respiration and physical sensation</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Constitutional foundation</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Kidneys store Essence (Jing)</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Through Po, Essence participates in bodily activity</strong></div></div>
+          </div>
+        </div>
+      <p>Maciocia calls Po the “entering and exiting of Essence”. Read that phrase as a traditional explanation of how the constitutional foundation takes part in sensations, breathing, and other bodily functions. Po is described as relatively Yin when compared with the Ethereal Soul (Hun).</p>
+      </figure>
+      <figure class="qi-figure">
+        <figcaption>Two emotional routes to Lung Qi</figcaption>
+        <div class="lung-grid">
+          <div class="guide-flow__item">
+            <h3>Worry</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lung Qi becomes knotted</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Chest tightness or shoulder tension</strong></div></div>
+          </div>
+          <div class="guide-flow__item">
+            <h3>Grief and sadness</h3>
+        <div class="qi-flow"><div class="qi-node"><strong>Lung Qi becomes depleted</strong></div><span class="qi-arrow" aria-hidden="true">→</span><div class="qi-node"><strong>Shallow breathing, fatigue, or weak voice</strong></div></div>
+          </div>
+        </div>
+      <p>Compare the changes in the middle boxes. Worry is described as constraining Qi, while grief and sadness can weaken it. The chapter also allows chest constraint in both routes. Use the whole pattern when interpreting the example.</p>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="correspondences">
+      <h2 id="correspondences">Correspondences, dreams, and sayings</h2>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Other Lung correspondences">
+        <table class="guide-table">
+          <caption>Other Lung correspondences</caption>
+          <thead><tr><th scope="col">Aspect</th><th scope="col">Association</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Element</th><td>Metal</td></tr>
+            <tr><th scope="row">Color</th><td>White</td></tr>
+            <tr><th scope="row">Taste</th><td>Pungent or acrid</td></tr>
+            <tr><th scope="row">Climate</th><td>Dryness</td></tr>
+            <tr><th scope="row">Sound</th><td>Weeping</td></tr>
+            <tr><th scope="row">Odor</th><td>Rotten</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Dreams and classical sayings">
+        <table class="guide-table">
+          <caption>Dreams and classical sayings</caption>
+          <thead><tr><th scope="col">Saying or topic</th><th scope="col">Reading from the chapter</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The Lungs govern the hundred vessels</th><td>This saying links the circulation of Qi in channels with the movement of Blood in the vessels.</td></tr>
+            <tr><th scope="row">The Lungs dislike cold</th><td>The association with the exterior explains why the chapter discusses Wind-Cold in relation to Lung diffusion.</td></tr>
+            <tr><th scope="row">The Lungs govern the voice</th><td>A weak voice can accompany deficient Qi. A muffled voice is associated here with Phlegm obstructing the Lungs.</td></tr>
+            <tr><th scope="row">The Lungs are delicate</th><td>The chapter distinguishes effects on the outer layer, where Wei Qi circulates, from effects on Lung functions in the interior.</td></tr>
+            <tr><th scope="row">Dreams</th><td>Crying, flying, or images of Metal and white objects appear in classical accounts cited in the chapter.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section class="guide-section" aria-labelledby="study-case">
-      <h2 id="study-case">Compare the functions behind two groups of findings</h2>
-      <p>In one practice case, a weak voice, exertional breathlessness and fatigue suggest weakness of Lung Qi. In another, a new cough with nasal congestion prompts you to consider whether descent and dispersal are impaired. To develop the comparison, examine onset, voice strength, the nature of any secretions and the other findings.</p>
+      <h2 id="study-case">Compare findings in study cases</h2>
+      <p>In one study case, a weak voice, exertional breathlessness, and fatigue may fit Lung Qi deficiency. In another, a recent cough with congestion may reflect changes in descent and diffusion. Compare timing, voice strength, the character of secretions, and the other findings.</p>
+      <div class="guide-table-wrap qi-table" role="region" tabindex="0" aria-label="Selected point references in the chapter">
+        <table class="guide-table">
+          <caption>Selected point references in the chapter</caption>
+          <thead><tr><th scope="col">Study association</th><th scope="col">References</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gathering Qi</th><td>REN-17 Shanzhong.</td></tr>
+            <tr><th scope="row">Diffusion and descent</th><td>LU-7 Lieque.</td></tr>
+            <tr><th scope="row">Pore regulation and Cou Li</th><td>LU-9 Taiyuan and BL-13 Feishu in the note on an overly open space. LU-7 Lieque and LI-4 Hegu in the note on an overly closed space.</td></tr>
+            <tr><th scope="row">Po and emotional associations</th><td>LU-7 Lieque and BL-42 Pohu.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <section class="guide-section" aria-labelledby="review">
-      <h2 id="review">Check your recall</h2>
-      <details><summary>What combines to form Gathering Qi?</summary><p>Inhaled air and Food Qi supplied by the Spleen.</p></details>
-      <details><summary>Which Lung movement distributes Defensive Qi toward the exterior?</summary><p>Dispersing. It also distributes fluids toward the skin and the Cou Li space.</p></details>
-      <details><summary>How are dispersing and descending connected to the Water Passages?</summary><p>Dispersing sends fluids toward the skin. Descending directs them toward the Kidneys and Bladder.</p></details>
-      <details><summary>What is the Cou Li?</summary><p>The traditional term for the space between the skin and muscles, associated here with Defensive Qi and sweating.</p></details>
-      <details><summary>What does the Po represent in this chapter?</summary><p>The Corporeal Soul, the bodily aspect of sensation and experience associated with the Lungs.</p></details>
-      <details><summary>Which Lung function connects a weak voice with exertional breathlessness in the first case?</summary><p>Governing Qi and respiration, including the contribution of Gathering Qi to breathing and the voice.</p></details>
+    <section class="guide-section lung-review" aria-labelledby="review">
+      <h2 id="review">Self-assessment</h2>
+      <ol>
+        <li><details><summary>What can help you recognize weakness in the Lung function of governing Qi?</summary><p>A weak voice, fatigue, and slight breathlessness can support that interpretation when they fit the rest of the findings.</p></details></li>
+        <li><details><summary>How do the Lungs influence the blood vessels if the Heart governs Blood?</summary><p>The Lungs govern Qi, which helps the Heart move Blood. Nutritive Qi and Blood travel in close association.</p></details></li>
+        <li><details><summary>What two things do the Lungs diffuse toward the exterior?</summary><p>Defensive Qi, which warms and protects, and Body Fluids, which moisten the skin and contribute to sweat.</p></details></li>
+        <li><details><summary>What are the two main aspects of Lung descent?</summary><p>Qi descends toward the Kidneys to support breathing. Fluids descend toward the Kidneys and Bladder for transformation and elimination.</p></details></li>
+        <li><details><summary>How do diffusion and descent support the Qi Mechanism?</summary><p>Diffusion supports entering and exiting at the surface. Descent helps coordinate vertical movement and the relationship between Lungs and Kidneys.</p></details></li>
+        <li><details><summary>What does the “prime minister” analogy summarize?</summary><p>The Lungs help regulate physiological activities by governing Qi and respiration, influencing channels and vessels, and coordinating Qi movements.</p></details></li>
+        <li><details><summary>How do diffusion and descent regulate the Water Passages?</summary><p>Diffusion sends fluids toward the skin and Cou Li. Descent sends them toward the Kidneys and Bladder. Part returns upward to moisten the Lungs in this traditional model.</p></details></li>
+        <li><details><summary>What is the relationship between Po and Essence?</summary><p>Po is described as the entering and exiting of Essence. In this model, it expresses the constitutional foundation through sensations, breathing, and physical functions.</p></details></li>
+        <li><details><summary>How do the Lungs influence Cou Li?</summary><p>They diffuse Wei Qi and fluids between skin and muscles. This supports surface warmth, pore opening and closing, and the regulation of sweat.</p></details></li>
+      </ol>
     </section>
-    <p>Source consulted. Giovanni Maciocia, Spanish translation excerpt from <cite>The Foundations of Chinese Medicine</cite>, “Las funciones de los Pulmones,” chapter 8, beginning on p. 175.</p>
+    <p>Further reading. Giovanni Maciocia, <cite>The Foundations of Chinese Medicine</cite>, chapter on the functions of the Lungs.</p>
     <p><a class="guide-button guide-button--outline" href="liver-functions.html">← Previous lesson · Functions of the Liver</a></p>
     <p><a class="guide-button" href="spleen-functions.html">Next lesson · Functions of the Spleen →</a></p>
   </main>
