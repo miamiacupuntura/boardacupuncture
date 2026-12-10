@@ -965,6 +965,54 @@
         "¿Qué patrón se asocia habitualmente con gases intestinales fétidos?",
         "Humedad-Calor en Intestino Grueso."
       ]
+    ],
+    "pathology-introduction": [
+      [
+        "¿Qué estudia la patología en este marco?",
+        "Cómo surge un proceso, cómo evolucionan sus manifestaciones y cómo puede resolverse, según las relaciones entre el Qi Correcto, los factores patógenos y el equilibrio de Yin y Yang."
+      ],
+      [
+        "¿Qué tres ejes presenta esta parte?",
+        "La fuerza relativa del factor patógeno y el Qi Correcto, el equilibrio de Yin y Yang, y el ascenso y descenso del Qi."
+      ],
+      [
+        "¿Por qué conviene reevaluar un patrón durante su evolución?",
+        "Porque un factor puede cambiar de localización o naturaleza y debilitar el Qi Correcto, de modo que cambie el equilibrio entre Plenitud e Insuficiencia."
+      ]
+    ],
+    "pathology-of-full-and-empty-conditions": [
+      [
+        "¿Cuáles son las tres invasiones directas del Interior que enumera el capítulo?",
+        "Frío en Estómago, Frío en Intestinos y Frío en Útero, sin una fase inicial de Exterior."
+      ],
+      [
+        "Da tres ejemplos de factores patógenos internos.",
+        "Estancamiento de Qi, estasis de Sangre y Flema. También son ejemplos Viento, Humedad y Frío internos, Calor y Fuego."
+      ],
+      [
+        "¿Qué condiciones definen un patrón de Plenitud pura?",
+        "Hay un factor patógeno presente y el Qi Correcto está relativamente conservado y puede responder al factor."
+      ],
+      [
+        "¿Cómo suele diferir el dolor de Plenitud del dolor de Insuficiencia?",
+        "El de Plenitud suele ser intenso o agudo. El de Insuficiencia suele ser más leve, sordo y persistente. Se interpreta junto con otros signos."
+      ],
+      [
+        "¿Qué condiciones definen un patrón mixto de Plenitud e Insuficiencia?",
+        "Coexisten un factor patógeno y una insuficiencia de Qi Correcto. La importancia relativa de cada componente puede cambiar."
+      ],
+      [
+        "¿Qué tipo de patrón y qué intensidad cabe esperar si un Viento externo fuerte invade a alguien con Qi Correcto insuficiente?",
+        "Es un patrón mixto de Exterior. La reacción puede ser menos intensa que si el Qi Correcto fuese fuerte, incluso con una fiebre menos marcada."
+      ],
+      [
+        "¿Por qué pueden durar años los síntomas de Humedad leve con Qi Correcto insuficiente?",
+        "El factor es leve, pero el Qi Correcto tiene poca capacidad para transformar y eliminar la Humedad. Además, la Humedad puede debilitar más el Qi."
+      ],
+      [
+        "¿Cómo lesiona el Calor al Qi Correcto?",
+        "Consume los Líquidos Corporales y puede lesionar el Yin. La insuficiencia de Yin resultante puede dar lugar a Calor por Insuficiencia."
+      ]
     ]
   },
   "en": {
@@ -1932,6 +1980,54 @@
       [
         "What pattern is commonly associated with foul-smelling intestinal gas?",
         "Damp-Heat in the Large Intestine."
+      ]
+    ],
+    "pathology-introduction": [
+      [
+        "What does pathology study in this framework?",
+        "How a process arises, how its manifestations change, and how it may resolve, in relation to Upright Qi, pathogenic factors, and Yin-Yang balance."
+      ],
+      [
+        "What three themes does this part introduce?",
+        "The relative strength of pathogenic factors and Upright Qi, Yin-Yang balance, and the ascent and descent of Qi."
+      ],
+      [
+        "Why reassess a pattern as it evolves?",
+        "A factor can change its location or nature and weaken Upright Qi, shifting the balance between Fullness and Emptiness."
+      ]
+    ],
+    "pathology-of-full-and-empty-conditions": [
+      [
+        "Which three direct invasions of the Interior does the chapter list?",
+        "Cold entering the Stomach, Intestines, or Uterus without an initial Exterior stage."
+      ],
+      [
+        "Give three examples of internal pathogenic factors.",
+        "Qi stagnation, Blood stasis, and Phlegm. Internal Wind, Dampness, and Cold, as well as Heat and Fire, are also examples."
+      ],
+      [
+        "What defines a purely Full pattern?",
+        "A pathogenic factor is present, and Upright Qi is relatively intact and able to respond to it."
+      ],
+      [
+        "How does pain in Full patterns usually differ from pain in Empty patterns?",
+        "Full pain tends to be intense or sharp. Empty pain tends to be milder, duller, and more persistent. Interpret it with other signs."
+      ],
+      [
+        "What defines a mixed Full/Empty pattern?",
+        "A pathogenic factor coexists with deficient Upright Qi. The relative importance of each component can change."
+      ],
+      [
+        "What pattern and symptom intensity might occur when strong exterior Wind invades someone with deficient Upright Qi?",
+        "An Exterior mixed Full/Empty pattern. The reaction may be less intense than with strong Upright Qi, including a less marked fever."
+      ],
+      [
+        "Why can symptoms of mild Dampness persist for years with deficient Upright Qi?",
+        "The factor is mild, but Upright Qi has limited ability to transform and eliminate Dampness. Dampness may also weaken Qi further."
+      ],
+      [
+        "How does Heat injure Upright Qi?",
+        "It dries Body Fluids and can damage Yin. The resulting Yin deficiency may lead to Empty-Heat."
       ]
     ]
   }

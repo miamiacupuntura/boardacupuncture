@@ -313,6 +313,23 @@ if ($summaries || $zangfutips) {
                 'diagnosis-by-hearing-and-smelling',
             ],
         ],
+    ], [
+        'title' => $spanish ? 'Patología' : 'Pathology',
+        'links' => [
+            [
+                $spanish ? 'Introducción a la patología' : 'Introduction to Pathology',
+                $spanish ? 'Tres ejes para estudiar la evolución de los patrones'
+                    : 'Three themes for studying how patterns evolve',
+                'pathology-introduction',
+            ],
+            [
+                $spanish ? 'Patología de la Plenitud y la Insuficiencia'
+                    : 'The Pathology of Full and Empty Conditions',
+                $spanish ? 'Factores patógenos, Qi Correcto y seis combinaciones de fuerza relativa'
+                    : 'Pathogenic factors, Upright Qi, and six combinations of relative strength',
+                'pathology-of-full-and-empty-conditions',
+            ],
+        ],
     ]];
 
     foreach ($groups as $index => $group) {

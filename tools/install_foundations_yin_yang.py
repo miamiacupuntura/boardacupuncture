@@ -75,10 +75,17 @@ DIAGNOSTIC_LESSON_SLUGS = {
     PALPATION_LESSON: PALPATION_SLUG,
     HEARING_AND_SMELLING_LESSON: HEARING_AND_SMELLING_SLUG,
 }
+PATHOLOGY_LESSON = 'Pathology'
+PATHOLOGY_SLUGS = ('pathology-introduction', 'pathology-of-full-and-empty-conditions')
+PATHOLOGY_FILES = tuple(f'{slug}{suffix}.html' for slug in PATHOLOGY_SLUGS for suffix in ('', '-es'))
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
+PATHOLOGY_GROUP = "    ], [\n        'title' => $spanish ? 'Patología' : 'Pathology',"
 INTRODUCTION_GROUPS_END = "    ]];\n\n    foreach ($groups as $index => $group) {"
+INTRODUCTION_GROUP_BOUNDARY = re.compile(
+    r"(?m)^    \], \[\n        'title' => " + '|' + re.escape(INTRODUCTION_GROUPS_END)
+)
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -99,6 +106,7 @@ LESSON_FILES = {
     'Functions of the San Jiao': SAN_JIAO_FILES,
     'The Six Extraordinary Yang Organs and the Four Seas': EXTRAORDINARY_ORGANS_FILES,
     CAUSES_LESSON: CAUSES_FILES,
+    PATHOLOGY_LESSON: PATHOLOGY_FILES,
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
     PALPATION_LESSON: PALPATION_FILES,
@@ -229,25 +237,31 @@ def read_zang_fu_tips(path):
     return encode_php_data(organs)
 
 
-def stage_lesson_navigation(args, release, changes, marker, boundary, slugs, *, create_group=False):
+def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=None):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
-    if normalized.count(boundary) != 1 or normalized.count(marker) > 1:
+    if normalized.count(marker) > 1:
         raise ValueError('No se pudo localizar el grupo de lecciones en Introduction.')
     template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
     start = template.index(marker)
-    end = template.index(boundary, start)
-    source_group = template[start:end]
+    template_end = INTRODUCTION_GROUP_BOUNDARY.search(template, start + len(marker))
+    if not template_end:
+        raise ValueError('No se encontró el final del grupo de lecciones en la plantilla.')
+    source_group = template[start:template_end.start()]
     if marker not in normalized:
-        if not create_group or any(f"'{slug}'" in normalized for slug in slugs):
+        if (not insert_before or normalized.count(insert_before) != 1
+                or any(f"'{slug}'" in normalized for slug in slugs)):
             raise ValueError('No se pudo incorporar el grupo de lecciones en Introduction.')
-        updated = normalized.replace(boundary, source_group + boundary, 1)
+        updated = normalized.replace(insert_before, source_group + insert_before, 1)
     else:
         start = normalized.index(marker)
-        end = normalized.index(boundary, start)
+        group_end = INTRODUCTION_GROUP_BOUNDARY.search(normalized, start + len(marker))
+        if not group_end:
+            raise ValueError('No se encontró el final del grupo de lecciones en Introduction.')
+        end = group_end.start()
         group = normalized[start:end]
         closing = '        ],\n'
         if not group.endswith(closing):
@@ -393,12 +407,16 @@ def install(args):
     navigation = {}
     if args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
-            args, release, changes, CAUSES_GROUP, DIAGNOSTIC_GROUP, CAUSES_SLUGS, create_group=True
+            args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=DIAGNOSTIC_GROUP
+        )
+    elif args.lesson == PATHOLOGY_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, PATHOLOGY_GROUP, PATHOLOGY_SLUGS, insert_before=INTRODUCTION_GROUPS_END
         )
     elif args.lesson in DIAGNOSTIC_LESSON_SLUGS:
         slug = DIAGNOSTIC_LESSON_SLUGS[args.lesson]
         navigation = stage_lesson_navigation(
-            args, release, changes, DIAGNOSTIC_GROUP, INTRODUCTION_GROUPS_END, (slug,)
+            args, release, changes, DIAGNOSTIC_GROUP, (slug,)
         )
     if updated != original:
         changes[catalog] = updated
@@ -511,6 +529,8 @@ if __name__ == '__main__':
                        help='Publica Diagnóstico por palpación en ambos idiomas con su entrada y tarjetas.')
     scope.add_argument('--hearing-and-smelling', dest='lesson', action='store_const', const=HEARING_AND_SMELLING_LESSON,
                        help='Publica Diagnóstico por escucha y olfacción en ambos idiomas con su entrada y tarjetas.')
+    scope.add_argument('--pathology', dest='lesson', action='store_const', const=PATHOLOGY_LESSON,
+                       help='Publica la introducción a Patología y el capítulo de Plenitud e Insuficiencia con sus tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
