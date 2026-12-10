@@ -17,6 +17,7 @@ CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
+QUIZ_EDITORIAL = 'blocks/myprogress/foundations-quiz-editorial.php'
 QUIZ_BANK = 'blocks/myprogress/foundations-quiz-bank.php'
 MATCHING_BANK = 'blocks/myprogress/foundations-matching-bank.php'
 LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
@@ -131,7 +132,12 @@ def install(args):
         target = args.moodle / LIBRARY
         if not target.is_file() or target.read_bytes() != library:
             changes[target] = library
-        for path, marker in ((QUIZ_IMPORT, b'block_myprogress_import_foundations_quiz'), (QUIZ, b'foundations-quiz-title')):
+        quizfiles = (
+            (QUIZ_IMPORT, b'block_myprogress_import_foundations_quiz'),
+            (QUIZ_EDITORIAL, b'block_myprogress_format_foundations_question'),
+            (QUIZ, b'foundations-quiz-title'),
+        )
+        for path, marker in quizfiles:
             quiz = download(args.source_url, path)
             if marker not in quiz:
                 raise ValueError(f'El archivo descargado no contiene el componente esperado: {path}.')

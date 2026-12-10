@@ -81,6 +81,11 @@ if ($matching) {
     uksort($topics, static fn(string $a, string $b): int =>
         ($topicorder[$a] ?? PHP_INT_MAX) <=> ($topicorder[$b] ?? PHP_INT_MAX));
     $bank = array_values($topics);
+} elseif ($bank) {
+    require_once(__DIR__ . '/foundations-quiz-editorial.php');
+    foreach ($bank as $index => $group) {
+        $bank[$index]['questions'] = array_map('block_myprogress_format_foundations_question', $group['questions']);
+    }
 }
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
@@ -146,6 +151,8 @@ echo $OUTPUT->header();
 .foundations-quiz__questions{display:grid;gap:16px;margin:20px 0}
 .foundations-quiz .foundations-quiz__question{padding:16px;border:1px solid var(--line);border-radius:10px;background:#f7fafc}
 .foundations-quiz__question h3{font-size:1.1rem;line-height:1.4}
+.foundations-quiz__topic{margin:0 0 7px;color:var(--teal);font-size:.9rem;font-weight:750}
+.foundations-quiz__case{margin:0 0 10px;line-height:1.55;white-space:pre-line}
 .foundations-quiz__option{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:8px 10px;border:1px solid var(--line);
     border-radius:8px;background:#fff;font-weight:400;cursor:pointer}
 .foundations-quiz__option input{margin-top:.3em;accent-color:var(--teal)}
@@ -271,8 +278,10 @@ echo $OUTPUT->header();
         </section>
 
         <template data-quiz-card>
-            <section class="foundations-quiz__question">
-                <h3 tabindex="-1"></h3>
+            <section class="foundations-quiz__question" tabindex="-1">
+                <p class="foundations-quiz__topic" data-question-topic hidden></p>
+                <p class="foundations-quiz__case" data-question-case hidden></p>
+                <h3></h3>
                 <fieldset></fieldset>
                 <p class="foundations-quiz__feedback" hidden></p>
             </section>
@@ -366,12 +375,25 @@ echo $OUTPUT->header();
                 }
 
                 questionList.replaceChildren();
-                for (const [index, [prompt, options]] of active.entries()) {
+                for (const [index, [prompt, options, , topic, details]] of active.entries()) {
                     const card = template.content.cloneNode(true);
                     const heading = card.querySelector('h3');
                     const optionsGroup = card.querySelector('fieldset');
                     heading.id = 'foundations-quiz-question-' + index;
-                    heading.textContent = (index + 1) + '. ' + prompt;
+                    const topicLabel = card.querySelector('[data-question-topic]');
+                    const caseDetails = card.querySelector('[data-question-case]');
+                    card.querySelector('section').setAttribute('aria-labelledby', heading.id);
+                    heading.textContent = topic ? prompt : (index + 1) + '. ' + prompt;
+                    if (topic) {
+                        topicLabel.textContent = (index + 1) + '. ' + topic;
+                        topicLabel.hidden = false;
+                    }
+                    if (details) {
+                        caseDetails.id = heading.id + '-details';
+                        caseDetails.textContent = details;
+                        caseDetails.hidden = false;
+                        optionsGroup.setAttribute('aria-describedby', caseDetails.id);
+                    }
                     optionsGroup.setAttribute('aria-labelledby', heading.id);
                     if (matching) {
                         renderPairs(optionsGroup, options);
@@ -395,7 +417,7 @@ echo $OUTPUT->header();
                 session.hidden = false;
                 finish.hidden = false;
                 updateProgress();
-                questionList.querySelector('h3').focus();
+                questionList.querySelector('section').focus();
             }
 
             topics.forEach(button => button.addEventListener('click', () => {
