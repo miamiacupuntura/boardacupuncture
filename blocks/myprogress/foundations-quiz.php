@@ -144,14 +144,18 @@ echo $OUTPUT->header();
 .foundations-quiz fieldset+fieldset{margin-top:18px}
 .foundations-quiz legend{margin:0 0 8px;font-size:1rem;font-weight:750}
 .foundations-quiz__select{display:grid;max-width:34rem;gap:5px;margin-top:14px}
-.foundations-quiz__topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:25rem;
-    overflow:auto;padding:4px}
+.foundations-quiz__topics{display:grid;gap:8px;padding:4px}
+.foundations-quiz__topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.foundations-quiz__more-topics summary{padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    color:var(--teal);font-weight:750;cursor:pointer}
+.foundations-quiz__more-topics .foundations-quiz__topic-grid{margin:8px 0 0}
+.foundations-quiz__more-topics[open] [data-selected-extra-topic]{display:none}
 .foundations-quiz__topics label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
     gap:8px;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#f7fafc;cursor:pointer}
 .foundations-quiz__topics label:has(input:checked){border-color:var(--teal);background:#e5f4ef}
 .foundations-quiz__topics input{accent-color:var(--teal)}
 .foundations-quiz__topics small{color:var(--muted);font-variant-numeric:tabular-nums}
-@media(max-width:640px){.foundations-quiz__topics{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.foundations-quiz__topic-grid{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz select{width:100%;min-height:44px;padding:8px;border:1px solid #b7cbd6;border-radius:8px;font:inherit}
 .foundations-quiz__availability{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
     gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -218,12 +222,28 @@ echo $OUTPUT->header();
                 <fieldset>
                     <legend><?php echo $spanish ? 'Elige un tema de Exams List' : 'Choose an Exams List topic'; ?></legend>
                     <div class="foundations-quiz__topics" data-matching-topics>
-                        <?php foreach ($bank as $index => $group): ?>
-                            <label>
-                                <input type="radio" name="matchingtopic" value="<?php echo (int) $index; ?>">
-                                <span lang="en"><?php echo s($group['name']); ?></span>
-                                <small><?php echo count($group['questions']); ?></small>
-                            </label>
+                        <?php foreach ([array_slice($bank, 0, 8, true), array_slice($bank, 8, null, true)] as $part => $listedtopics): ?>
+                            <?php if (!$listedtopics) { continue; } ?>
+                            <?php if ($part): ?>
+                                <details class="foundations-quiz__more-topics">
+                                    <summary>
+                                        <?php echo $spanish ? 'Más temas' : 'More topics'; ?>
+                                        <small>(<?php echo count($listedtopics); ?>)</small>
+                                        <small lang="en" data-selected-extra-topic></small>
+                                    </summary>
+                            <?php endif; ?>
+                            <div class="foundations-quiz__topic-grid">
+                                <?php foreach ($listedtopics as $index => $group): ?>
+                                    <label>
+                                        <input type="radio" name="matchingtopic" value="<?php echo (int) $index; ?>">
+                                        <span lang="en"><?php echo s($group['name']); ?></span>
+                                        <small><?php echo count($group['questions']); ?></small>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($part): ?>
+                                </details>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                         <label>
                             <input type="radio" name="matchingtopic" value="all" checked>
@@ -330,6 +350,7 @@ echo $OUTPUT->header();
             const groupField = root.querySelector('[data-quiz-group-field]');
             const groups = root.querySelector('[data-quiz-group]');
             const matchingTopics = root.querySelector('[data-matching-topics]');
+            const selectedExtraTopic = root.querySelector('[data-selected-extra-topic]');
             const topics = [...root.querySelectorAll('[data-quiz-focus]')];
             const sizes = [...root.querySelectorAll('[data-quiz-size]')];
             const fixedSizes = sizes.filter(button => button.dataset.quizSize !== 'max').map(button => Number(button.dataset.quizSize));
@@ -365,6 +386,10 @@ echo $OUTPUT->header();
                 const selected = sessionSize(available);
                 if (groupField) {
                     groupField.hidden = focus === 'all';
+                }
+                if (selectedExtraTopic) {
+                    const extra = selectedExtraTopic.closest('details').querySelector('input:checked');
+                    selectedExtraTopic.textContent = extra ? '· ' + bank[Number(extra.value)].name : '';
                 }
                 topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
                 for (const button of sizes) {
