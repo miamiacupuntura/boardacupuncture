@@ -288,6 +288,12 @@ if ($summaries || $zangfutips) {
                     : 'Observation, listening and smelling, inquiry, and palpation',
                 'four-examinations',
             ],
+            [
+                $spanish ? 'Diagnóstico por observación' : 'Diagnosis by Observation',
+                $spanish ? 'Rasgos constitucionales, Shen, rostro, lengua y canales'
+                    : 'Constitutional traits, Shen, face, tongue, and channels',
+                'diagnosis-by-observation',
+            ],
         ],
     ]];
 

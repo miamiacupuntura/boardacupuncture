@@ -57,9 +57,13 @@ CAUSES_SLUGS = (
     'miscellaneous-causes-of-disease',
 )
 CAUSES_FILES = tuple(f'{slug}{suffix}.html' for slug in CAUSES_SLUGS for suffix in ('', '-es'))
+OBSERVATION_LESSON = 'Diagnosis by Observation'
+OBSERVATION_SLUG = 'diagnosis-by-observation'
+OBSERVATION_FILES = (f'{OBSERVATION_SLUG}.html', f'{OBSERVATION_SLUG}-es.html')
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
+INTRODUCTION_GROUPS_END = "    ]];\n\n    foreach ($groups as $index => $group) {"
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -80,6 +84,7 @@ LESSON_FILES = {
     'Functions of the San Jiao': SAN_JIAO_FILES,
     'The Six Extraordinary Yang Organs and the Four Seas': EXTRAORDINARY_ORGANS_FILES,
     CAUSES_LESSON: CAUSES_FILES,
+    OBSERVATION_LESSON: OBSERVATION_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -206,32 +211,32 @@ def read_zang_fu_tips(path):
     return encode_php_data(organs)
 
 
-def stage_causes_navigation(args, release, changes):
+def stage_lesson_navigation(args, release, changes, marker, boundary, slugs, *, create_group=False):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
-    if normalized.count(DIAGNOSTIC_GROUP) != 1 or normalized.count(CAUSES_GROUP) > 1:
-        raise ValueError('No se pudo localizar el grupo de causas en el índice de Introduction.')
+    if normalized.count(boundary) != 1 or normalized.count(marker) > 1:
+        raise ValueError('No se pudo localizar el grupo de lecciones en Introduction.')
     template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
-    start = template.index(CAUSES_GROUP)
-    end = template.index(DIAGNOSTIC_GROUP, start)
+    start = template.index(marker)
+    end = template.index(boundary, start)
     source_group = template[start:end]
-    if CAUSES_GROUP not in normalized:
-        if any(f"'{slug}'" in normalized for slug in CAUSES_SLUGS):
-            raise ValueError('Ya hay enlaces de causas fuera del grupo esperado.')
-        updated = normalized.replace(DIAGNOSTIC_GROUP, source_group + DIAGNOSTIC_GROUP, 1)
+    if marker not in normalized:
+        if not create_group or any(f"'{slug}'" in normalized for slug in slugs):
+            raise ValueError('No se pudo incorporar el grupo de lecciones en Introduction.')
+        updated = normalized.replace(boundary, source_group + boundary, 1)
     else:
-        start = normalized.index(CAUSES_GROUP)
-        end = normalized.index(DIAGNOSTIC_GROUP, start)
+        start = normalized.index(marker)
+        end = normalized.index(boundary, start)
         group = normalized[start:end]
         closing = '        ],\n'
         if not group.endswith(closing):
-            raise ValueError('No se encontró el final de los enlaces del grupo de causas.')
+            raise ValueError('No se encontró el final de los enlaces del grupo de lecciones.')
         entries = re.findall(r"(?ms)^            \[\n.*?^            \],\n", source_group)
         new_entries = []
-        for slug in CAUSES_SLUGS:
+        for slug in slugs:
             slug_line = f"                '{slug}',\n"
             if slug_line in group:
                 continue
@@ -249,7 +254,7 @@ def stage_causes_navigation(args, release, changes):
     decks = json.loads(previous) if previous is not None else template
     for language in ('en', 'es'):
         localized = decks.setdefault(language, {})
-        for slug in CAUSES_SLUGS:
+        for slug in slugs:
             localized[slug] = template[language][slug]
     content = (json.dumps(decks, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     if content != previous:
@@ -369,7 +374,13 @@ def install(args):
             changes[target] = content
     navigation = {}
     if args.lesson == CAUSES_LESSON:
-        navigation = stage_causes_navigation(args, release, changes)
+        navigation = stage_lesson_navigation(
+            args, release, changes, CAUSES_GROUP, DIAGNOSTIC_GROUP, CAUSES_SLUGS, create_group=True
+        )
+    elif args.lesson == OBSERVATION_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, DIAGNOSTIC_GROUP, INTRODUCTION_GROUPS_END, (OBSERVATION_SLUG,)
+        )
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
@@ -473,6 +484,8 @@ if __name__ == '__main__':
                        help='Publica la lección de los órganos Yang extraordinarios y los Cuatro Mares en ambos idiomas.')
     scope.add_argument('--causes-of-disease', dest='lesson', action='store_const', const=CAUSES_LESSON,
                        help='Publica las lecciones de causas de la enfermedad y actualiza sus enlaces y tarjetas.')
+    scope.add_argument('--observation', dest='lesson', action='store_const', const=OBSERVATION_LESSON,
+                       help='Publica Diagnóstico por observación en ambos idiomas con su entrada y tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
