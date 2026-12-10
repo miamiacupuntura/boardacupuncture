@@ -164,6 +164,9 @@ echo $OUTPUT->header();
 .foundations-quiz__pair .foundations-quiz__feedback{grid-column:1 / -1}
 @media(max-width:640px){.foundations-quiz__pair{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz__feedback{margin:8px 0 0;font-weight:700}
+.foundations-quiz__question [data-quiz-check]{margin-top:8px}
+.foundations-quiz__feedback[data-result="correct"]{color:#086457}
+.foundations-quiz__feedback[data-result="incorrect"]{color:#9d3719}
 .foundations-quiz__score{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}
 .foundations-quiz__import summary{cursor:pointer;font-weight:750}
 .foundations-quiz__import form{display:grid;justify-items:start;gap:8px;margin-top:12px}
@@ -254,6 +257,19 @@ echo $OUTPUT->header();
                     <button type="button" data-quiz-size="all" aria-pressed="false"><?php echo s($copy['all']); ?></button>
                 </div>
             </fieldset>
+            <?php if (!$matching): ?>
+                <fieldset>
+                    <legend><?php echo $spanish ? 'Cuándo ver la corrección' : 'Answer feedback'; ?></legend>
+                    <div class="foundations-quiz__choices">
+                        <button type="button" data-quiz-feedback-mode="end" aria-pressed="true"><?php
+                            echo $spanish ? 'Al finalizar' : 'At the end';
+                        ?></button>
+                        <button type="button" data-quiz-feedback-mode="immediate" aria-pressed="false"><?php
+                            echo $spanish ? 'Respuesta inmediata' : 'Immediate feedback';
+                        ?></button>
+                    </div>
+                </fieldset>
+            <?php endif; ?>
             <div class="foundations-quiz__availability">
                 <p data-quiz-available role="status"></p>
                 <button class="foundations-quiz__primary" type="button" data-quiz-start><?php
@@ -286,7 +302,12 @@ echo $OUTPUT->header();
                 <p class="foundations-quiz__case" data-question-case hidden></p>
                 <h3></h3>
                 <fieldset></fieldset>
-                <p class="foundations-quiz__feedback" hidden></p>
+                <?php if (!$matching): ?>
+                    <button type="button" data-quiz-check hidden disabled><?php
+                        echo $spanish ? 'Comprobar respuesta' : 'Check answer';
+                    ?></button>
+                <?php endif; ?>
+                <p class="foundations-quiz__feedback" tabindex="-1" hidden></p>
             </section>
         </template>
         <script type="application/json" id="foundations-quiz-data"><?php
@@ -306,6 +327,7 @@ echo $OUTPUT->header();
             const matchingTopics = root.querySelector('[data-matching-topics]');
             const topics = [...root.querySelectorAll('[data-quiz-focus]')];
             const sizes = [...root.querySelectorAll('[data-quiz-size]')];
+            const feedbackModes = [...root.querySelectorAll('[data-quiz-feedback-mode]')];
             const start = root.querySelector('[data-quiz-start]');
             const finish = root.querySelector('[data-quiz-finish]');
             const questionList = root.querySelector('[data-quiz-questions]');
@@ -313,6 +335,7 @@ echo $OUTPUT->header();
             const progress = root.querySelector('[data-quiz-progress]');
             let focus = 'all';
             let size = '25';
+            let feedbackMode = 'end';
             let active = [];
 
             function selectedBank() {
@@ -342,6 +365,14 @@ echo $OUTPUT->header();
                     [...card.querySelectorAll('select')].every(select => select.value !== '')).length
                     : questionList.querySelectorAll('input:checked').length;
                 progress.textContent = copy.progress.replace('{answered}', answered).replace('{total}', active.length);
+            }
+
+            function showAnswerFeedback(card, matches, answer) {
+                const feedback = card.querySelector('p.foundations-quiz__feedback');
+                feedback.textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', answer);
+                feedback.dataset.result = matches ? 'correct' : 'incorrect';
+                feedback.hidden = false;
+                return feedback;
             }
 
             function shuffled(items) {
@@ -388,7 +419,9 @@ echo $OUTPUT->header();
                     heading.id = 'foundations-quiz-question-' + index;
                     const topicLabel = card.querySelector('[data-question-topic]');
                     const caseDetails = card.querySelector('[data-question-case]');
-                    card.querySelector('section').setAttribute('aria-labelledby', heading.id);
+                    const section = card.querySelector('section');
+                    section.setAttribute('aria-labelledby', heading.id);
+                    section.dataset.quizIndex = index;
                     heading.textContent = topic ? prompt : (index + 1) + '. ' + prompt;
                     if (topic) {
                         topicLabel.textContent = (index + 1) + '. ' + topic;
@@ -404,6 +437,7 @@ echo $OUTPUT->header();
                     if (matching) {
                         renderPairs(optionsGroup, options);
                     } else {
+                        section.querySelector('[data-quiz-check]').hidden = feedbackMode !== 'immediate';
                         for (const [position, option] of options.entries()) {
                             const label = document.createElement('label');
                             label.className = 'foundations-quiz__option';
@@ -434,6 +468,12 @@ echo $OUTPUT->header();
                 size = button.dataset.quizSize;
                 updateFilters();
             }));
+            feedbackModes.forEach(button => button.addEventListener('click', () => {
+                feedbackMode = button.dataset.quizFeedbackMode;
+                for (const choice of feedbackModes) {
+                    choice.setAttribute('aria-pressed', String(choice === button));
+                }
+            }));
             (matchingTopics || groups).addEventListener('change', updateFilters);
             start.addEventListener('click', startQuiz);
             root.querySelector('[data-quiz-repeat]').addEventListener('click', startQuiz);
@@ -443,7 +483,24 @@ echo $OUTPUT->header();
                 setup.hidden = false;
                 start.focus();
             });
-            questionList.addEventListener('change', updateProgress);
+            questionList.addEventListener('change', event => {
+                updateProgress();
+                if (feedbackMode === 'immediate' && event.target.matches('input[type="radio"]:checked')) {
+                    event.target.closest('[data-quiz-index]').querySelector('[data-quiz-check]').disabled = false;
+                }
+            });
+            questionList.addEventListener('click', event => {
+                const check = event.target.closest('[data-quiz-check]');
+                if (!check) {
+                    return;
+                }
+                const card = check.closest('[data-quiz-index]');
+                const choice = card.querySelector('input:checked');
+                const [, options, correct] = active[Number(card.dataset.quizIndex)];
+                choice.closest('fieldset').disabled = true;
+                check.hidden = true;
+                showAnswerFeedback(card, Number(choice.value) === correct, options[correct]).focus();
+            });
 
             session.addEventListener('submit', event => {
                 event.preventDefault();
@@ -478,9 +535,8 @@ echo $OUTPUT->header();
                     const matches = chosen && Number(chosen.value) === correct;
                     score += Number(Boolean(matches));
                     unanswered += Number(!chosen);
-                    const feedback = card.querySelector('.foundations-quiz__feedback');
-                    feedback.textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', options[correct]);
-                    feedback.hidden = false;
+                    card.querySelector('[data-quiz-check]').hidden = true;
+                    showAnswerFeedback(card, matches, options[correct]);
                 }
                 root.querySelector('[data-quiz-score]').textContent = copy.result.replace('{correct}', score)
                     .replace('{total}', active.length).replace('{percent}', Math.round(score / active.length * 100));
