@@ -81,10 +81,12 @@ if ($matching) {
     uksort($topics, static fn(string $a, string $b): int =>
         ($topicorder[$a] ?? PHP_INT_MAX) <=> ($topicorder[$b] ?? PHP_INT_MAX));
     $bank = array_values($topics);
-} elseif ($bank) {
+}
+if ($bank) {
     require_once(__DIR__ . '/foundations-quiz-editorial.php');
+    $editor = $matching ? 'block_myprogress_format_foundations_matching' : 'block_myprogress_format_foundations_question';
     foreach ($bank as $index => $group) {
-        $bank[$index]['questions'] = array_map('block_myprogress_format_foundations_question', $group['questions']);
+        $bank[$index]['questions'] = array_map($editor, $group['questions']);
     }
 }
 $copy = $spanish ? [
@@ -158,6 +160,7 @@ echo $OUTPUT->header();
 .foundations-quiz__option input{margin-top:.3em;accent-color:var(--teal)}
 .foundations-quiz__pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;
     gap:8px 16px;margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.foundations-quiz__pair-text{white-space:pre-line;overflow-wrap:anywhere}
 .foundations-quiz__pair .foundations-quiz__feedback{grid-column:1 / -1}
 @media(max-width:640px){.foundations-quiz__pair{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz__feedback{margin:8px 0 0;font-weight:700}
@@ -354,16 +357,19 @@ echo $OUTPUT->header();
                 const choices = shuffled(new Set(pairs.map(([, answer]) => answer)));
                 for (const [prompt] of pairs) {
                     const row = document.createElement('label');
+                    const text = document.createElement('span');
                     const select = document.createElement('select');
                     const feedback = document.createElement('span');
                     row.className = 'foundations-quiz__pair';
+                    text.className = 'foundations-quiz__pair-text';
+                    text.textContent = prompt;
                     select.append(new Option(copy.choose, ''));
                     for (const answer of choices) {
                         select.append(new Option(answer, answer));
                     }
                     feedback.className = 'foundations-quiz__feedback';
                     feedback.hidden = true;
-                    row.append(prompt, select, feedback);
+                    row.append(text, select, feedback);
                     container.append(row);
                 }
             }

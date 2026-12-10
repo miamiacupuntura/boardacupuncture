@@ -4,6 +4,30 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
+ * Separate a SCORM heading from its question or instructions.
+ *
+ * @param string $source Original SCORM text.
+ * @return array Topic heading and remaining prompt.
+ */
+function block_myprogress_split_foundations_topic(string $source): array {
+    $prompt = trim(preg_replace('/\s+/u', ' ', $source));
+    $prompt = preg_replace('/^(IDENTIFICATION ACCORDING TO THE )Qi TRANSFORMATION\b/', '$1QI TRANSFORMATION', $prompt);
+    if (!preg_match('/^(IDENTIFICATION(?: (?:[A-Z][A-Z0-9\/()-]+,?|[0-9]+|&))+)[.:]?(?: (.+))?$/u', $prompt, $parts)) {
+        return ['', $prompt];
+    }
+
+    $topic = str_ireplace(
+        ['yin/yang', 'yin-yang', 'yin yang', 'zang fu', 'san jiao', 'tcm', 'orl', 'cought', 'principies',
+            'essencial', 'icd & cpt', 'oftalmology'],
+        ['Yin and Yang', 'Yin and Yang', 'Yin and Yang', 'Zang Fu', 'San Jiao', 'TCM', 'ORL', 'cough', 'principles',
+            'essential', 'ICD & CPT', 'ophthalmology'],
+        ucfirst(strtolower($parts[1]))
+    );
+    $topic = preg_replace('/\bqi\b/', 'Qi', $topic);
+    return [$topic, $parts[2] ?? ''];
+}
+
+/**
  * Format a SCORM multiple-choice question for the Foundations Quiz.
  *
  * @param array $question Prompt, answer choices, and the correct answer index.
@@ -11,19 +35,9 @@ defined('MOODLE_INTERNAL') || die();
  */
 function block_myprogress_format_foundations_question(array $question): array {
     [$source, $options, $key] = $question;
-    $prompt = trim(preg_replace('/\s+/u', ' ', $source));
-    $topic = '';
+    [$topic, $prompt] = block_myprogress_split_foundations_topic($source);
+    $prompt = $prompt === '' ? $source : $prompt;
     $case = '';
-
-    // Keep the source's classification visible, separate from the clinical question.
-    if (preg_match('/^(IDENTIFICATION(?: [A-Z][A-Z0-9\/()-]+)+)[.:]? (.+)$/u', $prompt, $parts)) {
-        $topic = str_ireplace(
-            ['yin/yang', 'yin-yang', 'yin yang', 'zang fu', 'san jiao', 'tcm', 'orl', 'cought', 'principies'],
-            ['Yin and Yang', 'Yin and Yang', 'Yin and Yang', 'Zang Fu', 'San Jiao', 'TCM', 'ORL', 'cough', 'principles'],
-            ucfirst(strtolower($parts[1]))
-        );
-        $prompt = $parts[2];
-    }
 
     // These questions need a specific edit to keep the answer choices distinct.
     if (str_starts_with($prompt, 'Swelling and pain of middle ear.') &&
@@ -113,4 +127,92 @@ function block_myprogress_format_foundations_question(array $question): array {
     }
 
     return [$prompt, $editedoptions, $correctindex, $topic, $case];
+}
+
+/**
+ * Format a matching exercise without changing its pair relationships.
+ *
+ * @param array $question Prompt, pairs, and optional feedback.
+ * @return array Edited instruction and pairs, feedback, topic, and context.
+ */
+function block_myprogress_format_foundations_matching(array $question): array {
+    [$source, $pairs, $feedback] = $question;
+    [$topic, $context] = block_myprogress_split_foundations_topic($source);
+
+    $context = preg_replace('/^\(TIPS\)\s*/i', '', $context);
+    $context = preg_replace('/^(?:About|In relation to|In realation to|What is the correspondence in relation to)\s+(?:the\s+)?/i', '', $context);
+    $context = preg_replace('/\s*\bWhat is the correspondence\?\.?$/i', '', $context);
+    $context = str_ireplace(
+        ['extraordanary', 'clasification', 'dinamics', 'diahrroea', 'unilateal', 'The are three positions', 'in realation to'],
+        ['extraordinary', 'classification', 'dynamics', 'diarrhea', 'unilateral', 'There are three positions', 'in relation to'],
+        $context
+    );
+    $context = ucfirst(trim($context));
+    $pulse = str_contains($topic, 'pulse combination');
+    $vessels = $topic === 'Identification according to the eight extraordinary vessels';
+    $vesselstudy = $vessels && str_starts_with($context, 'The Study of Extraordinary Vessels by Li Shi Zhen');
+    $instruction = 'Match each item with the corresponding option.';
+    if ($pulse) {
+        $topic = 'Pulse combinations';
+        $instruction = 'Match each pulse combination with its corresponding pattern.';
+        if (in_array(rtrim($context, '.'), ['Pulse and patterns', 'Pulse combination'], true)) {
+            $context = '';
+        }
+    } elseif ($vessels) {
+        $topic = 'Eight extraordinary vessels';
+        if ($vesselstudy) {
+            $context = 'According to Li Shi Zhen’s study of the extraordinary vessels.';
+            $instruction = 'Match each vessel with its corresponding function.';
+        } elseif (rtrim($context, '.') === 'Area supplied') {
+            $context = '';
+            $instruction = 'Match each vessel with the area it supplies.';
+        } elseif (str_starts_with($context, 'The clinical applications of the extraordinary vessels')) {
+            $context = '';
+            $instruction = 'Match each vessel with its clinical application.';
+        }
+    } elseif (str_starts_with($topic, 'Identification of treatment strategies') ||
+            $topic === 'Identification of the treatment strategies according to the pulse and tongue semiology') {
+        $instruction = 'Match each set of findings with its corresponding treatment strategy.';
+    }
+    if (str_starts_with($context, 'Matching ')) {
+        $instruction = 'Match ' . rtrim(substr($context, strlen('Matching ')), ':.') . '.';
+        $context = '';
+    } elseif (str_starts_with($context, 'Match ')) {
+        $instruction = rtrim($context, ':.') . '.';
+        $context = '';
+    }
+
+    $editedpairs = [];
+    foreach ($pairs as [$item, $answer]) {
+        $item = trim(preg_replace('/\s+/u', ' ', $item));
+        $answer = trim(preg_replace('/\s+/u', ' ', $answer));
+        if ($pulse && str_contains($item, '+') && preg_match('/^[a-z]+(?:\s*[+,]\s*[a-z]+)+$/i', $item)) {
+            $qualities = preg_split('/\s*[+,]\s*/', strtolower($item));
+            $last = array_pop($qualities);
+            $item = ucfirst(implode(', ', $qualities) . (count($qualities) > 1 ? ', and ' : ' and ') . $last);
+        }
+        if (str_starts_with($item, 'Pulse:')) {
+            $item = preg_replace('/\s+Tongue:\s*/i', "\nTongue: ", $item);
+        }
+        if ($vesselstudy) {
+            $answer = strtr($answer, [
+                'Control back-Yang' => 'Governs Yang at the back',
+                'Control front-Yin' => 'Governs Yin at the front',
+                'Control left-right of Yang' => 'Governs Yang on the left and right sides',
+                'Control left-right of Yin' => 'Governs Yin on the left and right sides',
+                'Control the exterior' => 'Governs the exterior',
+                'Control the interior' => 'Governs the interior',
+            ]);
+            $answer = $answer === 'Bind' ? 'Binds' : $answer;
+        }
+        $editedpairs[] = [str_ireplace('acupunture', 'acupuncture', $item), $answer];
+    }
+    foreach ([0, 1] as $column) {
+        if (count(array_unique(array_column($editedpairs, $column))) < count(array_unique(array_column($pairs, $column)))) {
+            $editedpairs = $pairs;
+            break;
+        }
+    }
+
+    return [$instruction, $editedpairs, $feedback, $topic, $context];
 }
