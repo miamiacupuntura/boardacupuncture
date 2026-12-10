@@ -69,7 +69,11 @@ PALPATION_FILES = (f'{PALPATION_SLUG}.html', f'{PALPATION_SLUG}-es.html')
 HEARING_AND_SMELLING_LESSON = 'Diagnosis by Hearing and Smelling'
 HEARING_AND_SMELLING_SLUG = 'diagnosis-by-hearing-and-smelling'
 HEARING_AND_SMELLING_FILES = (f'{HEARING_AND_SMELLING_SLUG}.html', f'{HEARING_AND_SMELLING_SLUG}-es.html')
+EIGHT_PRINCIPLES_LESSON = 'Eight Principles'
+EIGHT_PRINCIPLES_SLUG = 'eight-principles'
+EIGHT_PRINCIPLES_FILES = (f'{EIGHT_PRINCIPLES_SLUG}.html', f'{EIGHT_PRINCIPLES_SLUG}-es.html')
 DIAGNOSTIC_LESSON_SLUGS = {
+    EIGHT_PRINCIPLES_LESSON: EIGHT_PRINCIPLES_SLUG,
     OBSERVATION_LESSON: OBSERVATION_SLUG,
     INTERROGATION_LESSON: INTERROGATION_SLUG,
     PALPATION_LESSON: PALPATION_SLUG,
@@ -127,6 +131,7 @@ LESSON_FILES = {
     CAUSES_LESSON: CAUSES_FILES,
     PATHOLOGY_LESSON: PATHOLOGY_FILES,
     PATTERN_IDENTIFICATION_LESSON: PATTERN_IDENTIFICATION_FILES,
+    EIGHT_PRINCIPLES_LESSON: EIGHT_PRINCIPLES_FILES,
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
     PALPATION_LESSON: PALPATION_FILES,
@@ -369,8 +374,6 @@ def install(args):
                 changes[target] = tips
         pages.extend((f'foundations/{name}', 'chapter-title') for files in LESSON_FILES.values() for name in files)
         pages.extend([
-            ('foundations/eight-principles.html', 'chapter-title'),
-            ('foundations/eight-principles-es.html', 'chapter-title'),
             ('foundations/pericardium-functions.html', 'chapter-title'),
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/yin-organ-relationships.html', 'chapter-title'),
@@ -572,6 +575,8 @@ if __name__ == '__main__':
     scope.add_argument('--pattern-identification', dest='lesson', action='store_const',
                        const=PATTERN_IDENTIFICATION_LESSON,
                        help='Publica la introducción a la identificación de patrones y sus tarjetas.')
+    scope.add_argument('--eight-principles', dest='lesson', action='store_const', const=EIGHT_PRINCIPLES_LESSON,
+                       help='Actualiza Ocho Principios en ambos idiomas y sus tarjetas del capítulo 30.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
