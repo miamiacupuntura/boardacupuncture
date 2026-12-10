@@ -44,6 +44,7 @@ YANG_INTRO_STOMACH_FILES = (
     'stomach-functions.html', 'stomach-functions-es.html',
 )
 SMALL_INTESTINE_FILES = ('small-intestine-functions.html', 'small-intestine-functions-es.html')
+LARGE_INTESTINE_FILES = ('large-intestine-functions.html', 'large-intestine-functions-es.html')
 LESSON_FILES = {
     'Five Elements': FIVE_ELEMENTS_FILES,
     'The Vital Substances': VITAL_SUBSTANCES_FILES,
@@ -58,6 +59,7 @@ LESSON_FILES = {
     'Relationships Between the Yin Organs': YIN_RELATIONSHIPS_FILES,
     'Introduction to the Yang Organs (Fu) / Functions of the Stomach': YANG_INTRO_STOMACH_FILES,
     'Functions of the Small Intestine': SMALL_INTESTINE_FILES,
+    'Functions of the Large Intestine': LARGE_INTESTINE_FILES,
 }
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
@@ -241,8 +243,6 @@ def install(args):
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
             ('foundations/yin-organ-relationships.html', 'chapter-title'),
             ('foundations/yin-organ-relationships-es.html', 'chapter-title'),
-            ('foundations/large-intestine-functions.html', 'chapter-title'),
-            ('foundations/large-intestine-functions-es.html', 'chapter-title'),
             ('foundations/gallbladder-functions.html', 'chapter-title'),
             ('foundations/gallbladder-functions-es.html', 'chapter-title'),
             ('foundations/bladder-functions.html', 'chapter-title'),
@@ -391,6 +391,8 @@ if __name__ == '__main__':
                        help='Publica la introducción a los órganos Yang y las funciones del Estómago en ambos idiomas.')
     scope.add_argument('--small-intestine', dest='lesson', action='store_const', const='Functions of the Small Intestine',
                        help='Publica las dos versiones de Functions of the Small Intestine.')
+    scope.add_argument('--large-intestine', dest='lesson', action='store_const', const='Functions of the Large Intestine',
+                       help='Publica las dos versiones de Functions of the Large Intestine.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
