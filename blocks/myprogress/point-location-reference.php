@@ -45,7 +45,7 @@ echo $OUTPUT->header();
     border-top: 4px solid #0b766b; border-radius: 12px; }
 .point-reference__intro h2 { margin: 0 0 .5rem; color: #193a43; font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .point-reference__intro p { margin: 0; max-width: 65ch; }
-.point-reference__filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.7fr);
+.point-reference__filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: .8rem; margin: 1.15rem 0 .5rem; }
 .point-reference__filters > div { display: grid; gap: .32rem; }
 .point-reference__filters label { margin: 0; font-weight: 650; }
@@ -73,7 +73,7 @@ echo $OUTPUT->header();
 <main class="point-reference" lang="<?php echo $language; ?>">
     <nav class="point-reference__nav" aria-label="Point Location">
         <a href="<?php echo $catalogurl->out(); ?>">← Point Location</a>
-        <a href="<?php echo $alternateurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
+        <a id="point-reference-language" href="<?php echo $alternateurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
             echo $spanish ? 'English' : 'Español';
         ?></a>
     </nav>
@@ -87,30 +87,21 @@ echo $OUTPUT->header();
 
     <div class="point-reference__filters" id="point-reference-filters" hidden>
         <div>
-            <label for="point-reference-query"><?php echo $spanish ? 'Buscar punto o patrón' : 'Find a point or pattern'; ?></label>
-            <input id="point-reference-query" type="search" placeholder="PC6, Neiguan" autocomplete="off">
-        </div>
-        <div>
-            <label for="point-reference-chapter"><?php echo $spanish ? 'Capítulo' : 'Chapter'; ?></label>
-            <select id="point-reference-chapter">
-                <option value=""><?php echo $spanish ? 'Todos' : 'All chapters'; ?></option>
-                <?php foreach ($chapters as $number => [$name, $slug]): ?>
-                    <option value="<?php echo $number; ?>"><?php echo s($number . ' · ' . $name); ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div>
             <label for="point-reference-pattern"><?php echo $spanish ? 'Patrón' : 'Pattern'; ?></label>
             <select id="point-reference-pattern">
                 <option value=""><?php echo $spanish ? 'Todos los patrones' : 'All patterns'; ?></option>
                 <?php foreach ($patternsbychapter as $number => $patterns): ?>
-                    <optgroup label="<?php echo s($number . ' · ' . $chapters[$number][0]); ?>" data-chapter="<?php echo $number; ?>">
+                    <optgroup label="<?php echo s($chapters[$number][0]); ?>">
                         <?php foreach ($patterns as $patternid => $name): ?>
                             <option value="<?php echo $patternid; ?>"><?php echo s($name); ?></option>
                         <?php endforeach; ?>
                     </optgroup>
                 <?php endforeach; ?>
             </select>
+        </div>
+        <div>
+            <label for="point-reference-query"><?php echo $spanish ? 'Buscar punto o patrón' : 'Find a point or pattern'; ?></label>
+            <input id="point-reference-query" type="search" placeholder="PC6, Neiguan" autocomplete="off">
         </div>
     </div>
     <p class="point-reference__status" id="point-reference-count" role="status"
@@ -146,7 +137,7 @@ echo $OUTPUT->header();
                             $patternurl = new moodle_url('/study-guide/foundations/' . $chapters[$chapter][1] . $suffix . '.html');
                             $patternurl->set_anchor($pattern['anchor']);
                             ?>
-                            <li data-chapter="<?php echo $chapter; ?>" data-pattern="<?php echo $patternid; ?>">
+                            <li data-pattern="<?php echo $patternid; ?>">
                                 <a href="<?php echo $patternurl->out(); ?>"><?php echo s($chapter . ' · ' . $pattern[$language]); ?></a>
                             </li>
                         <?php endforeach; ?>
@@ -164,10 +155,8 @@ echo $OUTPUT->header();
 (() => {
     const filters = document.getElementById('point-reference-filters');
     const query = document.getElementById('point-reference-query');
-    const chapter = document.getElementById('point-reference-chapter');
     const pattern = document.getElementById('point-reference-pattern');
-    const allPatterns = pattern.options[0];
-    const patternGroups = Array.from(pattern.querySelectorAll('optgroup'));
+    const languageLink = document.getElementById('point-reference-language');
     const count = document.getElementById('point-reference-count');
     const empty = document.getElementById('point-reference-empty');
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -178,20 +167,20 @@ echo $OUTPUT->header();
         codes: normalize(element.dataset.codes).split(' '),
         links: Array.from(element.querySelectorAll('li[data-pattern]')),
     }));
-    function updatePatternOptions() {
-        const selected = pattern.value;
-        const groups = patternGroups.filter(group => !chapter.value || group.dataset.chapter === chapter.value);
-        pattern.replaceChildren(allPatterns, ...groups);
-        pattern.value = Array.from(pattern.options).some(option => option.value === selected) ? selected : '';
+    const incomingFilters = new URLSearchParams(window.location.search);
+    pattern.value = incomingFilters.get('pattern') || '';
+    if (pattern.selectedIndex === -1) {
+        pattern.value = '';
     }
+    query.value = incomingFilters.get('q') || '';
+
     function filter() {
-        const words = normalize(query.value).trim().split(/\s+/).filter(Boolean);
+        const words = normalize(query.value).split(/[\s,]+/).filter(Boolean);
         let visible = 0;
         for (const card of cards) {
             let hasPattern = false;
             for (const link of card.links) {
-                const matchesPattern = (!chapter.value || link.dataset.chapter === chapter.value)
-                    && (!pattern.value || link.dataset.pattern === pattern.value);
+                const matchesPattern = !pattern.value || link.dataset.pattern === pattern.value;
                 link.hidden = !matchesPattern;
                 hasPattern ||= matchesPattern;
             }
@@ -202,14 +191,18 @@ echo $OUTPUT->header();
         }
         empty.hidden = visible > 0;
         count.textContent = visible + ' ' + (visible === 1 ? count.dataset.one : count.dataset.many);
+        const alternate = new URL(languageLink.href);
+        for (const [parameter, value] of Object.entries({pattern: pattern.value, q: query.value})) {
+            if (value) {
+                alternate.searchParams.set(parameter, value);
+            } else {
+                alternate.searchParams.delete(parameter);
+            }
+        }
+        languageLink.href = alternate.href;
     }
     query.addEventListener('input', filter);
-    chapter.addEventListener('change', () => {
-        updatePatternOptions();
-        filter();
-    });
     pattern.addEventListener('change', filter);
-    updatePatternOptions();
     filters.hidden = false;
     filter();
 })();
