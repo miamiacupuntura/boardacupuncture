@@ -358,6 +358,12 @@ if ($summaries || $zangfutips) {
                     : 'Deficiency, stagnation, stasis, oedema, and Phlegm',
                 'patterns-of-qi-blood-and-body-fluids',
             ],
+            [
+                $spanish ? 'Introducción a los patrones de Órganos Internos' : 'Introduction to Internal Organ Patterns',
+                $spanish ? 'Localización funcional, patrones coexistentes, lengua y pulso'
+                    : 'Functional location, coexisting patterns, tongue, and pulse',
+                'internal-organ-patterns-introduction',
+            ],
         ],
     ]];
 

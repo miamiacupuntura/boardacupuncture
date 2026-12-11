@@ -1234,6 +1234,40 @@
         "¿Cuáles son los signos y síntomas principales de Qi-Flema?",
         "Sensación de bulto en la garganta sin hinchazón visible, dificultad para tragar, opresión en el tórax o diafragma, cambios del ánimo y pulso de cuerda."
       ]
+    ],
+    "internal-organ-patterns-introduction": [
+      [
+        "¿Qué añade el método de Órganos Internos a los Ocho Principios?",
+        "Precisa qué órgano funcional participa y qué función está alterada."
+      ],
+      [
+        "¿Cómo se distinguen los signos de insuficiencia de Qi de Pulmón y de Bazo?",
+        "La falta de aire y la voz débil orientan a Pulmón. El cansancio, el poco apetito y las heces sueltas orientan a Bazo. Ambos patrones pueden coexistir."
+      ],
+      [
+        "¿Qué indica que aparezcan menos signos de los que enumera una ficha?",
+        "Puede ser un patrón incipiente. Valora la relación entre los indicios, qué función se altera y cómo evoluciona el cuadro."
+      ],
+      [
+        "¿Cómo se relaciona la insuficiencia de Yin de Riñón con el diagnóstico biomédico de enfermedad renal?",
+        "La primera es una categoría funcional tradicional. La enfermedad renal se evalúa mediante criterios biomédicos propios."
+      ],
+      [
+        "Da un ejemplo de un patrón de Interior y otro de Exterior que coexistan.",
+        "Humedad-Flema en Pulmón junto con un ataque de Viento-Frío exterior."
+      ],
+      [
+        "¿Qué conviene hacer si la lengua o el pulso contradicen la primera hipótesis?",
+        "Revisar el conjunto, comprobar el hallazgo y considerar si hay otro patrón coexistente."
+      ],
+      [
+        "¿Puede haber insuficiencia de Yin sin Calor por Insuficiencia?",
+        "Sí. El capítulo describe casos que permanecen durante años sin desarrollar signos claros de Calor por Insuficiencia."
+      ],
+      [
+        "¿Qué diferencia hay entre etiología, precursores y evolución?",
+        "La etiología estudia los factores que contribuyen al cuadro. Los precursores son patrones previos y la evolución explica qué patrones pueden surgir después."
+      ]
     ]
   },
   "en": {
@@ -2470,6 +2504,40 @@
       [
         "What are the main signs and symptoms of Qi-Phlegm?",
         "A lump sensation in the throat without visible swelling, difficulty swallowing, chest or diaphragm oppression, mood changes, and a Wiry pulse."
+      ]
+    ],
+    "internal-organ-patterns-introduction": [
+      [
+        "What does the Internal Organ method add to the Eight Principles?",
+        "It clarifies which functional organ is involved and which function is impaired."
+      ],
+      [
+        "How do Lung-Qi and Spleen-Qi deficiency signs differ?",
+        "Breathlessness and weak voice point to Lung. Fatigue, poor appetite, and loose stools point to Spleen. Both patterns may coexist."
+      ],
+      [
+        "What might it mean when fewer signs are present than an entry lists?",
+        "The pattern may be at an early stage. Assess how the clues relate, which function is impaired, and how the presentation evolves."
+      ],
+      [
+        "How does Kidney-Yin deficiency relate to a biomedical diagnosis of kidney disease?",
+        "The former is a traditional functional category. Kidney disease is assessed through separate biomedical criteria."
+      ],
+      [
+        "Give an example of coexisting Interior and Exterior patterns.",
+        "Damp-Phlegm in the Lung with an attack of exterior Wind-Cold."
+      ],
+      [
+        "What should you do when the tongue or pulse contradicts your first hypothesis?",
+        "Reassess the findings, check the observation, and consider a coexisting pattern."
+      ],
+      [
+        "Can Yin deficiency occur without Empty-Heat?",
+        "Yes. The text describes cases that can persist for years without clear signs of Empty-Heat."
+      ],
+      [
+        "How do aetiology, precursors, and developments differ?",
+        "Aetiology examines contributing factors. Precursors are earlier patterns. Developments are patterns that may follow."
       ]
     ]
   }
