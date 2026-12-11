@@ -21,11 +21,9 @@ $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
 uksort($points, 'strnatcmp');
 $references = [];
-$patternsbychapter = [];
-foreach ($data['patterns'] as $patternid => $pattern) {
-    $patternsbychapter[$pattern['chapter']][$patternid] = $pattern[$language];
+foreach ($data['patterns'] as $pattern) {
     foreach ($pattern['points'] as $code) {
-        $references[$code][$patternid] = $pattern;
+        $references[$code][] = $pattern;
     }
 }
 
@@ -45,16 +43,28 @@ echo $OUTPUT->header();
     border-top: 4px solid #0b766b; border-radius: 12px; }
 .point-reference__intro h2 { margin: 0 0 .5rem; color: #193a43; font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .point-reference__intro p { margin: 0; max-width: 65ch; }
-.point-reference__filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: .8rem; margin: 1.15rem 0 .5rem; }
-.point-reference__filters > div { display: grid; gap: .32rem; }
-.point-reference__filters label { margin: 0; font-weight: 650; }
-.point-reference__filters input, .point-reference__filters select { min-height: 44px; width: 100%; padding: .5rem;
+.point-reference__comparison, .point-reference__lookup { margin-top: 1.4rem; }
+.point-reference__control { display: grid; gap: .32rem; max-width: 25rem; margin: 0 0 .75rem; }
+.point-reference__control label { margin: 0; font-weight: 650; }
+.point-reference__control input, .point-reference__control select { min-height: 44px; width: 100%; padding: .5rem;
     border: 1px solid #849da5; border-radius: .4rem; background: #fff; color: #193a43; }
+.point-reference__table { width: 100%; table-layout: fixed; border: 1px solid #c7d9de; border-collapse: collapse;
+    background: #fff; }
+.point-reference__table th, .point-reference__table td { padding: .7rem .8rem; text-align: start;
+    vertical-align: middle; border-bottom: 1px solid #dce8eb; overflow-wrap: anywhere; }
+.point-reference__table th:first-child { width: 35%; }
+.point-reference__table thead { background: #e6f4f0; color: #104f46; }
+.point-reference__table th[scope="row"] { font-weight: 650; }
+.point-reference__point-list { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.point-reference__point-link { display: inline-flex; align-items: center; justify-content: center; min-height: 26px;
+    padding: .08rem .35rem; border: 1px solid #c7ded9; border-radius: .3rem; background: #f3faf8;
+    color: #104f46; font-size: .87rem; font-weight: 650; }
+.point-reference__point-link:hover { background: #d8efea; color: #104f46; }
 .point-reference__status { margin: .5rem 0 1rem; color: #4f6873; }
 .point-reference__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .point-reference__card { align-self: start; min-width: 0; padding: 1rem; border: 1px solid #c7d9de;
-    border-radius: .7rem; background: #fff; }
+    border-radius: .7rem; background: #fff; scroll-margin-top: 5rem; }
+.point-reference__card:target { border-color: #0b766b; box-shadow: 0 0 0 2px #a8dbcf; }
 .point-reference__card h3 { margin: 0 0 .35rem; font-size: 1.17rem; line-height: 1.35; }
 .point-reference__code { display: inline-block; margin-right: .35rem; color: #0a675d; }
 .point-reference__alias { margin: 0 0 .45rem; font-size: .87rem; color: #4f6873; }
@@ -67,7 +77,9 @@ echo $OUTPUT->header();
 .point-reference :focus-visible { outline: 2px solid #185e98; outline-offset: 3px; }
 .point-reference__sources { margin: 1rem 0; font-size: .92rem; color: #4f6873; }
 @media (max-width: 680px) {
-    .point-reference__grid, .point-reference__filters { grid-template-columns: minmax(0, 1fr); }
+    .point-reference__grid { grid-template-columns: minmax(0, 1fr); }
+    .point-reference__table th:first-child { width: 43%; }
+    .point-reference__table th, .point-reference__table td { padding: .5rem; }
 }
 </style>
 <main class="point-reference" lang="<?php echo $language; ?>">
@@ -81,25 +93,53 @@ echo $OUTPUT->header();
     <header class="point-reference__intro">
         <h2><?php echo s($title); ?></h2>
         <p><?php echo $spanish
-            ? 'Consulta la localización anatómica de los puntos y los patrones de Corazón y Pericardio en los que se mencionan.'
-            : 'Look up point locations and the Heart and Pericardium patterns that cite them.'; ?></p>
+            ? 'Compara los puntos de cada patrón. Selecciona un código para ver su localización anatómica.'
+            : 'Compare the points for each pattern. Select a code to see its anatomical location.'; ?></p>
     </header>
 
-    <div class="point-reference__filters" id="point-reference-filters" hidden>
-        <div>
-            <label for="point-reference-pattern"><?php echo $spanish ? 'Patrón' : 'Pattern'; ?></label>
-            <select id="point-reference-pattern">
-                <option value=""><?php echo $spanish ? 'Todos los patrones' : 'All patterns'; ?></option>
-                <?php foreach ($patternsbychapter as $number => $patterns): ?>
-                    <optgroup label="<?php echo s($chapters[$number][0]); ?>">
-                        <?php foreach ($patterns as $patternid => $name): ?>
-                            <option value="<?php echo $patternid; ?>"><?php echo s($name); ?></option>
-                        <?php endforeach; ?>
-                    </optgroup>
+    <section class="point-reference__comparison">
+        <div class="point-reference__control" id="point-reference-organ-filter" hidden>
+            <label for="point-reference-organ"><?php echo $spanish ? 'Órgano' : 'Organ'; ?></label>
+            <select id="point-reference-organ" aria-controls="point-reference-comparison">
+                <?php foreach ($chapters as $number => [$name, $slug]): ?>
+                    <option value="<?php echo $number; ?>"><?php echo s($name); ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <div>
+        <table class="point-reference__table" id="point-reference-comparison"
+               aria-label="<?php echo $spanish ? 'Comparación de patrones y puntos' : 'Pattern and point comparison'; ?>">
+            <thead>
+                <tr>
+                    <th scope="col"><?php echo $spanish ? 'Patrón' : 'Pattern'; ?></th>
+                    <th scope="col"><?php echo $spanish ? 'Puntos asociados' : 'Associated points'; ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($data['patterns'] as $patternid => $pattern): ?>
+                    <?php
+                    $patterncodes = $pattern['points'];
+                    natsort($patterncodes);
+                    ?>
+                    <tr data-organ="<?php echo $pattern['chapter']; ?>" data-pattern="<?php echo $patternid; ?>">
+                        <th scope="row"><?php echo s($pattern[$language]); ?></th>
+                        <td>
+                            <ul class="point-reference__point-list" role="list">
+                                <?php foreach ($patterncodes as $code): ?>
+                                    <?php $pointname = $code . ' · ' . $points[$code]['name']; ?>
+                                    <li><a class="point-reference__point-link" href="#point-<?php echo s(strtolower($code)); ?>"
+                                        aria-label="<?php echo s($pointname); ?>" title="<?php echo s($pointname); ?>"><?php echo s($code); ?></a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </section>
+
+    <div class="point-reference__lookup">
+        <h3><?php echo $spanish ? 'Fichas anatómicas' : 'Anatomical point reference'; ?></h3>
+        <div class="point-reference__control" id="point-reference-filters" hidden>
             <label for="point-reference-query"><?php echo $spanish ? 'Buscar punto o patrón' : 'Find a point or pattern'; ?></label>
             <input id="point-reference-query" type="search" placeholder="PC6, Neiguan" autocomplete="off">
         </div>
@@ -117,7 +157,7 @@ echo $OUTPUT->header();
             $searchtext = $code . ' ' . ($point['alias'] ?? '') . ' ' . $point['name'] . ' ' . $point[$language] . ' '
                 . implode(' ', array_column($pointpatterns, $language));
             ?>
-            <article class="point-reference__card" id="point-<?php echo s(strtolower($code)); ?>"
+            <article class="point-reference__card" id="point-<?php echo s(strtolower($code)); ?>" tabindex="-1"
                      data-codes="<?php echo s(trim($code . ' ' . ($point['alias'] ?? ''))); ?>"
                      data-search="<?php echo s($searchtext); ?>">
                 <h3><span class="point-reference__code"><?php echo s($code); ?></span><?php echo s($point['name']); ?></h3>
@@ -131,13 +171,13 @@ echo $OUTPUT->header();
                 <details>
                     <summary><?php echo $spanish ? 'Patrones que lo mencionan' : 'Patterns that cite this point'; ?></summary>
                     <ul>
-                        <?php foreach ($pointpatterns as $patternid => $pattern): ?>
+                        <?php foreach ($pointpatterns as $pattern): ?>
                             <?php
                             $chapter = $pattern['chapter'];
                             $patternurl = new moodle_url('/study-guide/foundations/' . $chapters[$chapter][1] . $suffix . '.html');
                             $patternurl->set_anchor($pattern['anchor']);
                             ?>
-                            <li data-pattern="<?php echo $patternid; ?>">
+                            <li>
                                 <a href="<?php echo $patternurl->out(); ?>"><?php echo s($chapter . ' · ' . $pattern[$language]); ?></a>
                             </li>
                         <?php endforeach; ?>
@@ -155,7 +195,9 @@ echo $OUTPUT->header();
 (() => {
     const filters = document.getElementById('point-reference-filters');
     const query = document.getElementById('point-reference-query');
-    const pattern = document.getElementById('point-reference-pattern');
+    const organ = document.getElementById('point-reference-organ');
+    const comparison = document.getElementById('point-reference-comparison');
+    const rows = Array.from(comparison.querySelectorAll('tr[data-organ]'));
     const languageLink = document.getElementById('point-reference-language');
     const count = document.getElementById('point-reference-count');
     const empty = document.getElementById('point-reference-empty');
@@ -165,46 +207,58 @@ echo $OUTPUT->header();
         element,
         text: normalize(element.dataset.search),
         codes: normalize(element.dataset.codes).split(' '),
-        links: Array.from(element.querySelectorAll('li[data-pattern]')),
     }));
     const incomingFilters = new URLSearchParams(window.location.search);
-    pattern.value = incomingFilters.get('pattern') || '';
-    if (pattern.selectedIndex === -1) {
-        pattern.value = '';
+    const previousPattern = rows.find(row => row.dataset.pattern === incomingFilters.get('pattern'));
+    organ.value = incomingFilters.get('organ') || previousPattern?.dataset.organ || organ.value;
+    if (organ.selectedIndex === -1) {
+        organ.selectedIndex = 0;
     }
     query.value = incomingFilters.get('q') || '';
 
-    function filter() {
+    function updateLanguageLink() {
+        const alternate = new URL(languageLink.href);
+        alternate.searchParams.set('organ', organ.value);
+        if (query.value) {
+            alternate.searchParams.set('q', query.value);
+        } else {
+            alternate.searchParams.delete('q');
+        }
+        languageLink.href = alternate.href;
+    }
+
+    function filterComparison() {
+        for (const row of rows) {
+            row.hidden = row.dataset.organ !== organ.value;
+        }
+        updateLanguageLink();
+    }
+
+    function filterCards() {
         const words = normalize(query.value).split(/[\s,]+/).filter(Boolean);
         let visible = 0;
         for (const card of cards) {
-            let hasPattern = false;
-            for (const link of card.links) {
-                const matchesPattern = !pattern.value || link.dataset.pattern === pattern.value;
-                link.hidden = !matchesPattern;
-                hasPattern ||= matchesPattern;
-            }
-            const matches = hasPattern
-                && words.every(word => /^[a-z]+\d+$/.test(word) ? card.codes.includes(word) : card.text.includes(word));
+            const matches = words.every(word => /^[a-z]+\d+$/.test(word) ? card.codes.includes(word) : card.text.includes(word));
             card.element.hidden = !matches;
             visible += Number(matches);
         }
         empty.hidden = visible > 0;
         count.textContent = visible + ' ' + (visible === 1 ? count.dataset.one : count.dataset.many);
-        const alternate = new URL(languageLink.href);
-        for (const [parameter, value] of Object.entries({pattern: pattern.value, q: query.value})) {
-            if (value) {
-                alternate.searchParams.set(parameter, value);
-            } else {
-                alternate.searchParams.delete(parameter);
-            }
-        }
-        languageLink.href = alternate.href;
+        updateLanguageLink();
     }
-    query.addEventListener('input', filter);
-    pattern.addEventListener('change', filter);
+    comparison.addEventListener('click', event => {
+        const link = event.target.closest('.point-reference__point-link');
+        if (link && document.getElementById(link.hash.slice(1))?.hidden) {
+            query.value = '';
+            filterCards();
+        }
+    });
+    organ.addEventListener('change', filterComparison);
+    query.addEventListener('input', filterCards);
+    document.getElementById('point-reference-organ-filter').hidden = false;
     filters.hidden = false;
-    filter();
+    filterComparison();
+    filterCards();
 })();
 </script>
 <?php
