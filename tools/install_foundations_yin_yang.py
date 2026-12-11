@@ -172,6 +172,13 @@ POINT_LOCATION = re.compile(
 )
 CHAPTERS = re.compile(r"(?m)^([ \t]+)'chapters'\s*=>\s*\[")
 CARD = re.compile(r"(?ms)^(?P<indent>[ \t]+)\[\n.*?^(?P=indent)\],")
+BOARD_OVERVIEW = re.compile(
+    r'(?ms)^([ \t]*)<section\b[^>]*\baria-labelledby="board-preparation-title"[^>]*>'
+    r'.*?(?P<closing>^\1</section>)'
+)
+POINT_LOCATION_LINK = re.compile(
+    r'(?ms)^[ \t]*<a\b[^>]*\bid="point-location-reference-link".*?</a>\n'
+)
 
 
 def catalog_area(source, area_pattern):
@@ -181,12 +188,12 @@ def catalog_area(source, area_pattern):
     return areas[0]
 
 
-def insert_chapter(source, template, area_pattern=FOUNDATIONS, path=CHAPTER_PATH):
-    area = catalog_area(source, area_pattern)
+def insert_chapter(source, template):
+    area = catalog_area(source, FOUNDATIONS)
     section = area['area']
-    if path in section:
+    if CHAPTER_PATH in section:
         return source
-    cards = [card for card in CARD.finditer(catalog_area(template, area_pattern)['area']) if path in card[0]]
+    cards = [card for card in CARD.finditer(catalog_area(template, FOUNDATIONS)['area']) if CHAPTER_PATH in card[0]]
     chapters = list(CHAPTERS.finditer(section))
     if len(cards) != 1 or len(chapters) != 1:
         raise ValueError('No se identificó la tarjeta o el lugar donde añadirla.')
@@ -199,6 +206,30 @@ def insert_chapter(source, template, area_pattern=FOUNDATIONS, path=CHAPTER_PATH
     if tail.startswith(']'):
         tail = newline + chapter[1] + tail
     return source[:offset] + newline + newline.join(lines) + tail
+
+
+def add_point_location_link(source, template):
+    newline = '\r\n' if '\r\n' in source else '\n'
+    normalized = source.replace('\r\n', '\n')
+    area = catalog_area(normalized, POINT_LOCATION)
+    cards = [card for card in CARD.finditer(area['area']) if POINT_LOCATION_PATH in card[0]]
+    if len(cards) > 1:
+        raise ValueError('Se encontró más de una tarjeta de Puntos por patrón en el catálogo.')
+    if cards:
+        card = cards[0]
+        start = area.start('area') + card.start()
+        end = area.start('area') + card.end()
+        if normalized[end:end + 1] == '\n':
+            end += 1
+        normalized = normalized[:start] + normalized[end:]
+    overview = list(BOARD_OVERVIEW.finditer(normalized))
+    link = POINT_LOCATION_LINK.search(template)
+    if len(overview) != 1 or link is None:
+        raise ValueError('No se encontró dónde enlazar Puntos por patrón en Board Preparation Courses.')
+    section = overview[0]
+    if POINT_LOCATION_LINK.search(section[0]) is None:
+        normalized = normalized[:section.start('closing')] + link[0] + normalized[section.start('closing'):]
+    return normalized.replace('\n', newline)
 
 
 def add_library_route(source, template):
@@ -409,7 +440,7 @@ def install(args):
     if args.lesson == POINT_LOCATION_REFERENCE:
         pages = []
         template = download(args.source_url, CATALOG).decode('utf-8')
-        updated = insert_chapter(source, template, POINT_LOCATION, POINT_LOCATION_PATH).encode('utf-8')
+        updated = add_point_location_link(source, template).encode('utf-8')
         for filename, marker in POINT_LOCATION_FILES:
             content = download(args.source_url, filename)
             if marker not in content:

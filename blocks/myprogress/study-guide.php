@@ -32,12 +32,6 @@ $areas = [
         'description' => 'Choose one of the currently available Point Location Study Guide chapters.',
         'chapters' => [
             [
-                'title' => 'Points by Pattern / Puntos por patrón',
-                'description' => 'Find point codes and names, anatomical locations, and links to Heart and Pericardium patterns.',
-                'path' => '/blocks/myprogress/point-location-reference.php',
-                'anchor' => '',
-            ],
-            [
                 'title' => 'The Channels and Collaterals',
                 'description' => 'Study channel functions, pathways, circulation, relationships and organization through guided reading, visual review and structured Board practice.',
                 'objectives' => 9,
@@ -194,6 +188,8 @@ echo $OUTPUT->header();
             <p class="subject-study-guide__eyebrow">Monthly Membership</p>
             <h3 id="board-preparation-title">Board Preparation Courses</h3>
             <p>Choose from the Study Guides that are ready in your AcupunctureTests membership. Each guide combines chapter reading, learning objectives, visual review and Board-level practice.</p>
+            <a id="point-location-reference-link" class="subject-study-guide__open" style="margin-top: 16px"
+                href="<?php echo (new moodle_url('/blocks/myprogress/point-location-reference.php'))->out(false); ?>">Points by Pattern / Puntos por patrón</a>
         </section>
 
         <section class="subject-study-guide__benefits" aria-label="Board Study Guide features">
