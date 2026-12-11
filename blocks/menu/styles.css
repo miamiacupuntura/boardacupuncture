@@ -567,11 +567,20 @@
 }
 .board-hub__action--games { background: #f59e0b; }
 .board-hub__action--guide { background: #087c69; }
+.board-hub__study-actions { display: grid; gap: 8px; margin: 0 0 12px; }
+.board-hub__action--practice { background: #285cdf; }
+.board-hub__action--quiz { background: #a74c00; }
+.board-hub__action--exams { background: #6945b8; }
+.board-hub__action--mock { background: #087d79; }
+.board-hub__action--history, .board-hub__action--audio { background: #116f68; }
+.board-hub__action--score { border-color: #d65d1e; background: #fff7ef; color: #8f370e !important; }
+.board-hub__action--tools { border-color: #7548cc; background: #faf7ff; color: #5530a0 !important; }
 .board-hub__action--pending {
     border-color: #d5dce2;
     background: #eef2f4;
     color: #72808a !important;
 }
+.board-hub__study-actions button:disabled { cursor: default; filter: none; }
 
 .board-hub__action:hover,
 .board-hub__action:focus {

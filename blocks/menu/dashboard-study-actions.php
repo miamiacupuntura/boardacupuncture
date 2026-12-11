@@ -1,0 +1,77 @@
+<?php
+// Study shortcuts for the five Board dashboard cards.
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Render the common study controls for a Board dashboard card.
+ *
+ * @param string $area The Board area identifier.
+ * @param string $subject The visible name of the Board.
+ * @param array $courses Visible Moodle course IDs, indexed by resource.
+ * @return string
+ */
+function block_menu_dashboard_study_actions(string $area, string $subject, array $courses): string {
+    $guidepath = '/blocks/myprogress/study-guide.php';
+    $guideparams = ['area' => $area];
+    $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
+    $practice = [
+        'foundations' => 'Foundations Practice',
+        'pointlocation' => 'Point Location Practice',
+        'herbology' => 'Herbology Practice',
+        'biomedicine' => 'Biomedicine Practice',
+        'cleanneedle' => 'Clean Needle Practice',
+    ];
+    $labels = [
+        'guide' => 'Study Guide',
+        'practice' => $practice[$area],
+        'quiz' => 'Quiz',
+        'exams' => 'Exams',
+        'mock' => 'Mock Exam',
+        'simulation' => 'Simulation',
+        'history' => 'Exam History',
+        'audio' => 'Audio Review',
+        'score' => 'My Study Score',
+        'tools' => 'Smart Study Tools',
+    ];
+    $urls = ['guide' => new moodle_url($guidepath, $guideparams)];
+    foreach (['exams', 'simulation'] as $resource) {
+        if (!empty($courses[$resource])) {
+            $urls[$resource] = new moodle_url('/course/view.php', ['id' => $courses[$resource]]);
+        }
+    }
+
+    if ($area === 'foundations') {
+        $urls['practice'] = new moodle_url($guidepath, $guideparams + ['view' => 'practice']);
+        $urls['quiz'] = new moodle_url($guidepath, $guideparams + ['view' => 'quiz']);
+        $urls['mock'] = new moodle_url('/study-guide/foundations/case-histories' . ($spanish ? '-es' : '') . '.html');
+        $urls['tools'] = new moodle_url($guidepath, $guideparams + ['view' => 'zangfutips']);
+        if (!empty($courses['exams'])) {
+            $urls['history'] = new moodle_url('/blocks/menu/foundations-exam-history.php');
+        }
+    }
+    if ($area === 'pointlocation') {
+        $urls['tools'] = new moodle_url('/blocks/myprogress/point-location-reference.php');
+    }
+    if ($area === 'herbology') {
+        foreach (['audio' => 'herbology-audio-review.php', 'score' => 'study-score.php'] as $resource => $file) {
+            if (is_readable(__DIR__ . '/../myprogress/' . $file)) {
+                $urls[$resource] = new moodle_url('/blocks/myprogress/' . $file);
+            }
+        }
+    }
+
+    $html = '<nav class="board-hub__study-actions" aria-label="' . s($subject . ' study actions') . '">';
+    foreach ($labels as $id => $label) {
+        $class = 'board-hub__action board-hub__action--' . $id;
+        if ($id === 'guide') {
+            $class .= ' study-guide-dashboard-link';
+        }
+        if (isset($urls[$id])) {
+            $html .= '<a class="' . $class . '" href="' . $urls[$id]->out() . '">' . s($label) . '</a>';
+        } else {
+            $html .= '<button type="button" class="' . $class . ' board-hub__action--pending" disabled>' . s($label) . '</button>';
+        }
+    }
+    return $html . '</nav>';
+}

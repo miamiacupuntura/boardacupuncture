@@ -217,6 +217,7 @@ class block_menu extends block_base {
         ];
 
         if ($hasboardaccess) {
+            require_once(__DIR__ . '/dashboard-study-actions.php');
             $boarddashboard = [
                 [
                     'name' => 'Foundations',
@@ -286,7 +287,15 @@ class block_menu extends block_base {
                 $progress = $this->get_board_progress($subject['progressids']);
                 $grade = min(100, max(0, (float) $progress['grade']));
                 $actions = '';
+                $studycourses = [];
                 foreach ($subject['resources'] as $resource) {
+                    if ($resource[2] === 'simulation' || $resource[1] === 'Questions') {
+                        $actionkey = $resource[2] === 'simulation' ? 'simulation' : 'exams';
+                        if ($DB->record_exists('course', ['id' => $resource[0], 'visible' => 1])) {
+                            $studycourses[$actionkey] = $resource[0];
+                        }
+                        continue;
+                    }
                     $actions .= $this->board_resource_button(
                         $resource[0],
                         $resource[1],
@@ -297,16 +306,12 @@ class block_menu extends block_base {
                         $resource[6] ?? null
                     );
                 }
-                $studyguideurl = new moodle_url('/blocks/myprogress/study-guide.php', [
-                    'area' => $subject['area'],
-                ]);
                 if ($subject['area'] === 'herbology') {
                     $comparisonsurl = new moodle_url('/study-guide/comparisons/index.html');
                     $actions .= '<a class="board-hub__action comparisons-dashboard-link" href="'
                         . $comparisonsurl->out(false) . '">Comparisons</a>';
                 }
-                $actions .= '<a class="board-hub__action board-hub__action--guide study-guide-dashboard-link" href="'
-                    . $studyguideurl->out(false) . '">Study Guide</a>';
+                $studyactions = block_menu_dashboard_study_actions($subject['area'], $subject['name'], $studycourses);
 
                 $lastexam = 'No exam taken yet';
                 if ($progress['lastexam'] !== '') {
@@ -322,7 +327,7 @@ class block_menu extends block_base {
                     . ' exams passed</span></div>'
                     . '<div class="board-hub__bar"><span style="width:' . $grade . '%"></span></div>'
                     . '<p class="board-hub__last"><strong>Last exam:</strong><br>' . $lastexam . '</p>'
-                    . '<div class="board-hub__actions">' . $actions . '</div>'
+                    . $studyactions . '<div class="board-hub__actions">' . $actions . '</div>'
                     . '</article>';
             }
 
@@ -341,7 +346,7 @@ class block_menu extends block_base {
   <header class="board-hub__heading">
     <p>BOARD PREPARATION</p>
     <h2 id="board-hub-title">Your NCBAHM Board Preparation</h2>
-    <span>Track your progress and open Questions, Simulation, Exam Keys, Games, Study Guides or Comparisons directly from one screen.</span>
+    <span>Track your progress and open the study resources and exams for each subject.</span>
   </header>
   <div class="board-hub__grid">{$boardcards}</div>
   <aside class="module-school-dashboard-panel" aria-labelledby="module-school-dashboard-title">
