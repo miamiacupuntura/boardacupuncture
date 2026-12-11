@@ -28,6 +28,13 @@ DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) ===
                       r"    require\(__DIR__ \. '/foundations-study-library\.php'\);\n    return;\n\}")
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
+CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
+CASE_HISTORIES_PAGES = tuple(
+    (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
+)
+MOCK_EXAM_GROUP = re.compile(
+    r"(?ms)^    \[\n        'title' => \$spanish \? 'Exámenes de práctica' : 'Mock Exam',\n.*?^    \],"
+)
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
 VITAL_SUBSTANCES_FILES = ('qi-blood-body-fluids.html', 'qi-blood-body-fluids-es.html')
 QI_TRANSFORMATION_FILES = ('qi-transformation.html', 'qi-transformation-es.html')
@@ -331,6 +338,39 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
     return {library: original, flashcards: previous}
 
 
+def stage_case_histories_navigation(args, changes):
+    library = args.moodle / LIBRARY
+    original = library.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    normalized = source.replace('\r\n', '\n')
+    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
+    groups = list(MOCK_EXAM_GROUP.finditer(normalized))
+    published = list(MOCK_EXAM_GROUP.finditer(template))
+    if len(groups) != 1 or len(published) != 1:
+        raise ValueError('No se pudo localizar Exámenes de práctica en la biblioteca de Foundations.')
+    existing = groups[0]
+    link = 'case-histories{$suffix}.html'
+    if link in existing[0]:
+        return {library: original}
+    links_start = "        'links' => [\n"
+    entries = re.findall(r"(?ms)^            \[\n.*?^            \],\n", published[0][0])
+    case_entry = next((entry for entry in entries if link in entry), None)
+    if not case_entry:
+        raise ValueError('La plantilla no contiene el enlace a Casos clínicos.')
+    group = existing[0]
+    empty_links = "        'links' => [],\n"
+    if empty_links in group:
+        group = group.replace(empty_links, links_start + case_entry + '        ],\n', 1)
+    elif links_start in group:
+        group = group.replace(links_start, links_start + case_entry, 1)
+    else:
+        raise ValueError('No se encontraron los enlaces de Exámenes de práctica.')
+    updated = normalized[:existing.start()] + group + normalized[existing.end():]
+    changes[library] = updated.replace('\n', newline).encode('utf-8')
+    return {library: original}
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -347,6 +387,8 @@ def install(args):
     if pattern_chapter:
         chapterfiles = (f'{pattern_chapter}.html', f'{pattern_chapter}-es.html')
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
+    if args.lesson == CASE_HISTORIES_LESSON:
+        pages = list(CASE_HISTORIES_PAGES)
     if lesson_only:
         updated = original
     elif args.library:
@@ -387,6 +429,7 @@ def install(args):
             if not target.is_file() or target.read_bytes() != tips:
                 changes[target] = tips
         pages.extend((f'foundations/{name}', 'chapter-title') for files in LESSON_FILES.values() for name in files)
+        pages.extend(CASE_HISTORIES_PAGES)
         pages.extend([
             ('foundations/pericardium-functions.html', 'chapter-title'),
             ('foundations/pericardium-functions-es.html', 'chapter-title'),
@@ -446,7 +489,9 @@ def install(args):
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     navigation = {}
-    if args.lesson == CAUSES_LESSON:
+    if args.lesson == CASE_HISTORIES_LESSON:
+        navigation = stage_case_histories_navigation(args, changes)
+    elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
         )
@@ -476,7 +521,9 @@ def install(args):
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
-    if lesson_only:
+    if args.lesson == CASE_HISTORIES_LESSON:
+        section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
+    elif lesson_only:
         section = f'Introduction → {args.lesson}'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
@@ -603,6 +650,8 @@ if __name__ == '__main__':
                        help='Añade la introducción a los patrones de Órganos Internos y sus tarjetas.')
     scope.add_argument('--heart-patterns', dest='lesson', action='store_const', const=HEART_PATTERNS_LESSON,
                        help='Añade el capítulo 32 sobre patrones de Corazón y sus tarjetas.')
+    scope.add_argument('--case-histories', dest='lesson', action='store_const', const=CASE_HISTORIES_LESSON,
+                       help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
