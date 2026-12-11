@@ -4,14 +4,13 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Render the common study controls for a Board dashboard card.
+ * Configure the common study controls for a Board dashboard card.
  *
  * @param string $area The Board area identifier.
- * @param string $subject The visible name of the Board.
  * @param array $courses Visible Moodle course IDs, indexed by resource.
- * @return string
+ * @return array Labels and URLs indexed by resource.
  */
-function block_menu_dashboard_study_actions(string $area, string $subject, array $courses): string {
+function block_menu_dashboard_study_links(string $area, array $courses): array {
     $guidepath = '/blocks/myprogress/study-guide.php';
     $guideparams = ['area' => $area];
     $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
@@ -61,6 +60,19 @@ function block_menu_dashboard_study_actions(string $area, string $subject, array
         }
     }
 
+    return [$labels, $urls];
+}
+
+/**
+ * Render the dashboard controls in the repository's Board layout.
+ *
+ * @param string $area The Board area identifier.
+ * @param string $subject The visible name of the Board.
+ * @param array $courses Visible Moodle course IDs, indexed by resource.
+ * @return string
+ */
+function block_menu_dashboard_study_actions(string $area, string $subject, array $courses): string {
+    [$labels, $urls] = block_menu_dashboard_study_links($area, $courses);
     $html = '<nav class="board-hub__study-actions" aria-label="' . s($subject . ' study actions') . '">';
     foreach ($labels as $id => $label) {
         $class = 'board-hub__action board-hub__action--' . $id;
