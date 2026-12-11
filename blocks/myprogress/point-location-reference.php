@@ -21,9 +21,11 @@ $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
 uksort($points, 'strnatcmp');
 $references = [];
-foreach ($data['patterns'] as $pattern) {
+$patternsbychapter = [];
+foreach ($data['patterns'] as $patternid => $pattern) {
+    $patternsbychapter[$pattern['chapter']][$patternid] = $pattern[$language];
     foreach ($pattern['points'] as $code) {
-        $references[$code][] = $pattern;
+        $references[$code][$patternid] = $pattern;
     }
 }
 
@@ -43,7 +45,7 @@ echo $OUTPUT->header();
     border-top: 4px solid #0b766b; border-radius: 12px; }
 .point-reference__intro h2 { margin: 0 0 .5rem; color: #193a43; font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .point-reference__intro p { margin: 0; max-width: 65ch; }
-.point-reference__filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+.point-reference__filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.7fr);
     gap: .8rem; margin: 1.15rem 0 .5rem; }
 .point-reference__filters > div { display: grid; gap: .32rem; }
 .point-reference__filters label { margin: 0; font-weight: 650; }
@@ -97,6 +99,19 @@ echo $OUTPUT->header();
                 <?php endforeach; ?>
             </select>
         </div>
+        <div>
+            <label for="point-reference-pattern"><?php echo $spanish ? 'Patrón' : 'Pattern'; ?></label>
+            <select id="point-reference-pattern">
+                <option value=""><?php echo $spanish ? 'Todos los patrones' : 'All patterns'; ?></option>
+                <?php foreach ($patternsbychapter as $number => $patterns): ?>
+                    <optgroup label="<?php echo s($number . ' · ' . $chapters[$number][0]); ?>" data-chapter="<?php echo $number; ?>">
+                        <?php foreach ($patterns as $patternid => $name): ?>
+                            <option value="<?php echo $patternid; ?>"><?php echo s($name); ?></option>
+                        <?php endforeach; ?>
+                    </optgroup>
+                <?php endforeach; ?>
+            </select>
+        </div>
     </div>
     <p class="point-reference__status" id="point-reference-count" role="status"
        data-one="<?php echo $spanish ? 'punto' : 'point'; ?>" data-many="<?php echo $spanish ? 'puntos' : 'points'; ?>">
@@ -108,12 +123,10 @@ echo $OUTPUT->header();
         <?php foreach ($points as $code => $point): ?>
             <?php
             $pointpatterns = $references[$code];
-            $chapternumbers = array_unique(array_column($pointpatterns, 'chapter'));
             $searchtext = $code . ' ' . ($point['alias'] ?? '') . ' ' . $point['name'] . ' ' . $point[$language] . ' '
                 . implode(' ', array_column($pointpatterns, $language));
             ?>
             <article class="point-reference__card" id="point-<?php echo s(strtolower($code)); ?>"
-                     data-chapters="<?php echo s(implode(' ', $chapternumbers)); ?>"
                      data-codes="<?php echo s(trim($code . ' ' . ($point['alias'] ?? ''))); ?>"
                      data-search="<?php echo s($searchtext); ?>">
                 <h3><span class="point-reference__code"><?php echo s($code); ?></span><?php echo s($point['name']); ?></h3>
@@ -127,13 +140,13 @@ echo $OUTPUT->header();
                 <details>
                     <summary><?php echo $spanish ? 'Patrones que lo mencionan' : 'Patterns that cite this point'; ?></summary>
                     <ul>
-                        <?php foreach ($pointpatterns as $pattern): ?>
+                        <?php foreach ($pointpatterns as $patternid => $pattern): ?>
                             <?php
                             $chapter = $pattern['chapter'];
                             $patternurl = new moodle_url('/study-guide/foundations/' . $chapters[$chapter][1] . $suffix . '.html');
                             $patternurl->set_anchor($pattern['anchor']);
                             ?>
-                            <li data-chapter="<?php echo $chapter; ?>">
+                            <li data-chapter="<?php echo $chapter; ?>" data-pattern="<?php echo $patternid; ?>">
                                 <a href="<?php echo $patternurl->out(); ?>"><?php echo s($chapter . ' · ' . $pattern[$language]); ?></a>
                             </li>
                         <?php endforeach; ?>
@@ -152,6 +165,9 @@ echo $OUTPUT->header();
     const filters = document.getElementById('point-reference-filters');
     const query = document.getElementById('point-reference-query');
     const chapter = document.getElementById('point-reference-chapter');
+    const pattern = document.getElementById('point-reference-pattern');
+    const allPatterns = pattern.options[0];
+    const patternGroups = Array.from(pattern.querySelectorAll('optgroup'));
     const count = document.getElementById('point-reference-count');
     const empty = document.getElementById('point-reference-empty');
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -160,26 +176,40 @@ echo $OUTPUT->header();
         element,
         text: normalize(element.dataset.search),
         codes: normalize(element.dataset.codes).split(' '),
-        chapters: element.dataset.chapters.split(' '),
-        links: element.querySelectorAll('li[data-chapter]'),
+        links: Array.from(element.querySelectorAll('li[data-pattern]')),
     }));
+    function updatePatternOptions() {
+        const selected = pattern.value;
+        const groups = patternGroups.filter(group => !chapter.value || group.dataset.chapter === chapter.value);
+        pattern.replaceChildren(allPatterns, ...groups);
+        pattern.value = Array.from(pattern.options).some(option => option.value === selected) ? selected : '';
+    }
     function filter() {
         const words = normalize(query.value).trim().split(/\s+/).filter(Boolean);
         let visible = 0;
         for (const card of cards) {
-            const matches = (!chapter.value || card.chapters.includes(chapter.value))
+            let hasPattern = false;
+            for (const link of card.links) {
+                const matchesPattern = (!chapter.value || link.dataset.chapter === chapter.value)
+                    && (!pattern.value || link.dataset.pattern === pattern.value);
+                link.hidden = !matchesPattern;
+                hasPattern ||= matchesPattern;
+            }
+            const matches = hasPattern
                 && words.every(word => /^[a-z]+\d+$/.test(word) ? card.codes.includes(word) : card.text.includes(word));
             card.element.hidden = !matches;
-            for (const link of card.links) {
-                link.hidden = chapter.value !== '' && link.dataset.chapter !== chapter.value;
-            }
             visible += Number(matches);
         }
         empty.hidden = visible > 0;
         count.textContent = visible + ' ' + (visible === 1 ? count.dataset.one : count.dataset.many);
     }
     query.addEventListener('input', filter);
-    chapter.addEventListener('change', filter);
+    chapter.addEventListener('change', () => {
+        updatePatternOptions();
+        filter();
+    });
+    pattern.addEventListener('change', filter);
+    updatePatternOptions();
     filters.hidden = false;
     filter();
 })();
