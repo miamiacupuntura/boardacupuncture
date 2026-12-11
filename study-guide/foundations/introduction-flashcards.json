@@ -1268,6 +1268,60 @@
         "¿Qué diferencia hay entre etiología, precursores y evolución?",
         "La etiología estudia los factores que contribuyen al cuadro. Los precursores son patrones previos y la evolución explica qué patrones pueden surgir después."
       ]
+    ],
+    "heart-patterns": [
+      [
+        "¿Cuáles son las seis funciones de Corazón según el capítulo?",
+        "Gobierna la Sangre, controla los vasos sanguíneos, se manifiesta en la tez, alberga el Shen, se abre en la lengua y controla el sudor."
+      ],
+      [
+        "¿Cómo pueden la tristeza y el duelo prolongados acabar produciendo Calor en Corazón?",
+        "En el modelo del capítulo, pueden agotar el Qi de Pulmón y Corazón. Con el tiempo, el Qi insuficiente puede estancarse y el estancamiento puede transformarse en Calor."
+      ],
+      [
+        "¿Cómo puede sentirse el pulso en un caso marcado de insuficiencia de Qi de Corazón?",
+        "Algo desbordante o palpitante con presión ligera, pero vacío al aumentar la presión."
+      ],
+      [
+        "¿Qué explica la opresión torácica en insuficiencia de Yang de Corazón y qué desarrollo destaca el autor?",
+        "El Yang insuficiente mueve peor el Qi del tórax. El estancamiento resultante puede dificultar el movimiento de la Sangre y dar lugar a estasis de Sangre de Corazón."
+      ],
+      [
+        "¿Por qué el capítulo considera importante detener la sudoración profusa en el colapso de Yang de Corazón?",
+        "Según el modelo, la sudoración profusa supone pérdida de Qi Defensivo y de líquidos. Lo primero debilita aún más el Yang. Lo segundo puede agravar la insuficiencia de Sangre. Los signos de colapso requieren atención de urgencia."
+      ],
+      [
+        "¿Cómo puede contribuir la tristeza persistente a la insuficiencia de Sangre?",
+        "Según el capítulo, la tristeza sostenida puede perturbar el Shen y debilitar la función del Corazón de gobernar la Sangre. Así puede contribuir a insuficiencia de Sangre de Corazón."
+      ],
+      [
+        "¿Cómo se distinguen las palpitaciones de insuficiencia de Qi de Corazón de las de insuficiencia de Sangre de Corazón?",
+        "Las de Qi tienden a aparecer durante el día o con esfuerzo. Las de Sangre son más comunes al final del día, incluso en reposo, y pueden acompañarse de inquietud o ansiedad."
+      ],
+      [
+        "¿Qué variaciones del pulso se describen en la insuficiencia de Yin de Corazón?",
+        "Puede ser flotante-vacío o fino. Puede haber debilidad en las posiciones posteriores si participa Riñón. Cuando hay Calor por Insuficiencia marcado, puede ser rápido, con desbordamiento en posiciones anteriores."
+      ],
+      [
+        "¿Qué lengua suele acompañar al Fuego de Corazón?",
+        "Lengua roja con capa amarilla y punta más roja e hinchada, a menudo con puntos rojos. Puede verse una grieta longitudinal que alcanza la punta."
+      ],
+      [
+        "Además de Corazón, ¿qué órgano destaca el capítulo en Flema-Fuego que perturba el Corazón?",
+        "El Bazo. Si su Qi no transforma y transporta bien los líquidos, puede favorecer la formación de Flema."
+      ],
+      [
+        "¿En qué contexto describe el capítulo Flema que nubla la Mente en adultos?",
+        "El capítulo la describe después de un cuadro de Viento-ictus, especialmente si aparecen alteración del habla o de la conciencia. Los síntomas neurológicos súbitos requieren atención de urgencia."
+      ],
+      [
+        "¿Qué aspecto puede tener la lengua en el estancamiento de Qi de Corazón?",
+        "Puede verse ligeramente pálida y violácea en las áreas laterales que el capítulo asocia al tórax."
+      ],
+      [
+        "¿Cuál es el síntoma clave de la estasis de Sangre de Corazón según el capítulo?",
+        "Dolor torácico punzante, que puede irradiarse al hombro o a la cara interna del brazo izquierdo. Un dolor torácico nuevo, intenso o con falta de aire requiere atención urgente."
+      ]
     ]
   },
   "en": {
@@ -2538,6 +2592,60 @@
       [
         "How do aetiology, precursors, and developments differ?",
         "Aetiology examines contributing factors. Precursors are earlier patterns. Developments are patterns that may follow."
+      ]
+    ],
+    "heart-patterns": [
+      [
+        "What are the six functions of the Heart according to the chapter?",
+        "It governs Blood, controls the blood vessels, manifests in the complexion, houses Shen, opens into the tongue, and controls sweat."
+      ],
+      [
+        "How might prolonged sadness and grief eventually lead to Heat in the Heart?",
+        "In the chapter’s model, they can deplete Lung-Qi and Heart-Qi. Over time the deficient Qi may stagnate, and the stagnation may turn into Heat."
+      ],
+      [
+        "What might the pulse feel like in marked Heart-Qi deficiency?",
+        "Slightly Overflowing or pounding with light pressure, but Empty on deeper pressure."
+      ],
+      [
+        "What explains chest stuffiness in Heart-Yang deficiency, and what development does the author highlight?",
+        "Deficient Yang moves chest Qi less effectively. Resulting Qi stagnation may impair Blood movement and develop into Heart-Blood stasis."
+      ],
+      [
+        "Why does the chapter consider stopping profuse sweating important in Heart-Yang collapse?",
+        "In this model, profuse sweating depletes Defensive Qi and fluids. Loss of Defensive Qi further weakens Yang, and fluid loss can aggravate Blood deficiency. Signs of collapse require emergency care."
+      ],
+      [
+        "How may prolonged sadness contribute to Blood deficiency?",
+        "In the chapter, persistent sadness can disturb Shen and weaken the Heart’s function of governing Blood, contributing to Heart-Blood deficiency."
+      ],
+      [
+        "How do palpitations from Heart-Qi deficiency differ from those from Heart-Blood deficiency?",
+        "Heart-Qi palpitations tend to occur during the day or with exertion. Heart-Blood palpitations are more common later in the day, even at rest, and may accompany uneasiness or anxiety."
+      ],
+      [
+        "What pulse variations are described in Heart-Yin deficiency?",
+        "It may be Floating-Empty or Fine. The rear positions may be Weak when the Kidneys are involved. With pronounced Empty-Heat, it may become Rapid, with Overflowing at the front positions."
+      ],
+      [
+        "What tongue commonly accompanies Heart-Fire blazing?",
+        "A red tongue with a yellow coating and a redder, swollen tip, often with red points. A midline crack may reach the tip."
+      ],
+      [
+        "Apart from the Heart, which organ does the chapter emphasize in Phlegm-Fire harassing the Heart?",
+        "The Spleen. If its Qi fails to transform and transport fluids adequately, Phlegm may accumulate."
+      ],
+      [
+        "In what adult presentation does the chapter describe Phlegm misting the Mind?",
+        "The chapter describes it following Wind-stroke, especially with altered speech or consciousness. Sudden neurological symptoms require emergency care."
+      ],
+      [
+        "What may the tongue look like in Heart-Qi stagnation?",
+        "It may look slightly pale-purple at the lateral areas associated with the chest in the chapter."
+      ],
+      [
+        "What is the key symptom of Heart-Blood stasis in the chapter?",
+        "Stabbing chest pain, which may radiate to the shoulder or inner left arm. New, severe chest pain or chest pain with breathlessness requires urgent care."
       ]
     ]
   }

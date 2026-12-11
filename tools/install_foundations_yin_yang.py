@@ -100,9 +100,12 @@ QI_BLOOD_FLUID_PATTERNS_LESSON = 'Patterns of Qi, Blood, and Body Fluids'
 QI_BLOOD_FLUID_PATTERNS_SLUG = 'patterns-of-qi-blood-and-body-fluids'
 INTERNAL_ORGAN_PATTERNS_LESSON = 'Introduction to Internal Organ Patterns'
 INTERNAL_ORGAN_PATTERNS_SLUG = 'internal-organ-patterns-introduction'
+HEART_PATTERNS_LESSON = 'Heart Patterns'
+HEART_PATTERNS_SLUG = 'heart-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
+    HEART_PATTERNS_LESSON: HEART_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -598,6 +601,8 @@ if __name__ == '__main__':
     scope.add_argument('--internal-organ-patterns', dest='lesson', action='store_const',
                        const=INTERNAL_ORGAN_PATTERNS_LESSON,
                        help='Añade la introducción a los patrones de Órganos Internos y sus tarjetas.')
+    scope.add_argument('--heart-patterns', dest='lesson', action='store_const', const=HEART_PATTERNS_LESSON,
+                       help='Añade el capítulo 32 sobre patrones de Corazón y sus tarjetas.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

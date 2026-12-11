@@ -364,6 +364,12 @@ if ($summaries || $zangfutips) {
                     : 'Functional location, coexisting patterns, tongue, and pulse',
                 'internal-organ-patterns-introduction',
             ],
+            [
+                $spanish ? 'Patrones de Corazón' : 'Heart Patterns',
+                $spanish ? 'Insuficiencia, Plenitud y estasis de Sangre de Corazón'
+                    : 'Deficiency, Excess, and Heart-Blood stasis',
+                'heart-patterns',
+            ],
         ],
     ]];
 
