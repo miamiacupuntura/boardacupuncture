@@ -17,6 +17,7 @@ $chapters = [
     32 => [$spanish ? 'Corazón' : 'Heart', 'heart-patterns'],
     33 => [$spanish ? 'Pericardio' : 'Pericardium', 'pericardium-patterns'],
     34 => [$spanish ? 'Hígado' : 'Liver', 'liver-patterns'],
+    35 => [$spanish ? 'Pulmón' : 'Lungs', 'lung-patterns'],
 ];
 $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
@@ -254,8 +255,8 @@ echo $OUTPUT->header();
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. La comparación por patrón reúne las listas de Corazón, Pericardio e Hígado de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. The pattern comparison contains point lists for the Heart, Pericardium and Liver from Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado y Pulmón de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver and Lung chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {

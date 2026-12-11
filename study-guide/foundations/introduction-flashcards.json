@@ -1419,6 +1419,73 @@
         "La alternancia de estreñimiento y diarrea orienta a Bazo. Los eructos, el hipo y la regurgitación ácida orientan a Estómago.",
         "Maciocia · Capítulo 34"
       ]
+    ],
+    "lung-patterns": [
+      [
+        "¿Qué función vincula el capítulo con la respiración y la voz?",
+        "Gobernar el Qi y la respiración. En insuficiencia de Qi de Pulmón puede haber disnea leve y voz débil.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Por qué el capítulo considera a Pulmón especialmente sensible al Exterior?",
+        "Su función de difundir el Qi Defensivo y su relación con la piel explican esa susceptibilidad en el modelo del capítulo.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Cómo puede aparecer Sequedad en un clima húmedo?",
+        "Un ambiente interior muy seco, por ejemplo con calefacción, puede favorecer sequedad pese a la humedad exterior.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué hábitos alimentarios asocia el capítulo con la formación de Flema?",
+        "Menciona el consumo excesivo de alimentos grasos, lácteos, fríos o crudos, así como comidas irregulares.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué pulso orienta a insuficiencia de Qi de Pulmón?",
+        "Un pulso vacío, sobre todo en la posición anterior derecha. En la insuficiencia combinada de Pulmón y Corazón pueden afectarse ambas posiciones anteriores.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué hábitos pueden contribuir a la insuficiencia de Qi de Pulmón según el capítulo?",
+        "El uso intenso y prolongado de la voz y las posturas encorvadas que limitan la ventilación torácica.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué orienta a Viento-Frío y qué hallazgos inclinan hacia Viento-Calor?",
+        "La secreción clara y el pulso flotante y tenso orientan a Viento-Frío. El dolor de garganta, la sed y el pulso flotante y rápido inclinan hacia Viento-Calor.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Cómo explica el capítulo la aversión al frío en un patrón externo?",
+        "El Viento externo dificulta la circulación del Qi Defensivo entre la piel y los músculos y altera su función de calentar la superficie.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué explica el edema facial en Viento-Agua?",
+        "En el modelo, se alteran el descenso de Qi de Pulmón y la regulación de las vías del Agua. Pueden coexistir edema facial y orina escasa.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué antecedentes conviene explorar al estudiar Calor de Pulmón?",
+        "Una invasión externa previa, especialmente si dejó síntomas persistentes. En cuadros crónicos el capítulo también menciona fumar y hábitos alimentarios.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué dos hallazgos orientan hacia Flema en los patrones de Pulmón?",
+        "Flema en la garganta y lengua hinchada. El carácter del esputo y los demás hallazgos ayudan a distinguir la variante.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Cómo se distingue el esputo en las cinco variantes de Flema?",
+        "Humedad-Flema: blanco, abundante y pegajoso. Frío-Flema: blanco y acuoso. Flema-Calor: amarillo o verde y pegajoso. Flema seca: escaso y difícil de expulsar. Flema-Líquidos: blanco, acuoso y espumoso.",
+        "Maciocia · Capítulo 35"
+      ],
+      [
+        "¿Qué antecedente emocional menciona el capítulo en la insuficiencia de Qi de Pulmón y Corazón?",
+        "La tristeza o el duelo pueden afectar a ambos órganos. Las palpitaciones junto con voz débil y disnea leve apoyan el patrón combinado.",
+        "Maciocia · Capítulo 35"
+      ]
     ]
   },
   "en": {
@@ -2840,6 +2907,73 @@
         "How can you distinguish Spleen involvement from Stomach involvement?",
         "Alternating constipation and diarrhoea suggests Spleen involvement. Belching, hiccups and sour regurgitation suggest Stomach involvement.",
         "Maciocia · Chapter 34"
+      ]
+    ],
+    "lung-patterns": [
+      [
+        "Which Lung function links breathing and voice?",
+        "Governing Qi and respiration. Lung-Qi deficiency may present with mild breathlessness and a weak voice.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Why does the chapter describe the Lungs as sensitive to exterior factors?",
+        "In the chapter’s model, their role in diffusing Defensive Qi and their relationship with the skin account for that susceptibility.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "How can Dryness occur in a humid climate?",
+        "A very dry indoor environment, for example one with central heating, can foster dryness despite humid outdoor conditions.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "What dietary habits does the chapter associate with Phlegm?",
+        "It mentions excess greasy foods, dairy, cold or raw foods, and irregular meal patterns.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Which pulse suggests Lung-Qi deficiency?",
+        "An Empty pulse, especially at the right-front position. Both front positions may be affected in combined Lung and Heart Qi deficiency.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Which habits may contribute to Lung-Qi deficiency in the chapter?",
+        "Prolonged heavy voice use and a stooped posture that restricts chest expansion.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "What points to Wind-Cold, and what findings favour Wind-Heat?",
+        "Clear discharge and a Floating, Tight pulse point to Wind-Cold. Sore throat, thirst and a Floating, Rapid pulse favour Wind-Heat.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "How does the chapter explain aversion to cold in an exterior pattern?",
+        "Exterior Wind impairs the circulation of Defensive Qi between the skin and muscles, affecting its warming function.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "How is facial swelling explained in Wind-Water?",
+        "In the model, Lung-Qi descent and regulation of the Water passages are impaired. Facial swelling and scant urine can coexist.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Which history is relevant when studying Lung-Heat?",
+        "A prior exterior invasion, especially if symptoms persisted. The chapter also mentions smoking and dietary habits in chronic presentations.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Which two findings suggest Phlegm in Lung patterns?",
+        "Phlegm in the throat and a Swollen tongue. Sputum quality and other findings help distinguish the variant.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "How does sputum differ across the five Phlegm patterns?",
+        "Damp-Phlegm: abundant, white and sticky. Cold-Phlegm: white and watery. Phlegm-Heat: yellow or green and sticky. Dry-Phlegm: scant and difficult to expel. Phlegm-Fluids: white, watery and frothy.",
+        "Maciocia · Chapter 35"
+      ],
+      [
+        "Which emotional antecedent does the chapter mention for Lung and Heart Qi deficiency?",
+        "Sadness or grief may affect both organs. Palpitations together with a weak voice and mild breathlessness support the combined pattern.",
+        "Maciocia · Chapter 35"
       ]
     ]
   }

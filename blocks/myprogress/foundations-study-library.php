@@ -389,6 +389,12 @@ if ($summaries || $zangfutips) {
                     : 'Stagnation, Heat, deficiency, rising Yang and internal Wind',
                 'liver-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Pulmón' : 'Lung Patterns',
+                $spanish ? 'Insuficiencia, invasiones externas, Calor interno y las cinco variantes de Flema'
+                    : 'Deficiency, exterior invasions, interior Heat and five Phlegm patterns',
+                'lung-patterns',
+            ],
         ],
     ]];
 
