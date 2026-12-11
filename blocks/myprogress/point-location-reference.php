@@ -26,6 +26,34 @@ foreach ($data['patterns'] as $pattern) {
         $references[$code][] = $pattern;
     }
 }
+$chapterreferences = [];
+$chaptermentions = [];
+foreach ($data['chapterreferences'] ?? [] as $slug => $reference) {
+    if (!empty($reference['flashcards'])) {
+        $url = new moodle_url('/blocks/myprogress/study-guide.php', [
+            'area' => 'foundations', 'view' => 'flashcards', 'chapter' => $slug, 'lang' => $language,
+        ]);
+    } else {
+        $url = new moodle_url('/study-guide/foundations/' . $slug . $suffix . '.html');
+        $url->set_anchor($reference['anchor']);
+    }
+    $chapterreferences[] = [$reference[$language], $url, $reference['points']];
+    foreach ($reference['points'] as $code) {
+        $chaptermentions[$code][] = [$reference[$language], $url];
+    }
+}
+$combinedurl = new moodle_url('/study-guide/foundations/heart-patterns' . $suffix . '.html');
+$combinedurl->set_anchor('stasis');
+$pointlinks = static function(array $codes) use ($points): string {
+    natsort($codes);
+    $links = '<ul class="point-reference__point-list" role="list">';
+    foreach ($codes as $code) {
+        $label = s($code . ' · ' . $points[$code]['name']);
+        $links .= '<li><a class="point-reference__point-link" href="#point-' . s(strtolower($code)) . '"'
+            . ' aria-label="' . $label . '" title="' . $label . '">' . s($code) . '</a></li>';
+    }
+    return $links . '</ul>';
+};
 
 $PAGE->set_url(new moodle_url($route, ['lang' => $language]));
 $PAGE->set_context(context_system::instance());
@@ -43,10 +71,10 @@ echo $OUTPUT->header();
     border-top: 4px solid #0b766b; border-radius: 12px; }
 .point-reference__intro h2 { margin: 0 0 .5rem; color: #193a43; font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .point-reference__intro p { margin: 0; max-width: 65ch; }
-.point-reference__comparison, .point-reference__lookup { margin-top: 1.4rem; }
-.point-reference__lookup > summary { padding: .75rem 1rem; border: 1px solid #c7d9de; border-radius: .5rem;
+.point-reference__comparison, .point-reference__disclosure { margin-top: 1.4rem; }
+.point-reference__disclosure > summary { padding: .75rem 1rem; border: 1px solid #c7d9de; border-radius: .5rem;
     background: #e6f4f0; color: #104f46; font-weight: 650; cursor: pointer; }
-.point-reference__lookup[open] > summary { margin-bottom: 1rem; }
+.point-reference__disclosure[open] > summary { margin-bottom: 1rem; }
 .point-reference__control { display: grid; gap: .32rem; max-width: 25rem; margin: 0 0 .75rem; }
 .point-reference__control label { margin: 0; font-weight: 650; }
 .point-reference__control input, .point-reference__control select { min-height: 44px; width: 100%; padding: .5rem;
@@ -119,28 +147,43 @@ echo $OUTPUT->header();
             </thead>
             <tbody>
                 <?php foreach ($data['patterns'] as $patternid => $pattern): ?>
-                    <?php
-                    $patterncodes = $pattern['points'];
-                    natsort($patterncodes);
-                    ?>
                     <tr data-organ="<?php echo $pattern['chapter']; ?>" data-pattern="<?php echo $patternid; ?>">
                         <th scope="row"><?php echo s($pattern[$language]); ?></th>
-                        <td>
-                            <ul class="point-reference__point-list" role="list">
-                                <?php foreach ($patterncodes as $code): ?>
-                                    <?php $pointname = $code . ' · ' . $points[$code]['name']; ?>
-                                    <li><a class="point-reference__point-link" href="#point-<?php echo s(strtolower($code)); ?>"
-                                        aria-label="<?php echo s($pointname); ?>" title="<?php echo s($pointname); ?>"><?php echo s($code); ?></a></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </td>
+                        <td><?php echo $pointlinks($pattern['points']); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <p class="point-reference__status" id="point-reference-combined">
+            <a href="<?php echo $combinedurl->out(); ?>"><?php echo $spanish ? 'Patrones combinados de Corazón' : 'Combined Heart patterns'; ?></a>
+            <?php echo $spanish ? '· El capítulo remite a otros capítulos para su tratamiento.'
+                : '· The chapter refers to other chapters for treatment.'; ?>
+        </p>
     </section>
 
-    <details class="point-reference__lookup" id="point-reference-lookup">
+    <?php if ($chapterreferences): ?>
+        <details class="point-reference__disclosure" id="point-reference-other-chapters">
+            <summary><?php echo $spanish ? 'Puntos citados en otros capítulos de Foundations' : 'Points cited in other Foundations chapters'; ?></summary>
+            <table class="point-reference__table">
+                <thead>
+                    <tr>
+                        <th scope="col"><?php echo $spanish ? 'Capítulo' : 'Chapter'; ?></th>
+                        <th scope="col"><?php echo $spanish ? 'Puntos citados' : 'Points cited'; ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($chapterreferences as [$label, $url, $codes]): ?>
+                        <tr>
+                            <th scope="row"><a href="<?php echo $url->out(); ?>"><?php echo s($label); ?></a></th>
+                            <td><?php echo $pointlinks($codes); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </details>
+    <?php endif; ?>
+
+    <details class="point-reference__disclosure" id="point-reference-lookup">
         <summary><?php echo $spanish ? 'Fichas anatómicas' : 'Anatomical point reference'; ?></summary>
         <div class="point-reference__control" id="point-reference-filters" hidden>
             <label for="point-reference-query"><?php echo $spanish ? 'Buscar punto o patrón' : 'Find a point or pattern'; ?></label>
@@ -155,9 +198,10 @@ echo $OUTPUT->header();
         <div class="point-reference__grid">
             <?php foreach ($points as $code => $point): ?>
                 <?php
-                $pointpatterns = $references[$code];
+                $pointpatterns = $references[$code] ?? [];
+                $pointchapters = $chaptermentions[$code] ?? [];
                 $searchtext = $code . ' ' . ($point['alias'] ?? '') . ' ' . $point['name'] . ' ' . $point[$language] . ' '
-                    . implode(' ', array_column($pointpatterns, $language));
+                    . implode(' ', array_column($pointpatterns, $language)) . ' ' . implode(' ', array_column($pointchapters, 0));
                 ?>
                 <article class="point-reference__card" id="point-<?php echo s(strtolower($code)); ?>" tabindex="-1"
                          data-codes="<?php echo s(trim($code . ' ' . ($point['alias'] ?? ''))); ?>"
@@ -170,29 +214,41 @@ echo $OUTPUT->header();
                         <dt><?php echo $spanish ? 'Localización anatómica' : 'Anatomical location'; ?></dt>
                         <dd><?php echo s($point[$language]); ?></dd>
                     </dl>
-                    <details>
-                        <summary><?php echo $spanish ? 'Patrones que lo mencionan' : 'Patterns that cite this point'; ?></summary>
-                        <ul>
-                            <?php foreach ($pointpatterns as $pattern): ?>
-                                <?php
-                                $chapter = $pattern['chapter'];
-                                $patternurl = new moodle_url('/study-guide/foundations/' . $chapters[$chapter][1] . $suffix . '.html');
-                                $patternurl->set_anchor($pattern['anchor']);
-                                ?>
-                                <li>
-                                    <a href="<?php echo $patternurl->out(); ?>"><?php echo s($chapter . ' · ' . $pattern[$language]); ?></a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </details>
+                    <?php if ($pointpatterns): ?>
+                        <details>
+                            <summary><?php echo $spanish ? 'Patrones que lo mencionan' : 'Patterns that cite this point'; ?></summary>
+                            <ul>
+                                <?php foreach ($pointpatterns as $pattern): ?>
+                                    <?php
+                                    $chapter = $pattern['chapter'];
+                                    $patternurl = new moodle_url('/study-guide/foundations/' . $chapters[$chapter][1] . $suffix . '.html');
+                                    $patternurl->set_anchor($pattern['anchor']);
+                                    ?>
+                                    <li>
+                                        <a href="<?php echo $patternurl->out(); ?>"><?php echo s($chapter . ' · ' . $pattern[$language]); ?></a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
+                    <?php if ($pointchapters): ?>
+                        <details>
+                            <summary><?php echo $spanish ? 'Capítulos que lo citan' : 'Chapters that cite this point'; ?></summary>
+                            <ul>
+                                <?php foreach ($pointchapters as [$label, $url]): ?>
+                                    <li><a href="<?php echo $url->out(); ?>"><?php echo s($label); ?></a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. Las asociaciones se basan en las listas de puntos de los capítulos 32 y 33 de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. Associations are drawn from the point lists in chapters 32 and 33 of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. La comparación por patrón reúne las listas principales de Corazón y Pericardio de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. The pattern comparison contains the main Heart and Pericardium point lists from Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {
@@ -202,6 +258,7 @@ echo $OUTPUT->header();
     const organ = document.getElementById('point-reference-organ');
     const comparison = document.getElementById('point-reference-comparison');
     const rows = Array.from(comparison.querySelectorAll('tr[data-organ]'));
+    const combined = document.getElementById('point-reference-combined');
     const languageLink = document.getElementById('point-reference-language');
     const count = document.getElementById('point-reference-count');
     const empty = document.getElementById('point-reference-empty');
@@ -235,6 +292,7 @@ echo $OUTPUT->header();
         for (const row of rows) {
             row.hidden = row.dataset.organ !== organ.value;
         }
+        combined.hidden = organ.value !== '32';
         updateLanguageLink();
     }
 
@@ -262,7 +320,7 @@ echo $OUTPUT->header();
         }
         return card;
     }
-    comparison.addEventListener('click', event => {
+    lookup.closest('main').addEventListener('click', event => {
         const link = event.target.closest('.point-reference__point-link');
         if (link) {
             revealCard(link.hash);

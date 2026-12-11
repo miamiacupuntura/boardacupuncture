@@ -5,6 +5,18 @@ defined('MOODLE_INTERNAL') || die();
 
 return [
     'points' => [
+        'BL11' => [
+            'name' => 'Dashu',
+            'alias' => 'U.B.-11',
+            'es' => 'Espalda alta, a nivel del borde inferior de la apófisis espinosa de T1 y 1,5 cun laterales a la línea media posterior.',
+            'en' => 'Upper back, level with the inferior border of the T1 spinous process and 1.5 cun lateral to the posterior midline.',
+        ],
+        'BL13' => [
+            'name' => 'Feishu',
+            'alias' => 'U.B.-13',
+            'es' => 'Espalda alta, a nivel del borde inferior de la apófisis espinosa de T3 y 1,5 cun laterales a la línea media posterior.',
+            'en' => 'Upper back, level with the inferior border of the T3 spinous process and 1.5 cun lateral to the posterior midline.',
+        ],
         'BL14' => [
             'name' => 'Jueyinshu',
             'alias' => 'U.B.-14',
@@ -23,11 +35,23 @@ return [
             'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T7 y 1,5 cun laterales a la línea media posterior.',
             'en' => 'Back, level with the inferior border of the T7 spinous process and 1.5 cun lateral to the posterior midline.',
         ],
+        'BL18' => [
+            'name' => 'Ganshu',
+            'alias' => 'U.B.-18',
+            'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T9 y 1,5 cun laterales a la línea media posterior.',
+            'en' => 'Back, level with the inferior border of the T9 spinous process and 1.5 cun lateral to the posterior midline.',
+        ],
         'BL20' => [
             'name' => 'Pishu',
             'alias' => 'U.B.-20',
             'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T11 y 1,5 cun laterales a la línea media posterior.',
             'en' => 'Back, level with the inferior border of the T11 spinous process and 1.5 cun lateral to the posterior midline.',
+        ],
+        'BL21' => [
+            'name' => 'Weishu',
+            'alias' => 'U.B.-21',
+            'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T12 y 1,5 cun laterales a la línea media posterior.',
+            'en' => 'Back, level with the inferior border of the T12 spinous process and 1.5 cun lateral to the posterior midline.',
         ],
         'BL23' => [
             'name' => 'Shenshu',
@@ -35,11 +59,47 @@ return [
             'es' => 'Región lumbar, a nivel del borde inferior de la apófisis espinosa de L2 y 1,5 cun laterales a la línea media posterior.',
             'en' => 'Lumbar region, level with the inferior border of the L2 spinous process and 1.5 cun lateral to the posterior midline.',
         ],
+        'BL42' => [
+            'name' => 'Pohu',
+            'alias' => 'U.B.-42',
+            'es' => 'Espalda alta, a nivel del borde inferior de la apófisis espinosa de T3 y 3 cun laterales a la línea media posterior.',
+            'en' => 'Upper back, level with the inferior border of the T3 spinous process and 3 cun lateral to the posterior midline.',
+        ],
+        'BL44' => [
+            'name' => 'Shentang',
+            'alias' => 'U.B.-44',
+            'es' => 'Espalda alta, a nivel del borde inferior de la apófisis espinosa de T5 y 3 cun laterales a la línea media posterior.',
+            'en' => 'Upper back, level with the inferior border of the T5 spinous process and 3 cun lateral to the posterior midline.',
+        ],
+        'BL47' => [
+            'name' => 'Hunmen',
+            'alias' => 'U.B.-47',
+            'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T9 y 3 cun laterales a la línea media posterior.',
+            'en' => 'Back, level with the inferior border of the T9 spinous process and 3 cun lateral to the posterior midline.',
+        ],
+        'BL49' => [
+            'name' => 'Yishe',
+            'alias' => 'U.B.-49',
+            'es' => 'Espalda, a nivel del borde inferior de la apófisis espinosa de T11 y 3 cun laterales a la línea media posterior.',
+            'en' => 'Back, level with the inferior border of the T11 spinous process and 3 cun lateral to the posterior midline.',
+        ],
+        'BL52' => [
+            'name' => 'Zhishi',
+            'alias' => 'U.B.-52',
+            'es' => 'Región lumbar, a nivel del borde inferior de la apófisis espinosa de L2 y 3 cun laterales a la línea media posterior.',
+            'en' => 'Lumbar region, level with the inferior border of the L2 spinous process and 3 cun lateral to the posterior midline.',
+        ],
         'CV4' => [
             'name' => 'Guanyuan',
             'alias' => 'Ren-4',
             'es' => 'Línea media anterior del abdomen, 3 cun por debajo del centro del ombligo.',
             'en' => 'Anterior abdominal midline, 3 cun inferior to the centre of the umbilicus.',
+        ],
+        'CV5' => [
+            'name' => 'Shimen',
+            'alias' => 'Ren-5',
+            'es' => 'Línea media anterior del abdomen, 2 cun por debajo del centro del ombligo.',
+            'en' => 'Anterior abdominal midline, 2 cun inferior to the centre of the umbilicus.',
         ],
         'CV6' => [
             'name' => 'Qihai',
@@ -52,6 +112,12 @@ return [
             'alias' => 'Ren-8',
             'es' => 'En el centro del ombligo.',
             'en' => 'At the centre of the umbilicus.',
+        ],
+        'CV9' => [
+            'name' => 'Shuifen',
+            'alias' => 'Ren-9',
+            'es' => 'Línea media anterior del abdomen, 1 cun por encima del centro del ombligo.',
+            'en' => 'Anterior abdominal midline, 1 cun superior to the centre of the umbilicus.',
         ],
         'CV12' => [
             'name' => 'Zhongwan',
@@ -87,6 +153,11 @@ return [
             'es' => 'Cabeza, 2,5 cun por encima de la línea anterior del cabello y 2,25 cun laterales a la línea media anterior.',
             'en' => 'Head, 2.5 cun superior to the anterior hairline and 2.25 cun lateral to the anterior midline.',
         ],
+        'GB34' => [
+            'name' => 'Yanglingquan',
+            'es' => 'Cara lateral de la pierna, en la depresión anterior e inferior a la cabeza del peroné.',
+            'en' => 'Lateral leg, in the depression anterior and inferior to the head of the fibula.',
+        ],
         'GV4' => [
             'name' => 'Mingmen',
             'alias' => 'Du-4',
@@ -98,6 +169,18 @@ return [
             'alias' => 'Du-14',
             'es' => 'Línea media posterior, en la depresión por debajo de la apófisis espinosa de C7.',
             'en' => 'Posterior midline, in the depression inferior to the C7 spinous process.',
+        ],
+        'GV15' => [
+            'name' => 'Yamen',
+            'alias' => 'Du-15',
+            'es' => 'Línea media posterior del cuello, en la depresión superior a la apófisis espinosa de C2.',
+            'en' => 'Posterior midline of the neck, in the depression superior to the C2 spinous process.',
+        ],
+        'GV16' => [
+            'name' => 'Fengfu',
+            'alias' => 'Du-16',
+            'es' => 'Línea media posterior, en la depresión inferior a la protuberancia occipital externa, entre los músculos trapecios.',
+            'en' => 'Posterior midline, in the depression inferior to the external occipital protuberance between the trapezius muscles.',
         ],
         'GV19' => [
             'name' => 'Houding',
@@ -153,6 +236,11 @@ return [
             'es' => 'Lado radial del dedo meñique, a 0,1 cun del ángulo radial de la uña en dirección proximal.',
             'en' => 'Radial side of the little finger, 0.1 cun proximal to the radial corner of the nail.',
         ],
+        'KI3' => [
+            'name' => 'Taixi',
+            'es' => 'Cara medial del tobillo, en la depresión entre la prominencia del maléolo medial y el tendón de Aquiles.',
+            'en' => 'Medial ankle, in the depression between the prominence of the medial malleolus and the Achilles tendon.',
+        ],
         'KI6' => [
             'name' => 'Zhaohai',
             'es' => 'En la depresión inferior a la prominencia del maléolo medial.',
@@ -162,6 +250,11 @@ return [
             'name' => 'Fuliu',
             'es' => 'Cara posteromedial de la pierna, 2 cun por encima de KI3, anterior al tendón de Aquiles.',
             'en' => 'Posteromedial leg, 2 cun superior to KI3, anterior to the Achilles tendon.',
+        ],
+        'KI13' => [
+            'name' => 'Qixue',
+            'es' => 'Abdomen inferior, 3 cun por debajo del centro del ombligo y 0,5 cun laterales a la línea media anterior.',
+            'en' => 'Lower abdomen, 3 cun inferior to the centre of the umbilicus and 0.5 cun lateral to the anterior midline.',
         ],
         'KI25' => [
             'name' => 'Shencang',
@@ -184,10 +277,45 @@ return [
             'es' => 'Dorso del pie, entre el primer y el segundo dedo, proximal al borde del espacio interdigital.',
             'en' => 'Dorsum of the foot, between the first and second toes, proximal to the web margin.',
         ],
+        'LR3' => [
+            'name' => 'Taichong',
+            'alias' => 'LIV-3',
+            'es' => 'Dorso del pie, entre el primer y segundo metatarsianos, en la depresión distal a la unión de sus bases.',
+            'en' => 'Dorsum of the foot, between the first and second metatarsals, in the depression distal to the junction of their bases.',
+        ],
+        'LR8' => [
+            'name' => 'Ququan',
+            'alias' => 'LIV-8',
+            'es' => 'Cara medial de la rodilla, en la depresión del extremo medial del pliegue poplíteo, junto a los tendones del semitendinoso y semimembranoso.',
+            'en' => 'Medial knee, in the depression at the medial end of the popliteal crease, beside the semitendinosus and semimembranosus tendons.',
+        ],
+        'LR13' => [
+            'name' => 'Zhangmen',
+            'alias' => 'LIV-13',
+            'es' => 'Cara lateral del abdomen, junto al borde inferior del extremo libre de la undécima costilla.',
+            'en' => 'Lateral abdomen, at the inferior border of the free end of the eleventh rib.',
+        ],
+        'LR14' => [
+            'name' => 'Qimen',
+            'alias' => 'LIV-14',
+            'es' => 'Sexto espacio intercostal, 4 cun laterales a la línea media anterior.',
+            'en' => 'Sixth intercostal space, 4 cun lateral to the anterior midline.',
+        ],
         'LU7' => [
             'name' => 'Lieque',
             'es' => 'Lado radial del antebrazo, 1,5 cun proximal al pliegue palmar de la muñeca, cerca de la apófisis estiloides del radio, entre los tendones del braquiorradial y del abductor largo del pulgar.',
             'en' => 'Radial forearm, 1.5 cun proximal to the palmar wrist crease, near the radial styloid, between the brachioradialis and abductor pollicis longus tendons.',
+        ],
+        'LU9' => [
+            'name' => 'Taiyuan',
+            'es' => 'Cara anterior y radial de la muñeca, en el pliegue de la muñeca, en la depresión radial a la arteria radial.',
+            'en' => 'Anteroradial wrist, at the wrist crease in the depression radial to the radial artery.',
+        ],
+        'PC3' => [
+            'name' => 'Quze',
+            'alias' => 'P-3',
+            'es' => 'Pliegue anterior del codo, en la depresión medial al tendón del bíceps braquial.',
+            'en' => 'Anterior elbow crease, in the depression medial to the biceps brachii tendon.',
         ],
         'PC4' => [
             'name' => 'Ximen',
@@ -235,20 +363,51 @@ return [
             'es' => 'Cara medial de la pierna, 3 cun por encima de la prominencia del maléolo medial, posterior al borde medial de la tibia.',
             'en' => 'Medial leg, 3 cun superior to the prominence of the medial malleolus, posterior to the medial border of the tibia.',
         ],
+        'SP9' => [
+            'name' => 'Yinlingquan',
+            'es' => 'Cara medial de la pierna, en la depresión inferior al cóndilo medial de la tibia.',
+            'en' => 'Medial leg, in the depression inferior to the medial condyle of the tibia.',
+        ],
         'SP10' => [
             'name' => 'Xuehai',
             'es' => 'Cara anteromedial del muslo, 2 cun por encima del extremo medial de la base de la rótula, sobre el vasto medial.',
             'en' => 'Anteromedial thigh, 2 cun superior to the medial end of the base of the patella, on the vastus medialis.',
+        ],
+        'ST9' => [
+            'name' => 'Renying',
+            'es' => 'Cara anterior del cuello, al nivel del borde superior del cartílago tiroides, junto al borde anterior del esternocleidomastoideo.',
+            'en' => 'Anterior neck, level with the superior border of the thyroid cartilage at the anterior border of the sternocleidomastoid.',
+        ],
+        'ST30' => [
+            'name' => 'Qichong',
+            'es' => 'Abdomen inferior, 5 cun por debajo del centro del ombligo y 2 cun laterales a la línea media anterior.',
+            'en' => 'Lower abdomen, 5 cun inferior to the centre of the umbilicus and 2 cun lateral to the anterior midline.',
         ],
         'ST36' => [
             'name' => 'Zusanli',
             'es' => 'Cara anterior de la pierna, 3 cun por debajo de ST35, sobre la línea entre ST35 y ST41.',
             'en' => 'Anterior leg, 3 cun inferior to ST35, on the line between ST35 and ST41.',
         ],
+        'ST37' => [
+            'name' => 'Shangjuxu',
+            'es' => 'Cara anterolateral de la pierna, 6 cun por debajo de ST35, a un ancho de dedo del borde anterior de la tibia, hacia lateral.',
+            'en' => 'Anterolateral leg, 6 cun inferior to ST35 and one fingerbreadth lateral to the anterior border of the tibia.',
+        ],
+        'ST39' => [
+            'name' => 'Xiajuxu',
+            'es' => 'Cara anterolateral de la pierna, 9 cun por debajo de ST35, a un ancho de dedo del borde anterior de la tibia, hacia lateral.',
+            'en' => 'Anterolateral leg, 9 cun inferior to ST35 and one fingerbreadth lateral to the anterior border of the tibia.',
+        ],
         'ST40' => [
             'name' => 'Fenglong',
             'es' => 'Cara anterolateral de la pierna, 8 cun por encima de la prominencia del maléolo lateral, lateral al tibial anterior.',
             'en' => 'Anterolateral leg, 8 cun superior to the prominence of the lateral malleolus, lateral to tibialis anterior.',
+        ],
+        'TE6' => [
+            'name' => 'Zhigou',
+            'alias' => 'SJ-6',
+            'es' => 'Cara posterior del antebrazo, 3 cun por encima del pliegue dorsal de la muñeca, entre el radio y el cúbito.',
+            'en' => 'Posterior forearm, 3 cun proximal to the dorsal wrist crease, between the radius and ulna.',
         ],
     ],
     'patterns' => [
@@ -370,6 +529,80 @@ return [
             'es' => 'Estasis de Sangre de Pericardio',
             'en' => 'Pericardium-Blood stasis',
             'points' => ['PC6', 'PC4', 'HT7', 'CV14', 'CV17', 'BL14', 'BL17', 'SP10'],
+        ],
+    ],
+    'chapterreferences' => [
+        'qi-transformation' => [
+            'anchor' => 'pathology',
+            'es' => 'Transformación del Qi',
+            'en' => 'Qi Transformation',
+            'points' => ['CV5', 'CV12', 'CV17', 'GV20', 'TE6'],
+        ],
+        'heart-functions' => [
+            'anchor' => 'shen',
+            'es' => 'Funciones de Corazón',
+            'en' => 'Heart Functions',
+            'points' => ['BL42', 'BL44', 'BL47', 'BL49', 'BL52'],
+        ],
+        'pericardium-functions' => [
+            'anchor' => 'organ',
+            'es' => 'Funciones de Pericardio',
+            'en' => 'Pericardium Functions',
+            'points' => ['PC3', 'PC5', 'PC6', 'PC7'],
+        ],
+        'liver-functions' => [
+            'anchor' => 'study-case',
+            'es' => 'Funciones de Hígado',
+            'en' => 'Liver Functions',
+            'points' => ['BL18', 'CV4', 'CV12', 'GB34', 'LR3', 'LR8', 'LR13', 'LR14', 'SP6', 'ST36'],
+        ],
+        'lung-functions' => [
+            'anchor' => 'study-case',
+            'es' => 'Funciones de Pulmón',
+            'en' => 'Lung Functions',
+            'points' => ['BL13', 'BL42', 'CV17', 'LI4', 'LU7', 'LU9'],
+        ],
+        'spleen-functions' => [
+            'anchor' => 'study-case',
+            'es' => 'Funciones de Bazo',
+            'en' => 'Spleen Functions',
+            'points' => ['BL20', 'BL21', 'BL49', 'CV6', 'CV12', 'GV20', 'SP6', 'SP9', 'SP10', 'ST36'],
+        ],
+        'kidney-functions' => [
+            'anchor' => 'point-references',
+            'es' => 'Funciones de Riñón',
+            'en' => 'Kidney Functions',
+            'points' => ['BL11', 'BL23', 'BL52', 'CV4', 'GV4', 'GV20', 'KI3', 'KI7', 'KI13'],
+        ],
+        'large-intestine-functions' => [
+            'anchor' => 'review',
+            'es' => 'Funciones de Intestino Grueso',
+            'en' => 'Large Intestine Functions',
+            'points' => ['LI4'],
+        ],
+        'gallbladder-functions' => [
+            'anchor' => 'sinews',
+            'es' => 'Funciones de Vesícula Biliar',
+            'en' => 'Gallbladder Functions',
+            'points' => ['GB34'],
+        ],
+        'san-jiao-functions' => [
+            'flashcards' => true,
+            'es' => 'Funciones del San Jiao · Tarjetas',
+            'en' => 'San Jiao Functions · Flashcards',
+            'points' => ['CV5', 'CV9', 'CV17', 'TE6'],
+        ],
+        'extraordinary-yang-organs' => [
+            'anchor' => 'seas',
+            'es' => 'Órganos extraordinarios y los Cuatro Mares',
+            'en' => 'Extraordinary Organs and the Four Seas',
+            'points' => ['BL11', 'CV17', 'GV14', 'GV15', 'GV16', 'GV20', 'ST9', 'ST30', 'ST36', 'ST37', 'ST39'],
+        ],
+        'diagnosis-by-palpation' => [
+            'anchor' => 'regions',
+            'es' => 'Diagnóstico por palpación',
+            'en' => 'Diagnosis by Palpation',
+            'points' => ['BL13', 'BL21', 'CV17', 'ST36', 'ST37', 'ST39'],
         ],
     ],
 ];
