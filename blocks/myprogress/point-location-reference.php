@@ -16,6 +16,7 @@ $alternateurl = new moodle_url($route, ['lang' => $spanish ? 'en' : 'es']);
 $chapters = [
     32 => [$spanish ? 'Corazón' : 'Heart', 'heart-patterns'],
     33 => [$spanish ? 'Pericardio' : 'Pericardium', 'pericardium-patterns'],
+    34 => [$spanish ? 'Hígado' : 'Liver', 'liver-patterns'],
 ];
 $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
@@ -87,6 +88,7 @@ echo $OUTPUT->header();
 .point-reference__table thead { background: #e6f4f0; color: #104f46; }
 .point-reference__table th[scope="row"] { font-weight: 650; }
 .point-reference__point-list { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.point-reference__point-note { margin: .35rem 0 0; font-size: .85rem; color: #4f6873; }
 .point-reference__point-link { display: inline-flex; align-items: center; justify-content: center; min-height: 26px;
     padding: .08rem .35rem; border: 1px solid #c7ded9; border-radius: .3rem; background: #f3faf8;
     color: #104f46; font-size: .87rem; font-weight: 650; }
@@ -149,7 +151,12 @@ echo $OUTPUT->header();
                 <?php foreach ($data['patterns'] as $patternid => $pattern): ?>
                     <tr data-organ="<?php echo $pattern['chapter']; ?>" data-pattern="<?php echo $patternid; ?>">
                         <th scope="row"><?php echo s($pattern[$language]); ?></th>
-                        <td><?php echo $pointlinks($pattern['points']); ?></td>
+                        <td>
+                            <?php echo $pointlinks($pattern['points']); ?>
+                            <?php if (isset($pattern['note'])): ?>
+                                <p class="point-reference__point-note"><?php echo s($pattern['note'][$language]); ?></p>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -247,8 +254,8 @@ echo $OUTPUT->header();
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. La comparación por patrón reúne las listas principales de Corazón y Pericardio de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. The pattern comparison contains the main Heart and Pericardium point lists from Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. La comparación por patrón reúne las listas de Corazón, Pericardio e Hígado de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. The pattern comparison contains point lists for the Heart, Pericardium and Liver from Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {

@@ -117,11 +117,14 @@ HEART_PATTERNS_LESSON = 'Heart Patterns'
 HEART_PATTERNS_SLUG = 'heart-patterns'
 PERICARDIUM_PATTERNS_LESSON = 'Pericardium Patterns'
 PERICARDIUM_PATTERNS_SLUG = 'pericardium-patterns'
+LIVER_PATTERNS_LESSON = 'Liver Patterns'
+LIVER_PATTERNS_SLUG = 'liver-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
     HEART_PATTERNS_LESSON: HEART_PATTERNS_SLUG,
     PERICARDIUM_PATTERNS_LESSON: PERICARDIUM_PATTERNS_SLUG,
+    LIVER_PATTERNS_LESSON: LIVER_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -431,7 +434,7 @@ def install(args):
         chapterfiles = (f'{pattern_chapter}.html', f'{pattern_chapter}-es.html')
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     publish_cases = args.lesson in (
-        CASE_HISTORIES_LESSON, PERICARDIUM_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
+        CASE_HISTORIES_LESSON, PERICARDIUM_PATTERNS_LESSON, LIVER_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
@@ -439,6 +442,7 @@ def install(args):
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
         pages = []
+    if args.lesson in (POINT_LOCATION_REFERENCE, LIVER_PATTERNS_LESSON):
         template = download(args.source_url, CATALOG).decode('utf-8')
         updated = add_point_location_link(source, template).encode('utf-8')
         for filename, marker in POINT_LOCATION_FILES:
@@ -716,6 +720,8 @@ if __name__ == '__main__':
                        help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
+    scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
+                       help='Publica el capítulo 34, sus tarjetas, casos clínicos y puntos asociados.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')

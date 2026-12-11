@@ -383,6 +383,12 @@ if ($summaries || $zangfutips) {
                     : 'Febrile Heat, Shen, and chest patterns of Qi and Blood',
                 'pericardium-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Hígado' : 'Liver Patterns',
+                $spanish ? 'Estancamiento, Calor, insuficiencia, ascenso de Yang y Viento interno'
+                    : 'Stagnation, Heat, deficiency, rising Yang and internal Wind',
+                'liver-patterns',
+            ],
         ],
     ]];
 

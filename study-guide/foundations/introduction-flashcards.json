@@ -1352,6 +1352,73 @@
         "¿Cómo puede verse la lengua en la estasis de Sangre de Pericardio?",
         "Puede ser violácea en todo el cuerpo de la lengua o solo en los lados del área que el capítulo relaciona con el tórax."
       ]
+    ],
+    "liver-patterns": [
+      [
+        "¿Qué funciones explican gran parte de los patrones de Hígado?",
+        "Favorecer el flujo de Qi y almacenar la Sangre. El capítulo relaciona estas funciones con la digestión, los tendones, los ojos y la menstruación.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué combinación orienta a estancamiento de Qi de Hígado?",
+        "Distensión fluctuante y pulso de cuerda. Los suspiros y los cambios emocionales o premenstruales aportan contexto.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué sugiere que el estancamiento de Qi genera Calor?",
+        "A la distensión se suman calor, sed, irritabilidad más marcada y bordes rojos de la lengua.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Cómo se distingue el Qi rebelde del estancamiento?",
+        "En el Qi rebelde destacan los eructos, el hipo y las náuseas, que reflejan la alteración del descenso del Qi de Estómago.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué hallazgos orientan a estasis de Sangre uterina?",
+        "Dolor fijo y punzante, menstruación dolorosa y sangre oscura con coágulos. La lengua puede ser violácea.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Cómo se relacionan las heces secas con Fuego de Hígado?",
+        "Según el capítulo, el Fuego consume Líquidos Corporales. Las heces secas pueden acompañarse de sed y orina oscura.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué hallazgos ayudan a reconocer Humedad-Calor?",
+        "Plenitud, pesadez, sabor pegajoso, capa amarilla pegajosa y pulso resbaladizo.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué hallazgo en las manos apoya la insuficiencia de Sangre de Hígado?",
+        "Uñas sin brillo, frágiles o quebradizas, junto con otros signos de insuficiencia de Sangre.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué sugieren visión borrosa, ojos secos y una lengua sin capa?",
+        "Insuficiencia de Yin de Hígado.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Cuál es el principio de tratamiento del ascenso de Yang?",
+        "Moderar el ascenso y nutrir el Yin o la Sangre según el patrón de base.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué hallazgos comparten las variantes de Viento interno?",
+        "Pueden compartir temblor, tics y mareo. La lengua, el pulso y los signos acompañantes ayudan a distinguir la causa.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Qué sugieren visión borrosa y palpitaciones cuando coexisten con lengua pálida?",
+        "Insuficiencia de Sangre de Hígado y Corazón.",
+        "Maciocia · Capítulo 34"
+      ],
+      [
+        "¿Cómo distingues la participación de Bazo de la de Estómago?",
+        "La alternancia de estreñimiento y diarrea orienta a Bazo. Los eructos, el hipo y la regurgitación ácida orientan a Estómago.",
+        "Maciocia · Capítulo 34"
+      ]
     ]
   },
   "en": {
@@ -2706,6 +2773,73 @@
       [
         "How may the tongue look in Pericardium-Blood stasis?",
         "It may be purple across the tongue body or only at the sides of the area the chapter relates to the chest."
+      ]
+    ],
+    "liver-patterns": [
+      [
+        "Which functions explain many Liver patterns?",
+        "Maintaining the free flow of Qi and storing Blood. The chapter links these functions with digestion, sinews, the eyes and menstruation.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What combination suggests Liver-Qi stagnation?",
+        "Fluctuating distension and a Wiry pulse. Sighing and emotional or premenstrual changes add context.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What suggests that stagnant Qi is generating Heat?",
+        "Warmth, thirst, increased irritability and red tongue sides accompany the distension.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "How does rebellious Qi differ from stagnation?",
+        "Belching, hiccups and nausea stand out in rebellious Qi, reflecting impaired descent of Stomach-Qi.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What findings suggest uterine Blood stasis?",
+        "Fixed, stabbing pain, painful periods and dark clots. The tongue may be purple.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "How are dry stools related to Liver-Fire?",
+        "In the chapter’s model, Fire consumes Body Fluids. Dry stools may accompany thirst and dark urine.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What findings help distinguish Damp-Heat?",
+        "Fullness, heaviness, sticky taste, a sticky yellow coat and a Slippery pulse.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What finding on the hands supports Liver-Blood deficiency?",
+        "Dull, fragile or brittle nails alongside other signs of Blood deficiency.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What do blurred vision, dry eyes and an uncoated tongue suggest?",
+        "Liver-Yin deficiency.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What is the treatment principle for rising Liver-Yang?",
+        "Subdue rising Yang and nourish Yin or Blood according to the underlying pattern.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What findings may internal Wind variants share?",
+        "Tremor, tics and dizziness may overlap. Tongue, pulse and accompanying signs help distinguish the root.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "What do blurred vision and palpitations with a Pale tongue suggest?",
+        "Liver and Heart Blood deficiency.",
+        "Maciocia · Chapter 34"
+      ],
+      [
+        "How can you distinguish Spleen involvement from Stomach involvement?",
+        "Alternating constipation and diarrhoea suggests Spleen involvement. Belching, hiccups and sour regurgitation suggest Stomach involvement.",
+        "Maciocia · Chapter 34"
       ]
     ]
   }
