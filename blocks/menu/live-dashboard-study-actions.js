@@ -87,6 +87,12 @@
             button.textContent = original?.textContent.trim() || label;
             actions.append(button);
         }
+        Array.from(actions.children).forEach((button, index) => {
+            // The published theme assigns different positions to active and pending actions.
+            const position = String(index + 1);
+            button.style.setProperty('order', position, 'important');
+            button.style.setProperty('grid-row-start', position, 'important');
+        });
         stack.container.replaceChildren(actions);
         stack.container.dataset.studyActionsExpanded = area;
     }
