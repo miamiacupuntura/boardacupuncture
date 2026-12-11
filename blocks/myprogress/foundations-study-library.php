@@ -377,6 +377,12 @@ if ($summaries || $zangfutips) {
                     : 'Deficiency, Excess, and Heart-Blood stasis',
                 'heart-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Pericardio' : 'Pericardium Patterns',
+                $spanish ? 'Calor febril, Shen y patrones de Qi y Sangre en el tórax'
+                    : 'Febrile Heat, Shen, and chest patterns of Qi and Blood',
+                'pericardium-patterns',
+            ],
         ],
     ]];
 

@@ -1322,6 +1322,36 @@
         "¿Cuál es el síntoma clave de la estasis de Sangre de Corazón según el capítulo?",
         "Dolor torácico punzante, que puede irradiarse al hombro o a la cara interna del brazo izquierdo. Un dolor torácico nuevo, intenso o con falta de aire requiere atención urgente."
       ]
+    ],
+    "pericardium-patterns": [
+      [
+        "¿Por qué participa a menudo Pulmón en los patrones de Pericardio?",
+        "En el modelo del capítulo, Pericardio ocupa el centro del tórax e influye en el Qi de Reunión (Zong Qi), que vincula Corazón y Pulmón. La alteración puede manifestarse en la respiración y la circulación de Qi y Sangre en el tórax."
+      ],
+      [
+        "¿Por qué la lengua carece de capa en el Calor en Pericardio?",
+        "Al alcanzar el nivel del Qi Nutritivo (Ying), el Calor consume Líquidos Corporales y empieza a lesionar el Yin. El capítulo lo relaciona con una lengua roja y seca, sin capa."
+      ],
+      [
+        "¿Qué rasgos mentales y emocionales destaca el capítulo en los patrones de Pericardio?",
+        "Pericardio participa en albergar el Shen. El capítulo destaca el impacto de la tensión en las relaciones y la coexistencia de síntomas torácicos con ansiedad, insomnio, inquietud o agitación, según el patrón."
+      ],
+      [
+        "Una persona presenta insomnio, palpitaciones y opresión o molestia en el pecho. ¿Qué patrón propone el capítulo?",
+        "Insuficiencia de Sangre de Pericardio. La molestia torácica matiza la comparación con la insuficiencia de Sangre de Corazón. La lengua pálida y el pulso fino o áspero apoyarían la hipótesis si se observaran."
+      ],
+      [
+        "¿Cómo explica el capítulo la respiración rápida del Fuego de Pericardio?",
+        "El Fuego de Pericardio influye en Pulmón a través de la relación de ambos en el tórax. Esa participación de Pulmón explica la respiración rápida en el modelo."
+      ],
+      [
+        "¿Qué dos vías pueden preceder a Flema-Fuego que perturba el Pericardio?",
+        "La insuficiencia de Bazo puede favorecer la acumulación de Flema. El Fuego puede condensar los Líquidos Corporales y contribuir también a formar Flema."
+      ],
+      [
+        "¿Cómo puede verse la lengua en la estasis de Sangre de Pericardio?",
+        "Puede ser violácea en todo el cuerpo de la lengua o solo en los lados del área que el capítulo relaciona con el tórax."
+      ]
     ]
   },
   "en": {
@@ -2646,6 +2676,36 @@
       [
         "What is the key symptom of Heart-Blood stasis in the chapter?",
         "Stabbing chest pain, which may radiate to the shoulder or inner left arm. New, severe chest pain or chest pain with breathlessness requires urgent care."
+      ]
+    ],
+    "pericardium-patterns": [
+      [
+        "Why is the Lung channel often involved in Pericardium patterns?",
+        "In the chapter’s model, the Pericardium occupies the centre of the chest and influences Gathering Qi (Zong Qi), which links Heart and Lung. Disturbance can affect breathing and the movement of Qi and Blood in the chest."
+      ],
+      [
+        "Why is the tongue uncoated in Heat in the Pericardium?",
+        "On reaching the Nutritive Qi (Ying) level, Heat consumes Body Fluids and begins to injure Yin. The chapter relates this to a red, dry, uncoated tongue."
+      ],
+      [
+        "What mental and emotional features does the chapter emphasize in Pericardium patterns?",
+        "The Pericardium participates in housing Shen. The chapter emphasizes strain in relationships and chest symptoms alongside anxiety, insomnia, restlessness, or agitation, depending on the pattern."
+      ],
+      [
+        "A person presents with insomnia, palpitations, and a stuffy, uncomfortable chest. What pattern does the chapter suggest?",
+        "Pericardium-Blood deficiency. Chest discomfort helps distinguish it from Heart-Blood deficiency. A pale tongue and a Fine or Choppy pulse would support the hypothesis if present."
+      ],
+      [
+        "How does the chapter explain rapid breathing in Pericardium-Fire?",
+        "Pericardium-Fire affects the Lung through their relationship in the chest. Lung involvement accounts for rapid breathing in the model."
+      ],
+      [
+        "Which two mechanisms can precede Phlegm-Fire harassing the Pericardium?",
+        "Spleen deficiency can foster Phlegm accumulation. Fire can condense Body Fluids and also contribute to Phlegm formation."
+      ],
+      [
+        "How may the tongue look in Pericardium-Blood stasis?",
+        "It may be purple across the tongue body or only at the sides of the area the chapter relates to the chest."
       ]
     ]
   }

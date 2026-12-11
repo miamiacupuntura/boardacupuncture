@@ -109,10 +109,13 @@ INTERNAL_ORGAN_PATTERNS_LESSON = 'Introduction to Internal Organ Patterns'
 INTERNAL_ORGAN_PATTERNS_SLUG = 'internal-organ-patterns-introduction'
 HEART_PATTERNS_LESSON = 'Heart Patterns'
 HEART_PATTERNS_SLUG = 'heart-patterns'
+PERICARDIUM_PATTERNS_LESSON = 'Pericardium Patterns'
+PERICARDIUM_PATTERNS_SLUG = 'pericardium-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
     HEART_PATTERNS_LESSON: HEART_PATTERNS_SLUG,
+    PERICARDIUM_PATTERNS_LESSON: PERICARDIUM_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -341,7 +344,7 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
 def stage_case_histories_navigation(args, changes):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
-    source = original.decode('utf-8')
+    source = changes.get(library, original).decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
     template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
@@ -387,8 +390,13 @@ def install(args):
     if pattern_chapter:
         chapterfiles = (f'{pattern_chapter}.html', f'{pattern_chapter}-es.html')
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
+    publish_cases = args.lesson in (
+        CASE_HISTORIES_LESSON, PERICARDIUM_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
+    )
     if args.lesson == CASE_HISTORIES_LESSON:
-        pages = list(CASE_HISTORIES_PAGES)
+        pages = []
+    if publish_cases:
+        pages.extend(CASE_HISTORIES_PAGES)
     if lesson_only:
         updated = original
     elif args.library:
@@ -489,9 +497,7 @@ def install(args):
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     navigation = {}
-    if args.lesson == CASE_HISTORIES_LESSON:
-        navigation = stage_case_histories_navigation(args, changes)
-    elif args.lesson == CAUSES_LESSON:
+    if args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
         )
@@ -518,6 +524,8 @@ def install(args):
         navigation = stage_lesson_navigation(
             args, release, changes, DIAGNOSTIC_GROUP, (slug,)
         )
+    if publish_cases:
+        navigation = stage_case_histories_navigation(args, changes) | navigation
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
@@ -652,6 +660,8 @@ if __name__ == '__main__':
                        help='Añade el capítulo 32 sobre patrones de Corazón y sus tarjetas.')
     scope.add_argument('--case-histories', dest='lesson', action='store_const', const=CASE_HISTORIES_LESSON,
                        help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
+    scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
+                       help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')
