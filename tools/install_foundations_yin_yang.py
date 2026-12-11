@@ -525,7 +525,8 @@ def install(args):
             args, release, changes, DIAGNOSTIC_GROUP, (slug,)
         )
     if publish_cases:
-        navigation = stage_case_histories_navigation(args, changes) | navigation
+        for target, previous in stage_case_histories_navigation(args, changes).items():
+            navigation.setdefault(target, previous)
     if updated != original:
         changes[catalog] = updated
     section = 'Introduction' if args.library else 'Yin and Yang'
