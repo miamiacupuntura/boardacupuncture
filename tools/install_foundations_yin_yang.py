@@ -28,6 +28,12 @@ DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) ===
                       r"    require\(__DIR__ \. '/foundations-study-library\.php'\);\n    return;\n\}")
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
+POINT_LOCATION_REFERENCE = 'Points by Pattern'
+POINT_LOCATION_PATH = '/blocks/myprogress/point-location-reference.php'
+POINT_LOCATION_FILES = (
+    (POINT_LOCATION_PATH.lstrip('/'), b'point-reference-filters'),
+    ('blocks/myprogress/point-location-reference-data.php', b"'patterns' => ["),
+)
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
@@ -161,23 +167,26 @@ LESSON_FILES = {
 FOUNDATIONS = re.compile(
     r"(?ms)^(?P<indent>[ \t]+)'foundations'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
 )
+POINT_LOCATION = re.compile(
+    r"(?ms)^(?P<indent>[ \t]+)'pointlocation'\s*=>\s*\[(?P<area>.*?)^(?P=indent)\],"
+)
 CHAPTERS = re.compile(r"(?m)^([ \t]+)'chapters'\s*=>\s*\[")
 CARD = re.compile(r"(?ms)^(?P<indent>[ \t]+)\[\n.*?^(?P=indent)\],")
 
 
-def foundations_area(source):
-    areas = list(FOUNDATIONS.finditer(source))
+def catalog_area(source, area_pattern):
+    areas = list(area_pattern.finditer(source))
     if len(areas) != 1:
-        raise ValueError('No se encontró una única sección de Foundations en el catálogo.')
+        raise ValueError('No se encontró una única sección de la guía en el catálogo.')
     return areas[0]
 
 
-def insert_chapter(source, template):
-    area = foundations_area(source)
+def insert_chapter(source, template, area_pattern=FOUNDATIONS, path=CHAPTER_PATH):
+    area = catalog_area(source, area_pattern)
     section = area['area']
-    if CHAPTER_PATH in section:
+    if path in section:
         return source
-    cards = [card for card in CARD.finditer(foundations_area(template)['area']) if CHAPTER_PATH in card[0]]
+    cards = [card for card in CARD.finditer(catalog_area(template, area_pattern)['area']) if path in card[0]]
     chapters = list(CHAPTERS.finditer(section))
     if len(cards) != 1 or len(chapters) != 1:
         raise ValueError('No se identificó la tarjeta o el lugar donde añadirla.')
@@ -397,7 +406,18 @@ def install(args):
         pages = []
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
-    if lesson_only:
+    if args.lesson == POINT_LOCATION_REFERENCE:
+        pages = []
+        template = download(args.source_url, CATALOG).decode('utf-8')
+        updated = insert_chapter(source, template, POINT_LOCATION, POINT_LOCATION_PATH).encode('utf-8')
+        for filename, marker in POINT_LOCATION_FILES:
+            content = download(args.source_url, filename)
+            if marker not in content:
+                raise ValueError(f'El archivo descargado no contiene el componente esperado: {filename}.')
+            target = args.moodle / filename
+            if not target.is_file() or target.read_bytes() != content:
+                changes[target] = content
+    elif lesson_only:
         updated = original
     elif args.library:
         updated = add_library_route(source, template).encode('utf-8')
@@ -536,8 +556,10 @@ def install(args):
         section = f'Introduction → {args.lesson}'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
+    destination = (f'Acupuncture & Point Location → Study Guide → {POINT_LOCATION_REFERENCE}'
+                   if args.lesson == POINT_LOCATION_REFERENCE else f'Foundations → Study Guide → {section}')
     if not changes:
-        print(f'La actualización ya está publicada. Abre Foundations → Study Guide → {section}.')
+        print(f'La actualización ya está publicada. Abre {destination}.')
         return
 
     with ExitStack() as stack:
@@ -582,7 +604,7 @@ def install(args):
                 else:
                     target.unlink()
             raise
-    print(f'Publicado. Abre Foundations → Study Guide → {section}.')
+    print(f'Publicado. Abre {destination}.')
     print(f'Respaldo en {backup}')
 
 
@@ -663,6 +685,9 @@ if __name__ == '__main__':
                        help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
+    scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
+                       const=POINT_LOCATION_REFERENCE,
+                       help='Publica Puntos por patrón en el catálogo de Point Location.')
     parser.add_argument('--quiz-bank', type=Path, help='Banco de preguntas en formato Moodle XML. Requiere --library.')
     parser.add_argument('--matching-bank', type=Path, help='Banco de emparejamiento Moodle XML. Requiere --library.')
     parser.add_argument('--multiple-response-bank', type=Path, help='Banco de respuesta múltiple Moodle XML. Requiere --library.')

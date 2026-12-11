@@ -32,6 +32,12 @@ $areas = [
         'description' => 'Choose one of the currently available Point Location Study Guide chapters.',
         'chapters' => [
             [
+                'title' => 'Points by Pattern / Puntos por patrón',
+                'description' => 'Find point codes and names, anatomical locations, and links to Heart and Pericardium patterns.',
+                'path' => '/blocks/myprogress/point-location-reference.php',
+                'anchor' => '',
+            ],
+            [
                 'title' => 'The Channels and Collaterals',
                 'description' => 'Study channel functions, pathways, circulation, relationships and organization through guided reading, visual review and structured Board practice.',
                 'objectives' => 9,
