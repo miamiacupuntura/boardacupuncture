@@ -725,6 +725,12 @@ if ($landing) {
                         : 'Causes, emotions, climatic factors and patterns',
                     new moodle_url("/study-guide/foundations/causes-of-disease-summary{$suffix}.html"),
                 ]],
+                'treatment-principles' => [[
+                    $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
+                    $spanish ? 'Diagramas de la secuencia, Ben y Biao, Zheng Qi y Xie Qi'
+                        : 'Diagrams of the sequence, Ben and Biao, Zheng Qi and Xie Qi',
+                    new moodle_url("/study-guide/foundations/principles-of-treatment-summary{$suffix}.html"),
+                ]],
                 default => [],
             };
             $groups = $summarychapters ? [['title' => $title, 'id' => $section, 'links' => $summarychapters]] : [];

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secuencia de tratamiento Summary | Foundations | AcupunctureTests</title>
+  <link rel="alternate" hreflang="en" href="principles-of-treatment-summary.html">
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .treatment-visual figure { margin:0; }
+    .treatment-flow, .treatment-branches { display:grid; gap:.55rem; list-style:none; margin:0; padding:0; }
+    .treatment-flow { grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.65rem; }
+    .treatment-node { display:grid; align-content:center; min-width:0; padding:.6rem; text-align:center; background:#edf5fb; border:1px solid #bbd4e8; border-radius:.5rem; overflow-wrap:break-word; }
+    .treatment-flow li { position:relative; }
+    .treatment-flow li + li::before { position:absolute; top:50%; right:calc(100% + .3rem); transform:translateY(-50%); content:"→" / ""; color:#096e67; font-weight:700; }
+    .treatment-flow small { display:block; margin-top:.2rem; color:#48637a; }
+    .treatment-branches li { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; gap:.5rem; }
+    .treatment-branches strong, .treatment-flow li:last-child { background:#e6f5f0; border-color:#a9d5c8; }
+    .treatment-arrow { align-self:center; color:#096e67; font-weight:700; }
+    .treatment-credit { color:#48637a; }
+    @media (max-width:760px) {
+      .treatment-flow { grid-template-columns:1fr; }
+      .treatment-flow li + li::before { top:auto; right:auto; bottom:calc(100% + .1rem); left:50%; transform:translateX(-50%); content:"↓" / ""; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-shell guide-topbar__inner">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=secondary&amp;lang=es&amp;section=treatment-principles">← Principios de tratamiento Summary</a>
+      <a class="guide-button guide-button--outline" href="principles-of-treatment-summary.html" lang="en">English</a>
+    </div>
+  </header>
+  <main class="guide-shell treatment-visual">
+    <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
+      <h1 id="summary-title">Secuencia de tratamiento Summary</h1>
+    </section>
+    <section class="guide-section" aria-labelledby="sequence">
+      <h2 id="sequence">Del diagnóstico al tratamiento</h2>
+      <figure aria-labelledby="sequence">
+        <ol class="treatment-flow" role="list">
+        <li class="treatment-node"><strong>Cuatro métodos diagnósticos</strong><small>Observar · Escuchar y oler · Preguntar · Palpar</small></li>
+        <li class="treatment-node"><strong>Identificar el patrón</strong><small>Elegir el marco de diagnóstico pertinente</small></li>
+        <li class="treatment-node"><strong>Distinguir Ben y Biao</strong><small>Raíz · Manifestación</small></li>
+        <li class="treatment-node"><strong>Valorar Shi y Xu</strong><small>Plenitud · Vacío</small></li>
+        <li class="treatment-node"><strong>Elegir el principio de tratamiento</strong></li>
+        </ol>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="root">
+      <h2 id="root">Ben y Biao</h2>
+      <figure aria-labelledby="root">
+        <ul class="treatment-branches" role="list">
+        <li><span class="treatment-node">Manifestación leve</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Atender la raíz</strong></li>
+        <li><span class="treatment-node">Manifestación marcada sin urgencia</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Atender ambas a la vez</strong></li>
+        <li><span class="treatment-node">Manifestación urgente</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Primero la manifestación, luego la raíz</strong></li>
+        <li><span class="treatment-node">Varias raíces independientes</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Atender cada raíz</strong></li>
+        <li><span class="treatment-node">Una raíz, varias manifestaciones</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Atender la raíz común</strong></li>
+        <li><span class="treatment-node">Raíz y manifestación coinciden</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Atender ambas en la misma zona</strong></li>
+        </ul>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="upright-qi">
+      <h2 id="upright-qi">Zheng Qi y Xie Qi</h2>
+      <figure aria-labelledby="upright-qi">
+        <ul class="treatment-branches" role="list">
+        <li><span class="treatment-node">Vacío puro (Xu)</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Tonificar el Zheng Qi</strong></li>
+        <li><span class="treatment-node">Plenitud pura (Shi)</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Expulsar el factor patógeno</strong></li>
+        <li><span class="treatment-node">Predomina el vacío profundo</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Primero tonificar, luego expulsar</strong></li>
+        <li><span class="treatment-node">El factor exterior tiene prioridad</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Primero expulsar, luego tonificar</strong></li>
+        <li><span class="treatment-node">Patrón mixto con igual prioridad</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Tonificar y expulsar a la vez</strong></li>
+        </ul>
+      </figure>
+    </section>
+    <footer class="treatment-credit"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3.ª ed., p. 30.</small></footer>
+  </main>
+</body>
+</html>

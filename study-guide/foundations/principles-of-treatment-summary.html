@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treatment Sequence Summary | Foundations | AcupunctureTests</title>
+  <link rel="alternate" hreflang="es" href="principles-of-treatment-summary-es.html">
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .treatment-visual figure { margin:0; }
+    .treatment-flow, .treatment-branches { display:grid; gap:.55rem; list-style:none; margin:0; padding:0; }
+    .treatment-flow { grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.65rem; }
+    .treatment-node { display:grid; align-content:center; min-width:0; padding:.6rem; text-align:center; background:#edf5fb; border:1px solid #bbd4e8; border-radius:.5rem; overflow-wrap:break-word; }
+    .treatment-flow li { position:relative; }
+    .treatment-flow li + li::before { position:absolute; top:50%; right:calc(100% + .3rem); transform:translateY(-50%); content:"→" / ""; color:#096e67; font-weight:700; }
+    .treatment-flow small { display:block; margin-top:.2rem; color:#48637a; }
+    .treatment-branches li { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; gap:.5rem; }
+    .treatment-branches strong, .treatment-flow li:last-child { background:#e6f5f0; border-color:#a9d5c8; }
+    .treatment-arrow { align-self:center; color:#096e67; font-weight:700; }
+    .treatment-credit { color:#48637a; }
+    @media (max-width:760px) {
+      .treatment-flow { grid-template-columns:1fr; }
+      .treatment-flow li + li::before { top:auto; right:auto; bottom:calc(100% + .1rem); left:50%; transform:translateX(-50%); content:"↓" / ""; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-shell guide-topbar__inner">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=secondary&amp;lang=en&amp;section=treatment-principles">← Principles of Treatment Summary</a>
+      <a class="guide-button guide-button--outline" href="principles-of-treatment-summary-es.html" lang="es">Español</a>
+    </div>
+  </header>
+  <main class="guide-shell treatment-visual">
+    <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
+      <h1 id="summary-title">Treatment Sequence Summary</h1>
+    </section>
+    <section class="guide-section" aria-labelledby="sequence">
+      <h2 id="sequence">From diagnosis to treatment</h2>
+      <figure aria-labelledby="sequence">
+        <ol class="treatment-flow" role="list">
+        <li class="treatment-node"><strong>Four examinations</strong><small>Observe · Listen and smell · Ask · Palpate</small></li>
+        <li class="treatment-node"><strong>Identify the pattern</strong><small>Choose the relevant framework</small></li>
+        <li class="treatment-node"><strong>Distinguish Ben and Biao</strong><small>Root · Manifestation</small></li>
+        <li class="treatment-node"><strong>Assess Shi and Xu</strong><small>Fullness · Emptiness</small></li>
+        <li class="treatment-node"><strong>Choose the treatment principle</strong></li>
+        </ol>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="root">
+      <h2 id="root">Ben and Biao</h2>
+      <figure aria-labelledby="root">
+        <ul class="treatment-branches" role="list">
+        <li><span class="treatment-node">Mild manifestation</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Address the root</strong></li>
+        <li><span class="treatment-node">Marked manifestation without urgency</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Address both together</strong></li>
+        <li><span class="treatment-node">Urgent manifestation</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Manifestation, then root</strong></li>
+        <li><span class="treatment-node">Several independent roots</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Address each root</strong></li>
+        <li><span class="treatment-node">One root, several manifestations</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Address the shared root</strong></li>
+        <li><span class="treatment-node">Root and manifestation coincide</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Address both at the same site</strong></li>
+        </ul>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="upright-qi">
+      <h2 id="upright-qi">Zheng Qi and Xie Qi</h2>
+      <figure aria-labelledby="upright-qi">
+        <ul class="treatment-branches" role="list">
+        <li><span class="treatment-node">Pure Emptiness (Xu)</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Support Zheng Qi</strong></li>
+        <li><span class="treatment-node">Pure Fullness (Shi)</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Expel the pathogenic factor</strong></li>
+        <li><span class="treatment-node">Profound deficiency predominates</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Support first, then expel</strong></li>
+        <li><span class="treatment-node">Exterior factor takes priority</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Expel first, then support</strong></li>
+        <li><span class="treatment-node">Mixed pattern with equal priority</span><span class="treatment-arrow" aria-hidden="true">→</span><strong class="treatment-node">Support and expel together</strong></li>
+        </ul>
+      </figure>
+    </section>
+    <footer class="treatment-credit"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed., p. 30.</small></footer>
+  </main>
+</body>
+</html>
