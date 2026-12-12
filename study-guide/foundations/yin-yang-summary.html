@@ -7,7 +7,6 @@
   <link rel="alternate" hreflang="es" href="yin-yang-summary-es.html">
   <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
   <style>    .lesson-diagram { margin: 1.25rem 0; }
-    .lesson-diagram figcaption { padding: .65rem .75rem; border-top: 3px solid var(--teal); background: #e5f3ef; font-weight: 700; }
     .lesson-diagram__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; margin: .75rem 0; padding: 0; list-style: none; }
     .lesson-diagram__panels li { padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; text-align: center; }
     .lesson-diagram__bars { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: .25rem 0; }
@@ -17,10 +16,9 @@
     .lesson-diagram__bars span + span::before { background: #365e8c; }
     .lesson-diagram__bars .higher::before { height: 3.5rem; }
     .lesson-diagram__bars .lower::before { height: 2rem; }
-    .yy-table { margin-top:.85rem; }
-    .yy-table caption,.yy-cycle figcaption { padding:.65rem .75rem; border-top:3px solid var(--teal); background:#e5f3ef; font-weight:700; text-align:start; }
-    .yy-comparisons,.yy-trigram-tree,.yy-phases,.yy-cycle__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+    .yy-trigram-tree,.yy-phases,.yy-cycle__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
     .yy-trigram-tree,.yy-cycle__grid { margin:.85rem 0; }
+    .yy-iching { margin:0; }
     .yy-tai-ji { margin:.4rem 0 .75rem; text-align:center; font-weight:700; }
     .yy-tai-ji span { display:block; width:2rem; height:2rem; margin:0 auto .25rem; border:1px solid #17364a; border-radius:50%;
       background:radial-gradient(circle at 50% 25%,#17364a 0 7%,white 8% 24%,transparent 25%),
@@ -39,11 +37,8 @@
     .yy-cycle__tile { display:grid; justify-items:center; gap:.22rem; padding:.8rem .5rem; background:#f5faf9; text-align:center; }
     .yy-cycle__tile:nth-child(odd) { background:#eef5fc; }
     .yy-cycle__tile small { color:#48637a; }
-    .yy-relationships { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; }
-    .yy-relationships li { padding:.65rem .8rem; border-left:3px solid var(--teal); background:#f5faf9; }
-    .yy-relationships h3,.yy-relationships p { margin:0; }
     .yy-source { color:#48637a; }
-    @media (max-width:620px) { .yy-trigram-tree,.yy-comparisons { grid-template-columns:1fr; } }
+    @media (max-width:620px) { .yy-trigram-tree { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -56,72 +51,56 @@
   <main class="guide-shell">
     <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
       <h1 id="summary-title">Yin and Yang Summary</h1>
-      <p>Use the I Ching diagrams and the four-phase cycle to review Yin and Yang, then compare their five relationships and the different ways their relative balance can change.</p>
-      <nav aria-label="Sections"><a href="#overview">Yin and Yang</a> · <a href="#iching">I Ching</a> · <a href="#cycle">The four-phase cycle</a> · <a href="#relationships">Five relationships</a> · <a href="#balance">Balance and imbalance</a> · <a href="#sources">Classical sources</a></nav>
-    </section>
-    <section class="guide-section" aria-labelledby="overview">
-      <h2 id="overview">Yin and Yang</h2>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <thead><tr><th scope="col">Context</th><th scope="col">Yin–Yang interpretation</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Health</th><td>Yin and Yang are in a dynamic, relative balance.</td></tr>
-            <tr><th scope="row">Disease</th><td>The balance between Yin and Yang is disturbed.</td></tr>
-            <tr><th scope="row">Death</th><td>The two aspects separate in this traditional framework.</td></tr>
-            <tr><th scope="row">Chinese medicine</th><td>The therapeutic aim is to restore relative balance.</td></tr>
-          </tbody>
-        </table>
-      </div>
     </section>
     <section class="guide-section" aria-labelledby="iching">
       <h2 id="iching">I Ching</h2>
-      <p>In the diagram, each line is either solid (Yang) or broken (Yin). The parent pair is the bottom two lines of each trigram. The line added on top distinguishes the two trigrams in each pair.</p>
-      <div class="yy-tai-ji"><span aria-hidden="true"></span>Tai Ji</div>
-      <div class="yy-trigram-tree">
-        <div class="yy-polarity">
-          <h3>Yin</h3><span class="yy-symbol" role="img" aria-label="broken"><span class="broken"></span></span>
-          <div class="yy-phases">
-            <div class="yy-phase">
-              <h4>Yin within Yin</h4><span class="yy-symbol" role="img" aria-label="broken, broken"><span class="broken"></span><span class="broken"></span></span>
-              <ul class="yy-trigrams" role="list">
-                <li><span class="yy-symbol" role="img" aria-label="broken, broken, broken"><span class="broken"></span><span class="broken"></span><span class="broken"></span></span>Earth</li>
-                <li><span class="yy-symbol" role="img" aria-label="solid, broken, broken"><span></span><span class="broken"></span><span class="broken"></span></span>Mountain</li>
-              </ul>
+      <figure class="yy-iching" aria-labelledby="iching">
+        <div class="yy-tai-ji"><span aria-hidden="true"></span>Tai Ji</div>
+        <div class="yy-trigram-tree">
+          <div class="yy-polarity">
+            <h3>Yin</h3><span class="yy-symbol" role="img" aria-label="broken"><span class="broken"></span></span>
+            <div class="yy-phases">
+              <div class="yy-phase">
+                <h4>Yin within Yin</h4><span class="yy-symbol" role="img" aria-label="broken, broken"><span class="broken"></span><span class="broken"></span></span>
+                <ul class="yy-trigrams" role="list">
+                  <li><span class="yy-symbol" role="img" aria-label="broken, broken, broken"><span class="broken"></span><span class="broken"></span><span class="broken"></span></span>Earth</li>
+                  <li><span class="yy-symbol" role="img" aria-label="solid, broken, broken"><span></span><span class="broken"></span><span class="broken"></span></span>Mountain</li>
+                </ul>
+              </div>
+              <div class="yy-phase">
+                <h4>Yin within Yang</h4><span class="yy-symbol" role="img" aria-label="solid, broken"><span></span><span class="broken"></span></span>
+                <ul class="yy-trigrams" role="list">
+                  <li><span class="yy-symbol" role="img" aria-label="broken, solid, broken"><span class="broken"></span><span></span><span class="broken"></span></span>Water</li>
+                  <li><span class="yy-symbol" role="img" aria-label="solid, solid, broken"><span></span><span></span><span class="broken"></span></span>Wind</li>
+                </ul>
+              </div>
             </div>
-            <div class="yy-phase">
-              <h4>Yin within Yang</h4><span class="yy-symbol" role="img" aria-label="solid, broken"><span></span><span class="broken"></span></span>
-              <ul class="yy-trigrams" role="list">
-                <li><span class="yy-symbol" role="img" aria-label="broken, solid, broken"><span class="broken"></span><span></span><span class="broken"></span></span>Water</li>
-                <li><span class="yy-symbol" role="img" aria-label="solid, solid, broken"><span></span><span></span><span class="broken"></span></span>Wind</li>
-              </ul>
+          </div>
+          <div class="yy-polarity">
+            <h3>Yang</h3><span class="yy-symbol" role="img" aria-label="solid"><span></span></span>
+            <div class="yy-phases">
+              <div class="yy-phase">
+                <h4>Yang within Yin</h4><span class="yy-symbol" role="img" aria-label="broken, solid"><span class="broken"></span><span></span></span>
+                <ul class="yy-trigrams" role="list">
+                  <li><span class="yy-symbol" role="img" aria-label="broken, broken, solid"><span class="broken"></span><span class="broken"></span><span></span></span>Thunder</li>
+                  <li><span class="yy-symbol" role="img" aria-label="solid, broken, solid"><span></span><span class="broken"></span><span></span></span>Fire</li>
+                </ul>
+              </div>
+              <div class="yy-phase">
+                <h4>Yang within Yang</h4><span class="yy-symbol" role="img" aria-label="solid, solid"><span></span><span></span></span>
+                <ul class="yy-trigrams" role="list">
+                  <li><span class="yy-symbol" role="img" aria-label="broken, solid, solid"><span class="broken"></span><span></span><span></span></span>Lake</li>
+                  <li><span class="yy-symbol" role="img" aria-label="solid, solid, solid"><span></span><span></span><span></span></span>Heaven</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
-        <div class="yy-polarity">
-          <h3>Yang</h3><span class="yy-symbol" role="img" aria-label="solid"><span></span></span>
-          <div class="yy-phases">
-            <div class="yy-phase">
-              <h4>Yang within Yin</h4><span class="yy-symbol" role="img" aria-label="broken, solid"><span class="broken"></span><span></span></span>
-              <ul class="yy-trigrams" role="list">
-                <li><span class="yy-symbol" role="img" aria-label="broken, broken, solid"><span class="broken"></span><span class="broken"></span><span></span></span>Thunder</li>
-                <li><span class="yy-symbol" role="img" aria-label="solid, broken, solid"><span></span><span class="broken"></span><span></span></span>Fire</li>
-              </ul>
-            </div>
-            <div class="yy-phase">
-              <h4>Yang within Yang</h4><span class="yy-symbol" role="img" aria-label="solid, solid"><span></span><span></span></span>
-              <ul class="yy-trigrams" role="list">
-                <li><span class="yy-symbol" role="img" aria-label="broken, solid, solid"><span class="broken"></span><span></span><span></span></span>Lake</li>
-                <li><span class="yy-symbol" role="img" aria-label="solid, solid, solid"><span></span><span></span><span></span></span>Heaven</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
+      </figure>
     </section>
     <section class="guide-section" aria-labelledby="cycle">
       <h2 id="cycle">The four-phase cycle</h2>
-      <figure class="yy-cycle">
-        <figcaption>Read clockwise from midnight in the lower-left quadrant. The book uses the same four phases to organize the day and the year.</figcaption>
+      <figure class="yy-cycle" aria-labelledby="cycle">
         <div class="yy-cycle__grid">
           <div class="yy-cycle__tile" style="grid-area:spring">
             <small>Midnight–6 a.m.</small><strong>Yang within Yin</strong><span>Yang increases</span>
@@ -141,134 +120,35 @@
           </div>
         </div>
       </figure>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <thead><tr><th scope="col">Phase</th><th scope="col">Time of day</th><th scope="col">Season</th><th scope="col">Organ</th><th scope="col">Pulse associations</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Yang within Yin</th><td>Second half of the night</td><td>Spring</td><td>Liver</td><td>Rolling and tense.</td></tr>
-            <tr><th scope="row">Yang within Yang</th><td>Morning</td><td>Summer</td><td>Heart</td><td>Superficial, rapid, excess, string-taut and abrupt.</td></tr>
-            <tr><th scope="row">Yin within Yang</th><td>Afternoon</td><td>Autumn</td><td>Lung</td><td>Surging.</td></tr>
-            <tr><th scope="row">Yin within Yin</th><td>First half of the night</td><td>Winter</td><td>Kidney</td><td>Deep, slow, deficient, hesitant, thready, soft, weak, knotted and regularly intermittent.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <section class="guide-section" aria-labelledby="relationships">
-      <h2 id="relationships">Five relationships</h2>
-      <ul class="yy-relationships">
-        <li><h3>Opposition</h3><p>Yin and Yang are contrasting, relative aspects of the same phenomenon. Each can restrain the other.</p></li>
-        <li><h3>Interdependence</h3><p>Each relies on the other. Nourishing substance supports activity, and activity makes renewal and circulation possible.</p></li>
-        <li><h3>Mutual consumption and support</h3><p>Their proportions shift in relation to one another. Heat can consume fluids, while loss of Yin can leave Yang relatively predominant.</p></li>
-        <li><h3>Intertransformation</h3><p>Under certain conditions, one aspect can change into the other. Day passing into night and exterior Cold changing into Heat illustrate the distinction between change in kind and change in amount.</p></li>
-        <li><h3>Infinite divisibility</h3><p>A Yin or Yang group can be subdivided again. Relative to the back, the front of the trunk is Yin. Within the front, the abdomen is more Yin than the chest.</p></li>
-      </ul>
-      <p>The handbook compares terminology from CAM and FCM. It presents the first four relationships in both traditions and lists infinite divisibility as a fifth aspect in CAM.</p>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <thead><tr><th scope="col">Aspect</th><th scope="col">CAM terminology</th><th scope="col">FCM terminology</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">1</th><td>Opposition</td><td>Opposition</td></tr>
-            <tr><th scope="row">2</th><td>Interdependence</td><td>Interdependence</td></tr>
-            <tr><th scope="row">3</th><td>Inter-consuming and supporting</td><td>Mutual consuming</td></tr>
-            <tr><th scope="row">4</th><td>Inter-transforming</td><td>Inter-transformation</td></tr>
-            <tr><th scope="row">5</th><td>Infinite divisibility</td><td>—</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <h3>Examples of opposition</h3>
-      <div class="yy-comparisons">
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <caption>Nature and orientation</caption>
-          <thead><tr><th scope="col">Yang</th><th scope="col">Yin</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Fire</th><td>Water</td></tr>
-            <tr><th scope="row">Light</th><td>Darkness</td></tr>
-            <tr><th scope="row">Sun</th><td>Moon</td></tr>
-            <tr><th scope="row">Round</th><td>Flat</td></tr>
-            <tr><th scope="row">Time</th><td>Space</td></tr>
-            <tr><th scope="row">East</th><td>West</td></tr>
-            <tr><th scope="row">South</th><td>North</td></tr>
-            <tr><th scope="row">Left</th><td>Right</td></tr>
-            <tr><th scope="row">Immaterial</th><td>Material</td></tr>
-            <tr><th scope="row">Energy</th><td>Matter</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <caption>Traditional clinical contrasts</caption>
-          <thead><tr><th scope="col">Yang</th><th scope="col">Yin</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Exterior</th><td>Interior</td></tr>
-            <tr><th scope="row">Heat</th><td>Cold</td></tr>
-            <tr><th scope="row">Excess</th><td>Deficiency</td></tr>
-            <tr><th scope="row">Restless</th><td>Quiet</td></tr>
-            <tr><th scope="row">Acute</th><td>Chronic</td></tr>
-            <tr><th scope="row">Rapid change</th><td>Lingering disease</td></tr>
-            <tr><th scope="row">Stretching out</th><td>Curling up</td></tr>
-            <tr><th scope="row">Red complexion</th><td>Pale complexion</td></tr>
-            <tr><th scope="row">Coarse breathing</th><td>Shallow breathing</td></tr>
-            <tr><th scope="row">Thirst</th><td>No thirst</td></tr>
-          </tbody>
-        </table>
-      </div>
-      </div>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <caption>Mutual consumption and intertransformation</caption>
-          <thead><tr><th scope="col">Relationship</th><th scope="col">Kind of change</th><th scope="col">Example</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Mutual consumption</th><td>Quantitative. The relative amount or strength changes.</td><td>Heat reduces body fluids.</td></tr>
-            <tr><th scope="row">Intertransformation</th><td>Qualitative. The presentation changes in kind.</td><td>Exterior Cold changes into Heat in the traditional model.</td></tr>
-          </tbody>
-        </table>
-      </div>
     </section>
     <section class="guide-section" aria-labelledby="balance">
       <h2 id="balance">Balance and imbalance</h2>
-      <figure class="lesson-diagram">
+      <figure class="lesson-diagram" aria-labelledby="balance">
         <ul class="lesson-diagram__panels" role="list">
           <li>
             <div class="lesson-diagram__bars" aria-hidden="true"><span class="normal">Yang</span><span class="normal">Yin</span></div>
-            <strong>Balance</strong><br><small>Yin and Yang at comparable reference levels.</small>
+            <strong>Balance</strong>
           </li>
           <li>
             <div class="lesson-diagram__bars" aria-hidden="true"><span class="normal">Yang</span><span class="higher">Yin</span></div>
-            <strong>Yin excess</strong><br><small>Full-Cold · Yin rises.</small>
+            <strong>Yin excess</strong><br><small>Full-Cold · Yin ↑</small>
           </li>
           <li>
             <div class="lesson-diagram__bars" aria-hidden="true"><span class="higher">Yang</span><span class="normal">Yin</span></div>
-            <strong>Yang excess</strong><br><small>Full-Heat · Yang rises.</small>
+            <strong>Yang excess</strong><br><small>Full-Heat · Yang ↑</small>
           </li>
           <li>
             <div class="lesson-diagram__bars" aria-hidden="true"><span class="lower">Yang</span><span class="normal">Yin</span></div>
-            <strong>Yang deficiency</strong><br><small>Empty-Cold · Yang falls.</small>
+            <strong>Yang deficiency</strong><br><small>Empty-Cold · Yang ↓</small>
           </li>
           <li>
             <div class="lesson-diagram__bars" aria-hidden="true"><span class="normal">Yang</span><span class="lower">Yin</span></div>
-            <strong>Yin deficiency</strong><br><small>Empty-Heat · Yin falls.</small>
+            <strong>Yin deficiency</strong><br><small>Empty-Heat · Yin ↓</small>
           </li>
         </ul>
-        <figcaption>The bars show relative changes. Excess and deficiency can produce the same thermal quality through different changes in Yin or Yang.</figcaption>
       </figure>
     </section>
-    <section class="guide-section" aria-labelledby="sources">
-      <h2 id="sources">Classical sources</h2>
-      <div class="guide-table-wrap yy-table" tabindex="0">
-        <table class="guide-table">
-          <thead><tr><th scope="col">Relationship</th><th scope="col">Classical sources cited</th><th scope="col">Idea emphasized</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Opposition</th><td>Simple Questions (Su Wen)</td><td>Predominance of one aspect can impair the other.</td></tr>
-            <tr><th scope="row">Interdependence</th><td>Simple Questions, Illustrated Supplement to the Classified Classics, Dao De Jing</td><td>Yin and Yang sustain and depend on each other. The Dao De Jing also links expansion with contraction.</td></tr>
-            <tr><th scope="row">Mutual consumption</th><td>Classical maxim reproduced by Kim</td><td>As one aspect is consumed, the other can increase relatively.</td></tr>
-            <tr><th scope="row">Intertransformation</th><td>Simple Questions</td><td>Cold and Heat, or Yin and Yang, can give way to their opposites under extreme conditions.</td></tr>
-            <tr><th scope="row">Infinite divisibility</th><td>Simple Questions</td><td>The same Yin–Yang principle can be applied at smaller and larger scales.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="yy-source">Source: Hyunbae Kim, Handbook of Oriental Medicine, 3rd ed., pp. 3–5. Diagrams and tables adapted for this guide.</p>
-    </section>
+    <footer class="yy-source"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed., pp. 3–5.</small></footer>
   </main>
 </body>
 </html>

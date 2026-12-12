@@ -856,6 +856,8 @@ def install(args):
         pages = []
     if args.lesson == SECONDARY_STUDY_GUIDE or args.library:
         pages.extend(YIN_YANG_SUMMARY_PAGES)
+    if args.lesson == SECONDARY_STUDY_GUIDE:
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in PAGE_FILES)
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
@@ -1226,7 +1228,7 @@ if __name__ == '__main__':
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
     scope.add_argument('--secondary-study-guide', '--yin-yang-summary', '--remove-summaries-link',
                        dest='lesson', action='store_const', const=SECONDARY_STUDY_GUIDE,
-                       help='Publica Secondary Study Guide y el resumen de Yin y Yang.')
+                       help='Publica los gráficos de Yin y Yang y las incorporaciones a su Lecture.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
