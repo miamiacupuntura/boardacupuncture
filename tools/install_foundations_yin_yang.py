@@ -684,6 +684,44 @@ def stage_theory_section_pages(args, changes):
     return original
 
 
+def lecture_titles(content):
+    for title in (
+        rb'(<title>)([^<|]+?)(\s*\|[^<]+</title>)',
+        rb'(<h1 id="chapter-title">)([^<]+?)(\s*</h1>)',
+    ):
+        content, count = re.subn(
+            title,
+            lambda match: match[1] + match[2]
+            + (b'' if match[2].endswith(b' Lecture') else b' Lecture') + match[3],
+            content,
+        )
+        if count != 1:
+            raise ValueError('No se pudo localizar el título del capítulo.')
+    return content
+
+
+def stage_lecture_titles(args, release, changes, navigation):
+    library = args.moodle / LIBRARY
+    source = changes.get(library, navigation[library]).decode('utf-8').replace('\r\n', '\n')
+    chapters = source.split('    $groups = [[', 1)[1].split(INTRODUCTION_GROUPS_END, 1)[0]
+    slugs = re.findall(r"(?m)^                '([a-z0-9-]+)',?$", chapters)
+    if not slugs:
+        raise ValueError('No se encontraron capítulos en la guía principal.')
+    for slug in dict.fromkeys(slugs):
+        for suffix in ('', '-es'):
+            page = f'foundations/{slug}{suffix}.html'
+            target = release / page
+            previous = target.read_bytes() if target.is_file() else None
+            content = previous if previous is not None else download(args.source_url, f'study-guide/{page}')
+            try:
+                updated = lecture_titles(content)
+            except ValueError as error:
+                raise ValueError(f'{error} {page}') from error
+            if updated != previous:
+                changes[target] = updated
+                navigation[target] = previous
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -873,6 +911,8 @@ def install(args):
         navigation = stage_theory_shortcuts(args, changes)
     elif args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES):
         navigation = stage_theory_section_pages(args, changes)
+        if args.lesson == THEORY_SECTION_PAGES:
+            stage_lecture_titles(args, release, changes, navigation)
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)

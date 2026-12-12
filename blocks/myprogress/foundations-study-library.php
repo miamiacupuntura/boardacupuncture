@@ -520,7 +520,10 @@ if ($summaries || $zangfutips) {
             $links[] = $practice
                 ? [$label . ' Flash Card', $description,
                     new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))]
-                : [$label, $description, $chapterurl];
+                : [$label . ($introduction ? ' Lecture' : ''), $description, $chapterurl];
+        }
+        if ($introduction) {
+            $groups[$index]['title'] .= ' Lecture';
         }
         $groups[$index]['links'] = $links;
     }
@@ -546,6 +549,10 @@ if ($landing || $practiceindex) {
         ])];
     }
     if ($landing) {
+        $groups[0]['links'] = array_map(
+            static fn(array $link): array => [$link[0] . ' Lecture', $link[1], $link[2]],
+            $theorylinks
+        );
         $groups[1]['id'] = 'practice-by-flash-card';
         $groups[1]['links'] = array_merge(
             $links,
