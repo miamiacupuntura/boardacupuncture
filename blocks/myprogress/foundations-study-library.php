@@ -46,6 +46,8 @@ $diagnosticurl = clone $introductionurl;
 $diagnosticurl->set_anchor('diagnostic-foundations');
 $pathologyurl = clone $introductionurl;
 $pathologyurl->set_anchor('pathology');
+$patternidentificationurl = clone $introductionurl;
+$patternidentificationurl->set_anchor('pattern-identification');
 $summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
@@ -79,6 +81,11 @@ $groups = [
                 $spanish ? 'Patología' : 'Pathology',
                 '',
                 $pathologyurl,
+            ],
+            [
+                $spanish ? 'Identificación de patrones' : 'Pattern Identification',
+                '',
+                $patternidentificationurl,
             ],
         ],
     ],
@@ -384,6 +391,7 @@ if ($summaries || $zangfutips) {
         ],
     ], [
         'title' => $spanish ? 'Identificación de patrones' : 'Pattern Identification',
+        'id' => 'pattern-identification',
         'links' => [
             [
                 $spanish ? 'Introducción a la identificación de patrones' : 'Introduction to Pattern Identification',
@@ -589,6 +597,7 @@ echo $OUTPUT->header();
 #causes-of-disease{scroll-margin-top:5rem}
 #diagnostic-foundations{scroll-margin-top:5rem}
 #pathology{scroll-margin-top:5rem}
+#pattern-identification{scroll-margin-top:5rem}
 .foundations-library__status{margin:0;color:#48637a;font-size:.88em}
 .foundations-theory{margin:0 0 12px}
 .foundations-theory>h3{font-size:1.05rem;margin:0 0 9px}
