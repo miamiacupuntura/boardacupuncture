@@ -512,14 +512,15 @@ if ($summaries || $zangfutips) {
         foreach ($group['links'] as [$label, $description, $slug]) {
             $chapterurl = new moodle_url("/study-guide/foundations/{$slug}{$suffix}.html");
             if ($flashcards && $chapter === $slug) {
-                $title = $label;
+                $title = $label . ' Flash Card';
                 $readingurl = $chapterurl;
                 $practiceurl->param('section', $group['id']);
-                $deckbacktitle = $group['title'];
+                $deckbacktitle = $group['title'] . ' Flash Card';
             }
-            $links[] = [$label, $description, $practice
-                ? new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))
-                : $chapterurl];
+            $links[] = $practice
+                ? [$label . ' Flash Card', $description,
+                    new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))]
+                : [$label, $description, $chapterurl];
         }
         $groups[$index]['links'] = $links;
     }
@@ -532,7 +533,7 @@ $selectedgroups = $theorysection === '' ? [] : array_values(array_filter(
 ));
 if ($selectedgroups) {
     $groups = $selectedgroups;
-    $title = $groups[0]['title'];
+    $title = $groups[0]['title'] . ($practice ? ' Flash Card' : '');
     $params['section'] = $theorysection;
 }
 
