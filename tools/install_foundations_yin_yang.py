@@ -37,6 +37,7 @@ POINT_LOCATION_FILES = (
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 FOUNDATION_THEORY_LABEL = 'Foundation Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice → Flash Cards'
+ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -467,6 +468,60 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
+def stage_zang_fu_theory_link(args, changes):
+    library = args.moodle / LIBRARY
+    previous = library.read_bytes()
+    original = previous.decode('utf-8')
+    updated = original.replace('\r\n', '\n')
+    newline = '\r\n' if '\r\n' in original else '\n'
+    patches = (
+        (
+            '$practiceurl = new moodle_url',
+            "$zangfutheoryurl = clone $introductionurl;\n"
+            "$zangfutheoryurl->set_anchor('internal-organ-functions');\n$practiceurl = new moodle_url",
+        ),
+        (
+            "                $introductionurl,\n            ],",
+            """                $introductionurl,
+            ],
+            [
+                $spanish ? 'Teoría Zang Fu' : 'Zang Fu Theory',
+                $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',
+                $zangfutheoryurl,
+            ],""",
+        ),
+        (
+            "        'title' => $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',",
+            "        'id' => 'internal-organ-functions',\n"
+            "        'title' => $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',",
+        ),
+        (
+            '.foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}',
+            '.foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}\n'
+            '#internal-organ-functions{scroll-margin-top:5rem}',
+        ),
+        (
+            """        <?php foreach ($groups as $index => $group): ?>
+            <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
+                <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>""",
+            """        <?php foreach ($groups as $index => $group): ?>
+            <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
+            <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
+                <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>""",
+        ),
+    )
+    for old, new in patches:
+        if updated.count(new) == 1:
+            continue
+        if updated.count(old) != 1 or new in updated:
+            raise ValueError('No se pudo localizar la navegación de Zang Fu Theory en la biblioteca.')
+        updated = updated.replace(old, new, 1)
+    content = updated.replace('\n', newline).encode('utf-8')
+    if content != previous:
+        changes[library] = content
+    return {library: previous}
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -491,7 +546,7 @@ def install(args):
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
-    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
+    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK):
         pages = []
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
@@ -634,6 +689,8 @@ def install(args):
         if renamed != current:
             changes[library] = renamed
             navigation[library] = current
+    elif args.lesson == ZANG_FU_THEORY_LINK:
+        navigation = stage_zang_fu_theory_link(args, changes)
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
@@ -669,7 +726,7 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson == CASE_HISTORIES_LESSON:
         section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
-    elif args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
+    elif args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK):
         section = args.lesson
     elif lesson_only:
         section = f'{FOUNDATION_THEORY_LABEL} → {args.lesson}'
@@ -806,6 +863,8 @@ if __name__ == '__main__':
                        help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
                        help='Cambia los rótulos de Practice y Flash Cards en la guía instalada.')
+    scope.add_argument('--zang-fu-theory-link', dest='lesson', action='store_const', const=ZANG_FU_THEORY_LINK,
+                       help='Añade el acceso a las funciones de los órganos internos en la guía principal.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,

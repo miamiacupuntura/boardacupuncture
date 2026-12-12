@@ -37,6 +37,8 @@ $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$zangfutheoryurl = clone $introductionurl;
+$zangfutheoryurl->set_anchor('internal-organ-functions');
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
 $summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
@@ -51,6 +53,11 @@ $groups = [
                 $spanish ? 'Teoría fundamental' : 'Foundation Theory',
                 $spanish ? 'Conceptos de base para estudiar los dominios' : 'Core concepts for studying the exam domains',
                 $introductionurl,
+            ],
+            [
+                $spanish ? 'Teoría Zang Fu' : 'Zang Fu Theory',
+                $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',
+                $zangfutheoryurl,
             ],
         ],
     ],
@@ -154,6 +161,7 @@ if ($summaries || $zangfutips) {
             ],
         ],
     ], [
+        'id' => 'internal-organ-functions',
         'title' => $spanish ? 'Funciones de los órganos internos' : 'Functions of the Internal Organs',
         'links' => [
             [
@@ -553,6 +561,7 @@ echo $OUTPUT->header();
 .foundations-library__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:42rem}
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
+#internal-organ-functions{scroll-margin-top:5rem}
 .foundations-library__status{margin:0;color:#48637a;font-size:.88em}
 .foundations-theory{margin:0 0 12px}
 .foundations-theory>h3{font-size:1.05rem;margin:0 0 9px}
@@ -748,8 +757,9 @@ echo $OUTPUT->header();
     <?php if ($groups): ?>
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
-            <section class="foundations-library__group" aria-labelledby="foundations-group-<?php echo (int) $index; ?>">
-                <h3 id="foundations-group-<?php echo (int) $index; ?>"><?php echo s($group['title']); ?></h3>
+            <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
+            <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
+                <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>
                 <?php if (!$group['links']): ?>
                     <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>
                 <?php else: ?>
