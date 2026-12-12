@@ -695,6 +695,16 @@ if ($landing) {
                     $spanish ? 'Direcciones, ciclos de Sheng y Ke, y patrones de Madera'
                         : 'Directions, Sheng and Ke cycles, and Wood patterns',
                     new moodle_url("/study-guide/foundations/five-elements-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Las Sustancias Vitales Summary' : 'The Vital Substances Summary',
+                    $spanish ? 'Diagramas de Esencia, Qi, Sangre, Líquidos Orgánicos y Shen'
+                        : 'Diagrams of Essence, Qi, Blood, Body Fluids and Shen',
+                    new moodle_url("/study-guide/foundations/vital-substances-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'La Transformación del Qi Summary' : 'Qi Transformation Summary',
+                    $spanish ? 'Diagramas de Ming Men, Yuan Qi y los movimientos del Qi'
+                        : 'Diagrams of Ming Men, Yuan Qi and Qi movement',
+                    new moodle_url("/study-guide/foundations/qi-transformation-summary{$suffix}.html"),
                 ]],
             ]] : [];
             $selectedgroups = $groups;

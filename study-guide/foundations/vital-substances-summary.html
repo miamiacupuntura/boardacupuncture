@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Vital Substances Summary | Foundations | AcupunctureTests</title>
+  <link rel="alternate" hreflang="es" href="vital-substances-summary-es.html">
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .vital-gallery { --gallery-arrow:#096b66; }
+    .vital-gallery figure { margin:0; }
+    .vital-gallery figcaption { font-weight:700; }
+    .summary-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr)); gap:.75rem; margin-top:.7rem; }
+    .summary-panels > * { min-width:0; padding:.75rem; border:1px solid var(--line); border-radius:.6rem; background:#f5faf9; }
+    .summary-panels h3 { margin:0 0 .5rem; font-size:1rem; }
+    .summary-node { display:inline-block; padding:.32em .55em; border:1px solid #bbd5e8; border-radius:.45rem; background:#edf5fb; text-align:center; }
+    .summary-flow { list-style:none; margin:.65rem auto 0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.45rem; }
+    .summary-flow li { display:flex; align-items:center; gap:.45rem; }
+    .summary-flow li:not(:last-child)::after { content:"→"; color:var(--gallery-arrow); font-weight:700; }
+    .summary-flow--reverse { flex-direction:column-reverse; }
+    .summary-flow--reverse li { flex-direction:column-reverse; }
+    .summary-flow--reverse li:not(:last-child)::after { content:"↑"; }
+    .summary-timeline { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
+    .summary-timeline li { display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:center; gap:.55rem; border-bottom:1px solid var(--line); padding:.35rem 0; }
+    .summary-timeline li:last-child { border-bottom:0; }
+    .summary-timeline b { color:var(--gallery-arrow); }
+    .summary-pairs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap:.55rem; padding:0; margin:0; list-style:none; }
+    .summary-pairs li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:.35rem; padding:.55rem; border:1px solid var(--line); border-radius:.55rem; }
+    .summary-pairs small { text-align:center; }
+    .summary-pairs small::after { content:"→"; display:block; color:var(--gallery-arrow); font-size:1.2rem; line-height:1; }
+    .summary-shen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; text-align:center; }
+    .summary-shen .summary-node { grid-column:1/-1; justify-self:center; }
+    .summary-shen small { color:#315364; }
+    .summary-shen b { display:block; color:var(--gallery-arrow); }
+    .summary-shen[data-emphasis="down"] small:first-of-type b,.summary-shen[data-emphasis="up"] small:last-of-type b { font-size:1.7rem; }
+    .summary-cross { display:grid; grid-template-areas:". top ." "left center right" ". bottom ."; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:.65rem; max-width:36rem; margin:auto; text-align:center; }
+    .summary-cross > div { min-width:0; }
+    .summary-cross small { display:block; }
+    .summary-cross .summary-node { overflow-wrap:anywhere; }
+    .summary-cross__arrow { display:block; color:var(--gallery-arrow); font-weight:700; }
+    .summary-stage { display:grid; justify-items:center; gap:.35rem; }
+    .summary-stage__split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; text-align:center; }
+    .summary-stage__split b { display:block; }
+    .summary-stage b,.summary-cross__connector { color:var(--gallery-arrow); font-weight:700; }
+    .qi-moves { display:grid; grid-template-areas:". . top . ." ". . up . ." "left out center in right" ". . down . ." ". . bottom . ."; grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr); justify-items:center; align-items:center; gap:.4rem; max-width:31rem; margin:auto; }
+    .ming-routes { display:grid; grid-template-areas:". heart ." "ren-up chong du-up" "ren ming du" "ren-in emerging du-in" ". base ."; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; justify-items:center; align-items:center; gap:.38rem; max-width:34rem; margin:auto; }
+    .ming-routes small { display:block; }
+    .summary-credit { color:#48637a; }
+    @media(max-width:480px){.summary-pairs{grid-template-columns:1fr}.summary-pairs .summary-node{font-size:.82rem}.summary-pairs small{font-size:.75rem}.summary-cross{gap:.35rem}.summary-cross .summary-node{font-size:.85rem}}
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-shell guide-topbar__inner">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=secondary&amp;lang=en&amp;section=general-theory">← General Theory Summary</a>
+      <a class="guide-button guide-button--outline" href="vital-substances-summary-es.html" lang="es">Español</a>
+    </div>
+  </header>
+  <main class="guide-shell vital-gallery">
+    <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
+      <h1 id="summary-title">The Vital Substances Summary</h1>
+    </section>
+    <section class="guide-section" aria-labelledby="essence">
+      <h2 id="essence">Classical cycles of Essence</h2>
+      <figure aria-labelledby="essence">
+        <div class="summary-panels">
+          <div>
+            <h3>Seven-year cycle</h3>
+            <ol class="summary-timeline" role="list">
+              <li><b>7</b><span>Teeth change · hair grows</span></li>
+              <li><b>14</b><span>Tian Gui · menstruation begins</span></li>
+              <li><b>21</b><span>Essence at its peak</span></li>
+              <li><b>28</b><span>Strong sinews and bones</span></li>
+              <li><b>35</b><span>Yang Ming declines</span></li>
+              <li><b>42</b><span>Three Yang channels weaken</span></li>
+              <li><b>49</b><span>Ren and Chong decline</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Eight-year cycle</h3>
+            <ol class="summary-timeline" role="list">
+              <li><b>8</b><span>Teeth and hair grow</span></li>
+              <li><b>16</b><span>Tian Gui · reproductive maturation</span></li>
+              <li><b>24</b><span>Growth at its peak</span></li>
+              <li><b>32</b><span>Strong sinews, bones and muscles</span></li>
+              <li><b>40</b><span>Kidney Qi declines</span></li>
+              <li><b>48</b><span>Yang Qi declines</span></li>
+              <li><b>56</b><span>Liver and Kidney functions weaken</span></li>
+              <li><b>64</b><span>Hair and teeth diminish</span></li>
+            </ol>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="qi">
+      <h2 id="qi">Formation of Qi</h2>
+      <figure aria-labelledby="qi">
+        <div class="summary-stage">
+          <div class="summary-stage__split">
+            <div><span class="summary-node">Air Qi (Qing Qi)</span><b>↘</b></div><div><span class="summary-node">Food Qi (Gu Qi)</span><b>↙</b></div>
+          </div>
+          <span class="summary-node">Gathering Qi (Zong Qi)</span>
+          <small><b>↓</b> Supported by Original Qi (Yuan Qi)</small>
+          <span class="summary-node">True Qi (Zhen Qi)</span>
+          <div class="summary-stage__split">
+            <div><b>↙</b><span class="summary-node">Defensive Qi (Wei Qi)</span></div><div><b>↘</b><span class="summary-node">Nutritive Qi (Ying Qi)</span></div>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="blood">
+      <h2 id="blood">Formation of Blood</h2>
+      <figure aria-labelledby="blood">
+        <div class="summary-panels">
+          <div>
+            <h3>Postnatal route</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Spleen and Stomach</span></li>
+              <li><span class="summary-node">Food Qi</span></li>
+              <li><span class="summary-node">Lungs</span></li>
+              <li><span class="summary-node">Heart</span></li>
+              <li><span class="summary-node">Blood</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Prenatal contribution</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Kidney Essence</span></li>
+              <li><span class="summary-node">Marrow</span></li>
+              <li><span class="summary-node">Blood</span></li>
+            </ol>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="relations">
+      <h2 id="relations">Relationships among the vital substances</h2>
+      <figure aria-labelledby="relations">
+        <ul class="summary-pairs" role="list">
+          <li><span class="summary-node">Qi</span><small>Forms, moves and holds</small><span class="summary-node">Blood</span></li>
+          <li><span class="summary-node">Blood</span><small>Nourishes</small><span class="summary-node">Qi</span></li>
+          <li><span class="summary-node">Qi</span><small>Transforms, transports and holds</small><span class="summary-node">Body Fluids</span></li>
+          <li><span class="summary-node">Body Fluids</span><small>Support</small><span class="summary-node">Qi</span></li>
+          <li><span class="summary-node">Blood</span><small>Nourishes</small><span class="summary-node">Body Fluids</span></li>
+          <li><span class="summary-node">Body Fluids</span><small>Replenish</small><span class="summary-node">Blood</span></li>
+          <li><span class="summary-node">Blood</span><small>Nourishes</small><span class="summary-node">Essence</span></li>
+          <li><span class="summary-node">Essence</span><small>Contributes to formation of</small><span class="summary-node">Blood</span></li>
+        </ul>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="fluids">
+      <h2 id="fluids">Distribution of Body Fluids</h2>
+      <figure aria-labelledby="fluids">
+        <div class="summary-panels">
+          <div>
+            <h3>Upward distribution</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Spleen and Stomach</span></li>
+              <li><span class="summary-node">Lungs</span></li>
+              <li><span class="summary-node">Skin and muscles</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3>From the Lungs downward</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Lungs</span></li>
+              <li><span class="summary-node">Kidneys</span></li>
+              <li><span class="summary-node">Bladder</span></li>
+              <li><span class="summary-node">Urine</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Intestinal separation</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Spleen and Stomach</span></li>
+              <li><span class="summary-node">Small Intestine</span></li>
+              <li><span class="summary-node">Large Intestine</span></li>
+              <li><span class="summary-node">Stool</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Return route</h3>
+            <ol role="list" class="summary-flow">
+              <li><span class="summary-node">Kidneys</span></li>
+              <li><span class="summary-node">Fluids return upward</span></li>
+              <li><span class="summary-node">Lungs</span></li>
+            </ol>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="shen">
+      <h2 id="shen">Shen and Hun</h2>
+      <figure aria-labelledby="shen">
+        <div class="summary-panels">
+          <div>
+            <h3>Reciprocal movement</h3>
+            <div class="summary-shen" data-emphasis="even">
+              <span class="summary-node">Shen</span>
+              <small><b>↓</b>Integrates</small><small><b>↑</b>Inspires</small>
+              <span class="summary-node">Hun</span>
+            </div>
+          </div>
+          <div>
+            <h3>Excessive restraint</h3>
+            <div class="summary-shen" data-emphasis="down">
+              <span class="summary-node">Shen</span>
+              <small><b>↓</b>Restrains excessively</small><small><b>↑</b>Less movement</small>
+              <span class="summary-node">Hun</span>
+            </div>
+          </div>
+          <div>
+            <h3>Insufficient restraint</h3>
+            <div class="summary-shen" data-emphasis="up">
+              <span class="summary-node">Shen</span>
+              <small><b>↓</b>Integrates less</small><small><b>↑</b>Too much movement</small>
+              <span class="summary-node">Hun</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <footer class="summary-credit"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed., pp. 10–11, 13–15.</small></footer>
+  </main>
+</body>
+</html>

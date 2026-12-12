@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qi Transformation Summary | Foundations | AcupunctureTests</title>
+  <link rel="alternate" hreflang="es" href="qi-transformation-summary-es.html">
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .vital-gallery { --gallery-arrow:#096b66; }
+    .vital-gallery figure { margin:0; }
+    .vital-gallery figcaption { font-weight:700; }
+    .summary-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr)); gap:.75rem; margin-top:.7rem; }
+    .summary-panels > * { min-width:0; padding:.75rem; border:1px solid var(--line); border-radius:.6rem; background:#f5faf9; }
+    .summary-panels h3 { margin:0 0 .5rem; font-size:1rem; }
+    .summary-node { display:inline-block; padding:.32em .55em; border:1px solid #bbd5e8; border-radius:.45rem; background:#edf5fb; text-align:center; }
+    .summary-flow { list-style:none; margin:.65rem auto 0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.45rem; }
+    .summary-flow li { display:flex; align-items:center; gap:.45rem; }
+    .summary-flow li:not(:last-child)::after { content:"→"; color:var(--gallery-arrow); font-weight:700; }
+    .summary-flow--reverse { flex-direction:column-reverse; }
+    .summary-flow--reverse li { flex-direction:column-reverse; }
+    .summary-flow--reverse li:not(:last-child)::after { content:"↑"; }
+    .summary-timeline { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
+    .summary-timeline li { display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:center; gap:.55rem; border-bottom:1px solid var(--line); padding:.35rem 0; }
+    .summary-timeline li:last-child { border-bottom:0; }
+    .summary-timeline b { color:var(--gallery-arrow); }
+    .summary-pairs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap:.55rem; padding:0; margin:0; list-style:none; }
+    .summary-pairs li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:.35rem; padding:.55rem; border:1px solid var(--line); border-radius:.55rem; }
+    .summary-pairs small { text-align:center; }
+    .summary-pairs small::after { content:"→"; display:block; color:var(--gallery-arrow); font-size:1.2rem; line-height:1; }
+    .summary-shen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; text-align:center; }
+    .summary-shen .summary-node { grid-column:1/-1; justify-self:center; }
+    .summary-shen small { color:#315364; }
+    .summary-shen b { display:block; color:var(--gallery-arrow); }
+    .summary-shen[data-emphasis="down"] small:first-of-type b,.summary-shen[data-emphasis="up"] small:last-of-type b { font-size:1.7rem; }
+    .summary-cross { display:grid; grid-template-areas:". top ." "left center right" ". bottom ."; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:.65rem; max-width:36rem; margin:auto; text-align:center; }
+    .summary-cross > div { min-width:0; }
+    .summary-cross small { display:block; }
+    .summary-cross .summary-node { overflow-wrap:anywhere; }
+    .summary-cross__arrow { display:block; color:var(--gallery-arrow); font-weight:700; }
+    .summary-stage { display:grid; justify-items:center; gap:.35rem; }
+    .summary-stage__split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; text-align:center; }
+    .summary-stage__split b { display:block; }
+    .summary-stage b,.summary-cross__connector { color:var(--gallery-arrow); font-weight:700; }
+    .qi-moves { display:grid; grid-template-areas:". . top . ." ". . up . ." "left out center in right" ". . down . ." ". . bottom . ."; grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr); justify-items:center; align-items:center; gap:.4rem; max-width:31rem; margin:auto; }
+    .ming-routes { display:grid; grid-template-areas:". heart ." "ren-up chong du-up" "ren ming du" "ren-in emerging du-in" ". base ."; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; justify-items:center; align-items:center; gap:.38rem; max-width:34rem; margin:auto; }
+    .ming-routes small { display:block; }
+    .summary-credit { color:#48637a; }
+    @media(max-width:480px){.summary-pairs{grid-template-columns:1fr}.summary-pairs .summary-node{font-size:.82rem}.summary-pairs small{font-size:.75rem}.summary-cross{gap:.35rem}.summary-cross .summary-node{font-size:.85rem}}
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-shell guide-topbar__inner">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=secondary&amp;lang=en&amp;section=general-theory">← General Theory Summary</a>
+      <a class="guide-button guide-button--outline" href="qi-transformation-summary-es.html" lang="es">Español</a>
+    </div>
+  </header>
+  <main class="guide-shell vital-gallery">
+    <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
+      <h1 id="summary-title">Qi Transformation Summary</h1>
+    </section>
+    <section class="guide-section" aria-labelledby="vessels">
+      <h2 id="vessels">Ming Men and the extraordinary vessels</h2>
+      <figure aria-labelledby="vessels">
+        <div class="ming-routes">
+          <div style="grid-area:heart"><span class="summary-node">Heart</span></div>
+          <div style="grid-area:ren"><span class="summary-node">Ren Mai · REN-4</span><small>Prenatal Essence</small></div>
+          <div style="grid-area:ming"><span class="summary-node">Ming Men · Chong Mai</span></div>
+          <div style="grid-area:du"><span class="summary-node">Du Mai · DU-4</span><small>Postnatal Essence</small></div>
+          <div style="grid-area:base"><span class="summary-node">REN-1 · Emergence</span></div>
+          <b class="summary-cross__connector" style="grid-area:ren-up" aria-hidden="true">↗</b>
+          <b class="summary-cross__connector" style="grid-area:chong" aria-hidden="true">↑</b>
+          <b class="summary-cross__connector" style="grid-area:du-up" aria-hidden="true">↖</b>
+          <b class="summary-cross__connector" style="grid-area:ren-in" aria-hidden="true">↖</b>
+          <b class="summary-cross__connector" style="grid-area:emerging" aria-hidden="true">↑</b>
+          <b class="summary-cross__connector" style="grid-area:du-in" aria-hidden="true">↗</b>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="yuan-source">
+      <h2 id="yuan-source">Ming Men and the Yuan-Source points</h2>
+      <figure aria-labelledby="yuan-source">
+        <ol role="list" class="summary-flow summary-flow--reverse">
+          <li><span class="summary-node">Kidney Yin · Ming Men · Kidney Yang</span></li>
+          <li><span class="summary-node">Internal Organs</span></li>
+          <li><span class="summary-node">Twelve channels</span></li>
+          <li><span class="summary-node">Yuan-Source points</span></li>
+        </ol>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="qi-ji">
+      <h2 id="qi-ji">Qi Ji · four movements</h2>
+      <figure aria-labelledby="qi-ji">
+        <div class="qi-moves">
+          <div style="grid-area:top"><span class="summary-node">Ascends</span></div>
+          <div style="grid-area:left"><span class="summary-node">Exits</span></div>
+          <div style="grid-area:center"><span class="summary-node">Organ</span></div>
+          <div style="grid-area:right"><span class="summary-node">Enters</span></div>
+          <div style="grid-area:bottom"><span class="summary-node">Descends</span></div>
+          <b class="summary-cross__connector" style="grid-area:up" aria-hidden="true">↑</b>
+          <b class="summary-cross__connector" style="grid-area:out" aria-hidden="true">←</b>
+          <b class="summary-cross__connector" style="grid-area:in" aria-hidden="true">←</b>
+          <b class="summary-cross__connector" style="grid-area:down" aria-hidden="true">↓</b>
+        </div>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="axis">
+      <h2 id="axis">Central axis, outer wheel and root</h2>
+      <figure aria-labelledby="axis">
+        <div class="summary-cross">
+          <div style="grid-area:top"><span class="summary-node">Heart ↓</span><small>Root</small></div>
+          <div style="grid-area:left"><span class="summary-node">Liver ↑</span><small>Outer wheel</small></div>
+          <div style="grid-area:center"><span class="summary-node">Spleen ↑ · Stomach ↓</span><small>Central axis</small></div>
+          <div style="grid-area:right"><span class="summary-node">Lungs ↓</span><small>Outer wheel</small></div>
+          <div style="grid-area:bottom"><span class="summary-node">Kidneys ↑</span><small>Root</small></div>
+        </div>
+      </figure>
+    </section>
+    <footer class="summary-credit"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed., pp. 10, 12.</small></footer>
+  </main>
+</body>
+</html>
