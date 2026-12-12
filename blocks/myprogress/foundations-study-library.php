@@ -746,6 +746,17 @@ if ($landing) {
                         : 'Wrist maps, depths, pulse qualities and regional palpation',
                     new moodle_url("/study-guide/foundations/diagnosis-by-palpation-summary{$suffix}.html"),
                 ]],
+                'pattern-identification' => [[
+                    $spanish ? 'Ocho Principios Summary' : 'Eight Principles Summary',
+                    $spanish ? 'Nueve métodos del manual, cuatro pares y patrones combinados'
+                        : 'Nine methods in the handbook, four pairs, and mixed patterns',
+                    new moodle_url("/study-guide/foundations/eight-principles-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Qi, Sangre y Líquidos Corporales Summary' : 'Qi, Blood, and Body Fluids Summary',
+                    $spanish ? 'Diagramas de Qi, Sangre, edema y Flema'
+                        : 'Diagrams of Qi, Blood, oedema, and Phlegm',
+                    new moodle_url("/study-guide/foundations/patterns-of-qi-blood-and-body-fluids-summary{$suffix}.html"),
+                ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
                     $spanish ? 'Diagramas de la secuencia, Ben y Biao, Zheng Qi y Xie Qi'

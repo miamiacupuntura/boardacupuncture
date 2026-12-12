@@ -50,11 +50,12 @@ OBSERVATION_SUMMARY = 'Observation Summary'
 HEARING_AND_SMELLING_SUMMARY = 'Hearing and Smelling Summary'
 INTERROGATION_SUMMARY = 'Interrogation Summary'
 PALPATION_SUMMARY = 'Palpation Summary'
+PATTERN_FOUNDATIONS_SUMMARY = 'Eight Principles and Qi, Blood, and Body Fluids Summaries'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
     OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, PALPATION_SUMMARY,
-    TREATMENT_PRINCIPLES_SUMMARY,
+    PATTERN_FOUNDATIONS_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
@@ -62,7 +63,8 @@ SECONDARY_SUMMARY_PAGES = tuple(
         'yin-yang', 'five-elements', 'vital-substances', 'qi-transformation',
         'zang-fu-organs', 'yin-organ-relationships', 'extraordinary-yang-organs',
         'causes-of-disease', 'diagnosis-by-observation', 'diagnosis-by-hearing-and-smelling',
-        'diagnosis-by-interrogation', 'diagnosis-by-palpation', 'principles-of-treatment',
+        'diagnosis-by-interrogation', 'diagnosis-by-palpation',
+        'eight-principles', 'patterns-of-qi-blood-and-body-fluids', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
 )
@@ -916,6 +918,13 @@ def install(args):
         pages.extend((f'foundations/{name}', 'chapter-title') for name in INTERROGATION_FILES)
     elif args.lesson == PALPATION_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in PALPATION_FILES)
+    elif args.lesson == PATTERN_FOUNDATIONS_SUMMARY:
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in EIGHT_PRINCIPLES_FILES)
+        pages.extend(
+            (f'foundations/{slug}{suffix}.html', 'chapter-title')
+            for slug in (PATTERN_IDENTIFICATION_SLUG, QI_BLOOD_FLUID_PATTERNS_SLUG)
+            for suffix in ('', '-es')
+        )
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in TREATMENT_PRINCIPLES_FILES)
     if publish_cases:
@@ -1305,6 +1314,8 @@ if __name__ == '__main__':
                        help='Publica los diagramas de Interrogatorio y las incorporaciones a su lección.')
     scope.add_argument('--palpation-summary', dest='lesson', action='store_const', const=PALPATION_SUMMARY,
                        help='Publica los diagramas de Palpación y las incorporaciones a su lección.')
+    scope.add_argument('--pattern-foundations-summary', dest='lesson', action='store_const', const=PATTERN_FOUNDATIONS_SUMMARY,
+                       help='Publica los gráficos de Ocho Principios y de Qi, Sangre y Líquidos Corporales y las incorporaciones a sus lecciones.')
     scope.add_argument('--treatment-principles-summary', dest='lesson', action='store_const', const=TREATMENT_PRINCIPLES_SUMMARY,
                        help='Publica los diagramas de los principios de tratamiento y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
