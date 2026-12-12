@@ -516,6 +516,12 @@ if ($summaries || $zangfutips) {
                     : 'Routes, opening-point pairs and combined Ren Mai and Chong Mai patterns',
                 'eight-extraordinary-vessels-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los Cinco Elementos' : 'Patterns by the Five Elements',
+                $spanish ? 'Generación insuficiente, dominación excesiva y contradominación'
+                    : 'Failed generation, overacting and insulting sequences',
+                'five-elements-patterns',
+            ],
         ],
     ]];
 

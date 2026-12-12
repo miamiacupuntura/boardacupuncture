@@ -162,6 +162,8 @@ TWELVE_CHANNELS_PATTERNS_LESSON = 'Patterns by the 12 Channels'
 TWELVE_CHANNELS_PATTERNS_SLUG = 'twelve-channels-patterns'
 EIGHT_EXTRAORDINARY_VESSELS_LESSON = 'Patterns by the Eight Extraordinary Vessels'
 EIGHT_EXTRAORDINARY_VESSELS_SLUG = 'eight-extraordinary-vessels-patterns'
+FIVE_ELEMENTS_PATTERNS_LESSON = 'Patterns by the Five Elements'
+FIVE_ELEMENTS_PATTERNS_SLUG = 'five-elements-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -182,6 +184,7 @@ PATTERN_CHAPTER_SLUGS = {
     THREE_BURNERS_PATTERNS_LESSON: THREE_BURNERS_PATTERNS_SLUG,
     TWELVE_CHANNELS_PATTERNS_LESSON: TWELVE_CHANNELS_PATTERNS_SLUG,
     EIGHT_EXTRAORDINARY_VESSELS_LESSON: EIGHT_EXTRAORDINARY_VESSELS_SLUG,
+    FIVE_ELEMENTS_PATTERNS_LESSON: FIVE_ELEMENTS_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -958,7 +961,7 @@ def install(args):
         section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
-    elif args.lesson in (TWELVE_CHANNELS_PATTERNS_LESSON, EIGHT_EXTRAORDINARY_VESSELS_LESSON):
+    elif args.lesson in (TWELVE_CHANNELS_PATTERNS_LESSON, EIGHT_EXTRAORDINARY_VESSELS_LESSON, FIVE_ELEMENTS_PATTERNS_LESSON):
         section = f'Main Study Guide → Pattern Identification Lecture → {args.lesson} Lecture'
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
@@ -1149,6 +1152,8 @@ if __name__ == '__main__':
                        help='Publica el capítulo 47, sus gráficos y tarjetas.')
     scope.add_argument('--eight-extraordinary-vessels-patterns', dest='lesson', action='store_const',
                        const=EIGHT_EXTRAORDINARY_VESSELS_LESSON, help='Publica el capítulo 48, sus gráficos y tarjetas.')
+    scope.add_argument('--five-elements-patterns', dest='lesson', action='store_const', const=FIVE_ELEMENTS_PATTERNS_LESSON,
+                       help='Publica el capítulo 49, sus gráficos y tarjetas.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')

@@ -2209,6 +2209,80 @@
         "¿Cómo distingue el capítulo el calor fetal del frío fetal en el modelo tradicional?",
         "En calor aparecen sed y lengua roja con saburra amarilla. En frío aparecen extremidades frías, lengua pálida y pulso Profundo y Lento."
       ]
+    ],
+    "five-elements-patterns": [
+      [
+        "¿Qué significa generación insuficiente?",
+        "La Madre aporta apoyo insuficiente al Hijo en el ciclo de generación."
+      ],
+      [
+        "¿En qué se distinguen la dominación excesiva y la contradominación?",
+        "La dominación excesiva sigue la dirección habitual del control. La contradominación actúa en sentido inverso."
+      ],
+      [
+        "¿Cómo orienta el color de la tez en los patrones de dominación excesiva?",
+        "En el modelo del capítulo, si los síntomas corresponden a un elemento y el color al que lo domina, el color ayuda a localizar el origen del desequilibrio."
+      ],
+      [
+        "¿Qué patrón de generación insuficiente sugiere este conjunto de signos? Timidez, dificultad para decidir, palpitaciones y despertar de madrugada.",
+        "Madera no genera Fuego. El capítulo la relaciona con el vacío de Qi de Vesícula biliar."
+      ],
+      [
+        "¿Qué patrón de generación insuficiente sugiere este conjunto de signos? Heces blandas, sensación de frío y debilidad de las extremidades.",
+        "Fuego no genera Tierra. El Bazo recibe calor insuficiente y falla en la transformación y el transporte. El capítulo lo relaciona con el apoyo del Yang de Riñón al Yang de Bazo."
+      ],
+      [
+        "¿Qué patrón de generación insuficiente sugiere este conjunto de signos? Tos, Flema en el pecho y cansancio.",
+        "Tierra no genera Metal. El vacío de Bazo favorece la acumulación de Flema, que obstruye el Pulmón."
+      ],
+      [
+        "¿Qué patrón de generación insuficiente sugiere este conjunto de signos? Tos, falta de aire, pérdida de la voz y sibilancias.",
+        "Metal no genera Agua. Corresponde al patrón de Riñón que no recibe el Qi."
+      ],
+      [
+        "¿Qué patrón de generación insuficiente sugiere este conjunto de signos? Mareo, visión borrosa, cefalea y vértigo.",
+        "Agua no genera Madera. Corresponde al vacío combinado de Yin de Riñón e Hígado."
+      ],
+      [
+        "¿Qué patrón de dominación excesiva sugiere este conjunto de signos? Dolor o distensión en hipocondrio y epigastrio, irritabilidad, heces blandas, poco apetito y tez verdosa.",
+        "Madera domina en exceso a Tierra. Corresponde a Hígado que invade Bazo. Los signos digestivos corresponden a Tierra, mientras que la tonalidad verdosa orienta hacia Madera."
+      ],
+      [
+        "¿Qué patrón de dominación excesiva sugiere este conjunto de signos? Edema, dificultad al orinar y tez amarillenta.",
+        "Tierra domina en exceso a Agua. El vacío de Bazo altera la transformación de líquidos. Su acumulación dificulta la función del Riñón sobre los líquidos en este modelo."
+      ],
+      [
+        "¿Qué patrón de dominación excesiva sugiere este conjunto de signos? Edema de tobillos, lumbalgia, frío, mareo, esputo acuoso y palpitaciones.",
+        "Agua domina en exceso a Fuego. Corresponde a desbordamiento de Agua hacia el Corazón por vacío de Yang de Riñón."
+      ],
+      [
+        "¿Qué patrón de dominación excesiva sugiere este conjunto de signos? Tos con esputo amarillo abundante, sensación de calor y tez roja.",
+        "Fuego domina en exceso a Metal. Corresponde a Calor por plenitud en Pulmón."
+      ],
+      [
+        "¿Qué patrón de dominación excesiva sugiere este conjunto de signos? Tos, cansancio, irritabilidad, distensión y tez pálida.",
+        "Metal domina en exceso a Madera. El descenso deficiente del Qi de Pulmón afecta la libre circulación del Qi de Hígado."
+      ],
+      [
+        "¿Qué patrón de contradominación sugiere este conjunto de signos? Tos, sibilancias, opresión torácica y distensión bajo las costillas.",
+        "Madera contradomina a Metal. El estancamiento de Qi de Hígado o el Fuego de Hígado interfieren con el descenso del Qi de Pulmón."
+      ],
+      [
+        "¿Qué patrón de contradominación sugiere este conjunto de signos? Palpitaciones, insomnio y falta de aire.",
+        "Metal contradomina a Fuego. Corresponde al vacío combinado de Qi de Pulmón y Corazón."
+      ],
+      [
+        "¿Qué patrón de contradominación sugiere este conjunto de signos? Rubor malar, boca seca de noche, insomnio, mareo, lumbalgia y sudoración nocturna.",
+        "Fuego contradomina a Agua. Corresponde a desarmonía entre Corazón y Riñón, con vacío de Yin de Riñón y Calor por vacío de Corazón."
+      ],
+      [
+        "¿Qué patrón de contradominación sugiere este conjunto de signos? Heces blandas, edema, cansancio y debilidad de las extremidades.",
+        "Agua contradomina a Tierra. Corresponde al vacío combinado de Yang de Bazo y Riñón."
+      ],
+      [
+        "¿Qué patrón de contradominación sugiere este conjunto de signos? Ictericia con dolor y distensión bajo las costillas.",
+        "Tierra contradomina a Madera. La Humedad por transformación deficiente de líquidos en Bazo altera el flujo de Qi de Hígado y de bilis en este modelo."
+      ]
     ]
   },
   "en": {
@@ -4420,6 +4494,80 @@
       [
         "How are Fetal Heat and Fetal Cold distinguished in the chapter’s traditional framework?",
         "Heat signs include thirst and a red tongue with yellow coat. Cold signs include cold limbs, a pale tongue and a Deep, Slow pulse."
+      ]
+    ],
+    "five-elements-patterns": [
+      [
+        "What does failed generation mean?",
+        "The Mother provides insufficient support to the Child in the generating cycle."
+      ],
+      [
+        "How do overacting and insulting differ?",
+        "Overacting follows the usual direction of the controlling cycle. Insulting runs in the reverse direction."
+      ],
+      [
+        "How can complexion color help interpret an overacting pattern?",
+        "In the chapter’s model, when symptoms belong to one element and the color to the element acting on it, the color helps identify the source of the imbalance."
+      ],
+      [
+        "Which failed generation pattern fits these findings? Timidity, difficulty making decisions, palpitations and waking early in the morning.",
+        "Wood not generating Fire. The chapter associates this presentation with Gall Bladder Qi deficiency."
+      ],
+      [
+        "Which failed generation pattern fits these findings? Loose stools, feeling cold and weak limbs.",
+        "Fire not generating Earth. Insufficient warming of the Spleen impairs transformation and transportation. The chapter relates this to Kidney-Yang supporting Spleen-Yang."
+      ],
+      [
+        "Which failed generation pattern fits these findings? Cough, chest Phlegm and tiredness.",
+        "Earth not generating Metal. Spleen deficiency contributes to Phlegm accumulation, which obstructs the Lungs."
+      ],
+      [
+        "Which failed generation pattern fits these findings? Cough, breathlessness, loss of voice and wheezing.",
+        "Metal not generating Water. Corresponds to the Kidneys failing to receive Qi."
+      ],
+      [
+        "Which failed generation pattern fits these findings? Dizziness, blurred vision, headache and vertigo.",
+        "Water not generating Wood. Corresponds to combined Kidney- and Liver-Yin deficiency."
+      ],
+      [
+        "Which overacting pattern fits these findings? Pain or distension in the hypochondrium and epigastrium, irritability, loose stools, poor appetite and a greenish complexion.",
+        "Wood overacting on Earth. Corresponds to Liver invading the Spleen. Digestive signs belong to Earth, while the greenish color suggests Wood as the source in this framework."
+      ],
+      [
+        "Which overacting pattern fits these findings? Edema, difficulty urinating and a yellowish complexion.",
+        "Earth overacting on Water. Spleen deficiency impairs fluid transformation. Accumulated fluids hinder the Kidney’s water functions in this model."
+      ],
+      [
+        "Which overacting pattern fits these findings? Ankle edema, lower-back pain, cold, dizziness, thin watery sputum and palpitations.",
+        "Water overacting on Fire. Corresponds to Water overflowing toward the Heart in Kidney-Yang deficiency."
+      ],
+      [
+        "Which overacting pattern fits these findings? Cough with abundant yellow sputum, a sensation of heat and a red complexion.",
+        "Fire overacting on Metal. Corresponds to Full-Heat in the Lungs."
+      ],
+      [
+        "Which overacting pattern fits these findings? Cough, tiredness, irritability, distension and a pale complexion.",
+        "Metal overacting on Wood. Impaired descent of Lung-Qi affects the free flow of Liver-Qi."
+      ],
+      [
+        "Which insulting pattern fits these findings? Cough, wheezing, chest tightness and distension below the ribs.",
+        "Wood insulting Metal. Stagnant Liver-Qi or Liver-Fire interferes with the descent of Lung-Qi."
+      ],
+      [
+        "Which insulting pattern fits these findings? Palpitations, insomnia and breathlessness.",
+        "Metal insulting Fire. Corresponds to combined Lung- and Heart-Qi deficiency."
+      ],
+      [
+        "Which insulting pattern fits these findings? Flushed cheeks, dry mouth at night, insomnia, dizziness, lower-back pain and night sweating.",
+        "Fire insulting Water. Corresponds to Heart and Kidneys not harmonized, with Kidney-Yin deficiency and Heart Empty-Heat."
+      ],
+      [
+        "Which insulting pattern fits these findings? Loose stools, edema, fatigue and weak limbs.",
+        "Water insulting Earth. Corresponds to combined Spleen- and Kidney-Yang deficiency."
+      ],
+      [
+        "Which insulting pattern fits these findings? Jaundice with pain and distension below the ribs.",
+        "Earth insulting Wood. Dampness from impaired Spleen fluid transformation disrupts the flow of Liver-Qi and bile in this framework."
       ]
     ]
   }
