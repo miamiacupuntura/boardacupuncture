@@ -690,6 +690,11 @@ if ($landing) {
                     $spanish ? 'Ciclo, trigramas y cinco relaciones de Yin y Yang'
                         : 'Cycle, trigrams and five Yin–Yang relationships',
                     new moodle_url("/study-guide/foundations/yin-yang-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Los Cinco Elementos Summary' : 'Five Elements Summary',
+                    $spanish ? 'Direcciones, ciclos de Sheng y Ke, y patrones de Madera'
+                        : 'Directions, Sheng and Ke cycles, and Wood patterns',
+                    new moodle_url("/study-guide/foundations/five-elements-summary{$suffix}.html"),
                 ]],
             ]] : [];
             $selectedgroups = $groups;

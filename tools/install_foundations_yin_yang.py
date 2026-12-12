@@ -42,8 +42,12 @@ POINT_LOCATION_FILES = (
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
 SECONDARY_STUDY_GUIDE = 'Secondary Study Guide'
+FIVE_ELEMENTS_SUMMARY = 'Five Elements Summary'
 YIN_YANG_SUMMARY_PAGES = tuple(
     (f'foundations/yin-yang-summary{suffix}.html', 'summary-title') for suffix in ('', '-es')
+)
+FIVE_ELEMENTS_SUMMARY_PAGES = tuple(
+    (f'foundations/five-elements-summary{suffix}.html', 'summary-title') for suffix in ('', '-es')
 )
 SUBJECT_STUDY_GUIDES = 'Board Study Guides'
 FOUNDATION_THEORY_LABEL = 'General Theory'
@@ -847,17 +851,19 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SECONDARY_STUDY_GUIDE, SUBJECT_STUDY_GUIDES):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, SUBJECT_STUDY_GUIDES):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
         ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES,
     ):
         pages = []
-    if args.lesson == SECONDARY_STUDY_GUIDE or args.library:
-        pages.extend(YIN_YANG_SUMMARY_PAGES)
+    if args.lesson in (SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY) or args.library:
+        pages.extend(YIN_YANG_SUMMARY_PAGES + FIVE_ELEMENTS_SUMMARY_PAGES)
     if args.lesson == SECONDARY_STUDY_GUIDE:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in PAGE_FILES)
+    elif args.lesson == FIVE_ELEMENTS_SUMMARY:
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in FIVE_ELEMENTS_FILES)
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
@@ -1027,7 +1033,7 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
-    elif args.lesson == SECONDARY_STUDY_GUIDE:
+    elif args.lesson in (SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY):
         navigation = stage_secondary_study_guide(args, changes)
     elif args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES):
         navigation = stage_theory_section_pages(args, changes)
@@ -1077,7 +1083,7 @@ def install(args):
         section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
-    elif args.lesson == SECONDARY_STUDY_GUIDE:
+    elif args.lesson in (SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY):
         section = SECONDARY_STUDY_GUIDE
     elif args.lesson in (TWELVE_CHANNELS_PATTERNS_LESSON, EIGHT_EXTRAORDINARY_VESSELS_LESSON, FIVE_ELEMENTS_PATTERNS_LESSON):
         section = f'Main Study Guide → Pattern Identification Lecture → {args.lesson} Lecture'
@@ -1229,6 +1235,8 @@ if __name__ == '__main__':
     scope.add_argument('--secondary-study-guide', '--yin-yang-summary', '--remove-summaries-link',
                        dest='lesson', action='store_const', const=SECONDARY_STUDY_GUIDE,
                        help='Publica los gráficos de Yin y Yang y las incorporaciones a su Lecture.')
+    scope.add_argument('--five-elements-summary', dest='lesson', action='store_const', const=FIVE_ELEMENTS_SUMMARY,
+                       help='Publica los gráficos de Five Elements y las incorporaciones a su Lecture.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
