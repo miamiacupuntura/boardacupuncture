@@ -35,6 +35,7 @@ POINT_LOCATION_FILES = (
     ('blocks/myprogress/point-location-reference-data.php', b"'patterns' => ["),
 )
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
+CASE_HISTORIES_LINK = 'Case Histories navigation'
 FOUNDATION_THEORY_LABEL = 'Foundation Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice → Flash Cards'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
@@ -45,6 +46,10 @@ PATTERN_IDENTIFICATION_LINK = 'Pattern Identification shortcut'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
+PRACTICE_GROUP = re.compile(
+    r"(?ms)^    \[\n        'title' => \$spanish \? '(?:Práctica|Práctica de Foundations)' : '(?:Practice|Foundation Practice)',\n.*?^    \],"
+)
+LANDING_LINK = re.compile(r"(?ms)^            \[\n.*?^            \],\n")
 MOCK_EXAM_GROUP = re.compile(
     r"(?ms)^    \[\n        'title' => \$spanish \? 'Exámenes de práctica' : 'Mock Exam',\n.*?^    \],"
 )
@@ -451,30 +456,39 @@ def stage_case_histories_navigation(args, changes):
     source = changes.get(library, original).decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
-    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
-    groups = list(MOCK_EXAM_GROUP.finditer(normalized))
-    published = list(MOCK_EXAM_GROUP.finditer(template))
-    if len(groups) != 1 or len(published) != 1:
-        raise ValueError('No se pudo localizar Exámenes de práctica en la biblioteca de Foundations.')
-    existing = groups[0]
-    link = 'case-histories{$suffix}.html'
-    if link in existing[0]:
-        return {library: original}
-    links_start = "        'links' => [\n"
-    entries = re.findall(r"(?ms)^            \[\n.*?^            \],\n", published[0][0])
-    case_entry = next((entry for entry in entries if link in entry), None)
-    if not case_entry:
-        raise ValueError('La plantilla no contiene el enlace a Casos clínicos.')
-    group = existing[0]
-    empty_links = "        'links' => [],\n"
-    if empty_links in group:
-        group = group.replace(empty_links, links_start + case_entry + '        ],\n', 1)
-    elif links_start in group:
-        group = group.replace(links_start, links_start + case_entry, 1)
-    else:
-        raise ValueError('No se encontraron los enlaces de Exámenes de práctica.')
-    updated = normalized[:existing.start()] + group + normalized[existing.end():]
-    changes[library] = updated.replace('\n', newline).encode('utf-8')
+    practice = list(PRACTICE_GROUP.finditer(normalized))
+    mock_exam = list(MOCK_EXAM_GROUP.finditer(normalized))
+    if len(practice) != 1 or len(mock_exam) > 1:
+        raise ValueError('No se pudo localizar Práctica en la biblioteca de Foundations.')
+
+    case_path = 'case-histories{$suffix}.html'
+    practice_group = practice[0][0]
+    practice_entries = LANDING_LINK.findall(practice_group)
+    flashcards = [entry for entry in practice_entries if '$practiceurl,' in entry]
+    practice_cases = [entry for entry in practice_entries if case_path in entry]
+    mock_group = mock_exam[0][0] if mock_exam else ''
+    mock_cases = [entry for entry in LANDING_LINK.findall(mock_group) if case_path in entry]
+    if len(flashcards) != 1 or len(practice_cases) > 1 or len(mock_cases) > 1:
+        raise ValueError('No se pudo localizar el acceso a las tarjetas o a los casos clínicos.')
+
+    case_entries = practice_cases or mock_cases
+    if not case_entries:
+        template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
+        published = PRACTICE_GROUP.search(template)
+        case_entries = [entry for entry in LANDING_LINK.findall(published[0]) if case_path in entry] if published else []
+        if len(case_entries) != 1:
+            raise ValueError('La plantilla no contiene el enlace a Casos clínicos en Práctica.')
+
+    if practice_cases:
+        practice_group = practice_group.replace(practice_cases[0], '', 1)
+    practice_group = practice_group.replace(flashcards[0], flashcards[0] + case_entries[0], 1)
+    updated = normalized.replace(practice[0][0], practice_group, 1)
+    if mock_cases:
+        new_mock_group = mock_group.replace(mock_cases[0], '', 1)
+        new_mock_group = new_mock_group.replace("        'links' => [\n        ],", "        'links' => [],", 1)
+        updated = updated.replace(mock_group, new_mock_group, 1)
+    if updated != normalized:
+        changes[library] = updated.replace('\n', newline).encode('utf-8')
     return {library: original}
 
 
@@ -640,7 +654,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson == CASE_HISTORIES_LESSON:
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -820,14 +834,14 @@ def install(args):
         navigation = stage_lesson_navigation(
             args, release, changes, DIAGNOSTIC_GROUP, (slug,)
         )
-    if publish_cases:
+    if publish_cases or args.lesson == CASE_HISTORIES_LINK:
         for target, previous in stage_case_histories_navigation(args, changes).items():
             navigation.setdefault(target, previous)
     if updated != original:
         changes[catalog] = updated
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
-    if args.lesson == CASE_HISTORIES_LESSON:
-        section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
+        section = f'Practice → {CASE_HISTORIES_LESSON}'
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
     elif args.lesson == PATHOLOGY_LINK:
@@ -964,7 +978,9 @@ if __name__ == '__main__':
     scope.add_argument('--heart-patterns', dest='lesson', action='store_const', const=HEART_PATTERNS_LESSON,
                        help='Añade el capítulo 32 sobre patrones de Corazón y sus tarjetas.')
     scope.add_argument('--case-histories', dest='lesson', action='store_const', const=CASE_HISTORIES_LESSON,
-                       help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
+                       help='Publica los casos clínicos por capítulo y su enlace en Práctica.')
+    scope.add_argument('--case-histories-link', dest='lesson', action='store_const', const=CASE_HISTORIES_LINK,
+                       help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,

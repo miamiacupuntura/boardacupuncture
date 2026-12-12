@@ -97,6 +97,12 @@ $groups = [
                 '',
                 $practiceurl,
             ],
+            [
+                $spanish ? 'Casos clínicos por capítulo' : 'Case Histories by Chapter',
+                $spanish ? 'Lee la historia y despliega el diagnóstico y la estrategia de tratamiento'
+                    : 'Read each history and reveal the pattern diagnosis and treatment strategy',
+                new moodle_url("/study-guide/foundations/case-histories{$suffix}.html"),
+            ],
         ],
     ],
     [
@@ -139,14 +145,7 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Exámenes de práctica' : 'Mock Exam',
-        'links' => [
-            [
-                $spanish ? 'Casos clínicos por capítulo' : 'Case Histories by Chapter',
-                $spanish ? 'Lee la historia y despliega el diagnóstico y la estrategia de tratamiento'
-                    : 'Read each history and reveal the pattern diagnosis and treatment strategy',
-                new moodle_url("/study-guide/foundations/case-histories{$suffix}.html"),
-            ],
-        ],
+        'links' => [],
     ],
     [
         'title' => $spanish ? 'Exámenes' : 'Exams',
