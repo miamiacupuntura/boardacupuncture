@@ -37,7 +37,7 @@ POINT_LOCATION_FILES = (
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
 FOUNDATION_THEORY_LABEL = 'Foundation Theory'
-FOUNDATION_PRACTICE_LABEL = 'Practice → Flash Cards'
+FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
 ETIOLOGY_LINK = 'Ethiology'
 DIAGNOSTIC_METHODS_LINK = 'Diagnostic Methods'
@@ -47,7 +47,8 @@ CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
 PRACTICE_GROUP = re.compile(
-    r"(?ms)^    \[\n        'title' => \$spanish \? '(?:Práctica|Práctica de Foundations)' : '(?:Practice|Foundation Practice)',\n.*?^    \],"
+    r"(?ms)^    \[\n        'title' => \$spanish \? 'Práctica(?: con tarjetas| de Foundations)?' : "
+    r"'(?:Practice by Flash Card|Practice|Foundation Practice)',\n.*?^    \],"
 )
 LANDING_LINK = re.compile(r"(?ms)^            \[\n.*?^            \],\n")
 MOCK_EXAM_GROUP = re.compile(
@@ -785,21 +786,23 @@ def install(args):
         library = args.moodle / LIBRARY
         current = library.read_bytes()
         if args.lesson == FOUNDATION_THEORY_LABEL:
-            labels = (("'Introducción' : 'Introduction'", "'Teoría fundamental' : 'Foundation Theory'", 2),)
+            labels = ((("'Introducción' : 'Introduction'",), "'Teoría fundamental' : 'Foundation Theory'", 2),)
         else:
             labels = (
-                ("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'", 1),
-                ("'Práctica de introducción' : 'Introduction Practice'", "'Tarjetas de estudio' : 'Flash Cards'", 1),
-                ("'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'",
+                (("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'"),
+                 "'Práctica con tarjetas' : 'Practice by Flash Card'", 1),
+                (("'Práctica de introducción' : 'Introduction Practice'",), "'Tarjetas de estudio' : 'Flash Cards'", 1),
+                (("'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'",),
                  "'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'", 1),
             )
         renamed = current
         for old, new, expected in labels:
-            old_label = ("$spanish ? " + old).encode('utf-8')
+            old_labels = [("$spanish ? " + label).encode('utf-8') for label in old]
             new_label = ("$spanish ? " + new).encode('utf-8')
-            if current.count(old_label) + current.count(new_label) != expected:
+            if sum(current.count(label) for label in old_labels) + current.count(new_label) != expected:
                 raise ValueError(f'No se identificaron los textos de {args.lesson} en la biblioteca.')
-            renamed = renamed.replace(old_label, new_label)
+            for old_label in old_labels:
+                renamed = renamed.replace(old_label, new_label)
         if renamed != current:
             changes[library] = renamed
             navigation[library] = current
@@ -841,7 +844,7 @@ def install(args):
         changes[catalog] = updated
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
-        section = f'Practice → {CASE_HISTORIES_LESSON}'
+        section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
     elif args.lesson == PATHOLOGY_LINK:
@@ -984,7 +987,7 @@ if __name__ == '__main__':
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
-                       help='Cambia los rótulos de Practice y Flash Cards en la guía instalada.')
+                       help='Actualiza el encabezado de Práctica a Practice by Flash Card.')
     scope.add_argument('--zang-fu-theory-link', dest='lesson', action='store_const', const=ZANG_FU_THEORY_LINK,
                        help='Añade el acceso a las funciones de los órganos internos en la guía principal.')
     scope.add_argument('--etiology-link', dest='lesson', action='store_const', const=ETIOLOGY_LINK,

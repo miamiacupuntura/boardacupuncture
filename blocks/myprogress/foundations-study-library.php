@@ -90,7 +90,7 @@ $groups = [
         ],
     ],
     [
-        'title' => $spanish ? 'Práctica' : 'Practice',
+        'title' => $spanish ? 'Práctica con tarjetas' : 'Practice by Flash Card',
         'links' => [
             [
                 $practicetitle,
