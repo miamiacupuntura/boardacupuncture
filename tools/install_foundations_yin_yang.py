@@ -38,6 +38,7 @@ CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 FOUNDATION_THEORY_LABEL = 'Foundation Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice → Flash Cards'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
+ETIOLOGY_LINK = 'Ethiology'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -468,7 +469,7 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
-def stage_zang_fu_theory_link(args, changes):
+def stage_theory_shortcuts(args, changes):
     library = args.moodle / LIBRARY
     previous = library.read_bytes()
     original = previous.decode('utf-8')
@@ -510,11 +511,32 @@ def stage_zang_fu_theory_link(args, changes):
                 <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>""",
         ),
     )
+    if args.lesson == ETIOLOGY_LINK:
+        practice_url = "$practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));"
+        zang_fu_entry_end = "                $zangfutheoryurl,\n            ],"
+        scroll_offset = '#internal-organ-functions{scroll-margin-top:5rem}'
+        patches += (
+            (
+                practice_url,
+                practice_url + "\n$etiologyurl = clone $introductionurl;\n$etiologyurl->set_anchor('causes-of-disease');",
+            ),
+            (
+                zang_fu_entry_end,
+                zang_fu_entry_end + """
+            [
+                $spanish ? 'Etiología' : 'Ethiology',
+                $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',
+                $etiologyurl,
+            ],""",
+            ),
+            (CAUSES_GROUP, CAUSES_GROUP + "\n        'id' => 'causes-of-disease',"),
+            (scroll_offset, scroll_offset + '\n#causes-of-disease{scroll-margin-top:5rem}'),
+        )
     for old, new in patches:
         if updated.count(new) == 1:
             continue
         if updated.count(old) != 1 or new in updated:
-            raise ValueError('No se pudo localizar la navegación de Zang Fu Theory en la biblioteca.')
+            raise ValueError(f'No se pudo actualizar el acceso a {args.lesson} en la biblioteca.')
         updated = updated.replace(old, new, 1)
     content = updated.replace('\n', newline).encode('utf-8')
     if content != previous:
@@ -546,7 +568,7 @@ def install(args):
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
-    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK):
+    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK, ETIOLOGY_LINK):
         pages = []
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
@@ -689,8 +711,8 @@ def install(args):
         if renamed != current:
             changes[library] = renamed
             navigation[library] = current
-    elif args.lesson == ZANG_FU_THEORY_LINK:
-        navigation = stage_zang_fu_theory_link(args, changes)
+    elif args.lesson in (ZANG_FU_THEORY_LINK, ETIOLOGY_LINK):
+        navigation = stage_theory_shortcuts(args, changes)
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
@@ -726,7 +748,7 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson == CASE_HISTORIES_LESSON:
         section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
-    elif args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK):
+    elif args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK, ETIOLOGY_LINK):
         section = args.lesson
     elif lesson_only:
         section = f'{FOUNDATION_THEORY_LABEL} → {args.lesson}'
@@ -865,6 +887,8 @@ if __name__ == '__main__':
                        help='Cambia los rótulos de Practice y Flash Cards en la guía instalada.')
     scope.add_argument('--zang-fu-theory-link', dest='lesson', action='store_const', const=ZANG_FU_THEORY_LINK,
                        help='Añade el acceso a las funciones de los órganos internos en la guía principal.')
+    scope.add_argument('--etiology-link', dest='lesson', action='store_const', const=ETIOLOGY_LINK,
+                       help='Añade el acceso a las causas de la enfermedad en la guía principal.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
