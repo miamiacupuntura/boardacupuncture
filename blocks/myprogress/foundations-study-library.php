@@ -572,7 +572,6 @@ echo $OUTPUT->header();
 .foundations-library__resource span:last-child{grid-column:2;grid-row:1 / span 2;font-weight:700}
 .foundations-library a:hover{border-color:#087d75;background:#eaf6f4;color:#075d56;text-decoration:none}
 .foundations-library a:focus-visible{outline:2px solid #185cca;outline-offset:2px}
-.foundations-deck [hidden]{display:none}
 .foundations-deck__questions{display:grid;gap:12px;align-items:start}
 .foundations-deck__questions details{padding:0;overflow:hidden}
 .foundations-deck__questions summary{background:#fff}
@@ -613,55 +612,27 @@ echo $OUTPUT->header();
     <?php endif; ?>
 
     <?php if ($flashcards && $readingurl): ?>
-        <div class="foundations-deck" data-chapter="<?php echo s($chapter); ?>"
-            data-deck-url="<?php echo (new moodle_url('/study-guide/foundations/introduction-flashcards.json', ['v' => 2]))->out(); ?>">
-            <p data-deck-status role="status" hidden><?php echo $spanish ? 'Cargando tarjetas…' : 'Loading flashcards…'; ?></p>
-            <div class="foundations-deck__questions" hidden></div>
-            <template>
-                <details class="foundations-library__group">
-                    <summary class="foundations-theory__toggle"></summary>
-                    <div class="foundations-deck__answer"><p></p></div>
-                </details>
-            </template>
+        <?php
+        $deckpath = __DIR__ . '/foundations-flashcards-data.php';
+        $deckcatalog = is_readable($deckpath) ? json_decode(require($deckpath), true) : [];
+        $cards = $deckcatalog[$language][$chapter] ?? [];
+        ?>
+        <div class="foundations-deck">
+            <?php if ($cards): ?>
+                <div class="foundations-deck__questions">
+                    <?php foreach ($cards as [$prompt, $answer]): ?>
+                        <details class="foundations-library__group">
+                            <summary class="foundations-theory__toggle"><?php echo s($prompt); ?></summary>
+                            <div class="foundations-deck__answer"><p><?php echo s($answer); ?></p></div>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p><?php echo $spanish ? 'No se pudieron cargar las tarjetas.' : 'The flashcards could not be loaded.'; ?></p>
+            <?php endif; ?>
             <p class="mt-3"><a href="<?php echo $readingurl->out(); ?>#review"><?php
                 echo $spanish ? 'Ver el repaso del capítulo' : 'View the chapter review'; ?></a></p>
         </div>
-        <script>
-        (async () => {
-            const deck = document.querySelector('.foundations-deck');
-            const status = deck.querySelector('[data-deck-status]');
-            const language = deck.closest('main').lang;
-            status.hidden = false;
-
-            let cards;
-            try {
-                const response = await fetch(deck.dataset.deckUrl);
-                if (!response.ok) {
-                    throw new Error('Deck unavailable');
-                }
-                const catalog = await response.json();
-                cards = catalog[language]?.[deck.dataset.chapter];
-                if (!Array.isArray(cards) || !cards.length) {
-                    throw new Error('Deck unavailable');
-                }
-            } catch {
-                status.textContent = language === 'es'
-                    ? 'No se pudieron cargar las tarjetas.' : 'The flashcards could not be loaded.';
-                return;
-            }
-
-            const questions = deck.querySelector('.foundations-deck__questions');
-            const template = deck.querySelector('template');
-            for (const [prompt, response] of cards) {
-                const card = template.content.cloneNode(true);
-                card.querySelector('summary').textContent = prompt;
-                card.querySelector('p').textContent = response;
-                questions.append(card);
-            }
-            status.hidden = true;
-            questions.hidden = false;
-        })();
-        </script>
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'; ?></p>
     <?php elseif ($zangfutips): ?>

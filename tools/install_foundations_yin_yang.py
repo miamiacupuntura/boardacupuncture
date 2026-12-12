@@ -148,6 +148,9 @@ PATTERN_IDENTIFICATION_FILES = tuple(
     f'{slug}{suffix}.html' for slug in PATTERN_IDENTIFICATION_SLUGS for suffix in ('', '-es')
 )
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
+MOODLE_FLASHCARDS = 'blocks/myprogress/foundations-flashcards-data.php'
+FLASHCARD_RENDER_START = '    <?php if ($flashcards && $readingurl): ?>'
+FLASHCARD_RENDER_END = '    <?php elseif ($flashcards): ?>'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
 PATHOLOGY_GROUP = "    ], [\n        'title' => $spanish ? 'Patología' : 'Pathology',"
@@ -343,6 +346,15 @@ def read_zang_fu_tips(path):
     return encode_php_data(organs)
 
 
+def stage_flashcard_data(args, changes, decks):
+    target = args.moodle / MOODLE_FLASHCARDS
+    previous = target.read_bytes() if target.is_file() else None
+    content = encode_php_data(decks)
+    if content != previous:
+        changes[target] = content
+    return previous
+
+
 def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=()):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
@@ -384,6 +396,11 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
                 raise ValueError(f'No se pudo añadir el enlace de Introduction: {slug}.')
             new_entries.append(matches[0])
         updated = normalized[:end - len(closing)] + ''.join(new_entries) + normalized[end - len(closing):]
+    start = updated.index(FLASHCARD_RENDER_START)
+    end = updated.index(FLASHCARD_RENDER_END, start)
+    template_start = template.index(FLASHCARD_RENDER_START)
+    template_end = template.index(FLASHCARD_RENDER_END, template_start)
+    updated = updated[:start] + template[template_start:template_end] + updated[end:]
     if updated != normalized:
         changes[library] = updated.replace('\n', newline).encode('utf-8')
 
@@ -398,7 +415,8 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
     content = (json.dumps(decks, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     if content != previous:
         changes[flashcards] = content
-    return {library: original, flashcards: previous}
+    moodleprevious = stage_flashcard_data(args, changes, decks)
+    return {library: original, flashcards: previous, args.moodle / MOODLE_FLASHCARDS: moodleprevious}
 
 
 def stage_case_histories_navigation(args, changes):
@@ -442,6 +460,7 @@ def install(args):
     template = '' if lesson_only else download(args.source_url, CATALOG).decode('utf-8')
     source = original.decode('utf-8')
     changes = {}
+    navigation = {}
     chapterfiles = LESSON_FILES.get(args.lesson, PAGE_FILES)
     pathology_chapter = PATHOLOGY_CHAPTER_SLUGS.get(args.lesson)
     if pathology_chapter:
@@ -556,6 +575,7 @@ def install(args):
         target = release / INTRO_FLASHCARDS
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
+        navigation[args.moodle / MOODLE_FLASHCARDS] = stage_flashcard_data(args, changes, decks)
     else:
         updated = insert_chapter(source, template).encode('utf-8')
     if not lesson_only:
@@ -574,7 +594,6 @@ def install(args):
         target = release / page
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
-    navigation = {}
     if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
         library = args.moodle / LIBRARY
         current = library.read_bytes()
