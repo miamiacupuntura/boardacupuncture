@@ -122,6 +122,11 @@ $groups = [
         ]],
     ],
     [
+        'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
+        'showemptystatus' => false,
+        'links' => [],
+    ],
+    [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
         'links' => [
             [
@@ -889,9 +894,9 @@ echo $OUTPUT->header();
                 <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
                     <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>
             <?php endif; ?>
-                <?php if (!$group['links']): ?>
+                <?php if (!$group['links'] && ($group['showemptystatus'] ?? true)): ?>
                     <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>
-                <?php else: ?>
+                <?php elseif ($group['links']): ?>
                     <ul>
                         <?php foreach ($group['links'] as [$label, $description, $url]): ?>
                             <li>
