@@ -15,6 +15,7 @@ from urllib.request import urlopen
 
 CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
+SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
 QUIZ_EDITORIAL = 'blocks/myprogress/foundations-quiz-editorial.php'
@@ -26,6 +27,10 @@ LOGIN = re.compile(r'^require_login\(\);[ \t]*$', re.MULTILINE)
 DISPATCH = re.compile(r"(?ms)^if \(optional_param\('area', '', PARAM_ALPHA\) === 'foundations' &&\s*"
                       r"optional_param\('view', '', PARAM_ALPHA\) !== 'construction'\) \{\n"
                       r"    require\(__DIR__ \. '/foundations-study-library\.php'\);\n    return;\n\}")
+SUBJECT_DISPATCH = re.compile(
+    r"(?m)^if \(in_array\(\$areaid, [^\n]+\n[ \t]+in_array\(optional_param\('view'[^\n]+\n"
+    r"    require\(__DIR__ \. '/subject-study-library\.php'\);\n    return;\n\}"
+)
 CHAPTER_PATH = '/study-guide/foundations/yin-yang.html'
 PAGE_FILES = ('yin-yang.html', 'yin-yang-es.html')
 POINT_LOCATION_REFERENCE = 'Points by Pattern'
@@ -37,6 +42,7 @@ POINT_LOCATION_FILES = (
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
 SECONDARY_STUDY_GUIDE = 'Secondary Study Guide'
+SUBJECT_STUDY_GUIDES = 'Board Study Guides'
 FOUNDATION_THEORY_LABEL = 'General Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
@@ -327,6 +333,18 @@ def add_library_route(source, template):
 def download(base, path):
     with urlopen(f'{base.rstrip("/")}/{path}', timeout=40) as response:
         return response.read()
+
+
+def add_subject_library_route(source, template):
+    normalized = source.replace('\r\n', '\n')
+    if SUBJECT_DISPATCH.search(normalized):
+        return source
+    route = SUBJECT_DISPATCH.search(template.replace('\r\n', '\n'))
+    anchor = "$showconstruction = optional_param('view', '', PARAM_ALPHA) === 'construction';"
+    if not route or normalized.count(anchor) != 1 or 'subject-study-library.php' in source:
+        raise ValueError('No se encontró dónde enlazar las bibliotecas de los módulos del Board.')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    return source.replace(anchor, anchor + newline * 2 + route[0].replace('\n', newline), 1)
 
 
 def read_quiz_bank(path, mode):
@@ -814,7 +832,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SECONDARY_STUDY_GUIDE):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SECONDARY_STUDY_GUIDE, SUBJECT_STUDY_GUIDES):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -841,6 +859,17 @@ def install(args):
             target = args.moodle / filename
             if not target.is_file() or target.read_bytes() != content:
                 changes[target] = content
+    elif args.lesson == SUBJECT_STUDY_GUIDES:
+        template = download(args.source_url, CATALOG).decode('utf-8')
+        updated = add_subject_library_route(source, template).encode('utf-8')
+        target = args.moodle / SUBJECT_LIBRARY
+        previous = target.read_bytes() if target.is_file() else None
+        content = download(args.source_url, SUBJECT_LIBRARY)
+        if b'module-library-title' not in content:
+            raise ValueError('El archivo no contiene la plantilla de Study Guide para los módulos del Board.')
+        if content != previous:
+            changes[target] = content
+            navigation[target] = previous
     elif lesson_only:
         updated = original
     elif args.library:
@@ -1045,8 +1074,12 @@ def install(args):
         section = f'{FOUNDATION_THEORY_LABEL} → {args.lesson}'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
-    destination = (f'Acupuncture & Point Location → Study Guide → {POINT_LOCATION_REFERENCE}'
-                   if args.lesson == POINT_LOCATION_REFERENCE else f'Foundations → Study Guide → {section}')
+    if args.lesson == POINT_LOCATION_REFERENCE:
+        destination = f'Acupuncture & Point Location → Study Guide → {POINT_LOCATION_REFERENCE}'
+    elif args.lesson == SUBJECT_STUDY_GUIDES:
+        destination = 'Biomedicine, Acupuncture & Point Location o Clean Needle Techniques → Study Guide'
+    else:
+        destination = f'Foundations → Study Guide → {section}'
     if not changes:
         print(f'La actualización ya está publicada. Abre {destination}.')
         return
@@ -1176,6 +1209,8 @@ if __name__ == '__main__':
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
     scope.add_argument('--secondary-study-guide', '--remove-summaries-link', dest='lesson', action='store_const',
                        const=SECONDARY_STUDY_GUIDE, help='Muestra Secondary Study Guide sin el botón de resúmenes.')
+    scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
+                       help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Actualiza el acceso de la guía principal a General Theory.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,

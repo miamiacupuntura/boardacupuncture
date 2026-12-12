@@ -100,6 +100,12 @@ if (!array_key_exists($areaid, $areas)) {
 $area = $areas[$areaid];
 $showconstruction = optional_param('view', '', PARAM_ALPHA) === 'construction';
 
+if (in_array($areaid, ['pointlocation', 'biomedicine', 'cleanneedle'], true) &&
+        in_array(optional_param('view', '', PARAM_ALPHA), ['', 'library'], true)) {
+    require(__DIR__ . '/subject-study-library.php');
+    return;
+}
+
 $pageurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => $areaid]);
 $chapterlisturl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => $areaid]);
 if ($showconstruction) {
