@@ -42,6 +42,9 @@ POINT_LOCATION_FILES = (
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
 SECONDARY_STUDY_GUIDE = 'Secondary Study Guide'
+YIN_YANG_SUMMARY_PAGES = tuple(
+    (f'foundations/yin-yang-summary{suffix}.html', 'summary-title') for suffix in ('', '-es')
+)
 SUBJECT_STUDY_GUIDES = 'Board Study Guides'
 FOUNDATION_THEORY_LABEL = 'General Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
@@ -851,6 +854,8 @@ def install(args):
         ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES,
     ):
         pages = []
+    if args.lesson == SECONDARY_STUDY_GUIDE or args.library:
+        pages.extend(YIN_YANG_SUMMARY_PAGES)
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
@@ -1219,8 +1224,9 @@ if __name__ == '__main__':
                        help='Publica los casos clínicos por capítulo y su enlace en Práctica.')
     scope.add_argument('--case-histories-link', dest='lesson', action='store_const', const=CASE_HISTORIES_LINK,
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
-    scope.add_argument('--secondary-study-guide', '--remove-summaries-link', dest='lesson', action='store_const',
-                       const=SECONDARY_STUDY_GUIDE, help='Publica las páginas de Summary en Secondary Study Guide.')
+    scope.add_argument('--secondary-study-guide', '--yin-yang-summary', '--remove-summaries-link',
+                       dest='lesson', action='store_const', const=SECONDARY_STUDY_GUIDE,
+                       help='Publica Secondary Study Guide y el resumen de Yin y Yang.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,

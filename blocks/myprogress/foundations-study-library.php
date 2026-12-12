@@ -682,7 +682,17 @@ if ($landing) {
         if (isset($secondarylinks[$section])) {
             $title = $secondarylinks[$section][0];
             $params['section'] = $section;
-            $groups = [];
+            $groups = $section === 'general-theory' ? [[
+                'title' => $title,
+                'id' => $section,
+                'links' => [[
+                    $spanish ? 'Yin y Yang Summary' : 'Yin and Yang Summary',
+                    $spanish ? 'Ciclo, trigramas y cinco relaciones de Yin y Yang'
+                        : 'Cycle, trigrams and five Yin–Yang relationships',
+                    new moodle_url("/study-guide/foundations/yin-yang-summary{$suffix}.html"),
+                ]],
+            ]] : [];
+            $selectedgroups = $groups;
         } else {
             $title = $groups[$secondaryindex]['title'];
             $groups = [$groups[$secondaryindex]];
