@@ -2143,6 +2143,72 @@
         "¿Qué canales terminan en el segundo, cuarto y quinto dedo del pie, respectivamente?",
         "Estómago, Vesícula biliar y Vejiga."
       ]
+    ],
+    "eight-extraordinary-vessels-patterns": [
+      [
+        "¿Qué vaso sigue la línea media posterior y cuál sigue la anterior?",
+        "Du Mai sigue la línea media posterior. Ren Mai sigue la línea media anterior."
+      ],
+      [
+        "¿Qué vaso se asocia con una sensación ascendente del abdomen al pecho?",
+        "Chong Mai, el Vaso Penetrante."
+      ],
+      [
+        "¿Qué vaso rodea la cintura y se asocia con pesadez en esa región?",
+        "Dai Mai, el Vaso Cinturón."
+      ],
+      [
+        "¿Qué vaso de motilidad se asocia con somnolencia y giro del pie hacia dentro?",
+        "Yin Qiao Mai."
+      ],
+      [
+        "¿Qué vaso de motilidad se asocia con insomnio y giro del pie hacia fuera?",
+        "Yang Qiao Mai."
+      ],
+      [
+        "¿Qué vaso de enlace se asocia con plenitud torácica y ansiedad?",
+        "Yin Wei Mai."
+      ],
+      [
+        "¿Qué vaso de enlace se asocia con escalofríos y fiebre alternantes y dolor lateral?",
+        "Yang Wei Mai."
+      ],
+      [
+        "¿Cuáles son los pares de puntos de Du Mai, Ren Mai, Chong Mai y Dai Mai, respectivamente?",
+        "Du Mai SI-3 + BL-62, Ren Mai LU-7 + KI-6, Chong Mai SP-4 + PC-6, Dai Mai GB-41 + TE-5."
+      ],
+      [
+        "¿Cómo se distinguen el vacío y la inestabilidad de Ren y Chong?",
+        "El vacío se asocia con menstruación tardía o escasa. La inestabilidad, con sangrado adelantado, abundante o persistente, o flujo persistente."
+      ],
+      [
+        "¿Cómo responde a la presión el dolor por vacío y frío frente al dolor por frío de plenitud?",
+        "La presión suele aliviar el dolor sordo del vacío y agravar los cólicos intensos del frío por plenitud. En ambos casos el calor puede aliviar."
+      ],
+      [
+        "¿Cómo difiere la saburra en calor por plenitud y calor por vacío?",
+        "En plenitud hay lengua roja con saburra amarilla. En vacío hay lengua roja sin saburra."
+      ],
+      [
+        "¿Qué indica Humedad asociada a una estasis de Sangre?",
+        "Pesadez y flujo persistente, con lengua púrpura e hinchada, saburra pegajosa y pulso de cualidad Resbaladiza."
+      ],
+      [
+        "¿Qué patrón combina regla intermitente, distensión premenstrual y bordes linguales rojos?",
+        "Calor por estancamiento."
+      ],
+      [
+        "¿Qué patrón combina signos de frío con cólicos, coágulos oscuros y lengua púrpura azulada y húmeda?",
+        "Frío estancado en el útero."
+      ],
+      [
+        "¿Qué patrón de Ren y Chong presenta flujo pegajoso y maloliente, pesadez y pulso rápido y resbaladizo?",
+        "Humedad-Calor."
+      ],
+      [
+        "¿Cómo distingue el capítulo el calor fetal del frío fetal en el modelo tradicional?",
+        "En calor aparecen sed y lengua roja con saburra amarilla. En frío aparecen extremidades frías, lengua pálida y pulso Profundo y Lento."
+      ]
     ]
   },
   "en": {
@@ -4288,6 +4354,72 @@
       [
         "Which channels end at the second, fourth and fifth toes respectively?",
         "Stomach, Gall Bladder and Bladder."
+      ]
+    ],
+    "eight-extraordinary-vessels-patterns": [
+      [
+        "Which vessel follows the posterior midline, and which follows the anterior midline?",
+        "Du Mai follows the posterior midline. Ren Mai follows the anterior midline."
+      ],
+      [
+        "Which vessel is associated with a rising sensation from the abdomen into the chest?",
+        "Chong Mai, the Penetrating Vessel."
+      ],
+      [
+        "Which vessel runs across the waist and is associated with a sense of heaviness there?",
+        "Dai Mai, the Girdle Vessel."
+      ],
+      [
+        "Which Stepping Vessel is associated with sleepiness and an inward-turning foot?",
+        "Yin Qiao Mai."
+      ],
+      [
+        "Which Stepping Vessel is associated with insomnia and an outward-turning foot?",
+        "Yang Qiao Mai."
+      ],
+      [
+        "Which Linking Vessel is associated with chest fullness and anxiety?",
+        "Yin Wei Mai."
+      ],
+      [
+        "Which Linking Vessel is associated with alternating chills and fever and lateral pain?",
+        "Yang Wei Mai."
+      ],
+      [
+        "What point pairs correspond to Du Mai, Ren Mai, Chong Mai and Dai Mai respectively?",
+        "Du Mai SI-3 + BL-62, Ren Mai LU-7 + KI-6, Chong Mai SP-4 + PC-6, Dai Mai GB-41 + TE-5."
+      ],
+      [
+        "How do Ren and Chong Empty and Ren and Chong Unstable differ?",
+        "Empty tends toward delayed or scant bleeding. Unstable tends toward early, heavy or persistent bleeding or discharge."
+      ],
+      [
+        "How does pressure affect pain in Deficiency-Cold versus Full-Cold?",
+        "Pressure tends to relieve dull Deficiency-Cold pain and aggravate severe Full-Cold cramping. Warmth can relieve both."
+      ],
+      [
+        "How do the tongue coats of Full-Heat and Empty-Heat differ?",
+        "Full-Heat has a yellow coat on a red tongue. Empty-Heat has a red tongue without a coat."
+      ],
+      [
+        "What suggests that Dampness accompanies Blood Stasis?",
+        "Heaviness and persistent discharge, with a swollen purple tongue, sticky coat and Slippery quality to the pulse."
+      ],
+      [
+        "Which pattern combines stop-start menstrual flow, premenstrual distension and red tongue sides?",
+        "Stagnant Heat."
+      ],
+      [
+        "Which pattern adds cold signs to fixed cramping, dark clots and a bluish-purple wet tongue?",
+        "Stagnant Cold in the Uterus."
+      ],
+      [
+        "Which Ren and Chong pattern features sticky malodorous discharge, heaviness and a rapid slippery pulse?",
+        "Damp-Heat."
+      ],
+      [
+        "How are Fetal Heat and Fetal Cold distinguished in the chapter’s traditional framework?",
+        "Heat signs include thirst and a red tongue with yellow coat. Cold signs include cold limbs, a pale tongue and a Deep, Slow pulse."
       ]
     ]
   }

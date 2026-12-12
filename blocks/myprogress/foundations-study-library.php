@@ -510,6 +510,12 @@ if ($summaries || $zangfutips) {
                     : 'Routes, main, connecting and muscle channels, fullness and emptiness',
                 'twelve-channels-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los ocho vasos extraordinarios' : 'Patterns by the Eight Extraordinary Vessels',
+                $spanish ? 'Recorridos, pares de apertura y patrones combinados de Ren Mai y Chong Mai'
+                    : 'Routes, opening-point pairs and combined Ren Mai and Chong Mai patterns',
+                'eight-extraordinary-vessels-patterns',
+            ],
         ],
     ]];
 
