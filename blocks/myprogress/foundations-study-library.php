@@ -425,6 +425,12 @@ if ($summaries || $zangfutips) {
                     : 'Damp-Heat, obstructing Heat, Cold, Dryness and sinking Qi',
                 'large-intestine-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Vesícula Biliar' : 'Gall Bladder Patterns',
+                $spanish ? 'Humedad, Humedad-Calor, insuficiencia y patrón combinado con Hígado'
+                    : 'Dampness, Damp-Heat, deficiency and the combined Liver pattern',
+                'gallbladder-patterns',
+            ],
         ],
     ]];
 

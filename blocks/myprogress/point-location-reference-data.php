@@ -764,6 +764,22 @@ return [
             'es' => 'En el lado radial del dedo índice, en la depresión inmediatamente distal a la segunda articulación metacarpofalángica, en el límite entre la piel palmar y dorsal.',
             'en' => 'On the radial side of the index finger, in the depression just distal to the second metacarpophalangeal joint, at the junction of palmar and dorsal skin.',
         ],
+        'BL19' => [
+            'name' => 'Danshu',
+            'es' => 'En la región torácica de la espalda, a la altura del borde inferior de la apófisis espinosa de T10 y 1,5 cun lateral a la línea media posterior.',
+            'en' => 'On the thoracic back, level with the inferior border of the T10 spinous process and 1.5 cun lateral to the posterior midline.',
+        ],
+        'GB40' => [
+            'name' => 'Qiuxu',
+            'es' => 'En la cara anterolateral del tobillo, en la depresión anterior e inferior al maléolo lateral, lateral al tendón del extensor largo de los dedos.',
+            'en' => 'On the anterolateral ankle, in the depression anterior and inferior to the lateral malleolus, lateral to the extensor digitorum longus tendon.',
+        ],
+        'EX-LE6' => [
+            'name' => 'Dannangxue',
+            'alias' => 'Dannang',
+            'es' => 'En la cara lateral de la pierna, aproximadamente de 1 a 2 cun por debajo de GB34, en una zona sensible a la presión.',
+            'en' => 'On the lateral lower leg, approximately 1 to 2 cun inferior to GB34, at a site tender to pressure.',
+        ],
     ],
     'patterns' => [
         [
@@ -1493,6 +1509,55 @@ return [
             'es' => 'Hundimiento de Qi de Intestino Grueso',
             'en' => 'Collapse of the Large Intestine',
             'points' => ['CV6', 'ST25', 'ST36', 'SP3', 'BL20', 'BL21', 'GV20'],
+        ],
+        [
+            'chapter' => 41,
+            'anchor' => 'excess',
+            'es' => 'Humedad en Vesícula Biliar',
+            'en' => 'Dampness in the Gall Bladder',
+            'points' => ['GB24', 'LR14', 'CV12', 'GB34', 'GV9', 'BL19', 'BL20', 'TE6', 'ST19'],
+            'variants' => [
+                [
+                    'es' => 'Si el punto es sensible a la presión',
+                    'en' => 'If the point is tender to pressure',
+                    'points' => ['EX-LE6'],
+                ],
+            ],
+        ],
+        [
+            'chapter' => 41,
+            'anchor' => 'excess',
+            'es' => 'Humedad-Calor en Vesícula Biliar',
+            'en' => 'Damp-Heat in the Gall Bladder',
+            'points' => ['GB24', 'LR14', 'CV12', 'GB34', 'GV9', 'BL19', 'BL20', 'LI11', 'TE6', 'ST19'],
+            'variants' => [
+                [
+                    'es' => 'Si el punto es sensible a la presión',
+                    'en' => 'If the point is tender to pressure',
+                    'points' => ['EX-LE6'],
+                ],
+            ],
+        ],
+        [
+            'chapter' => 41,
+            'anchor' => 'deficiency',
+            'es' => 'Insuficiencia de Vesícula Biliar',
+            'en' => 'Gall Bladder deficiency',
+            'points' => ['GB40', 'LR8', 'ST36', 'SP6', 'CV4', 'BL18', 'BL47'],
+        ],
+        [
+            'chapter' => 41,
+            'anchor' => 'combined',
+            'es' => 'Humedad-Calor en Vesícula Biliar e Hígado',
+            'en' => 'Damp-Heat in the Gall Bladder and Liver',
+            'points' => ['GB24', 'LR14', 'BL18', 'CV12', 'GB34', 'GV9', 'BL19', 'BL20', 'LI11', 'TE6', 'ST19', 'LR3', 'LR5'],
+            'variants' => [
+                [
+                    'es' => 'Si el punto es sensible a la presión',
+                    'en' => 'If the point is tender to pressure',
+                    'points' => ['EX-LE6'],
+                ],
+            ],
         ],
     ],
     'chapterreferences' => [
