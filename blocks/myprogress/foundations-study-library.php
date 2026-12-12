@@ -725,6 +725,12 @@ if ($landing) {
                         : 'Causes, emotions, climatic factors and patterns',
                     new moodle_url("/study-guide/foundations/causes-of-disease-summary{$suffix}.html"),
                 ]],
+                'diagnostic-foundations' => [[
+                    $spanish ? 'Observación Summary' : 'Observation Summary',
+                    $spanish ? 'Mapas del rostro, el ojo y la lengua, y variaciones de la lengua'
+                        : 'Maps of the face, eye and tongue, and variations of the tongue',
+                    new moodle_url("/study-guide/foundations/diagnosis-by-observation-summary{$suffix}.html"),
+                ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
                     $spanish ? 'Diagramas de la secuencia, Ben y Biao, Zheng Qi y Xie Qi'

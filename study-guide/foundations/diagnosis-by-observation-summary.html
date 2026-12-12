@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observation Summary | Foundations | AcupunctureTests</title>
+  <link rel="alternate" hreflang="es" href="diagnosis-by-observation-summary-es.html">
+  <link rel="stylesheet" href="../guidelines/guidelines.css?v=20261027-7">
+  <style>
+    .obs-gallery .guide-section { padding-block:1.15rem; }
+    .obs-gallery h2 { margin-bottom:.75rem; }
+    .obs-grid, .obs-methods { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+    .obs-grid--maps { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+    .obs-card, .obs-methods li { min-width:0; margin:0; padding:.75rem; background:#f5faf9; border:1px solid #c5dbe0; border-radius:.65rem; }
+    .obs-card figcaption { margin-bottom:.45rem; color:#164954; font-weight:700; text-align:center; }
+    .obs-card img { display:block; max-width:100%; height:auto; margin:auto; }
+    .obs-map img { max-height:14rem; width:auto; }
+    .obs-methods, .obs-labels { margin:0; padding:0; list-style:none; }
+    .obs-methods { counter-reset:method; }
+    .obs-methods li { display:flex; align-items:center; gap:.5rem; counter-increment:method; font-weight:700; overflow-wrap:anywhere; }
+    .obs-methods li::before { content:counter(method) / ""; display:grid; place-items:center; flex:0 0 1.65rem; height:1.65rem; border-radius:100%; background:#164954; color:#fff; }
+    .obs-contrast, .obs-labels { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; text-align:center; }
+    .obs-contrast { gap:.25rem; }
+    .obs-contrast span { padding:.35rem .23rem; border-radius:.35rem; background:#e1f3eb; }
+    .obs-contrast span + span { background:#f3e6eb; }
+    .obs-labels { margin-top:.4rem; font-size:.88rem; line-height:1.3; }
+    .obs-types img, .obs-types .obs-labels { max-width:min(100%,37.5rem); margin-inline:auto; }
+    .obs-key { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.2rem 1.5rem; padding-inline-start:1.6rem; margin:.55rem 0 0; font-size:.92rem; }
+    .obs-key li::marker { color:#164954; font-weight:700; }
+    .obs-credit { color:#48637a; }
+    @media(max-width:500px) {
+      .obs-methods { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .obs-map img { max-height:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-shell guide-topbar__inner">
+      <a class="guide-brand" href="/blocks/myprogress/study-guide.php?area=foundations&amp;view=secondary&amp;lang=en&amp;section=diagnostic-foundations">← Diagnostic Methods Summary</a>
+      <a class="guide-button guide-button--outline" href="diagnosis-by-observation-summary-es.html" lang="es">Español</a>
+    </div>
+  </header>
+  <main class="guide-shell obs-gallery">
+    <section class="guide-section guide-section--annex" aria-labelledby="summary-title">
+      <h1 id="summary-title">Observation Summary</h1>
+    </section>
+    <section class="guide-section" aria-labelledby="methods">
+      <h2 id="methods">The four diagnostic methods</h2>
+      <ol class="obs-methods" role="list"><li>Observation</li><li>Listening and smelling</li><li>Inquiry</li><li>Palpation</li></ol>
+    </section>
+    <section class="guide-section" aria-labelledby="shen">
+      <h2 id="shen">Observation of Shen</h2>
+      <div class="obs-grid">
+        <figure class="obs-card"><figcaption>Complexion</figcaption><div class="obs-contrast"><span>Lustrous</span><span>Dull</span></div></figure>
+        <figure class="obs-card"><figcaption>Eyes</figcaption><div class="obs-contrast"><span>Bright and clear</span><span>Clouded</span></div></figure>
+        <figure class="obs-card"><figcaption>Mental state</figcaption><div class="obs-contrast"><span>Alert and clear</span><span>Dulled</span></div></figure>
+        <figure class="obs-card"><figcaption>Breathing</figcaption><div class="obs-contrast"><span>Even</span><span>Labored</span></div></figure>
+      </div>
+    </section>
+    <section class="guide-section" aria-labelledby="types">
+      <h2 id="types">Five-Element body types</h2>
+      <figure class="obs-card obs-types" aria-labelledby="types">
+        <img src="observation-faces.png" width="1200" height="316" alt="Five-Element body types · Wood · Fire · Earth · Metal · Water">
+        <ul class="obs-labels" role="list"><li>Wood</li><li>Fire</li><li>Earth</li><li>Metal</li><li>Water</li></ul>
+      </figure>
+    </section>
+    <section class="guide-section" aria-labelledby="face">
+      <h2 id="face">Traditional facial maps</h2>
+      <div class="obs-grid obs-grid--maps">
+        <figure class="obs-card obs-map">
+          <figcaption>Su Wen</figcaption>
+          <img src="observation-suwen.png" width="520" height="364" alt="Su Wen">
+          <ol class="obs-key"><li>Heart</li><li>Spleen</li><li>Lungs</li><li>Liver</li><li>Kidneys</li></ol>
+        </figure>
+        <figure class="obs-card obs-map">
+          <figcaption>Ling Shu</figcaption>
+          <img src="observation-lingshu.png" width="520" height="364" alt="Ling Shu">
+          <ol class="obs-key"><li>Throat</li><li>Lungs</li><li>Heart</li><li>Liver</li><li>Spleen</li><li>Stomach</li><li>Kidneys</li><li>Gallbladder</li><li>Small Intestine</li><li>Large Intestine</li><li>Bladder</li></ol>
+        </figure>
+      </div>
+    </section>
+    <section class="guide-section" aria-labelledby="regions">
+      <h2 id="regions">Tongue, eye, and index-finger maps</h2>
+      <div class="obs-grid obs-grid--maps">
+        <figure class="obs-card obs-map">
+          <figcaption>Tongue regions</figcaption>
+          <img src="observation-tongue-map.png" width="480" height="280" alt="Tongue regions">
+          <ol class="obs-key"><li>Kidneys · Bladder · Intestines</li><li>Gallbladder</li><li>Stomach · Spleen</li><li>Liver</li><li>Lungs</li><li>Heart</li></ol>
+        </figure>
+        <figure class="obs-card obs-map">
+          <figcaption>Eye regions</figcaption>
+          <img src="observation-eye.png" width="480" height="284" alt="Eye regions">
+          <ol class="obs-key"><li>Corner · Heart</li><li>Upper lid · Spleen</li><li>Lower lid · Stomach</li><li>Sclera · Lungs</li><li>Iris · Liver</li><li>Pupil · Kidneys</li></ol>
+        </figure>
+        <figure class="obs-card obs-map">
+          <figcaption>Infant index finger (historical map)</figcaption>
+          <img src="observation-finger.png" width="480" height="356" alt="Infant index finger (historical map)">
+          <ol class="obs-key"><li>Gate of Wind</li><li>Gate of Qi</li><li>Gate of Life</li></ol>
+        </figure>
+      </div>
+    </section>
+    <section class="guide-section" aria-labelledby="forms">
+      <h2 id="forms">Tongue shape and coating</h2>
+      <div class="obs-grid obs-grid--maps">
+        <figure class="obs-card obs-strip">
+          <figcaption>Swelling</figcaption>
+          <img src="observation-swelling.png" width="720" height="276" alt="Swelling · Edges · One side · Hammer shape">
+          <ul class="obs-labels" role="list"><li>Edges</li><li>One side</li><li>Hammer shape</li></ul>
+        </figure>
+        <figure class="obs-card obs-strip">
+          <figcaption>Fissures</figcaption>
+          <img src="observation-cracks.png" width="720" height="276" alt="Fissures · Central vertical · Horizontal · Transverse at sides">
+          <ul class="obs-labels" role="list"><li>Central vertical</li><li>Horizontal</li><li>Transverse at sides</li></ul>
+        </figure>
+        <figure class="obs-card obs-strip">
+          <figcaption>Tip and surface</figcaption>
+          <img src="observation-tip.png" width="720" height="276" alt="Tip and surface · Rolled up · Rolled under · Ulcerated">
+          <ul class="obs-labels" role="list"><li>Rolled up</li><li>Rolled under</li><li>Ulcerated</li></ul>
+        </figure>
+        <figure class="obs-card obs-strip">
+          <figcaption>Coating distribution</figcaption>
+          <img src="observation-coating.png" width="720" height="276" alt="Coating distribution · Central · Right side only · White tip · Gray root">
+          <ul class="obs-labels" role="list"><li>Central</li><li>Right side only</li><li>White tip · Gray root</li></ul>
+        </figure>
+      </div>
+    </section>
+    <footer class="obs-credit"><small>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed., Diagnosis / Observation.</small></footer>
+  </main>
+</body>
+</html>
