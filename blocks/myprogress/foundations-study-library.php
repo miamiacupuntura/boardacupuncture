@@ -735,6 +735,11 @@ if ($landing) {
                     $spanish ? 'Gráficos de sonidos, olores y los Cinco Elementos'
                         : 'Diagrams of sounds, odours and the Five Elements',
                     new moodle_url("/study-guide/foundations/diagnosis-by-hearing-and-smelling-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Interrogatorio Summary' : 'Interrogation Summary',
+                    $spanish ? 'Diagramas de las preguntas y los patrones según los síntomas'
+                        : 'Diagrams of interview topics and symptom patterns',
+                    new moodle_url("/study-guide/foundations/diagnosis-by-interrogation-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
