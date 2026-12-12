@@ -395,6 +395,12 @@ if ($summaries || $zangfutips) {
                     : 'Deficiency, exterior invasions, interior Heat and five Phlegm patterns',
                 'lung-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Bazo' : 'Spleen Patterns',
+                $spanish ? 'Insuficiencia, hundimiento de Qi, Humedad y patrones combinados'
+                    : 'Deficiency, sinking Qi, Dampness and combined patterns',
+                'spleen-patterns',
+            ],
         ],
     ]];
 

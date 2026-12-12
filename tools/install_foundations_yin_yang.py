@@ -121,6 +121,8 @@ LIVER_PATTERNS_LESSON = 'Liver Patterns'
 LIVER_PATTERNS_SLUG = 'liver-patterns'
 LUNG_PATTERNS_LESSON = 'Lung Patterns'
 LUNG_PATTERNS_SLUG = 'lung-patterns'
+SPLEEN_PATTERNS_LESSON = 'Spleen Patterns'
+SPLEEN_PATTERNS_SLUG = 'spleen-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -128,6 +130,7 @@ PATTERN_CHAPTER_SLUGS = {
     PERICARDIUM_PATTERNS_LESSON: PERICARDIUM_PATTERNS_SLUG,
     LIVER_PATTERNS_LESSON: LIVER_PATTERNS_SLUG,
     LUNG_PATTERNS_LESSON: LUNG_PATTERNS_SLUG,
+    SPLEEN_PATTERNS_LESSON: SPLEEN_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -438,7 +441,7 @@ def install(args):
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     publish_cases = args.lesson in (
         CASE_HISTORIES_LESSON, PERICARDIUM_PATTERNS_LESSON, LIVER_PATTERNS_LESSON, LUNG_PATTERNS_LESSON,
-        PATTERN_IDENTIFICATION_LESSON,
+        SPLEEN_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
@@ -446,7 +449,7 @@ def install(args):
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
         pages = []
-    if args.lesson in (POINT_LOCATION_REFERENCE, LIVER_PATTERNS_LESSON, LUNG_PATTERNS_LESSON):
+    if args.lesson in (POINT_LOCATION_REFERENCE, LIVER_PATTERNS_LESSON, LUNG_PATTERNS_LESSON, SPLEEN_PATTERNS_LESSON):
         template = download(args.source_url, CATALOG).decode('utf-8')
         updated = add_point_location_link(source, template).encode('utf-8')
         for filename, marker in POINT_LOCATION_FILES:
@@ -728,6 +731,8 @@ if __name__ == '__main__':
                        help='Publica el capítulo 34, sus tarjetas, casos clínicos y puntos asociados.')
     scope.add_argument('--lung-patterns', dest='lesson', action='store_const', const=LUNG_PATTERNS_LESSON,
                        help='Publica el capítulo 35, sus tarjetas, casos de repaso y puntos asociados.')
+    scope.add_argument('--spleen-patterns', dest='lesson', action='store_const', const=SPLEEN_PATTERNS_LESSON,
+                       help='Publica el capítulo 36, sus tarjetas, casos de repaso y puntos asociados.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')
