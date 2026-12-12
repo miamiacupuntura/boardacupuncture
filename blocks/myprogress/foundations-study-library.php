@@ -682,10 +682,8 @@ if ($landing) {
         if (isset($secondarylinks[$section])) {
             $title = $secondarylinks[$section][0];
             $params['section'] = $section;
-            $groups = $section === 'general-theory' ? [[
-                'title' => $title,
-                'id' => $section,
-                'links' => [[
+            $summarychapters = match ($section) {
+                'general-theory' => [[
                     $spanish ? 'Yin y Yang Summary' : 'Yin and Yang Summary',
                     $spanish ? 'Ciclo, trigramas y cinco relaciones de Yin y Yang'
                         : 'Cycle, trigrams and five Yin–Yang relationships',
@@ -706,7 +704,24 @@ if ($landing) {
                         : 'Diagrams of Ming Men, Yuan Qi and Qi movement',
                     new moodle_url("/study-guide/foundations/qi-transformation-summary{$suffix}.html"),
                 ]],
-            ]] : [];
+                'internal-organ-functions' => [[
+                    $spanish ? 'Órganos Zang Fu Summary' : 'Zang Fu Organs Summary',
+                    $spanish ? 'Funciones, parejas por elemento y analogía de los funcionarios'
+                        : 'Functions, element pairs and the classical officials',
+                    new moodle_url("/study-guide/foundations/zang-fu-organs-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Relaciones entre los órganos Yin Summary' : 'Relationships Between the Yin Organs Summary',
+                    $spanish ? 'Diez pares de órganos Yin' : 'Ten Yin organ pairs',
+                    new moodle_url("/study-guide/foundations/yin-organ-relationships-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Órganos Yang extraordinarios Summary' : 'Extraordinary Yang Organs Summary',
+                    $spanish ? 'Los seis órganos, el útero, el ciclo menstrual y la Médula'
+                        : 'The six organs, the Uterus, the menstrual cycle and Marrow',
+                    new moodle_url("/study-guide/foundations/extraordinary-yang-organs-summary{$suffix}.html"),
+                ]],
+                default => [],
+            };
+            $groups = $summarychapters ? [['title' => $title, 'id' => $section, 'links' => $summarychapters]] : [];
             $selectedgroups = $groups;
         } else {
             $title = $groups[$secondaryindex]['title'];
