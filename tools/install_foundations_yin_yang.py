@@ -49,10 +49,12 @@ ETIOLOGY_SUMMARY = 'Ethiology Summary'
 OBSERVATION_SUMMARY = 'Observation Summary'
 HEARING_AND_SMELLING_SUMMARY = 'Hearing and Smelling Summary'
 INTERROGATION_SUMMARY = 'Interrogation Summary'
+PALPATION_SUMMARY = 'Palpation Summary'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
-    OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
+    OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, PALPATION_SUMMARY,
+    TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
@@ -60,11 +62,15 @@ SECONDARY_SUMMARY_PAGES = tuple(
         'yin-yang', 'five-elements', 'vital-substances', 'qi-transformation',
         'zang-fu-organs', 'yin-organ-relationships', 'extraordinary-yang-organs',
         'causes-of-disease', 'diagnosis-by-observation', 'diagnosis-by-hearing-and-smelling',
-        'diagnosis-by-interrogation', 'principles-of-treatment',
+        'diagnosis-by-interrogation', 'diagnosis-by-palpation', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
 )
-OBSERVATION_SUMMARY_IMAGES = tuple(
+SECONDARY_SUMMARY_IMAGES = (
+    'foundations/palpation-radial-wrist.png',
+    'foundations/palpation-radial-wrist-right.png',
+    'foundations/palpation-pulse-qualities.png',
+) + tuple(
     f'foundations/observation-{name}.png'
     for name in ('faces', 'suwen', 'lingshu', 'tongue-map', 'eye', 'finger', 'swelling', 'cracks', 'tip', 'coating')
 )
@@ -879,10 +885,10 @@ def install(args):
         pages = []
     if args.lesson in SECONDARY_SUMMARY_SCOPES or args.library:
         pages.extend(SECONDARY_SUMMARY_PAGES)
-        for image in OBSERVATION_SUMMARY_IMAGES:
+        for image in SECONDARY_SUMMARY_IMAGES:
             content = download(args.source_url, f'study-guide/{image}')
             if not content.startswith(b'\x89PNG\r\n\x1a\n'):
-                raise ValueError(f'La ilustración de Observación no es un PNG válido: {image}.')
+                raise ValueError(f'La ilustración del resumen no es un PNG válido: {image}.')
             target = release / image
             if not target.is_file() or target.read_bytes() != content:
                 changes[target] = content
@@ -908,6 +914,8 @@ def install(args):
         pages.extend((f'foundations/{name}', 'chapter-title') for name in HEARING_AND_SMELLING_FILES)
     elif args.lesson == INTERROGATION_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in INTERROGATION_FILES)
+    elif args.lesson == PALPATION_SUMMARY:
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in PALPATION_FILES)
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in TREATMENT_PRINCIPLES_FILES)
     if publish_cases:
@@ -1295,6 +1303,8 @@ if __name__ == '__main__':
                        help='Publica los gráficos de Escucha y olfacción y las incorporaciones a su lección.')
     scope.add_argument('--interrogation-summary', dest='lesson', action='store_const', const=INTERROGATION_SUMMARY,
                        help='Publica los diagramas de Interrogatorio y las incorporaciones a su lección.')
+    scope.add_argument('--palpation-summary', dest='lesson', action='store_const', const=PALPATION_SUMMARY,
+                       help='Publica los diagramas de Palpación y las incorporaciones a su lección.')
     scope.add_argument('--treatment-principles-summary', dest='lesson', action='store_const', const=TREATMENT_PRINCIPLES_SUMMARY,
                        help='Publica los diagramas de los principios de tratamiento y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,

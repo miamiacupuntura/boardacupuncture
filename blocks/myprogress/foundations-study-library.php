@@ -740,6 +740,11 @@ if ($landing) {
                     $spanish ? 'Diagramas de las preguntas y los patrones según los síntomas'
                         : 'Diagrams of interview topics and symptom patterns',
                     new moodle_url("/study-guide/foundations/diagnosis-by-interrogation-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Palpación Summary' : 'Palpation Summary',
+                    $spanish ? 'Muñecas, profundidades, cualidades del pulso y palpación regional'
+                        : 'Wrist maps, depths, pulse qualities and regional palpation',
+                    new moodle_url("/study-guide/foundations/diagnosis-by-palpation-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
