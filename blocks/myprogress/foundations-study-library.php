@@ -44,6 +44,8 @@ $etiologyurl = clone $introductionurl;
 $etiologyurl->set_anchor('causes-of-disease');
 $diagnosticurl = clone $introductionurl;
 $diagnosticurl->set_anchor('diagnostic-foundations');
+$pathologyurl = clone $introductionurl;
+$pathologyurl->set_anchor('pathology');
 $summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
@@ -72,6 +74,11 @@ $groups = [
                 $spanish ? 'Métodos de diagnóstico' : 'Diagnostic Methods',
                 $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
                 $diagnosticurl,
+            ],
+            [
+                $spanish ? 'Patología' : 'Pathology',
+                '',
+                $pathologyurl,
             ],
         ],
     ],
@@ -346,6 +353,7 @@ if ($summaries || $zangfutips) {
         ],
     ], [
         'title' => $spanish ? 'Patología' : 'Pathology',
+        'id' => 'pathology',
         'links' => [
             [
                 $spanish ? 'Introducción a la patología' : 'Introduction to Pathology',
@@ -580,6 +588,7 @@ echo $OUTPUT->header();
 #internal-organ-functions{scroll-margin-top:5rem}
 #causes-of-disease{scroll-margin-top:5rem}
 #diagnostic-foundations{scroll-margin-top:5rem}
+#pathology{scroll-margin-top:5rem}
 .foundations-library__status{margin:0;color:#48637a;font-size:.88em}
 .foundations-theory{margin:0 0 12px}
 .foundations-theory>h3{font-size:1.05rem;margin:0 0 9px}
