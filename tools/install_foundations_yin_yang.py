@@ -36,7 +36,7 @@ POINT_LOCATION_FILES = (
 )
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
-FOUNDATION_THEORY_LABEL = 'Foundation Theory'
+FOUNDATION_THEORY_LABEL = 'General Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
 ETIOLOGY_LINK = 'Ethiology'
@@ -786,7 +786,13 @@ def install(args):
         library = args.moodle / LIBRARY
         current = library.read_bytes()
         if args.lesson == FOUNDATION_THEORY_LABEL:
-            labels = ((("'Introducción' : 'Introduction'",), "'Teoría fundamental' : 'Foundation Theory'", 2),)
+            labels = (
+                (("$introduction => $spanish ? 'Introducción' : 'Introduction'", "$introduction => $spanish ? 'Teoría fundamental' : 'Foundation Theory'"),
+                 "$introduction => $spanish ? 'Teoría general' : 'General Theory'", 1),
+                (("                $spanish ? 'Introducción' : 'Introduction',",
+                  "                $spanish ? 'Teoría fundamental' : 'Foundation Theory',"),
+                 "                $spanish ? 'Teoría general' : 'General Theory',", 1),
+            )
         else:
             labels = (
                 (("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'"),
@@ -795,10 +801,14 @@ def install(args):
                 (("'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'",),
                  "'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'", 1),
             )
+            labels = [
+                (tuple("$spanish ? " + label for label in old), "$spanish ? " + new, expected)
+                for old, new, expected in labels
+            ]
         renamed = current
         for old, new, expected in labels:
-            old_labels = [("$spanish ? " + label).encode('utf-8') for label in old]
-            new_label = ("$spanish ? " + new).encode('utf-8')
+            old_labels = [label.encode('utf-8') for label in old]
+            new_label = new.encode('utf-8')
             if sum(current.count(label) for label in old_labels) + current.count(new_label) != expected:
                 raise ValueError(f'No se identificaron los textos de {args.lesson} en la biblioteca.')
             for old_label in old_labels:
@@ -985,7 +995,7 @@ if __name__ == '__main__':
     scope.add_argument('--case-histories-link', dest='lesson', action='store_const', const=CASE_HISTORIES_LINK,
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
-                       help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
+                       help='Actualiza el acceso de la guía principal a General Theory.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
                        help='Actualiza el encabezado de Práctica a Practice by Flash Card.')
     scope.add_argument('--zang-fu-theory-link', dest='lesson', action='store_const', const=ZANG_FU_THEORY_LINK,

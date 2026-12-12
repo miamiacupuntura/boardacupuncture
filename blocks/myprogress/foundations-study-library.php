@@ -26,7 +26,7 @@ $practicetitle = $spanish ? 'Tarjetas de estudio' : 'Flash Cards';
 $summariestitle = $spanish ? 'Resúmenes de introducción' : 'Introduction Summaries';
 $zangfutipstitle = $spanish ? 'Claves de los patrones Zang Fu' : 'Zang Fu Patterns Tips';
 $title = match (true) {
-    $introduction => $spanish ? 'Teoría fundamental' : 'Foundation Theory',
+    $introduction => $spanish ? 'Teoría general' : 'General Theory',
     $practice => $practicetitle,
     $flashcards => 'Flashcards',
     $summaries => $summariestitle,
@@ -58,7 +58,7 @@ $groups = [
         'title' => $spanish ? 'Guía principal' : 'Main Study Guide',
         'links' => [
             [
-                $spanish ? 'Teoría fundamental' : 'Foundation Theory',
+                $spanish ? 'Teoría general' : 'General Theory',
                 $spanish ? 'Conceptos de base para estudiar los dominios' : 'Core concepts for studying the exam domains',
                 $introductionurl,
             ],
