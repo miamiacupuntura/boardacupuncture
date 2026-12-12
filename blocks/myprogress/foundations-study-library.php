@@ -730,6 +730,11 @@ if ($landing) {
                     $spanish ? 'Mapas del rostro, el ojo y la lengua, y variaciones de la lengua'
                         : 'Maps of the face, eye and tongue, and variations of the tongue',
                     new moodle_url("/study-guide/foundations/diagnosis-by-observation-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Escucha y olfacción Summary' : 'Hearing and Smelling Summary',
+                    $spanish ? 'Gráficos de sonidos, olores y los Cinco Elementos'
+                        : 'Diagrams of sounds, odours and the Five Elements',
+                    new moodle_url("/study-guide/foundations/diagnosis-by-hearing-and-smelling-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',

@@ -47,17 +47,18 @@ VITAL_SUBSTANCES_SUMMARY = 'Vital Substances and Qi Transformation Summaries'
 ZANG_FU_SUMMARY = 'Zang Fu Theory Summaries'
 ETIOLOGY_SUMMARY = 'Ethiology Summary'
 OBSERVATION_SUMMARY = 'Observation Summary'
+HEARING_AND_SMELLING_SUMMARY = 'Hearing and Smelling Summary'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
-    OBSERVATION_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
+    OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
     for slug in (
         'yin-yang', 'five-elements', 'vital-substances', 'qi-transformation',
         'zang-fu-organs', 'yin-organ-relationships', 'extraordinary-yang-organs',
-        'causes-of-disease', 'diagnosis-by-observation', 'principles-of-treatment',
+        'causes-of-disease', 'diagnosis-by-observation', 'diagnosis-by-hearing-and-smelling', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
 )
@@ -901,6 +902,8 @@ def install(args):
         )
     elif args.lesson == OBSERVATION_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in OBSERVATION_FILES)
+    elif args.lesson == HEARING_AND_SMELLING_SUMMARY:
+        pages.extend((f'foundations/{name}', 'chapter-title') for name in HEARING_AND_SMELLING_FILES)
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in TREATMENT_PRINCIPLES_FILES)
     if publish_cases:
@@ -1284,6 +1287,8 @@ if __name__ == '__main__':
                        help='Publica los gráficos de las causas de enfermedad y las incorporaciones a sus lecciones.')
     scope.add_argument('--observation-summary', dest='lesson', action='store_const', const=OBSERVATION_SUMMARY,
                        help='Publica las ilustraciones de Observación y las incorporaciones a su lección.')
+    scope.add_argument('--hearing-and-smelling-summary', dest='lesson', action='store_const', const=HEARING_AND_SMELLING_SUMMARY,
+                       help='Publica los gráficos de Escucha y olfacción y las incorporaciones a su lección.')
     scope.add_argument('--treatment-principles-summary', dest='lesson', action='store_const', const=TREATMENT_PRINCIPLES_SUMMARY,
                        help='Publica los diagramas de los principios de tratamiento y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
