@@ -49,7 +49,6 @@ $pathologyurl = clone $introductionurl;
 $pathologyurl->param('section', 'pathology');
 $patternidentificationurl = clone $introductionurl;
 $patternidentificationurl->param('section', 'pattern-identification');
-$summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
 }
@@ -121,16 +120,6 @@ $groups = [
             '',
             new moodle_url($route, array_replace($params, ['view' => 'zangfutips'])),
         ]],
-    ],
-    [
-        'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
-        'links' => [
-            [
-                $summariestitle,
-                $spanish ? 'Tarjetas de teoría general' : 'General Theory summary cards',
-                $summariesurl,
-            ],
-        ],
     ],
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',

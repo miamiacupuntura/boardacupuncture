@@ -36,6 +36,7 @@ POINT_LOCATION_FILES = (
 )
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 CASE_HISTORIES_LINK = 'Case Histories navigation'
+REMOVE_SUMMARIES_LINK = 'Remove Introduction Summaries shortcut'
 FOUNDATION_THEORY_LABEL = 'General Theory'
 FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
@@ -55,6 +56,9 @@ PRACTICE_GROUP = re.compile(
 LANDING_LINK = re.compile(r"(?ms)^            \[\n.*?^            \],\n")
 MOCK_EXAM_GROUP = re.compile(
     r"(?ms)^    \[\n        'title' => \$spanish \? 'Exámenes de práctica' : 'Mock Exam',\n.*?^    \],"
+)
+SECONDARY_STUDY_GROUP = re.compile(
+    r"(?ms)^    \[\n        'title' => \$spanish \? 'Guía de estudio complementaria' : 'Secondary Study Guide',\n.*?^    \],\n"
 )
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
 VITAL_SUBSTANCES_FILES = ('qi-blood-body-fluids.html', 'qi-blood-body-fluids-es.html')
@@ -517,6 +521,31 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
+def stage_remove_summaries_link(args, changes):
+    library = args.moodle / LIBRARY
+    original = library.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    normalized = source.replace('\r\n', '\n')
+    updated = normalized
+    group = SECONDARY_STUDY_GROUP.search(normalized)
+    if group:
+        entries = LANDING_LINK.findall(group[0])
+        summaries = [entry for entry in entries if '$summariesurl,' in entry]
+        if len(summaries) > 1:
+            raise ValueError('Se encontró más de un enlace a los resúmenes de introducción.')
+        if summaries:
+            replacement = group[0].replace(summaries[0], '', 1)
+            if "        'links' => [\n        ],\n" in replacement:
+                replacement = ''
+            updated = normalized[:group.start()] + replacement + normalized[group.end():]
+    if updated.count('$summariesurl') == 1:
+        updated = re.sub(r'(?m)^\$summariesurl = new moodle_url\([^\n]+\n', '', updated)
+    if updated != normalized:
+        changes[library] = updated.replace('\n', newline).encode('utf-8')
+    return {library: original}
+
+
 def stage_theory_shortcuts(args, changes):
     library = args.moodle / LIBRARY
     previous = library.read_bytes()
@@ -676,8 +705,9 @@ def stage_theory_section_pages(args, changes):
     section_filter = "$theorysection = "
     old_filter = section_filter if section_filter in updated else "$theorycards = [];"
     chapter_loop = "    foreach ($groups as $index => $group) {"
+    url_end = "$summariesurl = new moodle_url" if "$summariesurl = new moodle_url" in updated else "if ($flashcards) {"
     regions = (
-        ("$introductionurl = new moodle_url", "$introductionurl = new moodle_url", "$summariesurl = new moodle_url"),
+        ("$introductionurl = new moodle_url", "$introductionurl = new moodle_url", url_end, "if ($flashcards) {"),
         ("\n$theorylinks = " if "\n$theorylinks = " in updated else "\n$readingurl = null;",
          "\n$theorylinks = ", "    $groups = [["),
         (chapter_loop, chapter_loop, old_filter, section_filter),
@@ -766,7 +796,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, REMOVE_SUMMARIES_LINK):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -931,6 +961,8 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
+    elif args.lesson == REMOVE_SUMMARIES_LINK:
+        navigation = stage_remove_summaries_link(args, changes)
     elif args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES):
         navigation = stage_theory_section_pages(args, changes)
         if args.lesson == THEORY_SECTION_PAGES:
@@ -979,6 +1011,8 @@ def install(args):
         section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
+    elif args.lesson == REMOVE_SUMMARIES_LINK:
+        section = 'Foundations library'
     elif args.lesson in (TWELVE_CHANNELS_PATTERNS_LESSON, EIGHT_EXTRAORDINARY_VESSELS_LESSON, FIVE_ELEMENTS_PATTERNS_LESSON):
         section = f'Main Study Guide → Pattern Identification Lecture → {args.lesson} Lecture'
     elif args.lesson == TREATMENT_PRINCIPLES_LESSON:
@@ -1122,6 +1156,8 @@ if __name__ == '__main__':
                        help='Publica los casos clínicos por capítulo y su enlace en Práctica.')
     scope.add_argument('--case-histories-link', dest='lesson', action='store_const', const=CASE_HISTORIES_LINK,
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
+    scope.add_argument('--remove-summaries-link', dest='lesson', action='store_const', const=REMOVE_SUMMARIES_LINK,
+                       help='Quita de la guía el botón de Resúmenes de introducción.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Actualiza el acceso de la guía principal a General Theory.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
