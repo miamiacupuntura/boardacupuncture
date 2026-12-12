@@ -2283,6 +2283,64 @@
         "¿Qué patrón de contradominación sugiere este conjunto de signos? Ictericia con dolor y distensión bajo las costillas.",
         "Tierra contradomina a Madera. La Humedad por transformación deficiente de líquidos en Bazo altera el flujo de Qi de Hígado y de bilis en este modelo."
       ]
+    ],
+    "principles-of-treatment": [
+      [
+        "¿Cuáles son los dos sentidos principales de Ben y Biao?",
+        "Un patrón subyacente y sus signos clínicos, o un patrón original y el patrón secundario al que da lugar."
+      ],
+      [
+        "¿Cuándo puede atenderse solo la raíz?",
+        "Cuando la mayoría de los signos reflejan la raíz y la manifestación secundaria es leve."
+      ],
+      [
+        "¿Cuándo conviene abordar raíz y manifestación a la vez?",
+        "Cuando la manifestación es importante o mantiene la raíz. Por ejemplo, el sangrado persistente puede agravar un vacío anterior."
+      ],
+      [
+        "¿Cuándo se atiende primero la manifestación?",
+        "Cuando la gravedad o la urgencia exige darle prioridad. La raíz se reevalúa después."
+      ],
+      [
+        "¿Puede una manifestación convertirse en raíz?",
+        "Sí. En el ejemplo del capítulo, la estasis de Sangre puede derivar del vacío de Yang de Riñón y a su vez contribuir a la Sequedad."
+      ],
+      [
+        "¿Puede haber más de una raíz?",
+        "Sí. Pueden coexistir patrones primarios distintos, con hallazgos que se superponen y se influyen entre sí."
+      ],
+      [
+        "¿Qué combinación define un patrón mixto de plenitud y vacío?",
+        "El Qi correcto está debilitado y hay un factor patógeno presente."
+      ],
+      [
+        "¿La raíz siempre corresponde al vacío?",
+        "No. Un factor exterior puede ser la raíz de un patrón de plenitud, y tanto la raíz como la manifestación pueden ser de plenitud."
+      ],
+      [
+        "¿Qué puede indicar el cansancio con signos persistentes de calor tras una afección exterior?",
+        "Un factor residual puede coexistir con debilidad. El capítulo propone reevaluar la presentación antes de interpretarla como vacío puro."
+      ],
+      [
+        "¿Qué aporta un pulso Lleno cuando también hay cansancio?",
+        "Es un indicio de que puede seguir predominando el factor patógeno, al considerarlo junto con el resto de los hallazgos."
+      ],
+      [
+        "¿Cuándo se combinan tonificación del Zheng Qi y expulsión del factor?",
+        "Con frecuencia en un patrón interior mixto cuando ambos componentes son relevantes y ninguno exige prioridad."
+      ],
+      [
+        "¿En qué se diferencia abordar ambas a la vez de atender primero la manifestación?",
+        "La estrategia simultánea aborda ambas en la misma fase. La estrategia que prioriza la manifestación aplaza la atención directa de la raíz hasta resolver lo más apremiante."
+      ],
+      [
+        "¿Cómo cambió la interpretación del caso 69.1?",
+        "La reevaluación identificó Calor en Sangre como patrón subyacente. Los signos de vacío de Qi se interpretaron como secundarios a la pérdida continuada de Sangre."
+      ],
+      [
+        "¿Qué diferencia destaca el capítulo entre acupuntura y fitoterapia?",
+        "Los ejemplos de acupuntura combinan tonificación y dispersión en distintos puntos. Los ejemplos de fitoterapia valoran la acción de la fórmula, su sabor, su naturaleza térmica y sus posibles efectos no deseados."
+      ]
     ]
   },
   "en": {
@@ -4568,6 +4626,64 @@
       [
         "Which insulting pattern fits these findings? Jaundice with pain and distension below the ribs.",
         "Earth insulting Wood. Dampness from impaired Spleen fluid transformation disrupts the flow of Liver-Qi and bile in this framework."
+      ]
+    ],
+    "principles-of-treatment": [
+      [
+        "What are the two main meanings of Ben and Biao?",
+        "An underlying pattern and its clinical signs, or an original pattern and the secondary pattern it generates."
+      ],
+      [
+        "When can the Root alone be the priority?",
+        "When signs mainly reflect the Root and the secondary Manifestation is mild."
+      ],
+      [
+        "When may both Root and Manifestation need attention together?",
+        "When the Manifestation is burdensome or perpetuates the Root. For example, continuing blood loss may deepen a pre-existing deficiency."
+      ],
+      [
+        "When does the Manifestation come first?",
+        "When its severity or urgency requires priority. The Root can be reassessed once the immediate concern is addressed."
+      ],
+      [
+        "Can a Manifestation become a Root?",
+        "Yes. Blood stasis can arise from Kidney-Yang deficiency and in turn contribute to Dryness in the example used in the chapter."
+      ],
+      [
+        "Can a patient have more than one Root?",
+        "Yes. Distinct primary patterns can coexist, produce overlapping findings, and affect one another."
+      ],
+      [
+        "What combination defines a mixed Fullness and Emptiness pattern?",
+        "Upright Qi is weak and a pathogenic factor is present."
+      ],
+      [
+        "Does the Root always represent deficiency?",
+        "No. An exterior pathogenic factor can be the Root of a Full pattern, and both Root and Manifestation can be Full."
+      ],
+      [
+        "What can fatigue alongside lingering heat signs suggest after an exterior illness?",
+        "A residual factor may coexist with weakness. The chapter advises reassessing before assuming pure deficiency."
+      ],
+      [
+        "How can a Full pulse matter when the case also includes tiredness?",
+        "The pulse is one clue that the pathogenic factor may still predominate, alongside the rest of the findings."
+      ],
+      [
+        "When does the chapter combine supporting Zheng Qi and expelling a factor?",
+        "Often in a mixed interior condition when both are relevant and neither requires priority over the other."
+      ],
+      [
+        "What is the difference between treating both simultaneously and treating the Manifestation first?",
+        "Simultaneous treatment addresses both patterns in the same phase. A Manifestation-first strategy delays direct attention to the Root until the more pressing findings are addressed."
+      ],
+      [
+        "What happened to the initial interpretation in case 69.1?",
+        "Reassessment identified Blood-Heat as the underlying pattern. The Qi deficiency findings were interpreted as secondary to ongoing blood loss."
+      ],
+      [
+        "Why do the chapter’s acupuncture and herbal examples use different reasoning?",
+        "Acupuncture examples combine reinforcing and reducing methods on points. The herbal examples weigh the primary formula goal, taste, thermal nature, and possible unwanted effects."
       ]
     ]
   }

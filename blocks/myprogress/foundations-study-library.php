@@ -88,6 +88,14 @@ $groups = [
                 '',
                 $patternidentificationurl,
             ],
+            [
+                $spanish ? 'Principios de tratamiento' : 'Principles of Treatment',
+                $spanish ? 'Raíz y manifestación, y criterios para priorizar' : 'Root, manifestation, and treatment priorities',
+                new moodle_url($route, [
+                    'area' => 'foundations', 'view' => 'introduction', 'lang' => $language,
+                    'section' => 'treatment-principles',
+                ]),
+            ],
         ],
     ],
     [
@@ -521,6 +529,17 @@ if ($summaries || $zangfutips) {
                 $spanish ? 'Generación insuficiente, dominación excesiva y contradominación'
                     : 'Failed generation, overacting and insulting sequences',
                 'five-elements-patterns',
+            ],
+        ],
+    ], [
+        'title' => $spanish ? 'Principios de tratamiento' : 'Principles of Treatment',
+        'id' => 'treatment-principles',
+        'links' => [
+            [
+                $spanish ? 'Principios de tratamiento' : 'Principles of Treatment',
+                $spanish ? 'Capítulo 69 · Ben y Biao, Zheng Qi, plenitud y vacío'
+                    : 'Chapter 69 · Ben and Biao, Zheng Qi, Fullness and Emptiness',
+                'principles-of-treatment',
             ],
         ],
     ]];

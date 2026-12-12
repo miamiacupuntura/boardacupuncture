@@ -164,6 +164,9 @@ EIGHT_EXTRAORDINARY_VESSELS_LESSON = 'Patterns by the Eight Extraordinary Vessel
 EIGHT_EXTRAORDINARY_VESSELS_SLUG = 'eight-extraordinary-vessels-patterns'
 FIVE_ELEMENTS_PATTERNS_LESSON = 'Patterns by the Five Elements'
 FIVE_ELEMENTS_PATTERNS_SLUG = 'five-elements-patterns'
+TREATMENT_PRINCIPLES_LESSON = 'Principles of Treatment'
+TREATMENT_PRINCIPLES_SLUG = 'principles-of-treatment'
+TREATMENT_PRINCIPLES_FILES = (f'{TREATMENT_PRINCIPLES_SLUG}.html', f'{TREATMENT_PRINCIPLES_SLUG}-es.html')
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -198,6 +201,7 @@ DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del dia
 CAUSES_GROUP = "    ], [\n        'title' => $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',"
 PATHOLOGY_GROUP = "    ], [\n        'title' => $spanish ? 'Patología' : 'Pathology',"
 PATTERN_IDENTIFICATION_GROUP = "    ], [\n        'title' => $spanish ? 'Identificación de patrones' : 'Pattern Identification',"
+TREATMENT_PRINCIPLES_GROUP = "    ], [\n        'title' => $spanish ? 'Principios de tratamiento' : 'Principles of Treatment',"
 INTRODUCTION_GROUPS_END = "    ]];\n\n    foreach ($groups as $index => $group) {"
 INTRODUCTION_GROUP_BOUNDARY = re.compile(
     r"(?m)^    \], \[\n        'title' => " + '|' + re.escape(INTRODUCTION_GROUPS_END)
@@ -224,6 +228,7 @@ LESSON_FILES = {
     CAUSES_LESSON: CAUSES_FILES,
     PATHOLOGY_LESSON: PATHOLOGY_FILES,
     PATTERN_IDENTIFICATION_LESSON: PATTERN_IDENTIFICATION_FILES,
+    TREATMENT_PRINCIPLES_LESSON: TREATMENT_PRINCIPLES_FILES,
     EIGHT_PRINCIPLES_LESSON: EIGHT_PRINCIPLES_FILES,
     OBSERVATION_LESSON: OBSERVATION_FILES,
     INTERROGATION_LESSON: INTERROGATION_FILES,
@@ -398,7 +403,7 @@ def stage_flashcard_data(args, changes, decks):
     return previous
 
 
-def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=()):
+def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_before=(), landing_section=None):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
@@ -439,6 +444,14 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
                 raise ValueError(f'No se pudo añadir el enlace de Introduction: {slug}.')
             new_entries.append(matches[0])
         updated = normalized[:end - len(closing)] + ''.join(new_entries) + normalized[end - len(closing):]
+    if landing_section:
+        section = f"'section' => '{landing_section}',"
+        matches = [entry for entry in LANDING_LINK.findall(template.split('\n$theorylinks = ', 1)[0]) if section in entry]
+        previous_entry = "                $patternidentificationurl,\n            ],\n"
+        if len(matches) != 1 or updated.count(previous_entry) != 1 or updated.count(section) > 1:
+            raise ValueError('No se pudo localizar el acceso de Principios de tratamiento en la guía principal.')
+        if section not in updated:
+            updated = updated.replace(previous_entry, previous_entry + matches[0], 1)
     start = updated.index(FLASHCARD_RENDER_START)
     end = updated.index(FLASHCARD_RENDER_END, start)
     template_start = template.index(FLASHCARD_RENDER_START)
@@ -936,6 +949,11 @@ def install(args):
             args, release, changes, PATTERN_IDENTIFICATION_GROUP, PATTERN_IDENTIFICATION_SLUGS,
             insert_before=(INTRODUCTION_GROUPS_END,),
         )
+    elif args.lesson == TREATMENT_PRINCIPLES_LESSON:
+        navigation = stage_lesson_navigation(
+            args, release, changes, TREATMENT_PRINCIPLES_GROUP, (TREATMENT_PRINCIPLES_SLUG,),
+            insert_before=(INTRODUCTION_GROUPS_END,), landing_section='treatment-principles',
+        )
     elif pattern_chapter:
         navigation = stage_lesson_navigation(
             args, release, changes, PATTERN_IDENTIFICATION_GROUP, (pattern_chapter,)
@@ -963,6 +981,8 @@ def install(args):
         section = THEORY_SECTION_PAGES
     elif args.lesson in (TWELVE_CHANNELS_PATTERNS_LESSON, EIGHT_EXTRAORDINARY_VESSELS_LESSON, FIVE_ELEMENTS_PATTERNS_LESSON):
         section = f'Main Study Guide → Pattern Identification Lecture → {args.lesson} Lecture'
+    elif args.lesson == TREATMENT_PRINCIPLES_LESSON:
+        section = f'Main Study Guide → {args.lesson} Lecture'
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
     elif args.lesson == PATHOLOGY_LINK:
@@ -1154,6 +1174,8 @@ if __name__ == '__main__':
                        const=EIGHT_EXTRAORDINARY_VESSELS_LESSON, help='Publica el capítulo 48, sus gráficos y tarjetas.')
     scope.add_argument('--five-elements-patterns', dest='lesson', action='store_const', const=FIVE_ELEMENTS_PATTERNS_LESSON,
                        help='Publica el capítulo 49, sus gráficos y tarjetas.')
+    scope.add_argument('--treatment-principles', dest='lesson', action='store_const', const=TREATMENT_PRINCIPLES_LESSON,
+                       help='Publica el capítulo 69, sus diagramas y tarjetas.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')
