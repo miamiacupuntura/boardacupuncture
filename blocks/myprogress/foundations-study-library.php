@@ -158,7 +158,9 @@ $groups = [
     ],
 ];
 
+$theorylinks = $groups[0]['links'];
 $readingurl = null;
+$deckbacktitle = $practicetitle;
 if ($summaries || $zangfutips) {
     $groups = [];
 } else if (!$landing) {
@@ -512,6 +514,8 @@ if ($summaries || $zangfutips) {
             if ($flashcards && $chapter === $slug) {
                 $title = $label;
                 $readingurl = $chapterurl;
+                $practiceurl->param('section', $group['id']);
+                $deckbacktitle = $group['title'];
             }
             $links[] = [$label, $description, $practice
                 ? new moodle_url($route, array_replace($params, ['view' => 'flashcards', 'chapter' => $slug]))
@@ -521,7 +525,7 @@ if ($summaries || $zangfutips) {
     }
 }
 
-$theorysection = $introduction ? optional_param('section', '', PARAM_ALPHANUMEXT) : '';
+$theorysection = ($introduction || $practice) ? optional_param('section', '', PARAM_ALPHANUMEXT) : '';
 $selectedgroups = $theorysection === '' ? [] : array_values(array_filter(
     $groups,
     static fn(array $group): bool => ($group['id'] ?? '') === $theorysection
@@ -530,6 +534,15 @@ if ($selectedgroups) {
     $groups = $selectedgroups;
     $title = $groups[0]['title'];
     $params['section'] = $theorysection;
+}
+
+$practiceindex = $practice && !$selectedgroups;
+if ($practiceindex) {
+    $links = [];
+    foreach ($theorylinks as [$label, $description, $url]) {
+        $links[] = [$label, $description, new moodle_url($route, $params + ['section' => $url->get_param('section')])];
+    }
+    $groups = [['title' => $practicetitle, 'links' => $links]];
 }
 
 $theorycards = [];
@@ -693,8 +706,8 @@ echo $OUTPUT->header();
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
-            <?php if ($flashcards): ?>
-                <a href="<?php echo $practiceurl->out(); ?>">← <?php echo s($practicetitle); ?></a>
+            <?php if ($flashcards || ($practice && $selectedgroups)): ?>
+                <a href="<?php echo $practiceurl->out(); ?>">← <?php echo s($deckbacktitle); ?></a>
             <?php elseif (!$landing): ?>
                 <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>
@@ -818,7 +831,7 @@ echo $OUTPUT->header();
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
-            <?php if ($selectedgroups): ?>
+            <?php if ($selectedgroups || $practiceindex): ?>
                 <section class="foundations-library__group" id="<?php echo s($headingid); ?>"
                          aria-labelledby="foundations-library-title">
             <?php else: ?>

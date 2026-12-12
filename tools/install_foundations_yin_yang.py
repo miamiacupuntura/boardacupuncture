@@ -44,6 +44,7 @@ DIAGNOSTIC_METHODS_LINK = 'Diagnostic Methods'
 PATHOLOGY_LINK = 'Pathology shortcut'
 PATTERN_IDENTIFICATION_LINK = 'Pattern Identification shortcut'
 THEORY_SECTION_PAGES = 'Main Study Guide'
+FLASHCARD_SECTION_PAGES = 'Flash Cards'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -502,7 +503,11 @@ def stage_theory_shortcuts(args, changes):
     newline = '\r\n' if '\r\n' in original else '\n'
     if "$introductionurl->param('section', 'general-theory');" in updated:
         return {library: previous}
-    lesson = PATTERN_IDENTIFICATION_LINK if args.lesson == THEORY_SECTION_PAGES else args.lesson
+    lesson = (
+        PATTERN_IDENTIFICATION_LINK
+        if args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES)
+        else args.lesson
+    )
     patches = (
         (
             '$practiceurl = new moodle_url',
@@ -647,19 +652,25 @@ def stage_theory_section_pages(args, changes):
     template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
     # Copy the navigation and rendering regions while preserving installed lesson lists.
     section_filter = "$theorysection = "
+    old_filter = section_filter if section_filter in updated else "$theorycards = [];"
+    chapter_loop = "    foreach ($groups as $index => $group) {"
     regions = (
         ("$introductionurl = new moodle_url", "$introductionurl = new moodle_url", "$summariesurl = new moodle_url"),
-        (section_filter if section_filter in updated else "$theorycards = [];",
-         section_filter, "if ($summaries) {\n    $theorycards ="),
+        ("\n$theorylinks = " if "\n$theorylinks = " in updated else "\n$readingurl = null;",
+         "\n$theorylinks = ", "    $groups = [["),
+        (chapter_loop, chapter_loop, old_filter, section_filter),
+        (old_filter, section_filter, "if ($summaries) {\n    $theorycards ="),
+        ('        <nav class="foundations-library__nav"', '        <nav class="foundations-library__nav"',
+         '            <a href="<?php echo $languageurl->out(); ?>'),
         ('    <?php if ($introduction', '    <?php if ($introduction', '    <?php if ($flashcards && $readingurl): ?>'),
         ("            <?php $headingid = $group['id']", "            <?php $headingid = $group['id']",
          '                <?php if (!$group['),
     )
-    for old_start, new_start, stop in regions:
+    for old_start, new_start, old_stop, *new_stop in regions:
         start_at = updated.index(old_start)
-        end_at = updated.index(stop, start_at)
+        end_at = updated.index(old_stop, start_at)
         template_start = template.index(new_start)
-        template_end = template.index(stop, template_start)
+        template_end = template.index(new_stop[0] if new_stop else old_stop, template_start)
         updated = updated[:start_at] + template[template_start:template_end] + updated[end_at:]
 
     general_group = re.compile(r"(?m)^    \$groups = \[\[\n        'title' => [^\n]+,\n(?=        'links' => \[)")
@@ -699,7 +710,7 @@ def install(args):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
-        ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES,
+        ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES,
     ):
         pages = []
     if publish_cases:
@@ -860,7 +871,7 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
-    elif args.lesson == THEORY_SECTION_PAGES:
+    elif args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES):
         navigation = stage_theory_section_pages(args, changes)
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
@@ -897,6 +908,8 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
+    elif args.lesson == FLASHCARD_SECTION_PAGES:
+        section = f'{FOUNDATION_PRACTICE_LABEL} → {FLASHCARD_SECTION_PAGES}'
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
@@ -1054,6 +1067,8 @@ if __name__ == '__main__':
                        help='Añade el acceso a Identificación de patrones en la guía principal.')
     scope.add_argument('--theory-section-pages', dest='lesson', action='store_const', const=THEORY_SECTION_PAGES,
                        help='Abre cada categoría de la guía principal en su propia página.')
+    scope.add_argument('--flashcard-section-pages', dest='lesson', action='store_const', const=FLASHCARD_SECTION_PAGES,
+                       help='Agrupa las tarjetas por categoría y abre cada grupo en una página propia.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
