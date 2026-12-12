@@ -42,6 +42,8 @@ $zangfutheoryurl->set_anchor('internal-organ-functions');
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
 $etiologyurl = clone $introductionurl;
 $etiologyurl->set_anchor('causes-of-disease');
+$diagnosticurl = clone $introductionurl;
+$diagnosticurl->set_anchor('diagnostic-foundations');
 $summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
@@ -65,6 +67,11 @@ $groups = [
                 $spanish ? 'Etiología' : 'Ethiology',
                 $spanish ? 'Causas de la enfermedad' : 'Causes of Disease',
                 $etiologyurl,
+            ],
+            [
+                $spanish ? 'Métodos de diagnóstico' : 'Diagnostic Methods',
+                $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
+                $diagnosticurl,
             ],
         ],
     ],
@@ -298,6 +305,7 @@ if ($summaries || $zangfutips) {
         ],
     ], [
         'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',
+        'id' => 'diagnostic-foundations',
         'links' => [
             [
                 $spanish ? 'Ocho Principios' : 'Eight Principles',
@@ -571,6 +579,7 @@ echo $OUTPUT->header();
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 #internal-organ-functions{scroll-margin-top:5rem}
 #causes-of-disease{scroll-margin-top:5rem}
+#diagnostic-foundations{scroll-margin-top:5rem}
 .foundations-library__status{margin:0;color:#48637a;font-size:.88em}
 .foundations-theory{margin:0 0 12px}
 .foundations-theory>h3{font-size:1.05rem;margin:0 0 9px}
