@@ -123,6 +123,7 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
+        'id' => 'secondary-study-guide',
         'showemptystatus' => false,
         'links' => [],
     ],
@@ -657,6 +658,36 @@ if ($summaries) {
             'Associated point' => 'Du-20 Baihui is associated with sinking Spleen Qi.',
         ]],
     ];
+}
+
+if ($landing) {
+    $secondaryindex = array_search(
+        'secondary-study-guide',
+        array_map(static fn(array $group): string => $group['id'] ?? '', $groups),
+        true
+    );
+    $secondarylinks = [];
+    foreach ($theorylinks as [$label, $description, $url]) {
+        $section = $url->get_param('section');
+        $secondarylinks[$section] = [$label . ' Summary', $description, new moodle_url($route, [
+            'area' => 'foundations', 'view' => 'secondary', 'lang' => $language, 'section' => $section,
+        ])];
+    }
+    $groups[$secondaryindex]['links'] = array_merge(array_values($secondarylinks), $groups[$secondaryindex]['links']);
+    if ($view === 'secondary') {
+        $landing = false;
+        $params['view'] = 'secondary';
+        $libraryurl->set_anchor('secondary-study-guide');
+        $section = optional_param('section', '', PARAM_ALPHANUMEXT);
+        if (isset($secondarylinks[$section])) {
+            $title = $secondarylinks[$section][0];
+            $params['section'] = $section;
+            $groups = [];
+        } else {
+            $title = $groups[$secondaryindex]['title'];
+            $groups = [$groups[$secondaryindex]];
+        }
+    }
 }
 
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));

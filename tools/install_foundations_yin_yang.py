@@ -64,7 +64,8 @@ MOCK_EXAM_GROUP = re.compile(
     r"(?ms)^    \[\n        'title' => \$spanish \? 'Exámenes de práctica' : 'Mock Exam',\n.*?^    \],"
 )
 SECONDARY_STUDY_GROUP = re.compile(
-    r"(?ms)^    \[\n        'title' => \$spanish \? 'Guía de estudio complementaria' : 'Secondary Study Guide',\n.*?^    \],\n"
+    r"(?ms)^    \[\n        'title' => \$spanish \? 'Guía de estudio complementaria'"
+    r" : 'Secondary Study Guide',\n.*?^    \],\n"
 )
 QUIZ_GROUP_START = "    [\n        'title' => $spanish ? 'Cuestionarios' : 'Quiz',\n"
 FIVE_ELEMENTS_FILES = ('five-elements.html', 'five-elements-es.html')
@@ -547,6 +548,7 @@ def stage_secondary_study_guide(args, changes):
     newline = '\r\n' if '\r\n' in source else '\n'
     normalized = source.replace('\r\n', '\n')
     updated = normalized
+    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
     group = SECONDARY_STUDY_GROUP.search(normalized)
     if group:
         entries = LANDING_LINK.findall(group[0])
@@ -557,17 +559,27 @@ def stage_secondary_study_guide(args, changes):
         if summaries:
             replacement = replacement.replace(summaries[0], '', 1)
         replacement = replacement.replace("        'links' => [\n        ],\n", "        'links' => [],\n")
+        if "        'id' => 'secondary-study-guide',\n" not in replacement:
+            replacement = replacement.replace(
+                " : 'Secondary Study Guide',\n", " : 'Secondary Study Guide',\n        'id' => 'secondary-study-guide',\n", 1
+            )
         if "        'showemptystatus' => false,\n" not in replacement:
             replacement = replacement.replace("        'links' => ", "        'showemptystatus' => false,\n        'links' => ", 1)
         updated = normalized[:group.start()] + replacement + normalized[group.end():]
     else:
-        template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
         group = SECONDARY_STUDY_GROUP.search(template)
         if not group or normalized.count(QUIZ_GROUP_START) != 1:
             raise ValueError('No se pudo ubicar Secondary Study Guide antes de Quiz.')
         updated = normalized.replace(QUIZ_GROUP_START, group[0] + QUIZ_GROUP_START, 1)
     if updated.count('$summariesurl') == 1:
         updated = re.sub(r'(?m)^\$summariesurl = new moodle_url\([^\n]+\n', '', updated)
+    route_start = "if ($landing) {\n    $secondaryindex ="
+    route_end = '$languageurl = new moodle_url'
+    template_start = template.index(route_start)
+    template_end = template.index(route_end, template_start)
+    update_end = updated.index(route_end)
+    update_start = updated.index(route_start) if route_start in updated else update_end
+    updated = updated[:update_start] + template[template_start:template_end] + updated[update_end:]
     render_group = re.compile(
         r"(?m)^( +)<\?php if \(!\$group\['links'\]\): \?>\n"
         r"( +<p class=\"foundations-library__status\">[^\n]+\n)\1<\?php else: \?>"
@@ -1208,7 +1220,7 @@ if __name__ == '__main__':
     scope.add_argument('--case-histories-link', dest='lesson', action='store_const', const=CASE_HISTORIES_LINK,
                        help='Coloca el enlace a los casos clínicos debajo de las tarjetas en Práctica.')
     scope.add_argument('--secondary-study-guide', '--remove-summaries-link', dest='lesson', action='store_const',
-                       const=SECONDARY_STUDY_GUIDE, help='Muestra Secondary Study Guide sin el botón de resúmenes.')
+                       const=SECONDARY_STUDY_GUIDE, help='Publica las páginas de Summary en Secondary Study Guide.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
