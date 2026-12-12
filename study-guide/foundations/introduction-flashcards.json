@@ -1902,6 +1902,73 @@
         "Hinchazón, enrojecimiento, calor, pus y dolor.",
         "Maciocia · Capítulo 43"
       ]
+    ],
+    "six-stages-patterns": [
+      [
+        "¿Qué obra presentó sistemáticamente las enfermedades de origen externo y quién la escribió?",
+        "El Shang Han Lun, atribuido a Zhang Zhong Jing y situado por el capítulo hacia el año 220 d. C., en el siglo III.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cuáles son las tres pistas principales de los patrones de canal de Tai Yang?",
+        "Aversión al frío, cefalea occipital con rigidez de nuca y pulso flotante.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cómo explica el capítulo la cefalea occipital de Tai Yang?",
+        "En el modelo clásico, el Viento externo dificulta la circulación de Qi en los canales Tai Yang, que recorren la región occipital.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Por qué puede haber sudor leve cuando predomina el Viento?",
+        "El Qi Nutritivo se describe como relativamente débil frente al Qi Defensivo y no contiene el sudor con la misma eficacia.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Qué pulso se espera cuando predomina el Frío en Tai Yang?",
+        "Flotante y tenso.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cómo explica el capítulo los síntomas de acumulación de Agua?",
+        "En su modelo, falla la transformación del Qi de Vejiga. Los líquidos no se distribuyen bien, aparece retención urinaria y beber puede provocar vómito al acumularse líquido en Estómago.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Por qué puede haber sangre en la orina en la acumulación de Sangre?",
+        "El autor relaciona ese hallazgo con Calor y estasis en el nivel de la Sangre que afectan a Vejiga y al Jiao Inferior.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cuáles son los cuatro signos intensos de Yang Ming de canal?",
+        "Fiebre alta, sed intensa, sudoración profusa y pulso grande o desbordante.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cómo varía el pulso entre los patrones de canal y órgano de Yang Ming?",
+        "En el patrón de canal es grande o desbordante y rápido. En el de órgano es profundo y lleno, a menudo resbaladizo y rápido.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Cuál es el signo principal de Shao Yang?",
+        "La alternancia de escalofríos y fiebre o sensación de calor.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿A qué patrón de órgano se parece Tai Yin?",
+        "A la insuficiencia de Yang de Bazo con Frío interno.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Qué lengua y pulso orientan a Shao Yin con transformación en Frío?",
+        "Lengua pálida y húmeda con capa blanca y pulso profundo, débil y lento.",
+        "Maciocia · Capítulo 44"
+      ],
+      [
+        "¿Qué signo ejemplifica el Calor arriba y cuál el Frío abajo en Jue Yin?",
+        "La sed persistente ejemplifica el Calor arriba. Las extremidades frías ejemplifican el Frío abajo.",
+        "Maciocia · Capítulo 44"
+      ]
     ]
   },
   "en": {
@@ -3806,6 +3873,73 @@
         "Which five findings does the chapter group under Toxic Heat?",
         "Swelling, redness, heat, pus and pain.",
         "Maciocia · Chapter 43"
+      ]
+    ],
+    "six-stages-patterns": [
+      [
+        "Which text systematically presented disorders of exterior origin, and who wrote it?",
+        "The Shang Han Lun, attributed to Zhang Zhong Jing and dated by the chapter to around 220 CE, in the third century.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "What are the three principal clues to Tai Yang channel patterns?",
+        "Aversion to cold, occipital headache with neck stiffness, and a Floating pulse.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "How does the chapter explain a Tai Yang occipital headache?",
+        "In the classical model, exterior Wind obstructs Qi circulation in the Tai Yang channels, which traverse the occipital region.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Why can slight sweating occur when Wind predominates?",
+        "Nutritive Qi is described as relatively weak compared with Defensive Qi and holds sweat less effectively.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Which pulse is expected when Cold predominates in Tai Yang?",
+        "Floating and Tight.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "How does the chapter explain the symptoms of Accumulation of Water?",
+        "In its model, Bladder Qi transformation is impaired. Fluids are poorly distributed, urine is retained and drinking can lead to vomiting as fluid collects in the Stomach.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Why may blood appear in the urine in Accumulation of Blood?",
+        "The author relates it to Heat and stasis at the Blood level affecting the Bladder and Lower Burner.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "What are the four big signs of the Yang Ming channel pattern?",
+        "High fever, intense thirst, profuse sweating and a Big or Overflowing pulse.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "How does the pulse differ between the Yang Ming channel and organ patterns?",
+        "It is Big or Overflowing and Rapid in the channel pattern. It is Deep and Full, often Slippery and Rapid, in the organ pattern.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "What is the chief sign of Shao Yang?",
+        "Alternation of chills and fever or a sensation of heat.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Which organ pattern does Tai Yin most closely resemble?",
+        "Spleen-Yang deficiency with interior Cold.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Which tongue and pulse point to Shao Yin Cold transformation?",
+        "A pale, wet tongue with white coating and a Deep, Weak and Slow pulse.",
+        "Maciocia · Chapter 44"
+      ],
+      [
+        "Which signs illustrate Heat above and Cold below in Jue Yin?",
+        "Persistent thirst illustrates Heat above. Cold limbs illustrate Cold below.",
+        "Maciocia · Chapter 44"
       ]
     ]
   }

@@ -443,6 +443,12 @@ if ($summaries || $zangfutips) {
                     : 'Wind, Cold, Summer-Heat, Dampness, Dryness and Fire',
                 'pathogenic-factors-patterns',
             ],
+            [
+                $spanish ? 'Patrones según las Seis Etapas' : 'Patterns by the Six Stages',
+                $spanish ? 'Tai Yang, Yang Ming, Shao Yang, Tai Yin, Shao Yin y Jue Yin'
+                    : 'Tai Yang, Yang Ming, Shao Yang, Tai Yin, Shao Yin and Jue Yin',
+                'six-stages-patterns',
+            ],
         ],
     ]];
 
