@@ -537,12 +537,22 @@ if ($selectedgroups) {
 }
 
 $practiceindex = $practice && !$selectedgroups;
-if ($practiceindex) {
+if ($landing || $practiceindex) {
     $links = [];
     foreach ($theorylinks as [$label, $description, $url]) {
-        $links[] = [$label, $description, new moodle_url($route, $params + ['section' => $url->get_param('section')])];
+        $links[] = [$label, $description, new moodle_url($route, [
+            'area' => 'foundations', 'view' => 'practice', 'lang' => $language, 'section' => $url->get_param('section'),
+        ])];
     }
-    $groups = [['title' => $practicetitle, 'links' => $links]];
+    if ($landing) {
+        $groups[1]['id'] = 'practice-by-flash-card';
+        $groups[1]['links'] = array_merge(
+            $links,
+            array_filter($groups[1]['links'], static fn(array $link): bool => $link[2] !== $practiceurl)
+        );
+    } else {
+        $groups = [['title' => $practicetitle, 'links' => $links]];
+    }
 }
 
 $theorycards = [];
@@ -706,8 +716,15 @@ echo $OUTPUT->header();
             <?php endif; ?>
         </div>
         <nav class="foundations-library__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
-            <?php if ($flashcards || ($practice && $selectedgroups)): ?>
+            <?php if ($flashcards): ?>
                 <a href="<?php echo $practiceurl->out(); ?>">← <?php echo s($deckbacktitle); ?></a>
+            <?php elseif ($practice && $selectedgroups): ?>
+                <?php
+                $practicehomeurl = clone $libraryurl;
+                $practicehomeurl->set_anchor('practice-by-flash-card');
+                ?>
+                <a href="<?php echo $practicehomeurl->out(); ?>"><?php
+                    echo $spanish ? '← Práctica con tarjetas' : '← Practice by Flash Card'; ?></a>
             <?php elseif (!$landing): ?>
                 <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>

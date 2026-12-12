@@ -909,7 +909,7 @@ def install(args):
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
     elif args.lesson == FLASHCARD_SECTION_PAGES:
-        section = f'{FOUNDATION_PRACTICE_LABEL} → {FLASHCARD_SECTION_PAGES}'
+        section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
@@ -1068,7 +1068,7 @@ if __name__ == '__main__':
     scope.add_argument('--theory-section-pages', dest='lesson', action='store_const', const=THEORY_SECTION_PAGES,
                        help='Abre cada categoría de la guía principal en su propia página.')
     scope.add_argument('--flashcard-section-pages', dest='lesson', action='store_const', const=FLASHCARD_SECTION_PAGES,
-                       help='Agrupa las tarjetas por categoría y abre cada grupo en una página propia.')
+                       help='Muestra las categorías de tarjetas en la guía y abre cada una en su propia página.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
