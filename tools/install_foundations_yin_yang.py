@@ -148,6 +148,8 @@ SIX_STAGES_PATTERNS_LESSON = 'Patterns by the Six Stages'
 SIX_STAGES_PATTERNS_SLUG = 'six-stages-patterns'
 FOUR_LEVELS_PATTERNS_LESSON = 'Patterns by the Four Levels'
 FOUR_LEVELS_PATTERNS_SLUG = 'four-levels-patterns'
+THREE_BURNERS_PATTERNS_LESSON = 'Patterns by the Three Burners'
+THREE_BURNERS_PATTERNS_SLUG = 'three-burners-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -165,6 +167,7 @@ PATTERN_CHAPTER_SLUGS = {
     PATHOGENIC_FACTORS_PATTERNS_LESSON: PATHOGENIC_FACTORS_PATTERNS_SLUG,
     SIX_STAGES_PATTERNS_LESSON: SIX_STAGES_PATTERNS_SLUG,
     FOUR_LEVELS_PATTERNS_LESSON: FOUR_LEVELS_PATTERNS_SLUG,
+    THREE_BURNERS_PATTERNS_LESSON: THREE_BURNERS_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -653,7 +656,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON,
         SMALL_INTESTINE_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON, GALLBLADDER_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, SIX_STAGES_PATTERNS_LESSON,
-        FOUR_LEVELS_PATTERNS_LESSON,
+        FOUR_LEVELS_PATTERNS_LESSON, THREE_BURNERS_PATTERNS_LESSON,
     ):
         template = download(args.source_url, CATALOG).decode('utf-8')
         updated = add_point_location_link(source, template).encode('utf-8')
@@ -1002,6 +1005,8 @@ if __name__ == '__main__':
                        help='Publica el capítulo 44, sus tarjetas y puntos asociados.')
     scope.add_argument('--four-levels-patterns', dest='lesson', action='store_const', const=FOUR_LEVELS_PATTERNS_LESSON,
                        help='Publica el capítulo 45, sus tarjetas y puntos asociados.')
+    scope.add_argument('--three-burners-patterns', dest='lesson', action='store_const', const=THREE_BURNERS_PATTERNS_LESSON,
+                       help='Publica el capítulo 46, sus tarjetas y puntos asociados.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')

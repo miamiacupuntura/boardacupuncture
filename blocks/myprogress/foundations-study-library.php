@@ -495,6 +495,12 @@ if ($summaries || $zangfutips) {
                     : 'Wei, Qi, Ying, Xue and Latent Heat',
                 'four-levels-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los Tres Jiao' : 'Patterns by the Three Burners',
+                $spanish ? 'Patrones de Jiao Superior, Medio e Inferior'
+                    : 'Upper, Middle and Lower Burner patterns',
+                'three-burners-patterns',
+            ],
         ],
     ]];
 

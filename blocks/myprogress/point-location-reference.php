@@ -28,6 +28,7 @@ $chapters = [
     43 => [$spanish ? 'Factores patógenos' : 'Pathogenic factors', 'pathogenic-factors-patterns'],
     44 => [$spanish ? 'Seis Etapas' : 'Six Stages', 'six-stages-patterns'],
     45 => [$spanish ? 'Cuatro Niveles' : 'Four Levels', 'four-levels-patterns'],
+    46 => [$spanish ? 'Tres Jiao' : 'Three Burners', 'three-burners-patterns'],
 ];
 $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
@@ -279,8 +280,8 @@ echo $OUTPUT->header();
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón, Bazo, Riñón, Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar, Vejiga, Factores patógenos, Seis Etapas y Cuatro Niveles de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung, Spleen, Kidney, Stomach, Small Intestine, Large Intestine, Gall Bladder, Bladder, Pathogenic Factors, Six Stages and Four Levels chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón, Bazo, Riñón, Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar, Vejiga, Factores patógenos, Seis Etapas, Cuatro Niveles y Tres Jiao de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung, Spleen, Kidney, Stomach, Small Intestine, Large Intestine, Gall Bladder, Bladder, Pathogenic Factors, Six Stages, Four Levels and Three Burners chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {
