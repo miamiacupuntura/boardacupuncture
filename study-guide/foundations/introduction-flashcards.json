@@ -1840,6 +1840,68 @@
         "La insuficiencia de Yang de Riñón.",
         "Maciocia · Capítulo 42"
       ]
+    ],
+    "pathogenic-factors-patterns": [
+      [
+        "¿Cómo puede coexistir un factor patógeno con insuficiencia?",
+        "El factor puede debilitar una función o consumir líquidos. Una insuficiencia previa también puede favorecer un factor interno, como Humedad por insuficiencia de Qi de Bazo.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué pistas orientan a Viento?",
+        "Inicio súbito, cambios rápidos, síntomas migratorios y, según la presentación, prurito, rigidez o temblores.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Cómo se distinguen Viento-Frío y Viento-Calor?",
+        "Secreción acuosa, falta de sed y pulso tenso orientan a Viento-Frío. Dolor de garganta, sed y pulso rápido orientan a Viento-Calor.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué desequilibrios pueden generar Viento interno?",
+        "Calor extremo, ascenso de Yang o Fuego de Hígado, insuficiencia de Sangre o Yin de Hígado, e insuficiencia de Yin de Hígado y Riñón.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Cómo se distinguen Frío de exceso y Frío por insuficiencia?",
+        "El exceso suele empezar de forma aguda con cólico y pulso lleno y tenso. La insuficiencia suele ser crónica con dolor sordo que mejora con presión y pulso débil.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué caracteriza al Calor de Verano?",
+        "El capítulo lo considera externo y estacional. Fiebre, sudoración y sed pueden coexistir con pesadez y malestar epigástrico cuando hay Humedad.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué signos orientan a Humedad?",
+        "Pesadez, plenitud, secreciones turbias o espesas, capa pegajosa y pulso resbaladizo o blando.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Cómo compara el capítulo el origen de Humedad y Flema?",
+        "La Humedad puede ser externa o interna. La Flema surge internamente, aunque una invasión externa puede preceder a su formación.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Cómo se distinguen Sequedad externa e interna?",
+        "La externa conserva signos de superficie como aversión al frío y pulso flotante. La interna puede seguir a Sequedad externa o asociarse con alteración de líquidos e insuficiencia de Yin.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué distingue al Fuego patológico del Calor en sentido más estrecho?",
+        "El Fuego tiende a ascender con más intensidad, secar más los líquidos y producir agitación, úlceras hinchadas o sangrado.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Cómo se distinguen Fuego de exceso y Calor por insuficiencia?",
+        "En exceso predominan sed intensa, capa oscura y seca y pulso lleno. En insuficiencia predominan calor vespertino, sudoración nocturna y lengua roja sin capa.",
+        "Maciocia · Capítulo 43"
+      ],
+      [
+        "¿Qué cinco hallazgos agrupa el capítulo bajo Calor tóxico?",
+        "Hinchazón, enrojecimiento, calor, pus y dolor.",
+        "Maciocia · Capítulo 43"
+      ]
     ]
   },
   "en": {
@@ -3682,6 +3744,68 @@
         "What is the most frequent precursor to Bladder Deficient and Cold?",
         "Kidney-Yang deficiency.",
         "Maciocia · Chapter 42"
+      ]
+    ],
+    "pathogenic-factors-patterns": [
+      [
+        "How can a pathogenic factor coexist with deficiency?",
+        "A factor may impair a function or consume fluids. A pre-existing deficiency can also favour an interior factor, such as Dampness arising from Spleen-Qi deficiency.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "What clues point to Wind?",
+        "Sudden onset, rapid changes, moving symptoms and, depending on the presentation, itching, stiffness or tremors.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "How are Wind-Cold and Wind-Heat distinguished?",
+        "Watery discharge, lack of thirst and a Tight pulse point to Wind-Cold. Sore throat, thirst and a Rapid pulse point to Wind-Heat.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "Which disharmonies can give rise to Internal Wind?",
+        "Extreme Heat, rising Liver-Yang or Liver-Fire, Liver-Blood or Liver-Yin deficiency, and Liver and Kidney Yin deficiency.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "How are Full-Cold and Empty-Cold distinguished?",
+        "Full-Cold usually begins acutely with cramps and a Full, Tight pulse. Empty-Cold is usually chronic, with dull pain relieved by pressure and a Weak pulse.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "What characterizes Summer-Heat?",
+        "The chapter considers it exterior and seasonal. Fever, sweating and thirst can coexist with heaviness and epigastric discomfort when Dampness is present.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "What signs suggest Dampness?",
+        "Heaviness, fullness, cloudy or thick discharges, sticky coating and a Slippery or Soggy pulse.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "How does the chapter compare the origins of Dampness and Phlegm?",
+        "Dampness may be exterior or interior. Phlegm forms internally, although an exterior invasion can precede its formation.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "How are Exterior and Interior Dryness distinguished?",
+        "Exterior Dryness retains surface signs such as aversion to cold and a Floating pulse. Interior Dryness may follow exterior Dryness or be associated with impaired fluids and Yin deficiency.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "What distinguishes pathological Fire from Heat in the narrower sense?",
+        "Fire tends to rise more strongly, dry fluids more intensely and produce agitation, swollen ulcers or bleeding.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "How are Full-Fire and Empty Heat distinguished?",
+        "Full-Fire features intense thirst, a dry dark coating and a Full pulse. Empty Heat features evening warmth, night sweating and a red tongue without coating.",
+        "Maciocia · Chapter 43"
+      ],
+      [
+        "Which five findings does the chapter group under Toxic Heat?",
+        "Swelling, redness, heat, pus and pain.",
+        "Maciocia · Chapter 43"
       ]
     ]
   }

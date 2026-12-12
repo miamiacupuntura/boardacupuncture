@@ -25,6 +25,7 @@ $chapters = [
     40 => [$spanish ? 'Intestino Grueso' : 'Large Intestine', 'large-intestine-patterns'],
     41 => [$spanish ? 'Vesícula Biliar' : 'Gall Bladder', 'gallbladder-patterns'],
     42 => [$spanish ? 'Vejiga' : 'Bladder', 'bladder-patterns'],
+    43 => [$spanish ? 'Factores patógenos' : 'Pathogenic factors', 'pathogenic-factors-patterns'],
 ];
 $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
@@ -147,7 +148,7 @@ echo $OUTPUT->header();
 
     <section class="point-reference__comparison">
         <div class="point-reference__control" id="point-reference-organ-filter" hidden>
-            <label for="point-reference-organ"><?php echo $spanish ? 'Órgano' : 'Organ'; ?></label>
+            <label for="point-reference-organ"><?php echo $spanish ? 'Órgano o tema' : 'Organ or topic'; ?></label>
             <select id="point-reference-organ" aria-controls="point-reference-comparison">
                 <?php foreach ($chapters as $number => [$name, $slug]): ?>
                     <option value="<?php echo $number; ?>"><?php echo s($name); ?></option>
@@ -276,8 +277,8 @@ echo $OUTPUT->header();
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón, Bazo, Riñón, Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar y Vejiga de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung, Spleen, Kidney, Stomach, Small Intestine, Large Intestine, Gall Bladder and Bladder chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón, Bazo, Riñón, Estómago, Intestino Delgado, Intestino Grueso, Vesícula Biliar, Vejiga y Factores patógenos de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung, Spleen, Kidney, Stomach, Small Intestine, Large Intestine, Gall Bladder, Bladder and Pathogenic Factors chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {

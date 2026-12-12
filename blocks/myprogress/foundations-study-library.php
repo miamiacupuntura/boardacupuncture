@@ -437,6 +437,12 @@ if ($summaries || $zangfutips) {
                     : 'Damp-Heat, Damp-Cold, Deficiency-Cold and interstitial cystitis',
                 'bladder-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los factores patógenos' : 'Patterns by Pathogenic Factors',
+                $spanish ? 'Viento, Frío, Calor de Verano, Humedad, Sequedad y Fuego'
+                    : 'Wind, Cold, Summer-Heat, Dampness, Dryness and Fire',
+                'pathogenic-factors-patterns',
+            ],
         ],
     ]];
 
