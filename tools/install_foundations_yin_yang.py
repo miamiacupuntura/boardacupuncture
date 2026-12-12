@@ -51,11 +51,12 @@ HEARING_AND_SMELLING_SUMMARY = 'Hearing and Smelling Summary'
 INTERROGATION_SUMMARY = 'Interrogation Summary'
 PALPATION_SUMMARY = 'Palpation Summary'
 PATTERN_FOUNDATIONS_SUMMARY = 'Eight Principles and Qi, Blood, and Body Fluids Summaries'
+ZANG_FU_DIFFERENTIATION_SUMMARY = 'Zang Fu Differentiation Summary'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
     OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, PALPATION_SUMMARY,
-    PATTERN_FOUNDATIONS_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
+    PATTERN_FOUNDATIONS_SUMMARY, ZANG_FU_DIFFERENTIATION_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
@@ -64,9 +65,12 @@ SECONDARY_SUMMARY_PAGES = tuple(
         'zang-fu-organs', 'yin-organ-relationships', 'extraordinary-yang-organs',
         'causes-of-disease', 'diagnosis-by-observation', 'diagnosis-by-hearing-and-smelling',
         'diagnosis-by-interrogation', 'diagnosis-by-palpation',
-        'eight-principles', 'patterns-of-qi-blood-and-body-fluids', 'principles-of-treatment',
+        'eight-principles', 'patterns-of-qi-blood-and-body-fluids', 'zang-fu-differentiation', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
+)
+ZANG_FU_COMPARISON_PAGES = tuple(
+    (f'foundations/zang-fu-cam-fcm-comparison{suffix}.html', 'comparison-title') for suffix in ('', '-es')
 )
 SECONDARY_SUMMARY_IMAGES = (
     'foundations/palpation-radial-wrist.png',
@@ -607,12 +611,13 @@ def stage_secondary_study_guide(args, changes):
         updated = normalized.replace(QUIZ_GROUP_START, group[0] + QUIZ_GROUP_START, 1)
     if updated.count('$summariesurl') == 1:
         updated = re.sub(r'(?m)^\$summariesurl = new moodle_url\([^\n]+\n', '', updated)
-    route_start = "if ($landing) {\n    $secondaryindex ="
+    route_start = "if ($landing) {\n    $comparisonindex ="
+    previous_start = "if ($landing) {\n    $secondaryindex ="
     route_end = '$languageurl = new moodle_url'
     template_start = template.index(route_start)
     template_end = template.index(route_end, template_start)
     update_end = updated.index(route_end)
-    update_start = updated.index(route_start) if route_start in updated else update_end
+    update_start = next((updated.index(marker) for marker in (route_start, previous_start) if marker in updated), update_end)
     updated = updated[:update_start] + template[template_start:template_end] + updated[update_end:]
     render_group = re.compile(
         r"(?m)^( +)<\?php if \(!\$group\['links'\]\): \?>\n"
@@ -887,6 +892,7 @@ def install(args):
         pages = []
     if args.lesson in SECONDARY_SUMMARY_SCOPES or args.library:
         pages.extend(SECONDARY_SUMMARY_PAGES)
+        pages.extend(ZANG_FU_COMPARISON_PAGES)
         for image in SECONDARY_SUMMARY_IMAGES:
             content = download(args.source_url, f'study-guide/{image}')
             if not content.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -923,6 +929,17 @@ def install(args):
         pages.extend(
             (f'foundations/{slug}{suffix}.html', 'chapter-title')
             for slug in (PATTERN_IDENTIFICATION_SLUG, QI_BLOOD_FLUID_PATTERNS_SLUG)
+            for suffix in ('', '-es')
+        )
+    elif args.lesson == ZANG_FU_DIFFERENTIATION_SUMMARY:
+        pages.extend(
+            (f'foundations/{slug}{suffix}.html', 'chapter-title')
+            for slug in (
+                INTERNAL_ORGAN_PATTERNS_SLUG, LIVER_PATTERNS_SLUG, GALLBLADDER_PATTERNS_SLUG,
+                HEART_PATTERNS_SLUG, SMALL_INTESTINE_PATTERNS_SLUG, PERICARDIUM_PATTERNS_SLUG,
+                SPLEEN_PATTERNS_SLUG, STOMACH_PATTERNS_SLUG, LUNG_PATTERNS_SLUG,
+                LARGE_INTESTINE_PATTERNS_SLUG, KIDNEY_PATTERNS_SLUG, BLADDER_PATTERNS_SLUG,
+            )
             for suffix in ('', '-es')
         )
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
@@ -1316,6 +1333,9 @@ if __name__ == '__main__':
                        help='Publica los diagramas de Palpación y las incorporaciones a su lección.')
     scope.add_argument('--pattern-foundations-summary', dest='lesson', action='store_const', const=PATTERN_FOUNDATIONS_SUMMARY,
                        help='Publica los gráficos de Ocho Principios y de Qi, Sangre y Líquidos Corporales y las incorporaciones a sus lecciones.')
+    scope.add_argument('--zang-fu-differentiation-summary', dest='lesson', action='store_const',
+                       const=ZANG_FU_DIFFERENTIATION_SUMMARY,
+                       help='Publica los gráficos, la comparación de fuentes y las incorporaciones a las lecciones de patrones Zang Fu.')
     scope.add_argument('--treatment-principles-summary', dest='lesson', action='store_const', const=TREATMENT_PRINCIPLES_SUMMARY,
                        help='Publica los diagramas de los principios de tratamiento y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,

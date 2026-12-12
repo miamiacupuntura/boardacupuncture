@@ -661,6 +661,16 @@ if ($summaries) {
 }
 
 if ($landing) {
+    $comparisonindex = array_search($spanish ? 'Comparaciones' : 'Comparison', array_column($groups, 'title'), true);
+    if ($comparisonindex !== false) {
+        $groups[$comparisonindex]['id'] = 'comparison';
+        $groups[$comparisonindex]['links'][] = [
+            $spanish ? 'Patrones Zang Fu · CAM y Maciocia (FCM)' : 'Zang Fu Patterns · CAM and Maciocia (FCM)',
+            $spanish ? 'Comparaciones del manual con WEB identificado como fuente aparte'
+                : 'Handbook comparisons with WEB identified as a separate source',
+            new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html"),
+        ];
+    }
     $secondaryindex = array_search(
         'secondary-study-guide',
         array_map(static fn(array $group): string => $group['id'] ?? '', $groups),
@@ -756,6 +766,11 @@ if ($landing) {
                     $spanish ? 'Diagramas de Qi, Sangre, edema y Flema'
                         : 'Diagrams of Qi, Blood, oedema, and Phlegm',
                     new moodle_url("/study-guide/foundations/patterns-of-qi-blood-and-body-fluids-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación Zang Fu Summary' : 'Zang Fu Differentiation Summary',
+                    $spanish ? 'Gráficos de patrones por órgano y patrones combinados'
+                        : 'Diagrams of organ patterns and combined patterns',
+                    new moodle_url("/study-guide/foundations/zang-fu-differentiation-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
