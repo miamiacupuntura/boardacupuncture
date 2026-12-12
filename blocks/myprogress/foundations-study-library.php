@@ -419,6 +419,12 @@ if ($summaries || $zangfutips) {
                     : 'Full-Heat, Qi pain and obstruction, worm infestation and Deficiency-Cold',
                 'small-intestine-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Intestino Grueso' : 'Large Intestine Patterns',
+                $spanish ? 'Humedad-Calor, obstrucción por Calor, Frío, Sequedad y hundimiento de Qi'
+                    : 'Damp-Heat, obstructing Heat, Cold, Dryness and sinking Qi',
+                'large-intestine-patterns',
+            ],
         ],
     ]];
 

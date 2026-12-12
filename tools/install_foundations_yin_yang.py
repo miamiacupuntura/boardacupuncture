@@ -131,6 +131,8 @@ STOMACH_PATTERNS_LESSON = 'Stomach Patterns'
 STOMACH_PATTERNS_SLUG = 'stomach-patterns'
 SMALL_INTESTINE_PATTERNS_LESSON = 'Small Intestine Patterns'
 SMALL_INTESTINE_PATTERNS_SLUG = 'small-intestine-patterns'
+LARGE_INTESTINE_PATTERNS_LESSON = 'Large Intestine Patterns'
+LARGE_INTESTINE_PATTERNS_SLUG = 'large-intestine-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -142,6 +144,7 @@ PATTERN_CHAPTER_SLUGS = {
     KIDNEY_PATTERNS_LESSON: KIDNEY_PATTERNS_SLUG,
     STOMACH_PATTERNS_LESSON: STOMACH_PATTERNS_SLUG,
     SMALL_INTESTINE_PATTERNS_LESSON: SMALL_INTESTINE_PATTERNS_SLUG,
+    LARGE_INTESTINE_PATTERNS_LESSON: LARGE_INTESTINE_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -471,7 +474,8 @@ def install(args):
     pages = [(f'foundations/{name}', 'chapter-title') for name in chapterfiles]
     publish_cases = args.lesson in (
         CASE_HISTORIES_LESSON, PERICARDIUM_PATTERNS_LESSON, LIVER_PATTERNS_LESSON, LUNG_PATTERNS_LESSON,
-        SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
+        SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
+        PATTERN_IDENTIFICATION_LESSON,
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
@@ -483,7 +487,8 @@ def install(args):
         pages = []
     if args.lesson in (
         POINT_LOCATION_REFERENCE, LIVER_PATTERNS_LESSON, LUNG_PATTERNS_LESSON,
-        SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, SMALL_INTESTINE_PATTERNS_LESSON,
+        SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON,
+        SMALL_INTESTINE_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
     ):
         template = download(args.source_url, CATALOG).decode('utf-8')
         updated = add_point_location_link(source, template).encode('utf-8')
@@ -802,6 +807,8 @@ if __name__ == '__main__':
                        help='Publica el capítulo 38, sus tarjetas, caso clínico y puntos asociados.')
     scope.add_argument('--small-intestine-patterns', dest='lesson', action='store_const', const=SMALL_INTESTINE_PATTERNS_LESSON,
                        help='Publica el capítulo 39, sus tarjetas y puntos asociados.')
+    scope.add_argument('--large-intestine-patterns', dest='lesson', action='store_const', const=LARGE_INTESTINE_PATTERNS_LESSON,
+                       help='Publica el capítulo 40, sus tarjetas, caso clínico y puntos asociados.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')
