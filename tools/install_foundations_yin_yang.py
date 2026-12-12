@@ -43,6 +43,7 @@ ETIOLOGY_LINK = 'Ethiology'
 DIAGNOSTIC_METHODS_LINK = 'Diagnostic Methods'
 PATHOLOGY_LINK = 'Pathology shortcut'
 PATTERN_IDENTIFICATION_LINK = 'Pattern Identification shortcut'
+THEORY_SECTION_PAGES = 'Main Study Guide'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -499,6 +500,9 @@ def stage_theory_shortcuts(args, changes):
     original = previous.decode('utf-8')
     updated = original.replace('\r\n', '\n')
     newline = '\r\n' if '\r\n' in original else '\n'
+    if "$introductionurl->param('section', 'general-theory');" in updated:
+        return {library: previous}
+    lesson = PATTERN_IDENTIFICATION_LINK if args.lesson == THEORY_SECTION_PAGES else args.lesson
     patches = (
         (
             '$practiceurl = new moodle_url',
@@ -535,7 +539,7 @@ def stage_theory_shortcuts(args, changes):
                 <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>""",
         ),
     )
-    if args.lesson in (ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
+    if lesson in (ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
         practice_url = "$practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));"
         zang_fu_entry_end = "                $zangfutheoryurl,\n            ],"
         scroll_offset = '#internal-organ-functions{scroll-margin-top:5rem}'
@@ -556,7 +560,7 @@ def stage_theory_shortcuts(args, changes):
             (CAUSES_GROUP, CAUSES_GROUP + "\n        'id' => 'causes-of-disease',"),
             (scroll_offset, scroll_offset + '\n#causes-of-disease{scroll-margin-top:5rem}'),
         )
-    if args.lesson in (DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
+    if lesson in (DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
         etiology_anchor = "$etiologyurl->set_anchor('causes-of-disease');"
         etiology_entry_end = "                $etiologyurl,\n            ],"
         scroll_offset = '#causes-of-disease{scroll-margin-top:5rem}'
@@ -578,7 +582,7 @@ def stage_theory_shortcuts(args, changes):
             (DIAGNOSTIC_GROUP, DIAGNOSTIC_GROUP + "\n        'id' => 'diagnostic-foundations',"),
             (scroll_offset, scroll_offset + '\n#diagnostic-foundations{scroll-margin-top:5rem}'),
         )
-    if args.lesson in (PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
+    if lesson in (PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK):
         diagnostic_anchor = "$diagnosticurl->set_anchor('diagnostic-foundations');"
         diagnostic_entry_end = "                $diagnosticurl,\n            ],"
         scroll_offset = '#diagnostic-foundations{scroll-margin-top:5rem}'
@@ -599,7 +603,7 @@ def stage_theory_shortcuts(args, changes):
             (PATHOLOGY_GROUP, PATHOLOGY_GROUP + "\n        'id' => 'pathology',"),
             (scroll_offset, scroll_offset + '\n#pathology{scroll-margin-top:5rem}'),
         )
-    if args.lesson == PATTERN_IDENTIFICATION_LINK:
+    if lesson == PATTERN_IDENTIFICATION_LINK:
         pathology_anchor = "$pathologyurl->set_anchor('pathology');"
         pathology_entry_end = "                $pathologyurl,\n            ],"
         scroll_offset = '#pathology{scroll-margin-top:5rem}'
@@ -633,6 +637,42 @@ def stage_theory_shortcuts(args, changes):
     return {library: previous}
 
 
+def stage_theory_section_pages(args, changes):
+    original = stage_theory_shortcuts(args, changes)
+    library = args.moodle / LIBRARY
+    previous = original[library]
+    source = changes.get(library, previous).decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    updated = source.replace('\r\n', '\n')
+    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
+    # Copy the navigation and rendering regions while preserving installed lesson lists.
+    section_filter = "$theorysection = "
+    regions = (
+        ("$introductionurl = new moodle_url", "$introductionurl = new moodle_url", "$summariesurl = new moodle_url"),
+        (section_filter if section_filter in updated else "$theorycards = [];",
+         section_filter, "if ($summaries) {\n    $theorycards ="),
+        ('    <?php if ($introduction', '    <?php if ($introduction', '    <?php if ($flashcards && $readingurl): ?>'),
+        ("            <?php $headingid = $group['id']", "            <?php $headingid = $group['id']",
+         '                <?php if (!$group['),
+    )
+    for old_start, new_start, stop in regions:
+        start_at = updated.index(old_start)
+        end_at = updated.index(stop, start_at)
+        template_start = template.index(new_start)
+        template_end = template.index(stop, template_start)
+        updated = updated[:start_at] + template[template_start:template_end] + updated[end_at:]
+
+    general_group = re.compile(r"(?m)^    \$groups = \[\[\n        'title' => [^\n]+,\n(?=        'links' => \[)")
+    if "        'id' => 'general-theory'," not in updated:
+        updated, count = general_group.subn(r"\g<0>        'id' => 'general-theory',\n", updated)
+        if count != 1:
+            raise ValueError('No se pudo localizar el contenido de General Theory.')
+    content = updated.replace('\n', newline).encode('utf-8')
+    if content != previous:
+        changes[library] = content
+    return original
+
+
 def install(args):
     release = args.guide.resolve(strict=True)
     catalog = (args.moodle / CATALOG).resolve(strict=True)
@@ -659,7 +699,7 @@ def install(args):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
-        ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
+        ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES,
     ):
         pages = []
     if publish_cases:
@@ -820,6 +860,8 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
+    elif args.lesson == THEORY_SECTION_PAGES:
+        navigation = stage_theory_section_pages(args, changes)
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
@@ -855,6 +897,8 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
+    elif args.lesson == THEORY_SECTION_PAGES:
+        section = THEORY_SECTION_PAGES
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
     elif args.lesson == PATHOLOGY_LINK:
@@ -1008,6 +1052,8 @@ if __name__ == '__main__':
                        help='Añade el acceso a Patología en la guía principal.')
     scope.add_argument('--pattern-identification-link', dest='lesson', action='store_const', const=PATTERN_IDENTIFICATION_LINK,
                        help='Añade el acceso a Identificación de patrones en la guía principal.')
+    scope.add_argument('--theory-section-pages', dest='lesson', action='store_const', const=THEORY_SECTION_PAGES,
+                       help='Abre cada categoría de la guía principal en su propia página.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,

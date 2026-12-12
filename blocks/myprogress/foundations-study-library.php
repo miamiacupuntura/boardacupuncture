@@ -37,17 +37,18 @@ $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$introductionurl->param('section', 'general-theory');
 $zangfutheoryurl = clone $introductionurl;
-$zangfutheoryurl->set_anchor('internal-organ-functions');
+$zangfutheoryurl->param('section', 'internal-organ-functions');
 $practiceurl = new moodle_url($route, array_replace($params, ['view' => 'practice']));
 $etiologyurl = clone $introductionurl;
-$etiologyurl->set_anchor('causes-of-disease');
+$etiologyurl->param('section', 'causes-of-disease');
 $diagnosticurl = clone $introductionurl;
-$diagnosticurl->set_anchor('diagnostic-foundations');
+$diagnosticurl->param('section', 'diagnostic-foundations');
 $pathologyurl = clone $introductionurl;
-$pathologyurl->set_anchor('pathology');
+$pathologyurl->param('section', 'pathology');
 $patternidentificationurl = clone $introductionurl;
-$patternidentificationurl->set_anchor('pattern-identification');
+$patternidentificationurl->param('section', 'pattern-identification');
 $summariesurl = new moodle_url($route, array_replace($params, ['view' => 'summaries']));
 if ($flashcards) {
     $params['chapter'] = $chapter;
@@ -163,6 +164,7 @@ if ($summaries || $zangfutips) {
 } else if (!$landing) {
     $groups = [[
         'title' => $spanish ? 'Teoría general' : 'General Theory',
+        'id' => 'general-theory',
         'links' => [
             [
                 $spanish ? 'Yin y Yang' : 'Yin and Yang',
@@ -519,6 +521,17 @@ if ($summaries || $zangfutips) {
     }
 }
 
+$theorysection = $introduction ? optional_param('section', '', PARAM_ALPHANUMEXT) : '';
+$selectedgroups = $theorysection === '' ? [] : array_values(array_filter(
+    $groups,
+    static fn(array $group): bool => ($group['id'] ?? '') === $theorysection
+));
+if ($selectedgroups) {
+    $groups = $selectedgroups;
+    $title = $groups[0]['title'];
+    $params['section'] = $theorysection;
+}
+
 $theorycards = [];
 if ($summaries) {
     $theorycards = $spanish ? [
@@ -691,7 +704,7 @@ echo $OUTPUT->header();
         </nav>
     </header>
 
-    <?php if ($introduction): ?>
+    <?php if ($introduction && (!$selectedgroups || $theorysection === 'general-theory')): ?>
         <p class="foundations-library__intro-note"><?php echo $spanish
             ? 'Estas lecciones presentan los conceptos de base. En los dominios del examen aplicarás esa base a la evaluación del paciente, la diferenciación de patrones y la planificación del tratamiento.'
             : 'These lessons introduce the core concepts. In the exam domains, you apply them to patient assessment, pattern differentiation and treatment planning.'; ?></p>
@@ -805,8 +818,13 @@ echo $OUTPUT->header();
     <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
         <?php foreach ($groups as $index => $group): ?>
             <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
-            <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
-                <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>
+            <?php if ($selectedgroups): ?>
+                <section class="foundations-library__group" id="<?php echo s($headingid); ?>"
+                         aria-labelledby="foundations-library-title">
+            <?php else: ?>
+                <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
+                    <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>
+            <?php endif; ?>
                 <?php if (!$group['links']): ?>
                     <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>
                 <?php else: ?>
