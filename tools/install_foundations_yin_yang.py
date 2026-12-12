@@ -45,12 +45,16 @@ SECONDARY_STUDY_GUIDE = 'Secondary Study Guide'
 FIVE_ELEMENTS_SUMMARY = 'Five Elements Summary'
 VITAL_SUBSTANCES_SUMMARY = 'Vital Substances and Qi Transformation Summaries'
 ZANG_FU_SUMMARY = 'Zang Fu Theory Summaries'
-SECONDARY_SUMMARY_SCOPES = (SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY)
+ETIOLOGY_SUMMARY = 'Ethiology Summary'
+SECONDARY_SUMMARY_SCOPES = (
+    SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
+)
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
     for slug in (
         'yin-yang', 'five-elements', 'vital-substances', 'qi-transformation',
         'zang-fu-organs', 'yin-organ-relationships', 'extraordinary-yang-organs',
+        'causes-of-disease',
     )
     for suffix in ('', '-es')
 )
@@ -875,6 +879,12 @@ def install(args):
         pages.extend((f'foundations/{name}', 'chapter-title') for name in (
             ZANG_FU_FILES + KIDNEYS_FILES + PERICARDIUM_FILES + EXTRAORDINARY_ORGANS_FILES
         ))
+    elif args.lesson == ETIOLOGY_SUMMARY:
+        pages.extend(
+            (f'foundations/{slug}{suffix}.html', 'chapter-title')
+            for slug in ('causes-of-disease-introduction', 'internal-causes-of-disease', 'external-causes-of-disease')
+            for suffix in ('', '-es')
+        )
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
@@ -1252,6 +1262,8 @@ if __name__ == '__main__':
                        help='Publica los gráficos y las incorporaciones a Vital Substances y Qi Transformation.')
     scope.add_argument('--zang-fu-summary', dest='lesson', action='store_const', const=ZANG_FU_SUMMARY,
                        help='Publica los gráficos de Zang Fu y las incorporaciones a sus lecciones.')
+    scope.add_argument('--etiology-summary', dest='lesson', action='store_const', const=ETIOLOGY_SUMMARY,
+                       help='Publica los gráficos de las causas de enfermedad y las incorporaciones a sus lecciones.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,

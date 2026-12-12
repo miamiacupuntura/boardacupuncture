@@ -719,6 +719,12 @@ if ($landing) {
                         : 'The six organs, the Uterus, the menstrual cycle and Marrow',
                     new moodle_url("/study-guide/foundations/extraordinary-yang-organs-summary{$suffix}.html"),
                 ]],
+                'causes-of-disease' => [[
+                    $spanish ? 'Causas de la enfermedad Summary' : 'Causes of Disease Summary',
+                    $spanish ? 'Causas, emociones, factores climáticos y patrones'
+                        : 'Causes, emotions, climatic factors and patterns',
+                    new moodle_url("/study-guide/foundations/causes-of-disease-summary{$suffix}.html"),
+                ]],
                 default => [],
             };
             $groups = $summarychapters ? [['title' => $title, 'id' => $section, 'links' => $summarychapters]] : [];
