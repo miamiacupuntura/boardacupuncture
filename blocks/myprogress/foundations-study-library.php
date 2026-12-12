@@ -407,6 +407,12 @@ if ($summaries || $zangfutips) {
                     : 'Yin, Yang, Qi and Essence deficiency, Water overflowing and combined patterns',
                 'kidney-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Estómago' : 'Stomach Patterns',
+                $spanish ? 'Insuficiencia, exceso, ascenso rebelde del Qi y patrones combinados'
+                    : 'Deficiency, excess, rebellious Qi and combined patterns',
+                'stomach-patterns',
+            ],
         ],
     ]];
 
