@@ -540,7 +540,7 @@ $practiceindex = $practice && !$selectedgroups;
 if ($landing || $practiceindex) {
     $links = [];
     foreach ($theorylinks as [$label, $description, $url]) {
-        $links[] = [$label, $description, new moodle_url($route, [
+        $links[] = [$label . ' Flash Card', $description, new moodle_url($route, [
             'area' => 'foundations', 'view' => 'practice', 'lang' => $language, 'section' => $url->get_param('section'),
         ])];
     }
