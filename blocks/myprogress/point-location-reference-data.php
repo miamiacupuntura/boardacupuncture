@@ -733,6 +733,32 @@ return [
             'es' => 'En el lado lateral del segundo dedo del pie, 0,1 cun proximal al ángulo lateral de la uña.',
             'en' => 'On the lateral side of the second toe, 0.1 cun proximal to the lateral corner of the toenail.',
         ],
+        'SI2' => [
+            'name' => 'Qiangu',
+            'es' => 'En el borde cubital del dedo meñique, en la depresión distal a la articulación metacarpofalángica, en la unión entre la piel dorsal y palmar.',
+            'en' => 'On the ulnar side of the little finger, in the depression distal to the metacarpophalangeal joint at the junction of dorsal and palmar skin.',
+        ],
+        'SI5' => [
+            'name' => 'Yanggu',
+            'es' => 'En el lado cubital de la muñeca, en la depresión entre la apófisis estiloides del cúbito y el hueso piramidal.',
+            'en' => 'On the ulnar side of the wrist, in the depression between the ulnar styloid process and the triquetral bone.',
+        ],
+        'ST27' => [
+            'name' => 'Daju',
+            'es' => 'En el abdomen, 2 cun por debajo del centro del ombligo y 2 cun lateral a la línea media anterior.',
+            'en' => 'On the abdomen, 2 cun inferior to the centre of the umbilicus and 2 cun lateral to the anterior midline.',
+        ],
+        'BL27' => [
+            'name' => 'Xiaochangshu',
+            'es' => 'En la región sacra, a la altura del primer foramen sacro posterior, 1,5 cun lateral a la línea media posterior.',
+            'en' => 'In the sacral region, level with the first posterior sacral foramen and 1.5 cun lateral to the posterior midline.',
+        ],
+        'EX-LE7' => [
+            'name' => 'Lanweixue',
+            'alias' => 'Lanwei',
+            'es' => 'En la cara anterolateral de la pierna, aproximadamente 2 cun por debajo de ST36, entre ST36 y ST37. El capítulo lo describe como un punto sensible en esa línea.',
+            'en' => 'On the anterolateral lower leg, approximately 2 cun below ST36, between ST36 and ST37. The chapter describes it as a tender point along that line.',
+        ],
     ],
     'patterns' => [
         [
@@ -1378,6 +1404,34 @@ return [
             'es' => 'Insuficiencia de Yin de Estómago y Bazo',
             'en' => 'Stomach and Spleen Yin deficiency',
             'points' => ['CV12', 'ST36', 'SP6'],
+        ],
+        [
+            'chapter' => 39,
+            'anchor' => 'excess',
+            'es' => 'Calor de exceso en Intestino Delgado',
+            'en' => 'Full-Heat in the Small Intestine',
+            'points' => ['SI2', 'SI5', 'HT5', 'HT8', 'ST39'],
+        ],
+        [
+            'chapter' => 39,
+            'anchor' => 'excess',
+            'es' => 'Dolor por estancamiento de Qi de Intestino Delgado',
+            'en' => 'Small Intestine-Qi pain',
+            'points' => ['CV6', 'GB34', 'LR13', 'ST27', 'ST29', 'SP6', 'LR3', 'ST39'],
+        ],
+        [
+            'chapter' => 39,
+            'anchor' => 'excess',
+            'es' => 'Bloqueo de Qi de Intestino Delgado',
+            'en' => 'Small Intestine-Qi tied',
+            'points' => ['ST39', 'EX-LE7', 'CV6', 'GB34', 'ST25', 'SP6', 'LR3'],
+        ],
+        [
+            'chapter' => 39,
+            'anchor' => 'deficiency',
+            'es' => 'Insuficiencia de Intestino Delgado con Frío',
+            'en' => 'Small Intestine Deficient and Cold',
+            'points' => ['CV6', 'ST25', 'ST39', 'ST36', 'BL20', 'BL27'],
         ],
     ],
     'chapterreferences' => [

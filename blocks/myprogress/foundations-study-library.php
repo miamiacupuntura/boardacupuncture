@@ -413,6 +413,12 @@ if ($summaries || $zangfutips) {
                     : 'Deficiency, excess, rebellious Qi and combined patterns',
                 'stomach-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Intestino Delgado' : 'Small Intestine Patterns',
+                $spanish ? 'Calor de exceso, estancamiento y bloqueo de Qi, parasitosis e insuficiencia con Frío'
+                    : 'Full-Heat, Qi pain and obstruction, worm infestation and Deficiency-Cold',
+                'small-intestine-patterns',
+            ],
         ],
     ]];
 
