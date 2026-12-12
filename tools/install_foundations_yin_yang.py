@@ -35,6 +35,7 @@ POINT_LOCATION_FILES = (
     ('blocks/myprogress/point-location-reference-data.php', b"'patterns' => ["),
 )
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
+FOUNDATION_THEORY_LABEL = 'Foundation Theory'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -445,6 +446,8 @@ def install(args):
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
+    if args.lesson == FOUNDATION_THEORY_LABEL:
+        pages = []
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
     if args.lesson == POINT_LOCATION_REFERENCE:
@@ -559,7 +562,17 @@ def install(args):
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     navigation = {}
-    if args.lesson == CAUSES_LESSON:
+    if args.lesson == FOUNDATION_THEORY_LABEL:
+        library = args.moodle / LIBRARY
+        current = library.read_bytes()
+        old_label = "$spanish ? 'Introducción' : 'Introduction'".encode('utf-8')
+        new_label = "$spanish ? 'Teoría fundamental' : 'Foundation Theory'".encode('utf-8')
+        if current.count(old_label) + current.count(new_label) != 2:
+            raise ValueError('No se identificaron la tarjeta y el título de Foundation Theory en la biblioteca.')
+        if old_label in current:
+            changes[library] = current.replace(old_label, new_label)
+            navigation[library] = current
+    elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
             args, release, changes, CAUSES_GROUP, CAUSES_SLUGS, insert_before=(DIAGNOSTIC_GROUP,)
         )
@@ -591,11 +604,13 @@ def install(args):
             navigation.setdefault(target, previous)
     if updated != original:
         changes[catalog] = updated
-    section = 'Introduction' if args.library else 'Yin and Yang'
+    section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson == CASE_HISTORIES_LESSON:
         section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
+    elif args.lesson == FOUNDATION_THEORY_LABEL:
+        section = FOUNDATION_THEORY_LABEL
     elif lesson_only:
-        section = f'Introduction → {args.lesson}'
+        section = f'{FOUNDATION_THEORY_LABEL} → {args.lesson}'
     if args.zang_fu_tips:
         section = 'Comparison → Zang Fu Patterns Tips'
     destination = (f'Acupuncture & Point Location → Study Guide → {POINT_LOCATION_REFERENCE}'
@@ -725,6 +740,8 @@ if __name__ == '__main__':
                        help='Añade el capítulo 32 sobre patrones de Corazón y sus tarjetas.')
     scope.add_argument('--case-histories', dest='lesson', action='store_const', const=CASE_HISTORIES_LESSON,
                        help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
+    scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
+                       help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
