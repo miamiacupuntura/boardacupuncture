@@ -2093,6 +2093,56 @@
         "Nutrir el Yin, extinguir el Viento y detener las convulsiones, según el capítulo.",
         "Maciocia · Capítulo 46"
       ]
+    ],
+    "twelve-channels-patterns": [
+      [
+        "¿En qué se centra un patrón de canal?",
+        "En la distribución de los hallazgos a lo largo del canal, junto con la evaluación de los signos del órgano interno."
+      ],
+      [
+        "¿Qué cuatro factores pueden afectar un canal según este modelo?",
+        "Un factor externo, el uso repetido, una lesión o un desequilibrio de un órgano interno."
+      ],
+      [
+        "¿Cómo suelen diferenciarse la plenitud y el vacío del canal?",
+        "En plenitud son frecuentes el dolor intenso, la rigidez y las contracciones. En vacío pueden aparecer dolor sordo, debilidad, entumecimiento o atrofia muscular."
+      ],
+      [
+        "¿Cómo ayudan el color y la temperatura a distinguir los patrones?",
+        "El rojo con calor al tacto puede sugerir Calor. Un tono azulado puede acompañar al Frío y una franja pálida y fría puede acompañar al vacío."
+      ],
+      [
+        "¿Qué patrón Luo del Pulmón presenta palmas calientes?",
+        "La plenitud del canal comunicante del Pulmón."
+      ],
+      [
+        "¿En qué patrón del canal comunicante pueden aparecer dientes fríos y disminución del olfato?",
+        "En el vacío del canal comunicante del Intestino grueso."
+      ],
+      [
+        "¿Qué canal principal se asocia con debilidad en la pierna y frío a lo largo del trayecto?",
+        "El canal principal del Bazo."
+      ],
+      [
+        "¿Qué canal principal se asocia con dolor lumbar y dolor en la planta del pie?",
+        "El canal principal del Riñón."
+      ],
+      [
+        "¿Qué canal principal se asocia con dolor de oído y escalofríos alternantes con fiebre?",
+        "El canal principal del Triple calentador (San Jiao)."
+      ],
+      [
+        "¿Qué signo del canal comunicante corresponde al vacío de Hígado?",
+        "Picor en la región genital."
+      ],
+      [
+        "¿Dónde terminan los recorridos de Pulmón y Corazón en la mano?",
+        "El de Pulmón llega al pulgar y el de Corazón al meñique."
+      ],
+      [
+        "¿Qué canales terminan en el segundo, cuarto y quinto dedo del pie, respectivamente?",
+        "Estómago, Vesícula biliar y Vejiga."
+      ]
     ]
   },
   "en": {
@@ -4188,6 +4238,56 @@
         "What are the three traditional principles for Liver Empty-Wind?",
         "Nourish Yin, extinguish Wind and stop convulsions, according to the chapter.",
         "Maciocia · Chapter 46"
+      ]
+    ],
+    "twelve-channels-patterns": [
+      [
+        "What does a channel pattern emphasize?",
+        "The distribution of findings along the channel, considered alongside signs of internal-organ involvement."
+      ],
+      [
+        "What four factors can affect a channel in this model?",
+        "An external factor, repeated use, injury, or an internal-organ imbalance."
+      ],
+      [
+        "How do channel fullness and emptiness commonly differ?",
+        "Fullness often shows sharp or intense pain and stiffness or contraction. Emptiness often shows dull ache, weakness, numbness or muscle wasting."
+      ],
+      [
+        "How may color and temperature distinguish channel patterns?",
+        "A red, warm area may suggest Heat, a bluish tone may accompany Cold, and a pale, cool streak may accompany Emptiness."
+      ],
+      [
+        "Which Luo pattern of the Lung features hot palms?",
+        "Fullness of the Lung connecting channel."
+      ],
+      [
+        "Which connecting channel pattern may feature cold teeth and diminished smell?",
+        "Emptiness of the Large Intestine connecting channel."
+      ],
+      [
+        "Which main channel is associated with a weak leg and a cold sensation along its course?",
+        "The Spleen main channel."
+      ],
+      [
+        "Which main channel is associated with lower-back pain and pain in the sole?",
+        "The Kidney main channel."
+      ],
+      [
+        "Which main channel is associated with ear pain and alternating chills and fever?",
+        "The Triple Burner (San Jiao) main channel."
+      ],
+      [
+        "What connecting-channel finding is associated with Liver Emptiness?",
+        "Itching in the genital region."
+      ],
+      [
+        "How do the Lung and Heart upper-limb routes end?",
+        "The Lung route reaches the thumb, while the Heart route reaches the little finger."
+      ],
+      [
+        "Which channels end at the second, fourth and fifth toes respectively?",
+        "Stomach, Gall Bladder and Bladder."
       ]
     ]
   }

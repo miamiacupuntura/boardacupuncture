@@ -158,6 +158,8 @@ FOUR_LEVELS_PATTERNS_LESSON = 'Patterns by the Four Levels'
 FOUR_LEVELS_PATTERNS_SLUG = 'four-levels-patterns'
 THREE_BURNERS_PATTERNS_LESSON = 'Patterns by the Three Burners'
 THREE_BURNERS_PATTERNS_SLUG = 'three-burners-patterns'
+TWELVE_CHANNELS_PATTERNS_LESSON = 'Patterns by the 12 Channels'
+TWELVE_CHANNELS_PATTERNS_SLUG = 'twelve-channels-patterns'
 PATTERN_CHAPTER_SLUGS = {
     QI_BLOOD_FLUID_PATTERNS_LESSON: QI_BLOOD_FLUID_PATTERNS_SLUG,
     INTERNAL_ORGAN_PATTERNS_LESSON: INTERNAL_ORGAN_PATTERNS_SLUG,
@@ -176,6 +178,7 @@ PATTERN_CHAPTER_SLUGS = {
     SIX_STAGES_PATTERNS_LESSON: SIX_STAGES_PATTERNS_SLUG,
     FOUR_LEVELS_PATTERNS_LESSON: FOUR_LEVELS_PATTERNS_SLUG,
     THREE_BURNERS_PATTERNS_LESSON: THREE_BURNERS_PATTERNS_SLUG,
+    TWELVE_CHANNELS_PATTERNS_LESSON: TWELVE_CHANNELS_PATTERNS_SLUG,
 }
 PATTERN_IDENTIFICATION_SLUGS = (PATTERN_IDENTIFICATION_SLUG, *PATTERN_CHAPTER_SLUGS.values())
 PATTERN_IDENTIFICATION_FILES = tuple(
@@ -952,6 +955,8 @@ def install(args):
         section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
         section = THEORY_SECTION_PAGES
+    elif args.lesson == TWELVE_CHANNELS_PATTERNS_LESSON:
+        section = f'Main Study Guide → Pattern Identification Lecture → {args.lesson} Lecture'
     elif args.lesson == PATTERN_IDENTIFICATION_LINK:
         section = 'Pattern Identification'
     elif args.lesson == PATHOLOGY_LINK:
@@ -1137,6 +1142,8 @@ if __name__ == '__main__':
                        help='Publica el capítulo 45, sus tarjetas y puntos asociados.')
     scope.add_argument('--three-burners-patterns', dest='lesson', action='store_const', const=THREE_BURNERS_PATTERNS_LESSON,
                        help='Publica el capítulo 46, sus tarjetas y puntos asociados.')
+    scope.add_argument('--twelve-channels-patterns', dest='lesson', action='store_const', const=TWELVE_CHANNELS_PATTERNS_LESSON,
+                       help='Publica el capítulo 47, sus gráficos y tarjetas.')
     scope.add_argument('--point-location-reference', dest='lesson', action='store_const',
                        const=POINT_LOCATION_REFERENCE,
                        help='Publica Puntos por patrón en el catálogo de Point Location.')

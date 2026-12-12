@@ -504,6 +504,12 @@ if ($summaries || $zangfutips) {
                     : 'Upper, Middle and Lower Burner patterns',
                 'three-burners-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los 12 canales' : 'Patterns by the 12 Channels',
+                $spanish ? 'Recorridos, canal principal, comunicante y muscular, plenitud y vacío'
+                    : 'Routes, main, connecting and muscle channels, fullness and emptiness',
+                'twelve-channels-patterns',
+            ],
         ],
     ]];
 
