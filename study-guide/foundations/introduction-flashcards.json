@@ -1808,6 +1808,38 @@
         "El capítulo no señala una causa única. Relaciona el patrón con insuficiencia de Qi y Sangre de Hígado, y reconoce que la historia personal puede explicar la timidez o la indecisión.",
         "Maciocia · Capítulo 41"
       ]
+    ],
+    "bladder-patterns": [
+      [
+        "¿De qué órgano recibe líquidos la Vejiga en el modelo tradicional del capítulo?",
+        "Del Intestino Delgado, tras la separación de la parte clara de la turbia.",
+        "Maciocia · Capítulo 42"
+      ],
+      [
+        "¿Cómo explica el capítulo la entrada de Humedad en Vejiga?",
+        "La relaciona con el Frío y la Humedad del ambiente, por ejemplo, al sentarse en superficies húmedas o vivir en lugares húmedos.",
+        "Maciocia · Capítulo 42"
+      ],
+      [
+        "¿Por qué puede aparecer Humedad-Calor en Vejiga incluso en climas fríos?",
+        "Según el modelo del capítulo, la Humedad acumulada tras una exposición a Frío y Humedad puede transformarse en Humedad-Calor. La constitución también influye.",
+        "Maciocia · Capítulo 42"
+      ],
+      [
+        "¿Qué aspecto de la lengua orienta a Humedad-Calor en Vejiga?",
+        "Una capa amarilla, espesa y pegajosa en la raíz de la lengua, con puntos rojos.",
+        "Maciocia · Capítulo 42"
+      ],
+      [
+        "¿Cómo explica el capítulo la dificultad al orinar en Humedad-Frío?",
+        "La Humedad obstruye el paso de los líquidos en el Jiao Inferior e interfiere con la transformación del Qi de Vejiga.",
+        "Maciocia · Capítulo 42"
+      ],
+      [
+        "¿Cuál es el precursor más frecuente de la insuficiencia de Vejiga con Frío?",
+        "La insuficiencia de Yang de Riñón.",
+        "Maciocia · Capítulo 42"
+      ]
     ]
   },
   "en": {
@@ -3618,6 +3650,38 @@
         "How does the chapter describe the origin of Gall Bladder deficiency?",
         "The chapter gives no single cause. It relates the pattern to Liver-Qi and Liver-Blood deficiency and recognizes that personal history can explain timidity or indecision.",
         "Maciocia · Chapter 41"
+      ]
+    ],
+    "bladder-patterns": [
+      [
+        "From which organ does the Bladder receive fluids in the chapter’s traditional model?",
+        "From the Small Intestine, after separation of the clear and turbid portions.",
+        "Maciocia · Chapter 42"
+      ],
+      [
+        "How does the chapter explain invasion of the Bladder by Dampness?",
+        "It relates it to exposure to cold and damp conditions, such as sitting on damp surfaces or living in damp places.",
+        "Maciocia · Chapter 42"
+      ],
+      [
+        "Why can Damp-Heat in the Bladder occur even in cold climates?",
+        "In the chapter’s model, Dampness retained after exposure to Cold and Dampness can develop into Damp-Heat. Constitution also plays a role.",
+        "Maciocia · Chapter 42"
+      ],
+      [
+        "What tongue appearance points to Damp-Heat in the Bladder?",
+        "A thick, sticky yellow coating at the root of the tongue with red spots.",
+        "Maciocia · Chapter 42"
+      ],
+      [
+        "How does the chapter explain difficult urination in Damp-Cold?",
+        "Dampness obstructs the Lower Burner’s Water passages and interferes with Bladder Qi transformation.",
+        "Maciocia · Chapter 42"
+      ],
+      [
+        "What is the most frequent precursor to Bladder Deficient and Cold?",
+        "Kidney-Yang deficiency.",
+        "Maciocia · Chapter 42"
       ]
     ]
   }

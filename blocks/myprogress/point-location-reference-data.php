@@ -780,6 +780,22 @@ return [
             'es' => 'En la cara lateral de la pierna, aproximadamente de 1 a 2 cun por debajo de GB34, en una zona sensible a la presión.',
             'en' => 'On the lateral lower leg, approximately 1 to 2 cun inferior to GB34, at a site tender to pressure.',
         ],
+        'BL28' => [
+            'name' => 'Pangguangshu',
+            'es' => 'En la región sacra, a la altura del segundo foramen sacro posterior, 1,5 cun lateral a la línea media posterior.',
+            'en' => 'In the sacral region, level with the second posterior sacral foramen and 1.5 cun lateral to the posterior midline.',
+        ],
+        'BL63' => [
+            'name' => 'Jinmen',
+            'es' => 'En la cara lateral del pie, en la depresión situada por detrás de la tuberosidad del quinto metatarsiano.',
+            'en' => 'On the lateral side of the foot, in the depression posterior to the tuberosity of the fifth metatarsal.',
+        ],
+        'BL66' => [
+            'name' => 'Zutonggu',
+            'alias' => 'Tonggu',
+            'es' => 'En el lado lateral del quinto dedo del pie, en la depresión distal a la quinta articulación metatarsofalángica, en la unión entre la piel dorsal y plantar.',
+            'en' => 'On the lateral side of the fifth toe, in the depression distal to the fifth metatarsophalangeal joint at the junction of dorsal and plantar skin.',
+        ],
     ],
     'patterns' => [
         [
@@ -1557,6 +1573,38 @@ return [
                     'en' => 'If the point is tender to pressure',
                     'points' => ['EX-LE6'],
                 ],
+            ],
+        ],
+        [
+            'chapter' => 42,
+            'anchor' => 'excess',
+            'es' => 'Humedad-Calor en Vejiga',
+            'en' => 'Damp-Heat in the Bladder',
+            'points' => ['SP9', 'SP6', 'BL22', 'BL28', 'CV3', 'BL63', 'BL66', 'ST28'],
+        ],
+        [
+            'chapter' => 42,
+            'anchor' => 'excess',
+            'es' => 'Humedad-Frío en Vejiga',
+            'en' => 'Damp-Cold in the Bladder',
+            'points' => ['SP9', 'SP6', 'BL22', 'CV3', 'ST28', 'CV9', 'BL28'],
+        ],
+        [
+            'chapter' => 42,
+            'anchor' => 'deficiency',
+            'es' => 'Insuficiencia de Vejiga con Frío',
+            'en' => 'Bladder Deficient and Cold',
+            'points' => ['BL23', 'GV4', 'BL28', 'CV4', 'CV3', 'CV6', 'GV20'],
+        ],
+        [
+            'chapter' => 42,
+            'anchor' => 'clinical',
+            'es' => 'Cistitis intersticial',
+            'en' => 'Interstitial cystitis',
+            'points' => ['LU7', 'KI6', 'CV3', 'GV20', 'SP9', 'KI3', 'BL23', 'BL28'],
+            'note' => [
+                'es' => 'Selección descrita por el autor. Para abrir el Ren Mai, el capítulo indica LU7 del lado derecho y KI6 del izquierdo.',
+                'en' => 'The author’s selection. To open the Ren Mai, the chapter specifies LU7 on the right and KI6 on the left.',
             ],
         ],
     ],

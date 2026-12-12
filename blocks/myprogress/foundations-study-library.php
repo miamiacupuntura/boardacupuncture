@@ -431,6 +431,12 @@ if ($summaries || $zangfutips) {
                     : 'Dampness, Damp-Heat, deficiency and the combined Liver pattern',
                 'gallbladder-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Vejiga' : 'Bladder Patterns',
+                $spanish ? 'Humedad-Calor, Humedad-Frío, insuficiencia con Frío y cistitis intersticial'
+                    : 'Damp-Heat, Damp-Cold, Deficiency-Cold and interstitial cystitis',
+                'bladder-patterns',
+            ],
         ],
     ]];
 
