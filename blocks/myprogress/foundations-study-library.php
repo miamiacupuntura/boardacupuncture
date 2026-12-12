@@ -22,7 +22,7 @@ $flashcards = $view === 'flashcards';
 $summaries = $view === 'summaries';
 $zangfutips = $view === 'zangfutips';
 $landing = !$introduction && !$practice && !$flashcards && !$summaries && !$zangfutips;
-$practicetitle = $spanish ? 'Práctica de introducción' : 'Introduction Practice';
+$practicetitle = $spanish ? 'Tarjetas de estudio' : 'Flash Cards';
 $summariestitle = $spanish ? 'Resúmenes de introducción' : 'Introduction Summaries';
 $zangfutipstitle = $spanish ? 'Claves de los patrones Zang Fu' : 'Zang Fu Patterns Tips';
 $title = match (true) {
@@ -55,7 +55,7 @@ $groups = [
         ],
     ],
     [
-        'title' => $spanish ? 'Práctica de Foundations' : 'Foundation Practice',
+        'title' => $spanish ? 'Práctica' : 'Practice',
         'links' => [
             [
                 $practicetitle,
@@ -645,7 +645,7 @@ echo $OUTPUT->header();
         })();
         </script>
     <?php elseif ($flashcards): ?>
-        <p><?php echo $spanish ? 'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'; ?></p>
+        <p><?php echo $spanish ? 'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'; ?></p>
     <?php elseif ($zangfutips): ?>
         <?php
         $tipspath = __DIR__ . '/foundations-zang-fu-tips-data.php';

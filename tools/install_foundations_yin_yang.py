@@ -36,6 +36,7 @@ POINT_LOCATION_FILES = (
 )
 CASE_HISTORIES_LESSON = 'Case Histories by Chapter'
 FOUNDATION_THEORY_LABEL = 'Foundation Theory'
+FOUNDATION_PRACTICE_LABEL = 'Practice → Flash Cards'
 CASE_HISTORIES_PAGES = tuple(
     (f'foundations/case-histories{suffix}.html', 'case-histories-title') for suffix in ('', '-es')
 )
@@ -446,7 +447,7 @@ def install(args):
     )
     if args.lesson == CASE_HISTORIES_LESSON:
         pages = []
-    if args.lesson == FOUNDATION_THEORY_LABEL:
+    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
         pages = []
     if publish_cases:
         pages.extend(CASE_HISTORIES_PAGES)
@@ -562,15 +563,27 @@ def install(args):
         if not target.is_file() or target.read_bytes() != content:
             changes[target] = content
     navigation = {}
-    if args.lesson == FOUNDATION_THEORY_LABEL:
+    if args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
         library = args.moodle / LIBRARY
         current = library.read_bytes()
-        old_label = "$spanish ? 'Introducción' : 'Introduction'".encode('utf-8')
-        new_label = "$spanish ? 'Teoría fundamental' : 'Foundation Theory'".encode('utf-8')
-        if current.count(old_label) + current.count(new_label) != 2:
-            raise ValueError('No se identificaron la tarjeta y el título de Foundation Theory en la biblioteca.')
-        if old_label in current:
-            changes[library] = current.replace(old_label, new_label)
+        if args.lesson == FOUNDATION_THEORY_LABEL:
+            labels = (("'Introducción' : 'Introduction'", "'Teoría fundamental' : 'Foundation Theory'", 2),)
+        else:
+            labels = (
+                ("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'", 1),
+                ("'Práctica de introducción' : 'Introduction Practice'", "'Tarjetas de estudio' : 'Flash Cards'", 1),
+                ("'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'",
+                 "'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'", 1),
+            )
+        renamed = current
+        for old, new, expected in labels:
+            old_label = ("$spanish ? " + old).encode('utf-8')
+            new_label = ("$spanish ? " + new).encode('utf-8')
+            if current.count(old_label) + current.count(new_label) != expected:
+                raise ValueError(f'No se identificaron los textos de {args.lesson} en la biblioteca.')
+            renamed = renamed.replace(old_label, new_label)
+        if renamed != current:
+            changes[library] = renamed
             navigation[library] = current
     elif args.lesson == CAUSES_LESSON:
         navigation = stage_lesson_navigation(
@@ -607,8 +620,8 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson == CASE_HISTORIES_LESSON:
         section = f'Mock Exam → {CASE_HISTORIES_LESSON}'
-    elif args.lesson == FOUNDATION_THEORY_LABEL:
-        section = FOUNDATION_THEORY_LABEL
+    elif args.lesson in (FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL):
+        section = args.lesson
     elif lesson_only:
         section = f'{FOUNDATION_THEORY_LABEL} → {args.lesson}'
     if args.zang_fu_tips:
@@ -742,6 +755,8 @@ if __name__ == '__main__':
                        help='Publica los casos clínicos por capítulo y su enlace en Exámenes de práctica.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Cambia la tarjeta y el título de Introducción en la guía instalada.')
+    scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
+                       help='Cambia los rótulos de Practice y Flash Cards en la guía instalada.')
     scope.add_argument('--pericardium-patterns', dest='lesson', action='store_const', const=PERICARDIUM_PATTERNS_LESSON,
                        help='Publica el capítulo 33, sus tarjetas y su caso de repaso.')
     scope.add_argument('--liver-patterns', dest='lesson', action='store_const', const=LIVER_PATTERNS_LESSON,
