@@ -489,6 +489,12 @@ if ($summaries || $zangfutips) {
                     : 'Tai Yang, Yang Ming, Shao Yang, Tai Yin, Shao Yin and Jue Yin',
                 'six-stages-patterns',
             ],
+            [
+                $spanish ? 'Patrones según los Cuatro Niveles' : 'Patterns by the Four Levels',
+                $spanish ? 'Wei, Qi, Ying, Xue y Calor latente'
+                    : 'Wei, Qi, Ying, Xue and Latent Heat',
+                'four-levels-patterns',
+            ],
         ],
     ]];
 
