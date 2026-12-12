@@ -401,6 +401,12 @@ if ($summaries || $zangfutips) {
                     : 'Deficiency, sinking Qi, Dampness and combined patterns',
                 'spleen-patterns',
             ],
+            [
+                $spanish ? 'Patrones de Riñón' : 'Kidney Patterns',
+                $spanish ? 'Insuficiencia de Yin, Yang, Qi y Esencia, desbordamiento de Agua y patrones combinados'
+                    : 'Yin, Yang, Qi and Essence deficiency, Water overflowing and combined patterns',
+                'kidney-patterns',
+            ],
         ],
     ]];
 

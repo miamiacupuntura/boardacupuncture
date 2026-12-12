@@ -19,13 +19,18 @@ $chapters = [
     34 => [$spanish ? 'Hígado' : 'Liver', 'liver-patterns'],
     35 => [$spanish ? 'Pulmón' : 'Lungs', 'lung-patterns'],
     36 => [$spanish ? 'Bazo' : 'Spleen', 'spleen-patterns'],
+    37 => [$spanish ? 'Riñón' : 'Kidneys', 'kidney-patterns'],
 ];
 $data = require(__DIR__ . '/point-location-reference-data.php');
 $points = $data['points'];
 uksort($points, 'strnatcmp');
 $references = [];
 foreach ($data['patterns'] as $pattern) {
-    foreach ($pattern['points'] as $code) {
+    $codes = $pattern['points'];
+    foreach ($pattern['variants'] ?? [] as $variant) {
+        $codes = array_merge($codes, $variant['points']);
+    }
+    foreach (array_unique($codes) as $code) {
         $references[$code][] = $pattern;
     }
 }
@@ -51,7 +56,8 @@ $pointlinks = static function(array $codes) use ($points): string {
     natsort($codes);
     $links = '<ul class="point-reference__point-list" role="list">';
     foreach ($codes as $code) {
-        $label = s($code . ' · ' . $points[$code]['name']);
+        $name = $points[$code]['name'];
+        $label = s($code === $name ? $name : $code . ' · ' . $name);
         $links .= '<li><a class="point-reference__point-link" href="#point-' . s(strtolower($code)) . '"'
             . ' aria-label="' . $label . '" title="' . $label . '">' . s($code) . '</a></li>';
     }
@@ -91,6 +97,8 @@ echo $OUTPUT->header();
 .point-reference__table th[scope="row"] { font-weight: 650; }
 .point-reference__point-list { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .point-reference__point-note { margin: .35rem 0 0; font-size: .85rem; color: #4f6873; }
+.point-reference__variant { margin-top: .55rem; }
+.point-reference__variant p { margin: 0 0 .25rem; font-weight: 650; }
 .point-reference__point-link { display: inline-flex; align-items: center; justify-content: center; min-height: 26px;
     padding: .08rem .35rem; border: 1px solid #c7ded9; border-radius: .3rem; background: #f3faf8;
     color: #104f46; font-size: .87rem; font-weight: 650; }
@@ -155,6 +163,12 @@ echo $OUTPUT->header();
                         <th scope="row"><?php echo s($pattern[$language]); ?></th>
                         <td>
                             <?php echo $pointlinks($pattern['points']); ?>
+                            <?php foreach ($pattern['variants'] ?? [] as $variant): ?>
+                                <div class="point-reference__variant">
+                                    <p><?php echo s($variant[$language]); ?></p>
+                                    <?php echo $pointlinks($variant['points']); ?>
+                                </div>
+                            <?php endforeach; ?>
                             <?php if (isset($pattern['note'])): ?>
                                 <p class="point-reference__point-note"><?php echo s($pattern['note'][$language]); ?></p>
                             <?php endif; ?>
@@ -215,7 +229,8 @@ echo $OUTPUT->header();
                 <article class="point-reference__card" id="point-<?php echo s(strtolower($code)); ?>" tabindex="-1"
                          data-codes="<?php echo s(trim($code . ' ' . ($point['alias'] ?? ''))); ?>"
                          data-search="<?php echo s($searchtext); ?>">
-                    <h3><span class="point-reference__code"><?php echo s($code); ?></span><?php echo s($point['name']); ?></h3>
+                    <h3><span class="point-reference__code"><?php echo s($code); ?></span><?php
+                        echo $code !== $point['name'] ? s($point['name']) : ''; ?></h3>
                     <?php if (isset($point['alias'])): ?>
                         <p class="point-reference__alias"><?php echo s($point['alias']); ?></p>
                     <?php endif; ?>
@@ -256,8 +271,8 @@ echo $OUTPUT->header();
     </details>
 
     <p class="point-reference__sources"><?php echo $spanish
-        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón y Bazo de Giovanni Maciocia, The Foundations of Chinese Medicine.'
-        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung and Spleen chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
+        ? 'Los cun son medidas proporcionales del cuerpo. Los puntos por patrón proceden de los capítulos de Corazón, Pericardio, Hígado, Pulmón, Bazo y Riñón de Giovanni Maciocia, The Foundations of Chinese Medicine.'
+        : 'Cun are proportional body measurements. Point lists come from the Heart, Pericardium, Liver, Lung, Spleen and Kidney chapters of Giovanni Maciocia’s The Foundations of Chinese Medicine.'; ?></p>
 </main>
 <script>
 (() => {
