@@ -9,7 +9,8 @@ $cardlanguageurl = new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
 $cardediturl = new moodle_url($cardurl, ['edit' => 1], 'foundations-draft-editor');
 $cardstored = isset($savedquestions[$cardid]);
 $cardstatus = ($showlist ? $cardstored : $stored !== '') ? $card['status'] : 'candidate';
-$cardrevision = $showlist ? ($draftrevisions[$cardid] ?? '') : $revision;
+$cardrevision = $cardstatus === 'candidate' ? hash('sha256', serialize($card))
+    : ($showlist ? ($draftrevisions[$cardid] ?? '') : $revision);
 $cardcategory = $card['category'] ?? '';
 $canpublishcard = !$exampublished && isset($topics[$cardcategory], $quotas[$card['domain']])
     && $counts[$card['domain']] < $quotas[$card['domain']];
@@ -44,13 +45,14 @@ $key = $card['correctLabel'];
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <button name="action" value="savecandidate" type="submit"><?php echo s($copy('Save as draft', 'Guardar como borrador')); ?></button>
             </form>
-        <?php elseif ($cardstatus === 'draft'): ?>
+        <?php endif; ?>
+        <?php if ($cardstatus !== 'published'): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publish" type="submit"<?php echo $canpublishcard ? '' : ' disabled'; ?>><?php
                     echo s($copy('Publish to Exam 1', 'Publicar en el Examen 1')); ?></button>
-                <?php if (!$showlist && $canpublishcard): ?>
+                <?php if ($cardstatus === 'draft' && !$showlist && $canpublishcard): ?>
                     <button name="action" value="publishnext" type="submit"><?php
                         echo s($copy('Publish and review next', 'Publicar y revisar siguiente')); ?></button>
                 <?php endif; ?>

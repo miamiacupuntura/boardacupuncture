@@ -105,8 +105,9 @@ if (in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
             block_myprogress_foundations_write_draft($directory, 'exam-1', $snapshot, '');
         } else {
             $submitted = required_param('revision', PARAM_ALPHANUM);
+            $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
             $counts = block_myprogress_foundations_exam_counts($savedquestions);
-            if ($stored === '' || $isquestionpublished || $submitted !== $revision
+            if ($id === '' || $isquestionpublished || $submitted !== $publicationrevision
                     || !isset($topics[$category], $quotas[$domain]) || $counts[$domain] >= $quotas[$domain]) {
                 throw new DomainException('review');
             }
@@ -115,7 +116,7 @@ if (in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
             $approved['published'] = time();
             $approved['publishedBy'] = (int)$USER->id;
             $approved['updated'] = time();
-            block_myprogress_foundations_write_draft($directory, $id, $approved, $submitted);
+            block_myprogress_foundations_write_draft($directory, $id, $approved, $revision);
         }
     } catch (DomainException $failure) {
         $error = $copy('The draft changed, the domain is full, or Exam 1 is already published. Reload the builder to check its status.',
