@@ -786,6 +786,16 @@ if ($landing) {
                     $spanish ? 'Diagramas de canales principales, Luo, vasos extraordinarios y tendinomusculares'
                         : 'Diagrams of primary channels, Luo, extraordinary vessels, and sinew channels',
                     new moodle_url("/study-guide/foundations/channel-differentiation-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación Shang Han Lun Summary' : 'Shang Han Lun Differentiation Summary',
+                    $spanish ? 'Diagramas de las Seis Etapas y sus patrones'
+                        : 'Diagrams of the Six Stages and their patterns',
+                    new moodle_url("/study-guide/foundations/six-stages-patterns-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación Wen Bing Lun Summary' : 'Wen Bing Lun Differentiation Summary',
+                    $spanish ? 'Diagramas de los Cuatro Niveles y sus patrones'
+                        : 'Diagrams of the Four Levels and their patterns',
+                    new moodle_url("/study-guide/foundations/four-levels-patterns-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
