@@ -1374,6 +1374,8 @@ def install(args):
         section = 'Comparison → Zang Fu Patterns Tips'
     if args.lesson == POINT_LOCATION_REFERENCE:
         destination = f'Acupuncture & Point Location → Study Guide → {POINT_LOCATION_REFERENCE}'
+    elif args.lesson == QUESTION_BANK:
+        destination = 'Barra superior de Moodle → NCBAHM Foundations Question Bank'
     elif args.lesson == SUBJECT_STUDY_GUIDES:
         destination = 'Biomedicine, Acupuncture & Point Location o Clean Needle Techniques → Study Guide'
     else:
