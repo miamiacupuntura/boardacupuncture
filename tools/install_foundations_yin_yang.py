@@ -23,6 +23,11 @@ EXAMS = 'Exams'
 SIMULATION = 'Simulation'
 FOUNDATIONS_AUDIO = 'blocks/myprogress/foundations-audio.php'
 AUDIO_REVIEW = 'Audio Review'
+QUESTION_BANK = 'Question Bank'
+FOUNDATIONS_QUESTION_BANK_FILES = (
+    ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
+    ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),
+)
 SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
@@ -598,6 +603,40 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
+def stage_foundations_question_bank(args, changes):
+    library = args.moodle / LIBRARY
+    original = library.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    source = source.replace('\r\n', '\n')
+    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
+    link = re.compile(r"(?ms)^            <\?php if \(\$landing && has_capability[^\n]+\n"
+                      r"[^\n]+admin-foundations-question-bank\.php[^\n]+\n"
+                      r".*?^            <\?php endif; \?>\n")
+    dashboard = re.compile(r"(?m)^            <a href=[^\n]+new moodle_url\('/my/'\)[^\n]+$")
+    template_link = link.search(template)
+    if not template_link:
+        raise ValueError('No se identificó el acceso al banco de preguntas de Foundations.')
+    if link.search(source):
+        updated, count = link.subn(lambda match: template_link[0], source)
+    else:
+        updated, count = dashboard.subn(lambda match: template_link[0] + match[0], source)
+    if count != 1:
+        raise ValueError('No se identificó dónde conectar el banco de preguntas de Foundations.')
+    previous = {library: original}
+    for filename, marker in FOUNDATIONS_QUESTION_BANK_FILES:
+        target = args.moodle / filename
+        content = download(args.source_url, filename)
+        if marker not in content:
+            raise ValueError(f'El archivo descargado no contiene el componente esperado: {filename}.')
+        previous[target] = target.read_bytes() if target.is_file() else None
+        if previous[target] != content:
+            changes[target] = content
+    if updated != source:
+        changes[library] = updated.replace('\n', newline).encode('utf-8')
+    return previous
+
+
 def stage_foundations_library_view(args, changes):
     if args.lesson == AUDIO_REVIEW:
         view, label = 'audio', 'Repaso en audio'
@@ -962,7 +1001,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW, *SECONDARY_SUMMARY_SCOPES):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW, QUESTION_BANK, *SECONDARY_SUMMARY_SCOPES):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -1102,6 +1141,7 @@ def install(args):
             (FOUNDATIONS_FORMATS, b'foundations-exams--simulation'),
             (FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'),
             (FOUNDATIONS_AUDIO, b'foundations-audio-title'),
+            *FOUNDATIONS_QUESTION_BANK_FILES,
         )
         for path, marker in quizfiles:
             quiz = download(args.source_url, path)
@@ -1226,6 +1266,8 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
+    elif args.lesson == QUESTION_BANK:
+        navigation = stage_foundations_question_bank(args, changes)
     elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW):
         navigation = stage_foundations_library_view(args, changes)
     elif args.lesson in SECONDARY_SUMMARY_SCOPES:
@@ -1274,7 +1316,7 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
-    elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW):
+    elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW, QUESTION_BANK):
         section = args.lesson
     elif args.lesson == FLASHCARD_SECTION_PAGES:
         section = FOUNDATION_PRACTICE_LABEL
@@ -1365,6 +1407,8 @@ if __name__ == '__main__':
                        help='Publica la estructura bilingüe de Simulation en Foundations.')
     scope.add_argument('--foundations-audio', dest='lesson', action='store_const', const=AUDIO_REVIEW,
                        help='Publica la estructura bilingüe de Audio Review en Foundations.')
+    scope.add_argument('--foundations-question-bank', dest='lesson', action='store_const', const=QUESTION_BANK,
+                       help='Publica el generador y editor de borradores de Foundations.')
     scope.add_argument('--five-elements', dest='lesson', action='store_const', const='Five Elements',
                        help='Publica las dos versiones de Five Elements.')
     scope.add_argument('--vital-substances', dest='lesson', action='store_const', const='The Vital Substances',
