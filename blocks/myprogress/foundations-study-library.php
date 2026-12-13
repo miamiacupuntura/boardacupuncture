@@ -771,6 +771,11 @@ if ($landing) {
                     $spanish ? 'Gráficos de patrones por órgano y patrones combinados'
                         : 'Diagrams of organ patterns and combined patterns',
                     new moodle_url("/study-guide/foundations/zang-fu-differentiation-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación por factores patógenos Summary' : 'Pathogenic Factors Differentiation Summary',
+                    $spanish ? 'Gráficos de los seis factores y sus signos distintivos'
+                        : 'Diagrams of the six factors and their distinguishing signs',
+                    new moodle_url("/study-guide/foundations/pathogenic-factors-patterns-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
