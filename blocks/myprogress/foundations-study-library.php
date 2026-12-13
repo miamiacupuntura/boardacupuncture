@@ -1027,9 +1027,6 @@ echo $OUTPUT->header();
             <?php endif; ?>
             <a href="<?php echo $languageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
                 echo $spanish ? 'English' : 'Español'; ?></a>
-            <?php if ($landing && has_capability('moodle/site:config', context_system::instance())): ?>
-                <a href="<?php echo (new moodle_url('/blocks/myprogress/admin-foundations-question-bank.php'))->out(); ?>"><?php echo $spanish ? 'Banco de preguntas' : 'Question Bank'; ?></a>
-            <?php endif; ?>
             <a href="<?php echo (new moodle_url('/my/'))->out(); ?>"><?php echo $spanish ? 'Panel principal' : 'Dashboard'; ?></a>
         </nav>
     </header>

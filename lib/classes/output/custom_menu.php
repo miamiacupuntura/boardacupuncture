@@ -141,6 +141,15 @@ class custom_menu extends custom_menu_item {
                     }
                 }
             }
+            // The board question banks are administration pages.
+            if ($itemvisible && $itemurl && preg_match(
+                '~/blocks/myprogress/admin-(?:herbology|foundations)-question-bank\.php$~D',
+                $itemurl->get_path(false)
+            )) {
+                $itemvisible = isloggedin() && !isguestuser()
+                    && has_capability('moodle/site:config', \context_system::instance());
+            }
+
             // Get depth of new item.
             preg_match('/^(\-*)/', $line, $match);
             $itemdepth = strlen($match[1]) + 1;

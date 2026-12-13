@@ -25,6 +25,7 @@ FOUNDATIONS_AUDIO = 'blocks/myprogress/foundations-audio.php'
 AUDIO_REVIEW = 'Audio Review'
 QUESTION_BANK = 'Question Bank'
 QUESTION_BANK_MENU = 'blocks/myprogress/cli/configure_question_bank_menu.php'
+CUSTOM_MENU_OUTPUT = 'lib/classes/output/custom_menu.php'
 HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
 FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
@@ -609,26 +610,36 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
+def stage_question_bank_menu_visibility(args, changes):
+    target = args.moodle / CUSTOM_MENU_OUTPUT
+    original = target.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    source = source.replace('\r\n', '\n')
+    template = download(args.source_url, CUSTOM_MENU_OUTPUT).decode('utf-8').replace('\r\n', '\n')
+    guard = re.compile(
+        r"(?ms)^            // The board question banks are administration pages\.\n.*?^            \}\n\n"
+    )
+    anchor = '            // Get depth of new item.\n'
+    expected = guard.search(template)
+    if not expected or source.count(anchor) != 1 or len(guard.findall(source)) > 1:
+        raise ValueError('No se identificó dónde proteger los enlaces de los bancos en el menú de Moodle.')
+    updated = guard.sub('', source).replace(anchor, expected[0] + anchor, 1)
+    if updated != source:
+        changes[target] = updated.replace('\n', newline).encode('utf-8')
+    return {target: original}
+
+
 def stage_foundations_question_bank(args, changes):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     source = source.replace('\r\n', '\n')
-    template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
     link = re.compile(r"(?ms)^            <\?php if \(\$landing && has_capability[^\n]+\n"
                       r"[^\n]+admin-foundations-question-bank\.php[^\n]+\n"
                       r".*?^            <\?php endif; \?>\n")
-    dashboard = re.compile(r"(?m)^            <a href=[^\n]+new moodle_url\('/my/'\)[^\n]+$")
-    template_link = link.search(template)
-    if not template_link:
-        raise ValueError('No se identificó el acceso al banco de preguntas de Foundations.')
-    if link.search(source):
-        updated, count = link.subn(lambda match: template_link[0], source)
-    else:
-        updated, count = dashboard.subn(lambda match: template_link[0] + match[0], source)
-    if count != 1:
-        raise ValueError('No se identificó dónde conectar el banco de preguntas de Foundations.')
+    updated = link.sub('', source)
     previous = {library: original}
     for filename, marker in (
         *FOUNDATIONS_QUESTION_BANK_FILES,
@@ -1171,6 +1182,7 @@ def install(args):
             target = args.moodle / path
             if not target.is_file() or target.read_bytes() != quiz:
                 changes[target] = quiz
+        navigation.update(stage_question_bank_menu_visibility(args, changes))
         banks = (
             (args.quiz_bank, QUIZ_BANK),
             (args.matching_bank, MATCHING_BANK),
@@ -1289,6 +1301,7 @@ def install(args):
         navigation = stage_theory_shortcuts(args, changes)
     elif args.lesson == QUESTION_BANK:
         navigation = stage_foundations_question_bank(args, changes)
+        navigation.update(stage_question_bank_menu_visibility(args, changes))
     elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW):
         navigation = stage_foundations_library_view(args, changes)
     elif args.lesson in SECONDARY_SUMMARY_SCOPES:
