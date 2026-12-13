@@ -796,6 +796,11 @@ if ($landing) {
                     $spanish ? 'Diagramas de los Cuatro Niveles y sus patrones'
                         : 'Diagrams of the Four Levels and their patterns',
                     new moodle_url("/study-guide/foundations/four-levels-patterns-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación por los Tres Jiao Summary' : 'Three Burners Differentiation Summary',
+                    $spanish ? 'Diagramas de los tres Jiaos, Humedad-Calor y los tres métodos'
+                        : 'Diagrams of the Three Burners, Damp-Heat, and the three methods',
+                    new moodle_url("/study-guide/foundations/three-burners-patterns-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',

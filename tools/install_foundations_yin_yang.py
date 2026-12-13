@@ -56,13 +56,14 @@ PATHOGENIC_FACTORS_SUMMARY = 'Pathogenic Factors Differentiation Summary'
 FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY = 'Five Elements Differentiation Summary'
 CHANNEL_DIFFERENTIATION_SUMMARY = 'Channel Differentiation Summary'
 SHANG_HAN_WEN_BING_SUMMARIES = 'Shang Han Lun and Wen Bing Lun Differentiation Summaries'
+THREE_BURNERS_SUMMARY = 'Three Burners Differentiation Summary'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
     OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, PALPATION_SUMMARY,
     PATTERN_FOUNDATIONS_SUMMARY, ZANG_FU_DIFFERENTIATION_SUMMARY, PATHOGENIC_FACTORS_SUMMARY,
     FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY, CHANNEL_DIFFERENTIATION_SUMMARY, SHANG_HAN_WEN_BING_SUMMARIES,
-    TREATMENT_PRINCIPLES_SUMMARY,
+    THREE_BURNERS_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
@@ -73,7 +74,7 @@ SECONDARY_SUMMARY_PAGES = tuple(
         'diagnosis-by-interrogation', 'diagnosis-by-palpation',
         'eight-principles', 'patterns-of-qi-blood-and-body-fluids', 'zang-fu-differentiation',
         'pathogenic-factors-patterns', 'five-elements-patterns', 'channel-differentiation',
-        'six-stages-patterns', 'four-levels-patterns', 'principles-of-treatment',
+        'six-stages-patterns', 'four-levels-patterns', 'three-burners-patterns', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
 )
@@ -970,6 +971,10 @@ def install(args):
             for slug in (SIX_STAGES_PATTERNS_SLUG, FOUR_LEVELS_PATTERNS_SLUG)
             for suffix in ('', '-es')
         )
+    elif args.lesson == THREE_BURNERS_SUMMARY:
+        pages.extend(
+            (f'foundations/{THREE_BURNERS_PATTERNS_SLUG}{suffix}.html', 'chapter-title') for suffix in ('', '-es')
+        )
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in TREATMENT_PRINCIPLES_FILES)
     if publish_cases:
@@ -1377,6 +1382,8 @@ if __name__ == '__main__':
     scope.add_argument('--shang-han-wen-bing-summaries', dest='lesson', action='store_const',
                        const=SHANG_HAN_WEN_BING_SUMMARIES,
                        help='Publica los diagramas de Shang Han Lun y Wen Bing Lun y las incorporaciones a sus lecciones.')
+    scope.add_argument('--three-burners-summary', dest='lesson', action='store_const', const=THREE_BURNERS_SUMMARY,
+                       help='Publica los diagramas de diferenciación por los Tres Jiao y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
