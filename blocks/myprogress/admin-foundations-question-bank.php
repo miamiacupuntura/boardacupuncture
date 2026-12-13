@@ -54,7 +54,6 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $examfile = "$directory/exam-1.json";
 $examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang]);
-$herburl = new moodle_url('/blocks/myprogress/admin-herbology-question-bank.php', ['lang' => $lang]);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
 $isquestionpublished = ($draft['status'] ?? '') === 'published';
 $error = '';
@@ -470,7 +469,7 @@ echo $OUTPUT->header();
     <header class="fom-bank__hero">
         <h2><?php echo s($title); ?></h2>
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
-            <a href="<?php echo $herburl->out(); ?>"><?php echo s($copy('Herb Question Bank', 'Banco de preguntas Herb')); ?></a>
+            <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Foundation Question Bank', 'Banco de preguntas de Foundations')); ?></a>
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, $listparams))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
