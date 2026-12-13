@@ -162,13 +162,41 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Exámenes' : 'Exams',
-        'links' => [],
+        'id' => 'foundations-exams',
+        'links' => [
+            [
+                $spanish ? 'Examen lineal' : 'Linear exam',
+                $spanish ? 'Secuencia fija · feedback inmediato' : 'Fixed sequence · immediate feedback',
+                new moodle_url($route, array_replace($params, ['view' => 'exams', 'mode' => 'linear'])),
+            ],
+            [
+                $spanish ? 'Examen adaptativo' : 'Adaptive exam',
+                $spanish ? 'Secuencia adaptativa · feedback inmediato' : 'Adaptive sequence · immediate feedback',
+                new moodle_url($route, array_replace($params, ['view' => 'exams', 'mode' => 'adaptive'])),
+            ],
+            [
+                $spanish ? 'Examen de casos clínicos' : 'Clinical Cases exam',
+                $spanish ? 'Historia clínica y preguntas del caso' : 'Case history and related questions',
+                new moodle_url($route, array_replace($params, ['view' => 'exams', 'mode' => 'clinical'])),
+            ],
+            [
+                $spanish ? 'Abrir todos los exámenes' : 'Open all Exams',
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'exams'])),
+            ],
+        ],
     ],
     [
         'title' => $spanish ? 'Simulaciones' : 'Simulation',
         'links' => [],
     ],
 ];
+
+if ($view === 'exams') {
+    $examgroup = array_column($groups, null, 'id')['foundations-exams'];
+    require(__DIR__ . '/foundations-exams.php');
+    return;
+}
 
 $theorylinks = $groups[0]['links'];
 $readingurl = null;

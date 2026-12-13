@@ -17,6 +17,8 @@ CATALOG = 'blocks/myprogress/study-guide.php'
 LIBRARY = 'blocks/myprogress/foundations-study-library.php'
 FOUNDATIONS_MOCK = 'blocks/myprogress/foundations-mock.php'
 MOCK_EXAM = 'Mock Exam'
+FOUNDATIONS_EXAMS = 'blocks/myprogress/foundations-exams.php'
+EXAMS = 'Exams'
 SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
@@ -592,32 +594,37 @@ def stage_case_histories_navigation(args, changes):
     return {library: original}
 
 
-def stage_foundations_mock(args, changes):
+def stage_foundations_exam_view(args, changes):
+    if args.lesson == EXAMS:
+        view, label, filename = 'exams', 'Exámenes', FOUNDATIONS_EXAMS
+        insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
+    else:
+        view, label, filename = 'mock', 'Exámenes de práctica', FOUNDATIONS_MOCK
+        insert_before = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
+
     library = args.moodle / LIBRARY
     original = library.read_bytes()
     source = original.decode('utf-8')
     newline = '\r\n' if '\r\n' in source else '\n'
     source = source.replace('\r\n', '\n')
     template = download(args.source_url, LIBRARY).decode('utf-8').replace('\r\n', '\n')
-    dispatch = re.compile(r"(?m)^if \(\$view === 'mock'\) \{\n[^}]+^}\n")
-    group = re.compile(r"(?m)^    \[\n        'title' => \$spanish \? 'Exámenes de práctica' : 'Mock Exam',\n"
-                       r"[\s\S]*?^    \],\n")
-    chapter = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
+    dispatch = re.compile(rf"(?m)^if \(\$view === '{view}'\) \{{\n[^}}]+^}}\n(?:\n)?")
+    group = re.compile(rf"(?ms)^    \[\n        'title' => \$spanish \? '{label}' : '{args.lesson}',\n.*?^    \],\n")
     template_dispatch = dispatch.search(template)
     template_group = group.search(template)
     if not template_dispatch or not template_group or len(group.findall(source)) != 1:
-        raise ValueError('No se identificó la sección Mock Exam de Foundations.')
+        raise ValueError(f'No se identificó la sección {args.lesson} de Foundations.')
     updated = group.sub(lambda match: template_group[0], source)
     if dispatch.search(updated):
         updated = dispatch.sub(lambda match: template_dispatch[0], updated)
     else:
-        updated, count = chapter.subn(lambda match: template_dispatch[0] + match[0], updated)
+        updated, count = insert_before.subn(lambda match: template_dispatch[0] + match[0], updated)
         if count != 1:
-            raise ValueError('No se identificó dónde conectar la vista Mock Exam.')
-    target = args.moodle / FOUNDATIONS_MOCK
-    content = download(args.source_url, FOUNDATIONS_MOCK)
-    if b'foundations-mock-title' not in content:
-        raise ValueError('El archivo descargado no contiene la vista Mock Exam.')
+            raise ValueError(f'No se identificó dónde conectar la vista {args.lesson}.')
+    target = args.moodle / filename
+    content = download(args.source_url, filename)
+    if f'foundations-{view}-title'.encode() not in content:
+        raise ValueError(f'El archivo descargado no contiene la vista {args.lesson}.')
     previous = target.read_bytes() if target.is_file() else None
     if previous != content:
         changes[target] = content
@@ -930,7 +937,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, *SECONDARY_SUMMARY_SCOPES):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, *SECONDARY_SUMMARY_SCOPES):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -1067,6 +1074,7 @@ def install(args):
             (QUIZ_EDITORIAL, b'block_myprogress_format_foundations_question'),
             (QUIZ, b'foundations-quiz-title'),
             (FOUNDATIONS_MOCK, b'foundations-mock-title'),
+            (FOUNDATIONS_EXAMS, b'foundations-exams-title'),
         )
         for path, marker in quizfiles:
             quiz = download(args.source_url, path)
@@ -1191,8 +1199,8 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
-    elif args.lesson == MOCK_EXAM:
-        navigation = stage_foundations_mock(args, changes)
+    elif args.lesson in (MOCK_EXAM, EXAMS):
+        navigation = stage_foundations_exam_view(args, changes)
     elif args.lesson in SECONDARY_SUMMARY_SCOPES:
         navigation = stage_secondary_study_guide(args, changes)
     elif args.lesson in (THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES):
@@ -1239,8 +1247,8 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
-    elif args.lesson == MOCK_EXAM:
-        section = MOCK_EXAM
+    elif args.lesson in (MOCK_EXAM, EXAMS):
+        section = args.lesson
     elif args.lesson == FLASHCARD_SECTION_PAGES:
         section = FOUNDATION_PRACTICE_LABEL
     elif args.lesson == THEORY_SECTION_PAGES:
@@ -1324,6 +1332,8 @@ if __name__ == '__main__':
     scope.add_argument('--library', action='store_true')
     scope.add_argument('--foundations-mock', dest='lesson', action='store_const', const=MOCK_EXAM,
                        help='Publica la estructura bilingüe de Mock Exam en Foundations.')
+    scope.add_argument('--foundations-exams', dest='lesson', action='store_const', const=EXAMS,
+                       help='Publica la estructura bilingüe de Exams en Foundations.')
     scope.add_argument('--five-elements', dest='lesson', action='store_const', const='Five Elements',
                        help='Publica las dos versiones de Five Elements.')
     scope.add_argument('--vital-substances', dest='lesson', action='store_const', const='The Vital Substances',
