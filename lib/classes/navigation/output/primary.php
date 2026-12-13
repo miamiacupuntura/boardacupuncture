@@ -59,6 +59,15 @@ class primary implements renderable, templatable {
         $moremenu = new \core\navigation\output\more_menu($menudata, 'navbar-nav', false);
         $mobileprimarynav = $this->merge_primary_and_custom($this->get_primary_nav(), $this->get_custom_menu($output), true);
 
+        // Keep the board question banks together in the primary navigation.
+        $questionbanknavigation = dirname(__DIR__, 4) . '/blocks/myprogress/question-bank-navigation.php';
+        if (is_readable($questionbanknavigation)) {
+            require_once($questionbanknavigation);
+            $menudata = (object) \block_myprogress_question_bank_navigation((array)$menudata);
+            $mobileprimarynav = \block_myprogress_question_bank_navigation($mobileprimarynav);
+            $moremenu = new \core\navigation\output\more_menu($menudata, 'navbar-nav', false);
+        }
+
         $languagemenu = new \core\output\language_menu($this->page);
 
         return [

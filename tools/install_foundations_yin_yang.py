@@ -26,6 +26,7 @@ AUDIO_REVIEW = 'Audio Review'
 QUESTION_BANK = 'Question Bank'
 QUESTION_BANK_MENU = 'blocks/myprogress/cli/configure_question_bank_menu.php'
 CUSTOM_MENU_OUTPUT = 'lib/classes/output/custom_menu.php'
+PRIMARY_MENU_OUTPUT = 'lib/classes/navigation/output/primary.php'
 HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
 FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
@@ -34,6 +35,7 @@ FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-question-card.php', b'fom-bank__question'),
     ('blocks/myprogress/foundations-exam-one.php', b'foundations_exam_one'),
     (QUESTION_BANK_MENU, b'custommenuitems'),
+    ('blocks/myprogress/question-bank-navigation.php', b'block_myprogress_question_bank_navigation'),
 )
 SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
@@ -630,6 +632,27 @@ def stage_question_bank_menu_visibility(args, changes):
     return {target: original}
 
 
+def stage_question_bank_primary_navigation(args, changes):
+    target = args.moodle / PRIMARY_MENU_OUTPUT
+    original = target.read_bytes()
+    source = original.decode('utf-8')
+    newline = '\r\n' if '\r\n' in source else '\n'
+    source = source.replace('\r\n', '\n')
+    template = download(args.source_url, PRIMARY_MENU_OUTPUT).decode('utf-8').replace('\r\n', '\n')
+    hook = re.compile(
+        r"(?ms)^        // Keep the board question banks together in the primary navigation\.\n.*?^        \}\n\n"
+    )
+    anchor = next((line for line in source.splitlines(keepends=True)
+                   if line.startswith('        $languagemenu = new ')), None)
+    expected = hook.search(template)
+    if not expected or not anchor or '$mobileprimarynav = ' not in source or len(hook.findall(source)) > 1:
+        raise ValueError('No se identificó dónde colocar los bancos de preguntas en la barra superior.')
+    updated = hook.sub('', source).replace(anchor, expected[0] + anchor, 1)
+    if updated != source:
+        changes[target] = updated.replace('\n', newline).encode('utf-8')
+    return {target: original}
+
+
 def stage_foundations_question_bank(args, changes):
     library = args.moodle / LIBRARY
     original = library.read_bytes()
@@ -1183,6 +1206,7 @@ def install(args):
             if not target.is_file() or target.read_bytes() != quiz:
                 changes[target] = quiz
         navigation.update(stage_question_bank_menu_visibility(args, changes))
+        navigation.update(stage_question_bank_primary_navigation(args, changes))
         banks = (
             (args.quiz_bank, QUIZ_BANK),
             (args.matching_bank, MATCHING_BANK),
@@ -1302,6 +1326,7 @@ def install(args):
     elif args.lesson == QUESTION_BANK:
         navigation = stage_foundations_question_bank(args, changes)
         navigation.update(stage_question_bank_menu_visibility(args, changes))
+        navigation.update(stage_question_bank_primary_navigation(args, changes))
     elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW):
         navigation = stage_foundations_library_view(args, changes)
     elif args.lesson in SECONDARY_SUMMARY_SCOPES:
