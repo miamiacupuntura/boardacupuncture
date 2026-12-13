@@ -31,6 +31,11 @@ if ($simulation) {
         : ($spanish ? 'Aún no hay exámenes publicados.' : 'No exams are published yet.');
 }
 $blueprint = $simulation && $mode === 'blueprint';
+$publishedexams = [];
+if (!$simulation && (!$selected || $mode === 'linear') && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
+    require_once(__DIR__ . '/foundations-question-drafts.php');
+    $publishedexams = block_myprogress_foundations_exam_numbers($CFG->dataroot . '/foundations-question-drafts', true);
+}
 $clinicalcases = [];
 $clinicalavailable = !$simulation && $mode === 'clinical'
     && is_readable(__DIR__ . '/foundations-clinical-lib.php');
@@ -125,11 +130,13 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-        <?php elseif (!$simulation && (!$selected || $mode === 'linear')
-                && is_file($CFG->dataroot . '/foundations-question-drafts/exam-1.json')): ?>
-            <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
-                '/blocks/myprogress/foundations-exam-one.php', ['lang' => $language]
-            ))->out(); ?>"><?php echo $spanish ? 'Abrir Examen 1' : 'Open Exam 1'; ?></a></p>
+        <?php elseif ($publishedexams): ?>
+            <?php foreach ($publishedexams as $number): ?>
+                <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
+                    '/blocks/myprogress/foundations-exam-one.php',
+                    ['lang' => $language] + ($number === 1 ? [] : ['exam' => $number])
+                ))->out(); ?>"><?php echo $spanish ? "Abrir Examen $number" : "Open Exam $number"; ?></a></p>
+            <?php endforeach; ?>
         <?php else: ?>
             <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
         <?php endif; ?>

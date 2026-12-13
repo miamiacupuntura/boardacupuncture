@@ -5,13 +5,17 @@ defined('MOODLE_INTERNAL') || die();
 
 $cardid = $card['questionId'];
 $cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $listparams);
-$cardlanguageurl = new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
+$cardlanguageurl = $showexam
+    ? new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es'], $cardid)
+    : new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
 $cardediturl = new moodle_url($cardurl, ['edit' => 1], 'foundations-draft-editor');
 $cardstored = isset($savedquestions[$cardid]);
-$cardstatus = ($showlist ? $cardstored : $stored !== '') ? $card['status'] : 'candidate';
+$cardincollection = $showlist || $showexam;
+$cardstatus = $showexam || ($showlist ? $cardstored : $stored !== '') ? $card['status'] : 'candidate';
 $cardrevision = $cardstatus === 'candidate' ? hash('sha256', serialize($card))
-    : ($showlist ? ($draftrevisions[$cardid] ?? '') : $revision);
+    : ($cardincollection ? ($draftrevisions[$cardid] ?? '') : $revision);
 $cardcategory = $card['category'] ?? '';
+$cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $canpublishcard = !$exampublished && isset($topics[$cardcategory], $quotas[$card['domain']])
     && $counts[$card['domain']] < $quotas[$card['domain']];
 $cardheading = 'foundation-question-' . $cardid;
@@ -19,13 +23,16 @@ $locale = $card[$lang];
 $key = $card['correctLabel'];
 $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? null);
 ?>
-<article class="fom-bank__question" id="<?php echo $showlist ? s($cardid) : 'foundations-preview'; ?>"
+<article class="fom-bank__question" id="<?php echo $cardincollection ? s($cardid) : 'foundations-preview'; ?>"
          aria-labelledby="<?php echo s($cardheading); ?>">
     <div class="fom-bank__question-meta">
         <strong id="<?php echo s($cardheading); ?>"><?php echo s($card['topic']); ?></strong>
         <span class="fom-bank__badge"><?php echo s($domains[$card['domain']] ?? $card['domain']); ?></span>
         <?php if (isset($topics[$cardcategory])): ?>
             <span class="fom-bank__badge"><?php echo s($topics[$cardcategory]); ?></span>
+        <?php endif; ?>
+        <?php if ($showexam || $cardchapter !== 'unclassified'): ?>
+            <span class="fom-bank__badge"><?php echo s($chapters[$cardchapter]); ?></span>
         <?php endif; ?>
         <span class="fom-bank__badge<?php echo $cardstatus === 'published' ? ' fom-bank__badge--published' : ''; ?>">
             <?php echo s($statuses[$cardstatus]); ?>
@@ -52,14 +59,14 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publish" type="submit"<?php echo $canpublishcard ? '' : ' disabled'; ?>><?php
-                    echo s($copy('Publish to Exam 1', 'Publicar en el Examen 1')); ?></button>
-                <?php if ($cardstatus === 'draft' && !$showlist && $canpublishcard): ?>
+                    echo s($copy("Publish to $examlabel", "Publicar en el $examlabel")); ?></button>
+                <?php if ($cardstatus === 'draft' && !$cardincollection && $canpublishcard): ?>
                     <button name="action" value="publishnext" type="submit"><?php
                         echo s($copy('Publish and review next', 'Publicar y revisar siguiente')); ?></button>
                 <?php endif; ?>
             </form>
         <?php endif; ?>
-        <?php if (!$showlist): ?>
+        <?php if (!$cardincollection): ?>
             <?php if ($cardstatus === 'published' && $nextreview !== null): ?>
                 <a href="<?php echo (new moodle_url($pageurl, ['draft' => $nextreview] + $listparams))->out(); ?>"><?php
                     echo s($copy('Review next question', 'Revisar siguiente pregunta')); ?></a>
@@ -96,5 +103,23 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     </section>
     <?php if (($card['source'] ?? '') !== ''): ?>
         <p class="fom-bank__source"><?php echo s($copy('Source', 'Fuente')); ?>: <?php echo s($card['source']); ?></p>
+    <?php endif; ?>
+    <?php if ($showexam && $cardstored): ?>
+        <details>
+            <summary><?php echo s($copy('Classify by Maciocia chapter', 'Clasificar por capítulo de Maciocia')); ?></summary>
+            <form class="fom-bank__card-actions" method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <label class="fom-bank__field"><?php echo s($copy('Maciocia chapter', 'Capítulo de Maciocia')); ?>
+                    <select name="chapter">
+                        <?php foreach (['unclassified' => $chapters['unclassified']] + $chapters as $code => $label): ?>
+                            <option value="<?php echo s($code); ?>"<?php echo $code === $cardchapter ? ' selected' : ''; ?>><?php
+                                echo s($label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <button type="submit" name="action" value="classifychapter"><?php echo s($copy('Save chapter', 'Guardar capítulo')); ?></button>
+            </form>
+        </details>
     <?php endif; ?>
 </article>

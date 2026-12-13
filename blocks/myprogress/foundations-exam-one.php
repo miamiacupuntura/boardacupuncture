@@ -13,20 +13,26 @@ if ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid)) {
     throw new invalid_parameter_exception('Invalid clinical case.');
 }
 $clinical = $caseid !== '';
+$examnumber = max(1, optional_param('exam', 1, PARAM_INT));
+$examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
 $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php',
-    $clinical ? ['lang' => $lang, 'case' => $caseid] : ['lang' => $lang]);
+    $clinical ? ['lang' => $lang, 'case' => $caseid] : ['lang' => $lang] + $examparams);
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', [
     'area' => 'foundations', 'view' => 'exams', 'mode' => $clinical ? 'clinical' : 'linear', 'lang' => $lang,
 ]);
-$filename = $clinical ? "case-$caseid.json" : 'exam-1.json';
+$filename = $clinical ? "case-$caseid.json" : "exam-$examnumber.json";
 $path = $CFG->dataroot . '/foundations-question-drafts/' . $filename;
 $snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
 $questions = $snapshot['questions'] ?? [];
 $total = count($questions);
 $title = $clinical ? ($snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'))
-    : $copy('Foundations Exam 1', 'Examen 1 de Foundations');
-$attempt = ($clinical ? ($SESSION->foundations_clinical_attempts[$caseid] ?? null) : ($SESSION->foundations_exam_one ?? null))
-    ?? ['index' => 0, 'answers' => []];
+    : $copy("Foundations Exam $examnumber", "Examen $examnumber de Foundations");
+$attempt = match (true) {
+    $clinical => $SESSION->foundations_clinical_attempts[$caseid] ?? null,
+    $examnumber === 1 => $SESSION->foundations_exam_one ?? null,
+    default => $SESSION->foundations_exam_attempts[$examnumber] ?? null,
+};
+$attempt ??= ['index' => 0, 'answers' => []];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     require_sesskey();
@@ -47,8 +53,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     }
     if ($clinical) {
         $SESSION->foundations_clinical_attempts[$caseid] = $attempt;
-    } else {
+    } elseif ($examnumber === 1) {
         $SESSION->foundations_exam_one = $attempt;
+    } else {
+        $SESSION->foundations_exam_attempts[$examnumber] = $attempt;
     }
     redirect($url);
 }
@@ -72,7 +80,7 @@ echo $OUTPUT->header();
     </nav>
     <?php if (!$total): ?>
         <p><?php echo s($clinical ? $copy('This clinical case has not been published yet.', 'Este caso clínico aún no se ha publicado.')
-            : $copy('Exam 1 has not been published yet.', 'El Examen 1 aún no se ha publicado.')); ?></p>
+            : $copy("Exam $examnumber has not been published yet.", "El Examen $examnumber aún no se ha publicado.")); ?></p>
     <?php else: ?>
         <section class="card card-body">
             <form method="post" action="<?php echo $url->out(); ?>">

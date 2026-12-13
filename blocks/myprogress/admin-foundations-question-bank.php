@@ -13,19 +13,27 @@ $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', 'en', PARAM_ALP
 $lang = $spanish ? 'es' : 'en';
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $route = '/blocks/myprogress/admin-foundations-question-bank.php';
-$pageurl = new moodle_url($route, ['lang' => $lang]);
+$directory = $CFG->dataroot . '/foundations-question-drafts';
+$examnumber = optional_param('exam', 1, PARAM_INT);
+$examnumbers = block_myprogress_foundations_exam_numbers($directory);
+if (!in_array($examnumber, $examnumbers, true)) {
+    throw new invalid_parameter_exception('Unknown Foundations exam.');
+}
+$examlabel = $copy("Exam $examnumber", "Examen $examnumber");
+$examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
+$pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
+$filterchapter = optional_param('chapterfilter', '', PARAM_ALPHANUM);
 $filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
 $filtercase = optional_param('casefilter', '', PARAM_ALPHANUMEXT);
 $listpage = max(0, optional_param('page', 0, PARAM_INT));
 $listparams = array_filter([
     'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus,
-    'casefilter' => $filtercase, 'page' => $listpage,
+    'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'page' => $listpage,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
-$directory = $CFG->dataroot . '/foundations-question-drafts';
 $domains = [
     'assessment' => $copy('I. Patient Assessment Methods (28%)', 'I. Métodos de evaluación del paciente (28 %)'),
     'differentiation' => $copy('II. Pathomechanisms and Pattern Differentiation (38%)', 'II. Mecanismos patológicos y diferenciación de patrones (38 %)'),
@@ -60,8 +68,9 @@ $revision = $stored === '' ? '' : hash('sha256', $stored);
 $title = $copy('NCBAHM Foundations Question Bank', 'Banco de preguntas NCBAHM · Foundations');
 $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
-$examfile = "$directory/exam-1.json";
-$examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang]);
+$chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
+$examfile = "$directory/exam-$examnumber.json";
+$examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + $examparams);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
 $isquestionpublished = ($draft['status'] ?? '') === 'published';
 $error = '';
@@ -69,13 +78,14 @@ $idea = '';
 $domain = $draft['domain'] ?? '';
 $topic = $draft['topic'] ?? '';
 $category = $draft['category'] ?? '';
+$chapter = $draft ? block_myprogress_foundations_question_chapter($draft, $candidates) : 'unclassified';
 $source = $draft['source'] ?? '';
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
 
 $export = static function (array $question): array {
     $key = $question['correctLabel'];
     return array_merge(
-        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'caseId', 'topic', 'source', 'status'])),
+        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber'])),
         block_myprogress_foundations_export_locale($question['en'], $key, false),
         [
             'correctLabel' => $key,
@@ -86,7 +96,7 @@ $export = static function (array $question): array {
 if ($id !== '' && optional_param('download', false, PARAM_BOOL)) {
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $id . '.json"');
-    echo json_encode($export($draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    echo json_encode($export(['chapter' => $chapter] + $draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
 
@@ -99,7 +109,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
 }
-if ($action === 'publishcase') {
+if ($action === 'createexam') {
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    try {
+        if (!$lock) {
+            throw new RuntimeException('lock');
+        }
+        $newexam = max(block_myprogress_foundations_exam_numbers($directory)) + 1;
+        block_myprogress_foundations_write_draft($directory, "project-$newexam", ['created' => time()], '');
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('The exam could not be created. Try again.', 'No se pudo crear el examen. Vuelve a intentarlo.');
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($error === '') {
+        redirect(new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $newexam]));
+    }
+} elseif ($action === 'classifychapter') {
+    $panel = 'exam';
+    $selectedchapter = required_param('chapter', PARAM_ALPHANUM);
+    try {
+        if (!$isquestionpublished || ($draft['examNumber'] ?? 1) !== $examnumber || !isset($chapters[$selectedchapter])) {
+            throw new InvalidArgumentException('chapter');
+        }
+        $draft['chapter'] = $selectedchapter;
+        block_myprogress_foundations_write_draft($directory, $id, $draft, required_param('revision', PARAM_ALPHANUM));
+        redirect(new moodle_url($pageurl, ['panel' => 'exam'] + $listparams, 'foundations-exam-questions'),
+            $copy('Chapter classification saved.', 'Clasificación por capítulo guardada.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (InvalidArgumentException | DomainException | RuntimeException $failure) {
+        $error = $copy('The chapter could not be saved. Reload the builder and try again.',
+            'No se pudo guardar el capítulo. Recarga el constructor y vuelve a intentarlo.');
+        $id = '';
+    }
+} elseif ($action === 'publishcase') {
     $releaseid = required_param('case', PARAM_ALPHANUMEXT);
     if (!isset($clinicalcases[$releaseid])) {
         throw new invalid_parameter_exception('Unknown clinical case.');
@@ -140,12 +185,12 @@ if ($action === 'publishcase') {
         }
         $savedquestions = block_myprogress_foundations_read_drafts($directory);
         if ($action === 'publishexam') {
-            $snapshot = block_myprogress_foundations_exam_snapshot($savedquestions);
-            block_myprogress_foundations_write_draft($directory, 'exam-1', $snapshot, '');
+            $snapshot = block_myprogress_foundations_exam_snapshot($savedquestions, $examnumber);
+            block_myprogress_foundations_write_draft($directory, "exam-$examnumber", $snapshot, '');
         } else {
             $submitted = required_param('revision', PARAM_ALPHANUM);
             $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
-            $counts = block_myprogress_foundations_exam_counts($savedquestions);
+            $counts = block_myprogress_foundations_exam_counts($savedquestions, $examnumber);
             if ($id === '' || $isquestionpublished || $submitted !== $publicationrevision
                     || !isset($topics[$category], $quotas[$domain]) || $counts[$domain] >= $quotas[$domain]) {
                 throw new DomainException('review');
@@ -158,14 +203,16 @@ if ($action === 'publishcase') {
                 $approved['caseContext'] = block_myprogress_foundations_case_context($clinicalcases[$caseid]);
             }
             $approved['status'] = 'published';
+            $approved['chapter'] = $chapter;
+            $approved['examNumber'] = $examnumber;
             $approved['published'] = time();
             $approved['publishedBy'] = (int)$USER->id;
             $approved['updated'] = time();
             block_myprogress_foundations_write_draft($directory, $id, $approved, $revision);
         }
     } catch (DomainException $failure) {
-        $error = $copy('The draft changed, the domain is full, or Exam 1 is already published. Reload the builder to check its status.',
-            'El borrador cambió, el dominio está completo o el Examen 1 ya está publicado. Recarga el constructor para revisar su estado.');
+        $error = $copy('The draft changed, the domain is full, or the exam is already published. Reload the builder to check its status.',
+            'El borrador cambió, el dominio está completo o el examen ya está publicado. Recarga el constructor para revisar su estado.');
     } catch (InvalidArgumentException | RuntimeException $failure) {
         $error = $copy('Moodle could not publish this item. Review it and try again.',
             'Moodle no pudo publicar este elemento. Revísalo y vuelve a intentarlo.');
@@ -179,13 +226,13 @@ if ($action === 'publishcase') {
         $anchor = $action === 'publish' ? 'foundations-saved-drafts' : null;
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
-            $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved);
+            $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved, $examnumber);
             $destination = $next === null ? ['panel' => 'exam'] : ['draft' => $next];
         }
         redirect(
             new moodle_url($pageurl, $destination + $listparams, $anchor),
-            $id !== '' ? $copy('Question added to Exam 1.', 'Pregunta publicada en el Examen 1.')
-                : $copy('Exam 1 is available to students.', 'El Examen 1 está disponible para estudiantes.'),
+            $id !== '' ? $copy("Question added to $examlabel.", "Pregunta publicada en el $examlabel.")
+                : $copy("$examlabel is available to students.", "El $examlabel está disponible para estudiantes."),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -308,6 +355,7 @@ PROMPT;
     $domain = required_param('domain', PARAM_ALPHA);
     $topic = required_param('topic', PARAM_RAW_TRIMMED);
     $category = optional_param('category', '', PARAM_ALPHA);
+    $chapter = optional_param('chapter', $chapter, PARAM_ALPHANUM);
     $caseid = $draft['caseId'] ?? '';
     if ($caseid === '') {
         $caseid = optional_param('case', '', PARAM_ALPHANUMEXT);
@@ -332,7 +380,7 @@ PROMPT;
     }
 
     try {
-        if (!isset($domains[$domain]) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
+        if (!isset($domains[$domain], $chapters[$chapter]) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
             throw new InvalidArgumentException('metadata');
         }
         if ($action === 'generate') {
@@ -370,6 +418,7 @@ PROMPT;
             'domain' => $domain,
             'topic' => $topic,
             'category' => $category,
+            'chapter' => $chapter,
             'caseId' => $caseid,
             'source' => $source,
             'status' => 'draft',
@@ -399,27 +448,50 @@ PROMPT;
 
 $draftrevisions = [];
 $savedquestions = block_myprogress_foundations_read_drafts($directory, $draftrevisions);
-$counts = block_myprogress_foundations_exam_counts($savedquestions);
 $exampublished = is_file($examfile);
+$examquestions = block_myprogress_foundations_exam_questions($savedquestions, $examnumber);
+if ($exampublished) {
+    $snapshot = json_decode((string)file_get_contents($examfile), true, 32, JSON_THROW_ON_ERROR);
+    $examquestions = array_column($snapshot['questions'], null, 'questionId');
+    foreach ($examquestions as $questionid => &$question) {
+        // The chapter is editorial metadata. Keep the student snapshot unchanged.
+        $question['chapter'] = $savedquestions[$questionid]['chapter']
+            ?? block_myprogress_foundations_question_chapter($question, $candidates);
+    }
+    unset($question);
+}
+$counts = block_myprogress_foundations_exam_counts($examquestions, $examnumber);
 $canpublishexam = !$exampublished && $counts === $quotas;
 $allquestions = $savedquestions + $candidates;
-$topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
 $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
-foreach ($allquestions as $question) {
-    $status = isset($savedquestions[$question['questionId']]) ? $question['status'] : 'candidate';
-    if (isset($inventory[$question['domain']][$status])) {
-        $inventory[$question['domain']][$status]++;
+$topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$chaptercounts = array_fill_keys(array_keys($chapters), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+foreach ($allquestions as $questionid => $question) {
+    $status = isset($savedquestions[$questionid]) ? $question['status'] : 'candidate';
+    if ($status === 'published') {
+        continue;
     }
-    $group = $question['category'] ?? '';
-    if (isset($topiccounts[$group][$status])) {
-        $topiccounts[$group][$status]++;
+    $inventory[$question['domain']][$status]++;
+    if (isset($topics[$question['category'] ?? ''])) {
+        $topiccounts[$question['category']][$status]++;
     }
+    $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)][$status]++;
 }
-$drafts = array_filter($allquestions, static function (array $item) use ($filterdomain, $filtertopic, $filterstatus, $filtercase, $savedquestions): bool {
+foreach ($examquestions as $question) {
+    if (isset($topics[$question['category'] ?? ''])) {
+        $topiccounts[$question['category']]['published']++;
+    }
+    $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)]['published']++;
+}
+$drafts = array_filter($showexam ? $examquestions : $allquestions, static function (array $item) use (
+    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $savedquestions, $candidates, $showexam
+): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
         && ($filtertopic === '' || ($item['category'] ?? '') === $filtertopic)
-        && ($filterstatus === '' || $status === $filterstatus)
+        && ($showexam || $filterstatus === '' || $status === $filterstatus)
+        && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
 });
 $topicorder = array_flip(array_keys($topics));
@@ -433,13 +505,12 @@ $statuses = [
 ];
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
-$showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
 $showclinical = $id === '' && ($panel === 'clinical' || $action === 'publishcase');
 $showcreate = $id === '' && !$showexam && !$showclinical && ($manual || $panel === 'generate' || $action === 'generate');
 $showlist = $id === '' && !$showexam && !$showclinical && !$showcreate;
 $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
 $reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
-$nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft) : null;
+$nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft, $examnumber) : null;
 $activeparams = match (true) {
     $id !== '' => ['draft' => $id],
     $showexam => ['panel' => 'exam'],
@@ -458,6 +529,10 @@ $questioncount = count($drafts);
 $lastpage = max(0, (int)ceil($questioncount / $limit) - 1);
 $listpage = min($listpage, $lastpage);
 $questionsonpage = array_slice($drafts, $listpage * $limit, $limit, true);
+$collectionparams = $showexam ? ['panel' => 'exam'] : [];
+$collectionanchor = $showexam ? 'foundations-exam-questions' : 'foundations-saved-drafts';
+$examfilterurl = static fn(array $filter): moodle_url =>
+    new moodle_url($pageurl, ['panel' => 'exam'] + $filter, 'foundations-exam-questions');
 
 $PAGE->set_url($activeurl);
 $PAGE->set_context($context);
@@ -483,6 +558,8 @@ echo $OUTPUT->header();
 .fom-bank__builder-summary h3,.fom-bank__builder-summary p{margin:0}
 .fom-bank__builder-summary progress{flex:1;min-width:85px;margin:0;height:9px;accent-color:#6728ca}
 .fom-bank__inventory{overflow-x:auto;margin:0 0 12px;border:1px solid #cbdbe2;border-radius:7px;background:#fff}
+.fom-bank__builder details .fom-bank__inventory{max-height:25rem;overflow:auto}
+.fom-bank__builder details .fom-bank__inventory thead{position:sticky;top:0}
 .fom-bank__inventory table{width:100%;min-width:550px;border-collapse:collapse;font-size:.92rem}
 .fom-bank__inventory caption{caption-side:top;padding:8px 10px;background:#f3f7f8;color:#17364a;font-weight:700}
 .fom-bank__inventory th,.fom-bank__inventory td{padding:7px 10px;border-top:1px solid #dbe5ea;text-align:start}
@@ -564,9 +641,29 @@ echo $OUTPUT->header();
     <?php endif; ?>
     <?php if ($showexam): ?>
     <section class="fom-bank__panel fom-bank__builder" id="foundations-exam-builder" aria-labelledby="foundations-exam-title">
+        <div class="fom-bank__card-actions">
+            <form method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
+                <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
+                <input type="hidden" name="panel" value="exam">
+                <label class="mb-0"><?php echo s($copy('Select exam', 'Seleccionar examen')); ?>
+                    <select name="exam">
+                        <?php foreach ($examnumbers as $number): ?>
+                            <option value="<?php echo $number; ?>"<?php echo $number === $examnumber ? ' selected' : ''; ?>><?php
+                                echo s($copy("Exam $number", "Examen $number")); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <button type="submit"><?php echo s($copy('Open', 'Abrir')); ?></button>
+            </form>
+            <form method="post" action="<?php echo $activeurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
+            </form>
+        </div>
         <div class="fom-bank__builder-summary">
-            <h3 id="foundations-exam-title"><?php echo s($copy('Exam 1', 'Examen 1')); ?></h3>
-            <p><strong><?php echo array_sum($counts); ?> / 100</strong> <?php echo s($copy('questions published', 'preguntas publicadas')); ?>
+            <h3 id="foundations-exam-title"><?php echo s($examlabel); ?></h3>
+            <p><a href="#foundations-exam-questions"><strong><?php echo array_sum($counts); ?> / 100</strong>
+                <?php echo s($copy('questions published', 'preguntas publicadas')); ?></a>
                 · <?php echo 100 - array_sum($counts); ?> <?php echo s($copy('pending', 'pendientes')); ?></p>
             <progress aria-labelledby="foundations-exam-title" value="<?php echo array_sum($counts); ?>" max="100"></progress>
         </div>
@@ -577,16 +674,24 @@ echo $OUTPUT->header();
                     <th scope="col"><?php echo s($copy('Domain', 'Dominio')); ?></th>
                     <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
                     <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
-                    <th scope="col"><?php echo s($copy('Exam 1', 'Examen 1')); ?></th>
+                    <th scope="col"><?php echo s($examlabel); ?></th>
                     <th scope="col"><?php echo s($copy('Pending', 'Pendientes')); ?></th>
                 </tr></thead>
                 <tbody>
                     <?php foreach ($quotas as $code => $quota): ?>
                         <tr>
-                            <th scope="row"><a href="<?php echo (new moodle_url($pageurl, ['domainfilter' => $code]))->out(); ?>"><?php
+                            <th scope="row"><a href="<?php echo $examfilterurl(['domainfilter' => $code])->out(); ?>"><?php
                                 echo s($domains[$code]); ?></a></th>
-                            <td><?php echo $inventory[$code]['candidate']; ?></td>
-                            <td><?php echo $inventory[$code]['draft']; ?></td>
+                            <?php foreach (['candidate', 'draft'] as $status): ?>
+                                <td>
+                                    <?php if ($inventory[$code][$status]): ?>
+                                        <a href="<?php echo (new moodle_url($pageurl, ['domainfilter' => $code, 'statusfilter' => $status]))->out(); ?>"><?php
+                                            echo $inventory[$code][$status]; ?></a>
+                                    <?php else: ?>
+                                        0
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
                             <td class="fom-bank__quota"><?php echo $counts[$code] . ' / ' . $quota; ?></td>
                             <td><?php echo $quota - $counts[$code]; ?></td>
                         </tr>
@@ -594,45 +699,73 @@ echo $OUTPUT->header();
                 </tbody>
             </table>
         </div>
-        <details>
-            <summary><?php echo s($copy('Progress by exam topic', 'Avance por tópico del examen')); ?></summary>
-            <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
-                'Exams List · Curso de Foundations')); ?></a></p>
-            <div class="fom-bank__inventory" role="region" tabindex="0"
-                 aria-label="<?php echo s($copy('Coverage by exam topic', 'Cobertura por tópico del examen')); ?>">
-                <table>
-                    <thead><tr>
-                        <th scope="col"><?php echo s($copy('Topic', 'Tópico')); ?></th>
-                        <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
-                        <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
-                        <th scope="col"><?php echo s($copy('Exam 1', 'Examen 1')); ?></th>
-                    </tr></thead>
-                    <tbody>
-                        <?php foreach ($topics as $code => $label): ?>
-                            <tr>
-                                <th scope="row"><a href="<?php echo (new moodle_url($pageurl, ['topicfilter' => $code]))->out(); ?>"><?php
-                                    echo s($label); ?></a></th>
-                                <td><?php echo $topiccounts[$code]['candidate']; ?></td>
-                                <td><?php echo $topiccounts[$code]['draft']; ?></td>
-                                <td class="fom-bank__quota<?php echo $topiccounts[$code]['published'] === 0 ? ' fom-bank__zero' : ''; ?>"><?php
-                                    echo $topiccounts[$code]['published']; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </details>
+        <?php foreach ([
+            [$copy('Coverage by exam topic', 'Cobertura por tópico'), 'topicfilter', $topics, $topiccounts],
+            [$copy('Coverage by Maciocia chapter', 'Cobertura por capítulo de Maciocia'), 'chapterfilter', $chapters, $chaptercounts],
+        ] as [$coverageheading, $filtername, $groups, $coveragecounts]): ?>
+            <?php $covered = count(array_filter($coveragecounts, static fn(array $row): bool => $row['published'] > 0)); ?>
+            <details>
+                <summary><?php echo s($coverageheading); ?>
+                    <span class="fom-bank__badge"><?php
+                        echo $covered - (int)(($coveragecounts['unclassified']['published'] ?? 0) > 0);
+                    ?> / <?php echo count($groups) - (int)isset($groups['unclassified']); ?></span>
+                    <?php if (!empty($coveragecounts['unclassified']['published'])): ?>
+                        <span class="fom-bank__badge"><?php echo $coveragecounts['unclassified']['published']; ?>
+                            <?php echo s($copy('unclassified', 'sin clasificar')); ?></span>
+                    <?php endif; ?>
+                </summary>
+                <p><?php echo s($copy('Zero marks a gap in coverage. Only domains have question targets.',
+                    'El cero indica un área sin cobertura. Las cuotas se aplican por dominio.')); ?></p>
+                <?php if ($filtername === 'topicfilter'): ?>
+                    <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
+                        'Exams List · Curso de Foundations')); ?></a></p>
+                <?php else: ?>
+                    <p><?php echo s($copy('The Foundations of Chinese Medicine, 3rd edition · chapters used in the Study Guide',
+                        'The Foundations of Chinese Medicine, 3.ª edición · capítulos utilizados en la guía de estudio')); ?></p>
+                <?php endif; ?>
+                <div class="fom-bank__inventory" role="region" tabindex="0" aria-label="<?php echo s($coverageheading); ?>">
+                    <table>
+                        <thead><tr>
+                            <th scope="col"><?php echo s($filtername === 'topicfilter' ? $copy('Topic', 'Tópico') : $copy('Chapter', 'Capítulo')); ?></th>
+                            <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
+                            <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
+                            <th scope="col"><?php echo s($examlabel); ?></th>
+                        </tr></thead>
+                        <tbody>
+                            <?php foreach ($groups as $code => $label): ?>
+                                <tr>
+                                    <th scope="row"><a href="<?php echo $examfilterurl([$filtername => $code])->out(); ?>"><?php
+                                        echo s($label); ?></a></th>
+                                    <?php foreach (['candidate', 'draft'] as $status): ?>
+                                        <td>
+                                            <?php if ($coveragecounts[$code][$status]): ?>
+                                                <a href="<?php echo (new moodle_url($pageurl, [$filtername => $code, 'statusfilter' => $status]))->out(); ?>"><?php
+                                                    echo $coveragecounts[$code][$status]; ?></a>
+                                            <?php else: ?>
+                                                0
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endforeach; ?>
+                                    <td class="fom-bank__quota<?php echo $coveragecounts[$code]['published'] === 0 ? ' fom-bank__zero' : ''; ?>"><?php
+                                        echo $coveragecounts[$code]['published']; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        <?php endforeach; ?>
         <?php if ($exampublished): ?>
             <p><strong><?php echo s($copy('Exam published', 'Examen publicado')); ?></strong> ·
                 <a href="<?php echo $examurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a></p>
         <?php else: ?>
-            <p><?php echo s($copy('Exam 1 becomes available to students after you publish the complete exam.',
-                'El Examen 1 queda disponible para los estudiantes cuando publiques el examen completo.')); ?></p>
+            <p><?php echo s($copy('Students can open the exam after you publish it in full.',
+                'Los estudiantes podrán abrir el examen cuando lo publiques completo.')); ?></p>
             <form method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="action" value="publishexam">
                 <button type="submit"<?php echo $canpublishexam ? '' : ' disabled'; ?>><?php
-                    echo s($copy('Publish Exam 1', 'Publicar Examen 1')); ?></button>
+                    echo s($copy("Publish $examlabel", "Publicar $examlabel")); ?></button>
             </form>
         <?php endif; ?>
     </section>
@@ -695,6 +828,14 @@ echo $OUTPUT->header();
                     <option value=""><?php echo s($copy('Choose a topic', 'Elige un tópico')); ?></option>
                     <?php foreach ($topics as $code => $label): ?>
                         <option value="<?php echo s($code); ?>"<?php echo $category === $code ? ' selected' : ''; ?>><?php
+                            echo s($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="fom-bank__field"><?php echo s($copy('Maciocia chapter', 'Capítulo de Maciocia')); ?>
+                <select name="chapter">
+                    <?php foreach (['unclassified' => $chapters['unclassified']] + $chapters as $code => $label): ?>
+                        <option value="<?php echo s($code); ?>"<?php echo $chapter === $code ? ' selected' : ''; ?>><?php
                             echo s($label); ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -768,27 +909,37 @@ echo $OUTPUT->header();
             </section>
         <?php endif; ?>
     <?php endif; ?>
-    <?php if ($showlist): ?>
-    <section id="foundations-saved-drafts" class="fom-bank__panel" aria-labelledby="foundations-draft-list">
+    <?php if ($showlist || $showexam): ?>
+    <section id="<?php echo s($collectionanchor); ?>" class="fom-bank__panel" aria-labelledby="foundations-draft-list">
         <div class="fom-bank__section-heading">
-            <h3 id="foundations-draft-list"><?php echo s($copy('Questions to review', 'Preguntas para revisar')); ?></h3>
+            <h3 id="foundations-draft-list"><?php echo s($showexam
+                ? $copy("Published questions · $examlabel", "Preguntas publicadas · $examlabel")
+                : $copy('Questions to review', 'Preguntas para revisar')); ?></h3>
             <?php if ($questioncount): ?>
                 <p><?php echo ($listpage * $limit + 1) . '–' . min($questioncount, ($listpage + 1) * $limit)
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
-        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' ? ' open' : ''; ?>>
+        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
+            <?php foreach ($collectionparams + $examparams as $param => $value): ?>
+                <input type="hidden" name="<?php echo s($param); ?>" value="<?php echo s($value); ?>">
+            <?php endforeach; ?>
             <div class="fom-bank__columns">
-                <?php foreach ([
+                <?php
+                $filters = [
                     ['domainfilter', $copy('Domain', 'Dominio'), $domains, $filterdomain],
                     ['topicfilter', $copy('Exam topic', 'Tópico del examen'), $topics, $filtertopic],
-                    ['statusfilter', $copy('Status', 'Estado'), $statuses, $filterstatus],
+                    ['chapterfilter', $copy('Maciocia chapter', 'Capítulo de Maciocia'), $chapters, $filterchapter],
                     ['casefilter', $copy('Clinical case', 'Caso clínico'),
                         array_map(static fn(array $case): string => $case['title'][$lang], $clinicalcases), $filtercase],
-                ] as [$name, $label, $options, $selected]): ?>
+                ];
+                if ($showlist) {
+                    $filters[] = ['statusfilter', $copy('Status', 'Estado'), $statuses, $filterstatus];
+                }
+                foreach ($filters as [$name, $label, $options, $selected]): ?>
                     <label class="fom-bank__field"><?php echo s($label); ?>
                         <select name="<?php echo s($name); ?>">
                             <option value=""><?php echo s($copy('All', 'Todos')); ?></option>
@@ -804,7 +955,9 @@ echo $OUTPUT->header();
         </form>
         </details>
         <?php if (!$questionsonpage): ?>
-            <p><?php echo s($copy('No questions match these filters.', 'No hay preguntas para estos filtros.')); ?></p>
+            <p><?php echo s($showexam && !$examquestions
+                ? $copy('There are no published questions in this exam yet.', 'Todavía no hay preguntas publicadas en este examen.')
+                : $copy('No questions match these filters.', 'No hay preguntas para estos filtros.')); ?></p>
         <?php else: ?>
             <?php foreach ($questionsonpage as $card): ?>
                 <?php require(__DIR__ . '/foundations-question-card.php'); ?>
@@ -813,15 +966,16 @@ echo $OUTPUT->header();
         <?php if ($lastpage > 0): ?>
             <nav class="fom-bank__links mb-3" aria-label="<?php echo s($copy('Question pages', 'Páginas de preguntas')); ?>">
                 <?php if ($listpage > 0): ?>
-                    <a rel="prev" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage - 1] + $listparams))->out(); ?>"><?php
+                    <a rel="prev" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage - 1] + $collectionparams + $listparams, $collectionanchor))->out(); ?>"><?php
                         echo s($copy('← Previous questions', '← Preguntas anteriores')); ?></a>
                 <?php endif; ?>
                 <?php if ($listpage < $lastpage): ?>
-                    <a rel="next" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage + 1] + $listparams))->out(); ?>"><?php
+                    <a rel="next" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage + 1] + $collectionparams + $listparams, $collectionanchor))->out(); ?>"><?php
                         echo s($copy('Next questions →', 'Siguientes preguntas →')); ?></a>
                 <?php endif; ?>
             </nav>
         <?php endif; ?>
+        <?php if ($showlist): ?>
         <details>
             <summary><?php echo s($copy('Import bilingual drafts', 'Importar borradores bilingües')); ?></summary>
             <form class="fom-bank__form" method="post" action="<?php echo $pageurl->out(); ?>">
@@ -833,6 +987,7 @@ echo $OUTPUT->header();
                 <div><button type="submit"><?php echo s($copy('Import drafts', 'Importar borradores')); ?></button></div>
             </form>
         </details>
+        <?php endif; ?>
     </section>
     <?php endif; ?>
 </main>

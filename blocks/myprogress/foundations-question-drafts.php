@@ -3,6 +3,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+require_once(__DIR__ . '/foundations-exam-chapters.php');
+
 /**
  * Validate the bilingual parts of a draft from the editor or the Moodle AI provider.
  *
@@ -138,12 +140,15 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     $key = $question['correctLabel'] ?? null;
     $id = $question['questionId'] ?? '';
     $domain = $question['domain'] ?? '';
+    $chapter = $question['chapter'] ?? null;
     $topic = $question['topic'] ?? null;
     $category = $question['category'] ?? '';
     $source = $question['source'] ?? '';
     $caseid = $question['caseId'] ?? '';
     if (!is_string($id) || !preg_match('/\AFOM-[a-f0-9]{24}\z/', $id)
             || !is_string($domain) || !isset(block_myprogress_foundations_exam_quotas()[$domain])
+            || ($chapter !== null && (!is_string($chapter) || ($chapter !== 'unclassified'
+                && !isset(block_myprogress_foundations_exam_chapters('en')[$chapter]))))
             || !is_string($category) || ($category !== '' && !isset(block_myprogress_foundations_exam_topics()[$category]))
             || !is_string($topic) || trim($topic) === '' || core_text::strlen($topic) > 160
             || !is_string($caseid) || ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid))
@@ -181,14 +186,36 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     }
     return block_myprogress_foundations_validate_draft($draft) + [
         'questionId' => $id, 'domain' => $domain, 'category' => $category, 'caseId' => $caseid, 'topic' => trim($topic), 'source' => trim($source), 'status' => 'draft',
-    ];
+    ] + ($chapter === null ? [] : ['chapter' => $chapter]);
 }
 
-/** Count the questions explicitly published for Exam 1 in each domain. */
-function block_myprogress_foundations_exam_counts(array $drafts): array {
+/** Find numbered exam projects or released exams in private storage. */
+function block_myprogress_foundations_exam_numbers(string $directory, bool $releasedonly = false): array {
+    $numbers = $releasedonly ? [] : [1];
+    $patterns = $releasedonly ? ['exam'] : ['exam', 'project'];
+    foreach ($patterns as $prefix) {
+        foreach (glob("$directory/$prefix-*.json") ?: [] as $path) {
+            if (preg_match('/\A' . $prefix . '-([1-9][0-9]*)\.json\z/', basename($path), $matches)) {
+                $numbers[] = (int)$matches[1];
+            }
+        }
+    }
+    $numbers = array_values(array_unique($numbers));
+    sort($numbers, SORT_NUMERIC);
+    return $numbers;
+}
+
+/** Select one exam's approved questions. Legacy publications belong to Exam 1. */
+function block_myprogress_foundations_exam_questions(array $drafts, int $examnumber): array {
+    return array_filter($drafts, static fn(array $draft): bool => $draft['status'] === 'published'
+        && ($draft['examNumber'] ?? 1) === $examnumber);
+}
+
+/** Count the selected exam's approved questions by domain. */
+function block_myprogress_foundations_exam_counts(array $drafts, int $examnumber = 1): array {
     $counts = array_fill_keys(array_keys(block_myprogress_foundations_exam_quotas()), 0);
-    foreach ($drafts as $draft) {
-        if ($draft['status'] === 'published' && isset($counts[$draft['domain']])) {
+    foreach (block_myprogress_foundations_exam_questions($drafts, $examnumber) as $draft) {
+        if (isset($counts[$draft['domain']])) {
             $counts[$draft['domain']]++;
         }
     }
@@ -196,13 +223,13 @@ function block_myprogress_foundations_exam_counts(array $drafts): array {
 }
 
 /** Build the immutable student snapshot after all domain quotas have been met. */
-function block_myprogress_foundations_exam_snapshot(array $drafts): array {
-    if (block_myprogress_foundations_exam_counts($drafts) !== block_myprogress_foundations_exam_quotas()) {
+function block_myprogress_foundations_exam_snapshot(array $drafts, int $examnumber = 1): array {
+    if (block_myprogress_foundations_exam_counts($drafts, $examnumber) !== block_myprogress_foundations_exam_quotas()) {
         throw new DomainException('quota');
     }
     $bydomain = [];
-    foreach ($drafts as $draft) {
-        if ($draft['status'] === 'published') {
+    foreach (block_myprogress_foundations_exam_questions($drafts, $examnumber) as $draft) {
+        if (isset(block_myprogress_foundations_exam_quotas()[$draft['domain']])) {
             $bydomain[$draft['domain']][] = $draft;
         }
     }
@@ -277,9 +304,9 @@ function block_myprogress_foundations_ai_json(int $contextid, int $userid, strin
 }
 
 /** Select the next question to review, preferring the current topic, then the current domain. */
-function block_myprogress_foundations_next_review(array $pool, array $current): ?string {
+function block_myprogress_foundations_next_review(array $pool, array $current, int $examnumber = 1): ?string {
     $quotas = block_myprogress_foundations_exam_quotas();
-    $counts = block_myprogress_foundations_exam_counts($pool);
+    $counts = block_myprogress_foundations_exam_counts($pool, $examnumber);
     $topicorder = array_flip(array_keys(block_myprogress_foundations_exam_topics()));
     $priority = static function (array $question) use ($current, $topicorder): array {
         $category = $question['category'] ?? '';
