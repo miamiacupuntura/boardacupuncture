@@ -212,6 +212,28 @@ $groups = [
             ],
         ],
     ],
+    [
+        'title' => $spanish ? 'Repaso en audio' : 'Audio Review',
+        'id' => 'foundations-audio',
+        'links' => array_map(
+            static fn(string $section, string $label): array => [
+                $label,
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'audio', 'section' => $section])),
+            ],
+            ['main', 'comparison', 'secondary', 'practice', 'quiz', 'mock', 'exams', 'simulation'],
+            [
+                $spanish ? 'Guía principal' : 'Main Study Guide',
+                $spanish ? 'Comparaciones' : 'Comparison',
+                $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
+                $spanish ? 'Práctica con tarjetas' : 'Practice by Flash Card',
+                $spanish ? 'Cuestionarios' : 'Quiz',
+                $spanish ? 'Exámenes de práctica' : 'Mock Exam',
+                $spanish ? 'Exámenes' : 'Exams',
+                $spanish ? 'Simulaciones' : 'Simulation',
+            ]
+        ),
+    ],
 ];
 
 if ($view === 'exams') {
@@ -223,6 +245,12 @@ if ($view === 'exams') {
 if ($view === 'simulation') {
     $examgroup = array_column($groups, null, 'id')['foundations-simulation'];
     require(__DIR__ . '/foundations-assessment-formats.php');
+    return;
+}
+
+if ($view === 'audio') {
+    $audiogroup = array_column($groups, null, 'id')['foundations-audio'];
+    require(__DIR__ . '/foundations-audio.php');
     return;
 }
 
