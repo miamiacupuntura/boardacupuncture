@@ -18,7 +18,9 @@ LIBRARY = 'blocks/myprogress/foundations-study-library.php'
 FOUNDATIONS_MOCK = 'blocks/myprogress/foundations-mock.php'
 MOCK_EXAM = 'Mock Exam'
 FOUNDATIONS_EXAMS = 'blocks/myprogress/foundations-exams.php'
+FOUNDATIONS_FORMATS = 'blocks/myprogress/foundations-assessment-formats.php'
 EXAMS = 'Exams'
+SIMULATION = 'Simulation'
 SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
 QUIZ_IMPORT = 'blocks/myprogress/foundations-quiz-import.php'
@@ -595,12 +597,16 @@ def stage_case_histories_navigation(args, changes):
 
 
 def stage_foundations_exam_view(args, changes):
-    if args.lesson == EXAMS:
-        view, label, filename = 'exams', 'Exámenes', FOUNDATIONS_EXAMS
-        insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
-    else:
-        view, label, filename = 'mock', 'Exámenes de práctica', FOUNDATIONS_MOCK
+    if args.lesson == MOCK_EXAM:
+        view, label = 'mock', 'Exámenes de práctica'
+        files = [(FOUNDATIONS_MOCK, b'foundations-mock-title')]
         insert_before = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
+    else:
+        view, label = ('simulation', 'Simulaciones') if args.lesson == SIMULATION else ('exams', 'Exámenes')
+        files = [(FOUNDATIONS_FORMATS, b'foundations-exams--simulation')]
+        if args.lesson == EXAMS:
+            files.append((FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'))
+        insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
 
     library = args.moodle / LIBRARY
     original = library.read_bytes()
@@ -621,16 +627,18 @@ def stage_foundations_exam_view(args, changes):
         updated, count = insert_before.subn(lambda match: template_dispatch[0] + match[0], updated)
         if count != 1:
             raise ValueError(f'No se identificó dónde conectar la vista {args.lesson}.')
-    target = args.moodle / filename
-    content = download(args.source_url, filename)
-    if f'foundations-{view}-title'.encode() not in content:
-        raise ValueError(f'El archivo descargado no contiene la vista {args.lesson}.')
-    previous = target.read_bytes() if target.is_file() else None
-    if previous != content:
-        changes[target] = content
+    previous = {library: original}
+    for filename, marker in files:
+        target = args.moodle / filename
+        content = download(args.source_url, filename)
+        if marker not in content:
+            raise ValueError(f'El archivo descargado no contiene el componente esperado: {filename}.')
+        previous[target] = target.read_bytes() if target.is_file() else None
+        if previous[target] != content:
+            changes[target] = content
     if updated != source:
         changes[library] = updated.replace('\n', newline).encode('utf-8')
-    return {library: original, target: previous}
+    return previous
 
 
 def stage_secondary_study_guide(args, changes):
@@ -937,7 +945,7 @@ def install(args):
         SPLEEN_PATTERNS_LESSON, KIDNEY_PATTERNS_LESSON, STOMACH_PATTERNS_LESSON, LARGE_INTESTINE_PATTERNS_LESSON,
         BLADDER_PATTERNS_LESSON, PATHOGENIC_FACTORS_PATTERNS_LESSON, PATTERN_IDENTIFICATION_LESSON,
     )
-    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, *SECONDARY_SUMMARY_SCOPES):
+    if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, SIMULATION, *SECONDARY_SUMMARY_SCOPES):
         pages = []
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
@@ -1074,7 +1082,8 @@ def install(args):
             (QUIZ_EDITORIAL, b'block_myprogress_format_foundations_question'),
             (QUIZ, b'foundations-quiz-title'),
             (FOUNDATIONS_MOCK, b'foundations-mock-title'),
-            (FOUNDATIONS_EXAMS, b'foundations-exams-title'),
+            (FOUNDATIONS_FORMATS, b'foundations-exams--simulation'),
+            (FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'),
         )
         for path, marker in quizfiles:
             quiz = download(args.source_url, path)
@@ -1199,7 +1208,7 @@ def install(args):
         ZANG_FU_THEORY_LINK, ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK,
     ):
         navigation = stage_theory_shortcuts(args, changes)
-    elif args.lesson in (MOCK_EXAM, EXAMS):
+    elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION):
         navigation = stage_foundations_exam_view(args, changes)
     elif args.lesson in SECONDARY_SUMMARY_SCOPES:
         navigation = stage_secondary_study_guide(args, changes)
@@ -1247,7 +1256,7 @@ def install(args):
     section = FOUNDATION_THEORY_LABEL if args.library else 'Yin and Yang'
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK):
         section = f'{FOUNDATION_PRACTICE_LABEL} → {CASE_HISTORIES_LESSON}'
-    elif args.lesson in (MOCK_EXAM, EXAMS):
+    elif args.lesson in (MOCK_EXAM, EXAMS, SIMULATION):
         section = args.lesson
     elif args.lesson == FLASHCARD_SECTION_PAGES:
         section = FOUNDATION_PRACTICE_LABEL
@@ -1334,6 +1343,8 @@ if __name__ == '__main__':
                        help='Publica la estructura bilingüe de Mock Exam en Foundations.')
     scope.add_argument('--foundations-exams', dest='lesson', action='store_const', const=EXAMS,
                        help='Publica la estructura bilingüe de Exams en Foundations.')
+    scope.add_argument('--foundations-simulation', dest='lesson', action='store_const', const=SIMULATION,
+                       help='Publica la estructura bilingüe de Simulation en Foundations.')
     scope.add_argument('--five-elements', dest='lesson', action='store_const', const='Five Elements',
                        help='Publica las dos versiones de Five Elements.')
     scope.add_argument('--vital-substances', dest='lesson', action='store_const', const='The Vital Substances',

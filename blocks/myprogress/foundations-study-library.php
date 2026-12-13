@@ -188,13 +188,41 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Simulaciones' : 'Simulation',
-        'links' => [],
+        'id' => 'foundations-simulation',
+        'links' => [
+            [
+                $spanish ? 'Simulación lineal' : 'Linear simulation',
+                $spanish ? 'Secuencia fija' : 'Fixed sequence',
+                new moodle_url($route, array_replace($params, ['view' => 'simulation', 'mode' => 'linear'])),
+            ],
+            [
+                $spanish ? 'Simulación adaptativa' : 'Adaptive simulation',
+                $spanish ? 'Secuencia ajustada según las respuestas' : 'Sequence adjusted based on responses',
+                new moodle_url($route, array_replace($params, ['view' => 'simulation', 'mode' => 'adaptive'])),
+            ],
+            [
+                $spanish ? 'Temario NCBAHM 2026' : 'NCBAHM 2026 blueprint',
+                $spanish ? 'Tres dominios · 28 %, 38 % y 34 %' : 'Three domains · 28%, 38%, and 34%',
+                new moodle_url($route, array_replace($params, ['view' => 'simulation', 'mode' => 'blueprint'])),
+            ],
+            [
+                $spanish ? 'Abrir todas las simulaciones' : 'Open all Simulations',
+                '',
+                new moodle_url($route, array_replace($params, ['view' => 'simulation'])),
+            ],
+        ],
     ],
 ];
 
 if ($view === 'exams') {
     $examgroup = array_column($groups, null, 'id')['foundations-exams'];
     require(__DIR__ . '/foundations-exams.php');
+    return;
+}
+
+if ($view === 'simulation') {
+    $examgroup = array_column($groups, null, 'id')['foundations-simulation'];
+    require(__DIR__ . '/foundations-assessment-formats.php');
     return;
 }
 
