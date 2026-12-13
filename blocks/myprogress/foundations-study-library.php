@@ -801,6 +801,11 @@ if ($landing) {
                     $spanish ? 'Diagramas de los tres Jiaos, Humedad-Calor y los tres métodos'
                         : 'Diagrams of the Three Burners, Damp-Heat, and the three methods',
                     new moodle_url("/study-guide/foundations/three-burners-patterns-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Enfermedades y patrones de MTC Summary' : 'TCM Diseases and Patterns Summary',
+                    $spanish ? 'Diagramas de diferenciación para 22 síntomas según WEB'
+                        : 'Differentiation diagrams for 22 symptoms from WEB',
+                    new moodle_url("/study-guide/foundations/tcm-diseases-and-patterns-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
