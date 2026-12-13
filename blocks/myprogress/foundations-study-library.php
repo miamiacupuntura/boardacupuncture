@@ -781,6 +781,11 @@ if ($landing) {
                     $spanish ? 'Ciclos, generación insuficiente, dominación excesiva y contradominación'
                         : 'Cycles, failed generation, overacting, and insulting',
                     new moodle_url("/study-guide/foundations/five-elements-patterns-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación por canales Summary' : 'Channel Differentiation Summary',
+                    $spanish ? 'Diagramas de canales principales, Luo, vasos extraordinarios y tendinomusculares'
+                        : 'Diagrams of primary channels, Luo, extraordinary vessels, and sinew channels',
+                    new moodle_url("/study-guide/foundations/channel-differentiation-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
