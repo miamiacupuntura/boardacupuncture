@@ -1,0 +1,81 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+$cardid = $card['questionId'];
+$cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $listparams);
+$cardlanguageurl = new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
+$cardediturl = new moodle_url($cardurl, ['edit' => 1], 'foundations-draft-editor');
+$cardstored = isset($savedquestions[$cardid]);
+$cardstatus = ($showlist ? $cardstored : $stored !== '') ? $card['status'] : 'candidate';
+$cardrevision = $showlist ? ($draftrevisions[$cardid] ?? '') : $revision;
+$cardcategory = $card['category'] ?? '';
+$canpublishcard = !$exampublished && isset($topics[$cardcategory], $quotas[$card['domain']])
+    && $counts[$card['domain']] < $quotas[$card['domain']];
+$cardheading = 'foundation-question-' . $cardid;
+$locale = $card[$lang];
+$key = $card['correctLabel'];
+?>
+<article class="fom-bank__question" id="<?php echo $showlist ? s($cardid) : 'foundations-preview'; ?>"
+         aria-labelledby="<?php echo s($cardheading); ?>">
+    <div class="fom-bank__question-meta">
+        <strong id="<?php echo s($cardheading); ?>"><?php echo s($card['topic']); ?></strong>
+        <span class="fom-bank__badge"><?php echo s($domains[$card['domain']] ?? $card['domain']); ?></span>
+        <?php if (isset($topics[$cardcategory])): ?>
+            <span class="fom-bank__badge"><?php echo s($topics[$cardcategory]); ?></span>
+        <?php endif; ?>
+        <span class="fom-bank__badge<?php echo $cardstatus === 'published' ? ' fom-bank__badge--published' : ''; ?>">
+            <?php echo s($statuses[$cardstatus]); ?>
+        </span>
+    </div>
+    <div class="fom-bank__card-actions">
+        <a class="fom-bank__language" href="<?php echo $cardlanguageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
+            <?php echo $spanish ? 'English' : 'Español'; ?></a>
+        <?php if ($cardstatus !== 'published'): ?>
+            <a href="<?php echo $cardediturl->out(); ?>"><?php echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
+        <?php endif; ?>
+        <?php if ($cardstatus === 'candidate'): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <button name="action" value="savecandidate" type="submit"><?php echo s($copy('Save as draft', 'Guardar como borrador')); ?></button>
+            </form>
+        <?php elseif ($cardstatus === 'draft'): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <button name="action" value="publish" type="submit"<?php echo $canpublishcard ? '' : ' disabled'; ?>><?php
+                    echo s($copy('Publish to Exam 1', 'Publicar en el Examen 1')); ?></button>
+            </form>
+        <?php endif; ?>
+        <?php if (!$showlist): ?>
+            <a href="<?php echo (new moodle_url($cardurl, ['download' => 1]))->out(); ?>"><?php
+                echo s($copy('Download JSON', 'Descargar JSON')); ?></a>
+        <?php endif; ?>
+    </div>
+    <?php if ($cardstatus === 'draft' && !isset($topics[$cardcategory])): ?>
+        <p class="fom-bank__question-note"><?php echo s($copy('Choose an exam topic and save before publishing.',
+            'Selecciona un tópico del examen y guarda antes de publicar.')); ?></p>
+    <?php endif; ?>
+    <p class="fom-bank__stem"><?php echo s($locale['prompt']); ?></p>
+    <ul class="fom-bank__answers">
+        <?php foreach ($locale['options'] as $letter => $option): ?>
+            <li<?php echo $letter === $key ? ' class="fom-bank__correct"' : ''; ?>>
+                <strong><?php echo s($letter); ?>.</strong> <?php echo s($option); ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+    <p class="fom-bank__key"><strong><?php echo s($copy('Correct answer', 'Respuesta correcta')); ?>:</strong> <?php echo s($key); ?></p>
+    <section class="fom-bank__feedback" aria-label="<?php echo s($copy('Feedback', 'Feedback')); ?>">
+        <h4><?php echo s($copy('Explanation', 'Explicación')); ?></h4>
+        <p><strong><?php echo s($copy('Inference step 1', 'Paso de inferencia 1')); ?>:</strong> <?php echo s($locale['inference']); ?></p>
+        <?php foreach ($locale['reasons'] as $letter => $reason): ?>
+            <?php $verdict = $letter === $key ? $copy('Correct', 'Correcta') : $copy('Incorrect', 'Incorrecta'); ?>
+            <p><strong><?php echo s($copy("Option $letter", "Opción $letter")); ?>:</strong> <?php
+                echo s($verdict . '. ' . $reason); ?></p>
+        <?php endforeach; ?>
+    </section>
+    <?php if (($card['source'] ?? '') !== ''): ?>
+        <p class="fom-bank__source"><?php echo s($copy('Source', 'Fuente')); ?>: <?php echo s($card['source']); ?></p>
+    <?php endif; ?>
+</article>

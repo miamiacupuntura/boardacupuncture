@@ -7,11 +7,19 @@ $context = context_system::instance();
 require_capability('moodle/site:config', $context);
 require_once(__DIR__ . '/foundations-question-drafts.php');
 
-$spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', current_language(), PARAM_ALPHANUMEXT)) === 1;
+$spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', 'en', PARAM_ALPHANUMEXT)) === 1;
 $lang = $spanish ? 'es' : 'en';
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $route = '/blocks/myprogress/admin-foundations-question-bank.php';
 $pageurl = new moodle_url($route, ['lang' => $lang]);
+$panel = optional_param('panel', '', PARAM_ALPHA);
+$filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
+$filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
+$filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
+$listpage = max(0, optional_param('page', 0, PARAM_INT));
+$listparams = array_filter([
+    'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus, 'page' => $listpage,
+]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
 $directory = $CFG->dataroot . '/foundations-question-drafts';
 $domains = [
@@ -123,7 +131,7 @@ if (in_array($action, ['publish', 'publishexam'], true)) {
     }
     if ($error === '') {
         redirect(
-            new moodle_url($pageurl, $id === '' ? [] : ['draft' => $id], $id === '' ? 'foundations-exam-builder' : 'foundations-preview'),
+            new moodle_url($pageurl, $id === '' ? ['panel' => 'exam'] : ['draft' => $id] + $listparams),
             $action === 'publish' ? $copy('Question added to Exam 1.', 'Pregunta publicada en el Examen 1.')
                 : $copy('Exam 1 is available to students.', 'El Examen 1 está disponible para estudiantes.'),
             null,
@@ -171,6 +179,20 @@ if (in_array($action, ['publish', 'publishexam'], true)) {
         $error = $copy('Import was interrupted. Retrying keeps the drafts that have already been saved.',
             'La importación se interrumpió. Si la repites, se conservarán los borradores guardados.');
     }
+} elseif ($action === 'savecandidate') {
+    if ($id === '' || $stored !== '' || !isset($candidates[$id])) {
+        throw new invalid_parameter_exception('The candidate was already saved.');
+    }
+    try {
+        $candidate = $candidates[$id] + ['updated' => time(), 'updatedBy' => (int)$USER->id];
+        block_myprogress_foundations_write_draft($directory, $id, $candidate, '');
+        redirect(new moodle_url($pageurl, ['draft' => $id] + $listparams),
+            $copy('Draft saved for review.', 'Borrador guardado para revisión.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('The candidate could not be saved. Reload it and check its status.',
+            'No se pudo guardar la candidata. Recárgala y revisa su estado.');
+    }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($action, ['generate', 'save'], true) || ($action === 'generate' && $id !== '') || $isquestionpublished) {
         throw new invalid_parameter_exception('Unsupported draft action.');
@@ -181,8 +203,10 @@ if (in_array($action, ['publish', 'publishexam'], true)) {
     $source = optional_param('source', '', PARAM_RAW_TRIMMED);
     if ($action === 'save') {
         $revision = $id === '' ? '' : required_param('revision', PARAM_ALPHANUM);
-        $draft = ['correctLabel' => optional_param('key', '', PARAM_ALPHA)];
-        foreach (['en', 'es'] as $locale) {
+        $editorlocale = optional_param('editorlocale', '', PARAM_ALPHA);
+        $editlocales = $id !== '' && in_array($editorlocale, ['en', 'es'], true) ? [$editorlocale] : ['en', 'es'];
+        $draft['correctLabel'] = optional_param('key', '', PARAM_ALPHA);
+        foreach ($editlocales as $locale) {
             foreach (['prompt', 'inference'] as $field) {
                 $draft[$locale][$field] = optional_param("{$locale}_{$field}", '', PARAM_RAW_TRIMMED);
             }
@@ -246,7 +270,7 @@ PROMPT;
         ];
         block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
         redirect(
-            new moodle_url($pageurl, ['draft' => $saveid], 'foundations-preview'),
+            new moodle_url($pageurl, ['draft' => $saveid] + $listparams),
             $copy('Draft saved for review.', 'Borrador guardado para revisión.'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
@@ -265,22 +289,24 @@ PROMPT;
     }
 }
 
-$savedquestions = block_myprogress_foundations_read_drafts($directory);
+$draftrevisions = [];
+$savedquestions = block_myprogress_foundations_read_drafts($directory, $draftrevisions);
 $counts = block_myprogress_foundations_exam_counts($savedquestions);
 $exampublished = is_file($examfile);
 $canpublishexam = !$exampublished && $counts === $quotas;
 $allquestions = $savedquestions + $candidates;
-$topiccounts = array_fill_keys(array_keys($topics), ['review' => 0, 'published' => 0]);
+$topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
 foreach ($allquestions as $question) {
+    $status = isset($savedquestions[$question['questionId']]) ? $question['status'] : 'candidate';
+    if (isset($inventory[$question['domain']][$status])) {
+        $inventory[$question['domain']][$status]++;
+    }
     $group = $question['category'] ?? '';
-    if (isset($topiccounts[$group])) {
-        $bucket = $question['status'] === 'published' ? 'published' : 'review';
-        $topiccounts[$group][$bucket]++;
+    if (isset($topiccounts[$group][$status])) {
+        $topiccounts[$group][$status]++;
     }
 }
-$filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
-$filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
-$filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
 $drafts = array_filter($allquestions, static function (array $item) use ($filterdomain, $filtertopic, $filterstatus, $savedquestions): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
@@ -298,8 +324,19 @@ $statuses = [
 ];
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
-$activeurl = new moodle_url($pageurl, $id !== '' ? ['draft' => $id] : ($manual ? ['manual' => 1] : []));
+$showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
+$showcreate = $id === '' && !$showexam && ($manual || $panel === 'generate' || $action === 'generate');
+$showlist = $id === '' && !$showexam && !$showcreate;
+$editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
+$activeparams = $id !== '' ? ['draft' => $id] : ($showexam ? ['panel' => 'exam']
+    : ($manual ? ['manual' => 1] : ($showcreate ? ['panel' => 'generate'] : [])));
+$activeurl = new moodle_url($pageurl, $activeparams + $listparams);
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
+$limit = 4;
+$questioncount = count($drafts);
+$lastpage = max(0, (int)ceil($questioncount / $limit) - 1);
+$listpage = min($listpage, $lastpage);
+$questionsonpage = array_slice($drafts, $listpage * $limit, $limit, true);
 
 $PAGE->set_url($activeurl);
 $PAGE->set_context($context);
@@ -309,9 +346,11 @@ $PAGE->set_heading($title);
 echo $OUTPUT->header();
 ?>
 <style>
-.fom-bank{max-width:1220px;margin:auto;color:#17364a}
+.fom-bank{max-width:1040px;margin:auto;color:#17364a}
 .fom-bank__hero,.fom-bank__panel{padding:clamp(14px,2vw,22px);margin-bottom:16px;border:1px solid #cadbe4;border-radius:12px;background:#fff}
-.fom-bank__hero{border-inline-start:4px solid #078481;background:linear-gradient(105deg,#edf8f4,#fbf6ed)}
+.fom-bank__hero{display:grid;gap:8px 18px;align-items:start;border-inline-start:4px solid #078481;background:linear-gradient(105deg,#edf8f4,#fbf6ed)}
+.fom-bank__hero h2{font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.18}
+@media(min-width:900px){.fom-bank__hero{grid-template-columns:minmax(11rem,15rem) 1fr}.fom-bank__hero h2{margin:0}}
 .fom-bank__hero h2,.fom-bank__panel h3{margin:0 0 10px}
 .fom-bank__links{display:flex;flex-wrap:wrap;gap:8px}
 .fom-bank__links a,.fom-bank button{padding:8px 12px;border:1px solid #94b7c6;border-radius:7px;background:white;color:#163c52;font-weight:700}
@@ -319,25 +358,55 @@ echo $OUTPUT->header();
 .fom-bank button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
 .fom-bank__form{display:grid;gap:12px}
 .fom-bank__builder{background:#faf7ff;border-color:#d9c7fc}
-.fom-bank__domains{display:grid;gap:10px;margin:0 0 14px}
-.fom-bank__domains article{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:12px;background:#fff;border:1px solid #ded4ef;border-radius:8px}
-.fom-bank__domains h4{font-size:1rem;margin:0 0 10px}
-.fom-bank__domains progress{width:100%;height:9px;accent-color:#6728ca}
-.fom-bank__domains p{margin:8px 0 0}
-#foundations-preview{margin-top:18px;scroll-margin-top:5rem}
-#foundations-preview article{min-width:0;border:1px solid #cadbe4;padding:12px;border-radius:8px;background:#f7fbfa}
+.fom-bank__builder-summary{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:9px 12px;margin:0 0 12px;border:1px solid #ded4ef;border-radius:7px;background:#fff}
+.fom-bank__builder-summary h3,.fom-bank__builder-summary p{margin:0}
+.fom-bank__builder-summary progress{flex:1;min-width:85px;margin:0;height:9px;accent-color:#6728ca}
+.fom-bank__inventory{overflow-x:auto;margin:0 0 12px;border:1px solid #cbdbe2;border-radius:7px;background:#fff}
+.fom-bank__inventory table{width:100%;min-width:550px;border-collapse:collapse;font-size:.92rem}
+.fom-bank__inventory caption{caption-side:top;padding:8px 10px;background:#f3f7f8;color:#17364a;font-weight:700}
+.fom-bank__inventory th,.fom-bank__inventory td{padding:7px 10px;border-top:1px solid #dbe5ea;text-align:start}
+.fom-bank__inventory thead{background:#edf4f5}
+.fom-bank__inventory tbody th{font-weight:600}
+.fom-bank__inventory .fom-bank__quota{font-weight:700;color:#5323a0;background:#f7f1ff}
+.fom-bank__inventory .fom-bank__zero{background:#fff0ee;color:#882b22}
 #foundations-exam-builder,#foundations-saved-drafts{scroll-margin-top:5rem}
-@media(min-width:900px){.fom-bank__domains{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fom-bank__question{padding:14px 16px;margin:0 0 10px;border:1px solid #b9cedb;border-radius:9px;background:#fff;scroll-margin-top:5rem}
+.fom-bank__question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:.84rem}
+.fom-bank__badge{padding:2px 7px;border-radius:999px;background:#edf3f5;color:#294a5a}
+.fom-bank__badge--published{background:#def3ea;color:#075e47}
+.fom-bank__card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fom-bank__card-actions form{margin:0}
+.fom-bank__card-actions a,.fom-bank__card-actions button{padding:4px 9px;font-size:.88rem;line-height:1.45}
+.fom-bank__card-actions a{border:1px solid #a9bfcc;border-radius:5px;background:#fff;color:#17364a;font-weight:700}
+.fom-bank__card-actions .fom-bank__language{border-color:#8754d8;color:#5424a8;background:#fbf7ff}
+.fom-bank__card-actions button{background:#087d75;border-color:#087d75;border-radius:5px}
+.fom-bank__card-actions button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
+.fom-bank__stem{font-weight:700;white-space:pre-wrap;margin:0 0 8px;line-height:1.45}
+.fom-bank__answers{display:grid;gap:5px 8px;list-style:none;padding:0;margin:0 0 8px}
+.fom-bank__answers li{min-width:0;overflow-wrap:anywhere;padding:5px 9px;border:1px solid #cbdbe2;border-radius:5px;background:#f5f8fa}
+.fom-bank__answers .fom-bank__correct{border-color:#69aa98;background:#e5f5ef;color:#075847;font-weight:700}
+.fom-bank__key,.fom-bank__source,.fom-bank__question-note{font-size:.88rem;margin:6px 0}
+.fom-bank__feedback{font-size:.92rem;line-height:1.43;background:#eaf6f2;border-inline-start:3px solid #087d75;border-radius:5px;padding:8px 11px;overflow-wrap:anywhere}
+.fom-bank__feedback h4{margin:0 0 4px;font-size:.96rem}
+.fom-bank__feedback p{white-space:pre-wrap;margin:0}
+.fom-bank__feedback p+p{margin-top:3px}
+.fom-bank__editor{scroll-margin-top:5rem}
+.fom-bank__editor summary,.fom-bank__filters summary{cursor:pointer;font-weight:700}
+.fom-bank__editor[open]>summary,.fom-bank__filters[open]>summary{margin-bottom:12px}
+.fom-bank__filters{margin:0 0 10px}
+.fom-bank__section-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.fom-bank__section-heading>p{margin:0}
+@media(min-width:620px){.fom-bank__answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#foundations-exam-builder,#foundations-saved-drafts{scroll-margin-top:5rem}
 .fom-bank__columns{display:grid;gap:14px}
 .fom-bank__field{display:grid;gap:4px;margin:0;font-weight:600}
 .fom-bank__field input,.fom-bank__field textarea,.fom-bank__field select{display:block;box-sizing:border-box;width:100%;padding:7px 9px;border:1px solid #9db6c5;border-radius:6px;color:#17364a;background:#fff}
 .fom-bank fieldset{min-width:0;padding:12px;border:1px solid #cadbe4;border-radius:8px;background:#f7fbfa}
 .fom-bank legend{font-size:1rem;font-weight:700}
 .fom-bank fieldset label+label{margin-top:10px}
-.fom-bank__feedback{white-space:pre-wrap}
 .fom-bank__list{padding-inline-start:20px;margin-bottom:0}
 .fom-bank__list li{padding-block:4px}
-.fom-bank a:focus-visible,.fom-bank button:focus-visible{outline:2px solid #6828cd;outline-offset:3px}
+.fom-bank a:focus-visible,.fom-bank button:focus-visible,.fom-bank summary:focus-visible{outline:2px solid #6828cd;outline-offset:3px}
 @media(min-width:800px){.fom-bank__columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main class="fom-bank" lang="<?php echo s($lang); ?>">
@@ -346,46 +415,82 @@ echo $OUTPUT->header();
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
             <a href="<?php echo $herburl->out(); ?>"><?php echo s($copy('Herb Question Bank', 'Banco de preguntas Herb')); ?></a>
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
-            <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Create with AI', 'Crear con IA')); ?></a>
+            <a href="<?php echo (new moodle_url($pageurl, $listparams))->out(); ?>"><?php
+                echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
+            <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
+                echo s($copy('Exam builder', 'Constructor de examen')); ?> · <?php echo array_sum($counts); ?>/100</a>
+            <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'generate']))->out(); ?>"><?php
+                echo s($copy('Create with AI', 'Crear con IA')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1]))->out(); ?>"><?php
                 echo s($copy('Write manually', 'Redactar manualmente')); ?></a>
-            <a href="#foundations-exam-builder"><?php echo s($copy('Exam builder', 'Constructor de examen')); ?></a>
-            <a href="#foundations-saved-drafts"><?php echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
-            <a href="<?php echo $alternateurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
-                echo $spanish ? 'English' : 'Español'; ?></a>
+            <?php if ($id === ''): ?>
+                <a href="<?php echo $alternateurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>"><?php
+                    echo $spanish ? 'English' : 'Español'; ?></a>
+            <?php endif; ?>
         </nav>
     </header>
     <?php if ($error !== ''): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
     <?php endif; ?>
+    <?php if ($showexam): ?>
     <section class="fom-bank__panel fom-bank__builder" id="foundations-exam-builder" aria-labelledby="foundations-exam-title">
-        <h3 id="foundations-exam-title"><?php echo s($copy('Exam 1', 'Examen 1')); ?></h3>
-        <p><strong><?php echo array_sum($counts); ?> / 100</strong> <?php echo s($copy('questions published', 'preguntas publicadas')); ?>
-            · <?php echo 100 - array_sum($counts); ?> <?php echo s($copy('pending', 'pendientes')); ?></p>
-        <div class="fom-bank__domains">
-            <?php foreach ($quotas as $code => $quota): ?>
-                <article>
-                    <h4><?php echo s($domains[$code]); ?></h4>
-                    <progress aria-label="<?php echo s($domains[$code]); ?>" value="<?php echo $counts[$code]; ?>"
-                              max="<?php echo $quota; ?>"></progress>
-                    <p><?php echo $counts[$code] . ' / ' . $quota; ?>
-                        · <a href="<?php echo (new moodle_url($pageurl, ['domainfilter' => $code], 'foundations-saved-drafts'))->out(); ?>"><?php
-                            echo s($copy('Review questions', 'Revisar preguntas')); ?></a></p>
-                </article>
-            <?php endforeach; ?>
+        <div class="fom-bank__builder-summary">
+            <h3 id="foundations-exam-title"><?php echo s($copy('Exam 1', 'Examen 1')); ?></h3>
+            <p><strong><?php echo array_sum($counts); ?> / 100</strong> <?php echo s($copy('questions published', 'preguntas publicadas')); ?>
+                · <?php echo 100 - array_sum($counts); ?> <?php echo s($copy('pending', 'pendientes')); ?></p>
+            <progress aria-labelledby="foundations-exam-title" value="<?php echo array_sum($counts); ?>" max="100"></progress>
+        </div>
+        <div class="fom-bank__inventory" role="region" tabindex="0" aria-labelledby="foundations-domain-inventory">
+            <table>
+                <caption id="foundations-domain-inventory"><?php echo s($copy('Live inventory by domain', 'Inventario por dominio')); ?></caption>
+                <thead><tr>
+                    <th scope="col"><?php echo s($copy('Domain', 'Dominio')); ?></th>
+                    <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
+                    <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
+                    <th scope="col"><?php echo s($copy('Exam 1', 'Examen 1')); ?></th>
+                    <th scope="col"><?php echo s($copy('Pending', 'Pendientes')); ?></th>
+                </tr></thead>
+                <tbody>
+                    <?php foreach ($quotas as $code => $quota): ?>
+                        <tr>
+                            <th scope="row"><a href="<?php echo (new moodle_url($pageurl, ['domainfilter' => $code]))->out(); ?>"><?php
+                                echo s($domains[$code]); ?></a></th>
+                            <td><?php echo $inventory[$code]['candidate']; ?></td>
+                            <td><?php echo $inventory[$code]['draft']; ?></td>
+                            <td class="fom-bank__quota"><?php echo $counts[$code] . ' / ' . $quota; ?></td>
+                            <td><?php echo $quota - $counts[$code]; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
         <details>
             <summary><?php echo s($copy('Progress by exam topic', 'Avance por tópico del examen')); ?></summary>
             <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
                 'Exams List · Curso de Foundations')); ?></a></p>
-            <ol class="fom-bank__list">
-                <?php foreach ($topics as $code => $label): ?>
-                    <li><a href="<?php echo (new moodle_url($pageurl, ['topicfilter' => $code], 'foundations-saved-drafts'))->out(); ?>"><?php
-                        echo s($label); ?></a> · <?php echo s($copy('Published', 'Publicadas')); ?>
-                        <?php echo $topiccounts[$code]['published']; ?> · <?php echo s($copy('To review', 'Por revisar')); ?>
-                        <?php echo $topiccounts[$code]['review']; ?></li>
-                <?php endforeach; ?>
-            </ol>
+            <div class="fom-bank__inventory" role="region" tabindex="0"
+                 aria-label="<?php echo s($copy('Coverage by exam topic', 'Cobertura por tópico del examen')); ?>">
+                <table>
+                    <thead><tr>
+                        <th scope="col"><?php echo s($copy('Topic', 'Tópico')); ?></th>
+                        <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
+                        <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
+                        <th scope="col"><?php echo s($copy('Exam 1', 'Examen 1')); ?></th>
+                    </tr></thead>
+                    <tbody>
+                        <?php foreach ($topics as $code => $label): ?>
+                            <tr>
+                                <th scope="row"><a href="<?php echo (new moodle_url($pageurl, ['topicfilter' => $code]))->out(); ?>"><?php
+                                    echo s($label); ?></a></th>
+                                <td><?php echo $topiccounts[$code]['candidate']; ?></td>
+                                <td><?php echo $topiccounts[$code]['draft']; ?></td>
+                                <td class="fom-bank__quota<?php echo $topiccounts[$code]['published'] === 0 ? ' fom-bank__zero' : ''; ?>"><?php
+                                    echo $topiccounts[$code]['published']; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         </details>
         <?php if ($exampublished): ?>
             <p><strong><?php echo s($copy('Exam published', 'Examen publicado')); ?></strong> ·
@@ -393,7 +498,7 @@ echo $OUTPUT->header();
         <?php else: ?>
             <p><?php echo s($copy('Exam 1 becomes available to students after you publish the complete exam.',
                 'El Examen 1 queda disponible para los estudiantes cuando publiques el examen completo.')); ?></p>
-            <form method="post" action="<?php echo $pageurl->out(); ?>">
+            <form method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="action" value="publishexam">
                 <button type="submit"<?php echo $canpublishexam ? '' : ' disabled'; ?>><?php
@@ -401,20 +506,29 @@ echo $OUTPUT->header();
             </form>
         <?php endif; ?>
     </section>
-    <section class="fom-bank__panel" aria-labelledby="foundations-draft-editor">
-        <h3 id="foundations-draft-editor"><?php
-            echo s($id !== '' ? $copy('Review draft', 'Revisar borrador')
-                : ($manual ? $copy('Write a question', 'Redactar pregunta') : $copy('Generate a draft', 'Generar borrador'))); ?></h3>
+    <?php endif; ?>
+    <?php if ($id !== '' && $error === ''): ?>
+        <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
+    <?php endif; ?>
+    <?php if (($showcreate || $id !== '') && !$isquestionpublished): ?>
+        <?php if ($id !== ''): ?>
+            <details class="fom-bank__panel fom-bank__editor" id="foundations-draft-editor"<?php echo $editoropen ? ' open' : ''; ?>>
+                <summary><?php echo s($copy('Edit manually', 'Editar manualmente')); ?></summary>
+        <?php else: ?>
+            <section class="fom-bank__panel" aria-labelledby="foundations-draft-editor">
+                <h3 id="foundations-draft-editor"><?php echo s($manual ? $copy('Write a question', 'Redactar pregunta')
+                    : $copy('Generate a draft', 'Generar borrador')); ?></h3>
+        <?php endif; ?>
         <?php if (!$manual && !$aienabled): ?>
             <p role="status"><?php echo s($copy('Moodle has no active Generate text provider. You can still write questions manually.',
                 'Moodle no tiene un proveedor activo para generar texto. Puedes redactar preguntas manualmente.')); ?></p>
         <?php endif; ?>
-        <?php if (!$isquestionpublished): ?>
         <form id="foundations-editor-form" class="fom-bank__form" method="post" action="<?php echo $activeurl->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
             <input type="hidden" name="action" value="<?php echo $manual ? 'save' : 'generate'; ?>">
             <?php if ($id !== ''): ?>
                 <input type="hidden" name="revision" value="<?php echo s($revision); ?>">
+                <input type="hidden" name="editorlocale" value="<?php echo s($lang); ?>">
             <?php endif; ?>
             <div class="fom-bank__columns">
                 <label class="fom-bank__field"><?php echo s($copy('NCBAHM domain', 'Dominio NCBAHM')); ?>
@@ -452,8 +566,9 @@ echo $OUTPUT->header();
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <div class="fom-bank__columns">
-                    <?php foreach (['en' => 'English', 'es' => 'Español'] as $locale => $label): ?>
+                <div<?php echo $id === '' ? ' class="fom-bank__columns"' : ''; ?>>
+                    <?php $editorlabels = ['en' => 'English', 'es' => 'Español']; ?>
+                    <?php foreach ($id === '' ? $editorlabels : [$lang => $editorlabels[$lang]] as $locale => $label): ?>
                         <?php $fields = $draft[$locale] ?? []; ?>
                         <fieldset>
                             <legend lang="<?php echo $locale; ?>"><?php echo s($label); ?></legend>
@@ -488,57 +603,23 @@ echo $OUTPUT->header();
             <div><button type="submit"<?php echo !$manual && !$aienabled ? ' disabled' : ''; ?>><?php
                 echo s($manual ? $copy('Save draft', 'Guardar borrador') : $copy('Generate with AI', 'Generar con IA')); ?></button></div>
         </form>
-        <?php endif; ?>
-        <?php if ($id !== '' && $error === ''): ?>
-            <section id="foundations-preview">
-                <h4><?php echo s($copy('Question preview', 'Vista previa de la pregunta')); ?></h4>
-                <div class="fom-bank__columns">
-                    <?php foreach (['en' => 'English', 'es' => 'Español'] as $locale => $label): ?>
-                        <?php $preview = block_myprogress_foundations_export_locale($draft[$locale], $draft['correctLabel'], $locale === 'es'); ?>
-                        <article lang="<?php echo $locale; ?>">
-                            <h5><?php echo s($label); ?></h5>
-                            <p class="fom-bank__feedback"><?php echo s($preview['prompt']); ?></p>
-                            <ul class="fom-bank__list">
-                                <?php foreach ($preview['options'] as $option): ?>
-                                    <li><?php echo s($option['label'] . '. ' . $option['text']); ?>
-                                        <?php if ($option['label'] === $draft['correctLabel']): ?>
-                                            <strong>✓</strong>
-                                        <?php endif; ?></li>
-                                <?php endforeach; ?>
-                            </ul>
-                            <p class="fom-bank__feedback"><?php echo s($preview['explanation']); ?></p>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
-                <?php if ($isquestionpublished): ?>
-                    <p><strong><?php echo s($copy('Published in Exam 1', 'Publicada en el Examen 1')); ?></strong></p>
-                <?php elseif ($stored !== ''): ?>
-                    <?php $canpublish = !$exampublished && isset($topics[$category]) && $counts[$domain] < $quotas[$domain]; ?>
-                    <?php if (!isset($topics[$category])): ?>
-                        <p><?php echo s($copy('Select an exam topic and save it before publishing.',
-                            'Selecciona un tópico del examen y guárdalo antes de publicar.')); ?></p>
-                    <?php endif; ?>
-                    <form method="post" action="<?php echo $activeurl->out(); ?>">
-                        <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                        <input type="hidden" name="action" value="publish">
-                        <input type="hidden" name="revision" value="<?php echo s($revision); ?>">
-                        <button type="submit"<?php echo $canpublish ? '' : ' disabled'; ?>><?php
-                            echo s($copy('Publish question to Exam 1', 'Publicar pregunta en el Examen 1')); ?></button>
-                    </form>
-                <?php else: ?>
-                    <p><?php echo s($copy('Save this candidate as a draft to enable publishing.',
-                        'Guarda esta candidata como borrador para habilitar la publicación.')); ?></p>
-                    <p><button type="submit" form="foundations-editor-form"><?php
-                        echo s($copy('Save candidate as draft', 'Guardar candidata como borrador')); ?></button></p>
-                <?php endif; ?>
-                <p><a href="<?php echo (new moodle_url($activeurl, ['download' => 1]))->out(); ?>"><?php
-                    echo s($copy('Download question JSON', 'Descargar pregunta JSON')); ?></a></p>
+        <?php if ($id !== ''): ?>
+            </details>
+        <?php else: ?>
             </section>
         <?php endif; ?>
-    </section>
+    <?php endif; ?>
+    <?php if ($showlist): ?>
     <section id="foundations-saved-drafts" class="fom-bank__panel" aria-labelledby="foundations-draft-list">
-        <h3 id="foundations-draft-list"><?php echo s($copy('Questions to review', 'Preguntas para revisar')); ?>
-            (<?php echo count($drafts); ?>)</h3>
+        <div class="fom-bank__section-heading">
+            <h3 id="foundations-draft-list"><?php echo s($copy('Questions to review', 'Preguntas para revisar')); ?></h3>
+            <?php if ($questioncount): ?>
+                <p><?php echo ($listpage * $limit + 1) . '–' . min($questioncount, ($listpage + 1) * $limit)
+                    . ' / ' . $questioncount; ?></p>
+            <?php endif; ?>
+        </div>
+        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' ? ' open' : ''; ?>>
+            <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
             <div class="fom-bank__columns">
@@ -560,19 +641,25 @@ echo $OUTPUT->header();
             </div>
             <div><button type="submit"><?php echo s($copy('Filter', 'Filtrar')); ?></button></div>
         </form>
-        <?php if (!$drafts): ?>
+        </details>
+        <?php if (!$questionsonpage): ?>
             <p><?php echo s($copy('No questions match these filters.', 'No hay preguntas para estos filtros.')); ?></p>
         <?php else: ?>
-            <ul class="fom-bank__list">
-                <?php foreach ($drafts as $saved): ?>
-                    <?php $status = isset($savedquestions[$saved['questionId']]) ? $saved['status'] : 'candidate'; ?>
-                    <li><a href="<?php echo (new moodle_url($pageurl, ['draft' => $saved['questionId']], 'foundations-preview'))->out(); ?>"><?php
-                        echo s($saved['topic']); ?></a> · <?php echo s($domains[$saved['domain']] ?? $saved['domain']); ?>
-                        · <?php echo s($statuses[$status]); ?>
-                        <?php if ($saved['source'] !== ''): ?> · <?php echo s($saved['source']); ?><?php endif; ?>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
+            <?php foreach ($questionsonpage as $card): ?>
+                <?php require(__DIR__ . '/foundations-question-card.php'); ?>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <?php if ($lastpage > 0): ?>
+            <nav class="fom-bank__links mb-3" aria-label="<?php echo s($copy('Question pages', 'Páginas de preguntas')); ?>">
+                <?php if ($listpage > 0): ?>
+                    <a rel="prev" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage - 1] + $listparams))->out(); ?>"><?php
+                        echo s($copy('← Previous questions', '← Preguntas anteriores')); ?></a>
+                <?php endif; ?>
+                <?php if ($listpage < $lastpage): ?>
+                    <a rel="next" href="<?php echo (new moodle_url($pageurl, ['page' => $listpage + 1] + $listparams))->out(); ?>"><?php
+                        echo s($copy('Next questions →', 'Siguientes preguntas →')); ?></a>
+                <?php endif; ?>
+            </nav>
         <?php endif; ?>
         <details>
             <summary><?php echo s($copy('Import bilingual drafts', 'Importar borradores bilingües')); ?></summary>
@@ -586,6 +673,7 @@ echo $OUTPUT->header();
             </form>
         </details>
     </section>
+    <?php endif; ?>
 </main>
 <?php
 echo $OUTPUT->footer();

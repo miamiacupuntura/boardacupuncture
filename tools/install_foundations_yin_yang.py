@@ -30,6 +30,7 @@ FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
     ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),
     ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
+    ('blocks/myprogress/foundations-question-card.php', b'fom-bank__question'),
     ('blocks/myprogress/foundations-exam-one.php', b'foundations_exam_one'),
     (QUESTION_BANK_MENU, b'custommenuitems'),
 )

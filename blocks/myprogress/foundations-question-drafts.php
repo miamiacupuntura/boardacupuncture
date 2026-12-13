@@ -117,12 +117,16 @@ function block_myprogress_foundations_exam_quotas(): array {
 }
 
 /** Read the editable and individually published questions from private storage. */
-function block_myprogress_foundations_read_drafts(string $directory): array {
+function block_myprogress_foundations_read_drafts(string $directory, ?array &$revisions = null): array {
     $drafts = [];
     foreach (glob("$directory/FOM-*.json") ?: [] as $path) {
-        $draft = json_decode((string)file_get_contents($path), true);
+        $content = (string)file_get_contents($path);
+        $draft = json_decode($content, true);
         if (isset($draft['updated'], $draft['topic'], $draft['domain'], $draft['questionId'])) {
             $drafts[$draft['questionId']] = $draft;
+            if ($revisions !== null) {
+                $revisions[$draft['questionId']] = hash('sha256', $content);
+            }
         }
     }
     return $drafts;
