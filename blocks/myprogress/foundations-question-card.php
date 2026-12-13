@@ -17,6 +17,7 @@ $canpublishcard = !$exampublished && isset($topics[$cardcategory], $quotas[$card
 $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
 $key = $card['correctLabel'];
+$vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? null);
 ?>
 <article class="fom-bank__question" id="<?php echo $showlist ? s($cardid) : 'foundations-preview'; ?>"
          aria-labelledby="<?php echo s($cardheading); ?>">
@@ -70,6 +71,10 @@ $key = $card['correctLabel'];
     <?php if ($cardstatus === 'draft' && !isset($topics[$cardcategory])): ?>
         <p class="fom-bank__question-note"><?php echo s($copy('Choose an exam topic and save before publishing.',
             'Selecciona un tópico del examen y guarda antes de publicar.')); ?></p>
+    <?php endif; ?>
+    <?php if ($vignette): ?>
+        <div class="fom-bank__case"><strong><?php echo s($vignette['title'][$lang]); ?></strong><?php
+            echo "\n" . s($vignette['history'][$lang]); ?></div>
     <?php endif; ?>
     <p class="fom-bank__stem"><?php echo s($locale['prompt']); ?></p>
     <ul class="fom-bank__answers">

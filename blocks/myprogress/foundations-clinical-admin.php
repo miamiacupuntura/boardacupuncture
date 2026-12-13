@@ -1,0 +1,55 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+$publishedcases = block_myprogress_foundations_published_cases($directory);
+$studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
+    'area' => 'foundations', 'view' => 'exams', 'mode' => 'clinical', 'lang' => $lang,
+]);
+?>
+<section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-clinical-admin">
+    <div class="fom-bank__section-heading">
+        <h3 id="foundations-clinical-admin"><?php echo s($copy('Clinical Cases exam', 'Examen de casos clínicos')); ?></h3>
+        <a href="<?php echo $studentcasesurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a>
+    </div>
+    <p><?php echo s($copy(
+        'Review and approve each required question for Exam 1, then publish the complete case when it is ready for students.',
+        'Revisa y aprueba cada pregunta requerida para el Examen 1. Después publica el caso completo cuando esté listo para los estudiantes.'
+    )); ?></p>
+    <div class="fom-bank__columns">
+        <?php foreach ($clinicalcases as $code => $case): ?>
+            <?php
+            $requiredcount = count($case['questions']);
+            $approved = block_myprogress_foundations_case_questions($code, $case, $savedquestions);
+            $approvedcount = count(array_intersect_key($case['questions'], $approved));
+            $released = isset($publishedcases[$code]);
+            $ready = $approvedcount === $requiredcount;
+            $reviewurl = new moodle_url($pageurl, ['casefilter' => $code]);
+            ?>
+            <article class="fom-bank__question">
+                <h4><?php echo s($case['title'][$lang]); ?></h4>
+                <p><strong><?php echo $approvedcount . ' / ' . $requiredcount; ?></strong>
+                    <?php echo s($copy('required questions approved', 'preguntas requeridas aprobadas')); ?></p>
+                <details>
+                    <summary><?php echo s($copy('Case history', 'Historia clínica')); ?></summary>
+                    <p class="fom-bank__case"><?php echo s($case['history'][$lang]); ?></p>
+                    <small><?php echo s($case['source']); ?></small>
+                </details>
+                <div class="fom-bank__links mt-3">
+                    <a href="<?php echo $reviewurl->out(); ?>"><?php echo s($copy('Review questions', 'Revisar preguntas')); ?></a>
+                    <?php if ($released): ?>
+                        <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>
+                    <?php else: ?>
+                        <form method="post" action="<?php echo $activeurl->out(); ?>">
+                            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                            <input type="hidden" name="case" value="<?php echo s($code); ?>">
+                            <button type="submit" name="action" value="publishcase"<?php echo $ready ? '' : ' disabled'; ?>><?php
+                                echo s($copy('Publish clinical case', 'Publicar caso clínico')); ?></button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>

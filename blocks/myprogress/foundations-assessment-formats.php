@@ -31,6 +31,13 @@ if ($simulation) {
         : ($spanish ? 'Aún no hay exámenes publicados.' : 'No exams are published yet.');
 }
 $blueprint = $simulation && $mode === 'blueprint';
+$clinicalcases = [];
+$clinicalavailable = !$simulation && $mode === 'clinical'
+    && is_readable(__DIR__ . '/foundations-clinical-lib.php');
+if ($clinicalavailable) {
+    require_once(__DIR__ . '/foundations-clinical-lib.php');
+    $clinicalcases = block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts');
+}
 $guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$suffix}.html");
 if ($selected) {
     $examparams['mode'] = $mode;
@@ -97,7 +104,28 @@ echo $OUTPUT->header();
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
-        <?php if (!$simulation && (!$selected || $mode === 'linear')
+        <?php if (!$simulation && $mode === 'clinical'): ?>
+            <?php if ($clinicalavailable && has_capability('moodle/site:config', context_system::instance())): ?>
+                <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
+                    '/blocks/myprogress/admin-foundations-question-bank.php', ['panel' => 'clinical', 'lang' => $language]
+                ))->out(); ?>"><?php echo $spanish ? 'Preparar casos y preguntas' : 'Prepare cases and questions'; ?></a></p>
+            <?php endif; ?>
+            <?php if (!$clinicalcases): ?>
+                <p class="foundations-exams__empty"><?php echo $spanish ? 'Aún no hay casos clínicos publicados.'
+                    : 'No clinical cases are published yet.'; ?></p>
+            <?php else: ?>
+                <ul class="foundations-exams__formats mt-3">
+                    <?php foreach ($clinicalcases as $caseid => $case): ?>
+                        <li><a class="foundations-exams__card" href="<?php echo (new moodle_url(
+                            '/blocks/myprogress/foundations-exam-one.php', ['case' => $caseid, 'lang' => $language]
+                        ))->out(); ?>">
+                            <h3><?php echo s($case['title'][$language]); ?> <span aria-hidden="true">›</span></h3>
+                            <p><?php echo count($case['questions']) . ($spanish ? ' preguntas' : ' questions'); ?></p>
+                        </a></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        <?php elseif (!$simulation && (!$selected || $mode === 'linear')
                 && is_file($CFG->dataroot . '/foundations-question-drafts/exam-1.json')): ?>
             <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
                 '/blocks/myprogress/foundations-exam-one.php', ['lang' => $language]

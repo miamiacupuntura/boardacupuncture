@@ -8,16 +8,25 @@ require_once(__DIR__ . '/foundations-question-drafts.php');
 $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', current_language(), PARAM_ALPHANUMEXT)) === 1;
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $lang = $spanish ? 'es' : 'en';
-$url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang]);
+$caseid = optional_param('case', '', PARAM_ALPHANUMEXT);
+if ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid)) {
+    throw new invalid_parameter_exception('Invalid clinical case.');
+}
+$clinical = $caseid !== '';
+$url = new moodle_url('/blocks/myprogress/foundations-exam-one.php',
+    $clinical ? ['lang' => $lang, 'case' => $caseid] : ['lang' => $lang]);
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', [
-    'area' => 'foundations', 'view' => 'exams', 'mode' => 'linear', 'lang' => $lang,
+    'area' => 'foundations', 'view' => 'exams', 'mode' => $clinical ? 'clinical' : 'linear', 'lang' => $lang,
 ]);
-$path = $CFG->dataroot . '/foundations-question-drafts/exam-1.json';
+$filename = $clinical ? "case-$caseid.json" : 'exam-1.json';
+$path = $CFG->dataroot . '/foundations-question-drafts/' . $filename;
 $snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
 $questions = $snapshot['questions'] ?? [];
 $total = count($questions);
-$title = $copy('Foundations Exam 1', 'Examen 1 de Foundations');
-$attempt = $SESSION->foundations_exam_one ?? ['index' => 0, 'answers' => []];
+$title = $clinical ? ($snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'))
+    : $copy('Foundations Exam 1', 'Examen 1 de Foundations');
+$attempt = ($clinical ? ($SESSION->foundations_clinical_attempts[$caseid] ?? null) : ($SESSION->foundations_exam_one ?? null))
+    ?? ['index' => 0, 'answers' => []];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     require_sesskey();
@@ -36,12 +45,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
             $attempt['index']++;
         }
     }
-    $SESSION->foundations_exam_one = $attempt;
+    if ($clinical) {
+        $SESSION->foundations_clinical_attempts[$caseid] = $attempt;
+    } else {
+        $SESSION->foundations_exam_one = $attempt;
+    }
     redirect($url);
 }
 $index = $attempt['index'];
 $question = $questions[$index] ?? null;
 $answer = $attempt['answers'][$index] ?? null;
+$history = $clinical ? ($snapshot['history'][$lang] ?? '') : ($question['caseContext']['history'][$lang] ?? '');
 
 $PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());
@@ -57,7 +71,8 @@ echo $OUTPUT->header();
             echo $spanish ? 'English' : 'Español'; ?></a>
     </nav>
     <?php if (!$total): ?>
-        <p><?php echo s($copy('Exam 1 has not been published yet.', 'El Examen 1 aún no se ha publicado.')); ?></p>
+        <p><?php echo s($clinical ? $copy('This clinical case has not been published yet.', 'Este caso clínico aún no se ha publicado.')
+            : $copy('Exam 1 has not been published yet.', 'El Examen 1 aún no se ha publicado.')); ?></p>
     <?php else: ?>
         <section class="card card-body">
             <form method="post" action="<?php echo $url->out(); ?>">
@@ -76,6 +91,12 @@ echo $OUTPUT->header();
                         echo s($copy('Start a new attempt', 'Iniciar un nuevo intento')); ?></button>
                 <?php else: ?>
                     <h2><?php echo s($copy('Question', 'Pregunta')); ?> <?php echo ($index + 1) . " / $total"; ?></h2>
+                    <?php if ($history !== ''): ?>
+                        <section class="alert alert-info mb-3" aria-labelledby="foundations-case-history">
+                            <h3 class="h5" id="foundations-case-history"><?php echo s($copy('Case history', 'Historia clínica')); ?></h3>
+                            <p class="mb-0"><?php echo nl2br(s($history)); ?></p>
+                        </section>
+                    <?php endif; ?>
                     <fieldset>
                         <legend class="h5"><?php echo nl2br(s($question[$lang]['prompt'])); ?></legend>
                         <?php foreach ($question[$lang]['options'] as $letter => $option): ?>

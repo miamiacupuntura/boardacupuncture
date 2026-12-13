@@ -141,10 +141,12 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     $topic = $question['topic'] ?? null;
     $category = $question['category'] ?? '';
     $source = $question['source'] ?? '';
+    $caseid = $question['caseId'] ?? '';
     if (!is_string($id) || !preg_match('/\AFOM-[a-f0-9]{24}\z/', $id)
             || !is_string($domain) || !isset(block_myprogress_foundations_exam_quotas()[$domain])
             || !is_string($category) || ($category !== '' && !isset(block_myprogress_foundations_exam_topics()[$category]))
             || !is_string($topic) || trim($topic) === '' || core_text::strlen($topic) > 160
+            || !is_string($caseid) || ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid))
             || !is_string($source) || core_text::strlen($source) > 500 || !in_array($key, $letters, true)) {
         throw new InvalidArgumentException('metadata');
     }
@@ -178,7 +180,7 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
         }
     }
     return block_myprogress_foundations_validate_draft($draft) + [
-        'questionId' => $id, 'domain' => $domain, 'category' => $category, 'topic' => trim($topic), 'source' => trim($source), 'status' => 'draft',
+        'questionId' => $id, 'domain' => $domain, 'category' => $category, 'caseId' => $caseid, 'topic' => trim($topic), 'source' => trim($source), 'status' => 'draft',
     ];
 }
 
