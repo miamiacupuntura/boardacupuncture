@@ -15,6 +15,10 @@ if (in_array($view, ['quiz', 'matching', 'response'], true)) {
     require(__DIR__ . '/foundations-quiz.php');
     return;
 }
+if ($view === 'mock') {
+    require(__DIR__ . '/foundations-mock.php');
+    return;
+}
 $chapter = $view === 'flashcards' ? optional_param('chapter', '', PARAM_ALPHANUMEXT) : '';
 $introduction = $view === 'introduction';
 $practice = $view === 'practice';
@@ -149,7 +153,12 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Exámenes de práctica' : 'Mock Exam',
-        'links' => [],
+        'id' => 'foundations-mock',
+        'links' => [[
+            $spanish ? 'Exámenes de práctica por dominio' : 'Mock Exams by Domain',
+            '',
+            new moodle_url($route, array_replace($params, ['view' => 'mock'])),
+        ]],
     ],
     [
         'title' => $spanish ? 'Exámenes' : 'Exams',
