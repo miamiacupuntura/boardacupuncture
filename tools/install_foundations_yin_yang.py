@@ -53,12 +53,13 @@ PALPATION_SUMMARY = 'Palpation Summary'
 PATTERN_FOUNDATIONS_SUMMARY = 'Eight Principles and Qi, Blood, and Body Fluids Summaries'
 ZANG_FU_DIFFERENTIATION_SUMMARY = 'Zang Fu Differentiation Summary'
 PATHOGENIC_FACTORS_SUMMARY = 'Pathogenic Factors Differentiation Summary'
+FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY = 'Five Elements Differentiation Summary'
 TREATMENT_PRINCIPLES_SUMMARY = 'Principles of Treatment Summary'
 SECONDARY_SUMMARY_SCOPES = (
     SECONDARY_STUDY_GUIDE, FIVE_ELEMENTS_SUMMARY, VITAL_SUBSTANCES_SUMMARY, ZANG_FU_SUMMARY, ETIOLOGY_SUMMARY,
     OBSERVATION_SUMMARY, HEARING_AND_SMELLING_SUMMARY, INTERROGATION_SUMMARY, PALPATION_SUMMARY,
     PATTERN_FOUNDATIONS_SUMMARY, ZANG_FU_DIFFERENTIATION_SUMMARY, PATHOGENIC_FACTORS_SUMMARY,
-    TREATMENT_PRINCIPLES_SUMMARY,
+    FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY, TREATMENT_PRINCIPLES_SUMMARY,
 )
 SECONDARY_SUMMARY_PAGES = tuple(
     (f'foundations/{slug}-summary{suffix}.html', 'summary-title')
@@ -68,7 +69,7 @@ SECONDARY_SUMMARY_PAGES = tuple(
         'causes-of-disease', 'diagnosis-by-observation', 'diagnosis-by-hearing-and-smelling',
         'diagnosis-by-interrogation', 'diagnosis-by-palpation',
         'eight-principles', 'patterns-of-qi-blood-and-body-fluids', 'zang-fu-differentiation',
-        'pathogenic-factors-patterns', 'principles-of-treatment',
+        'pathogenic-factors-patterns', 'five-elements-patterns', 'principles-of-treatment',
     )
     for suffix in ('', '-es')
 )
@@ -949,6 +950,10 @@ def install(args):
         pages.extend(
             (f'foundations/{PATHOGENIC_FACTORS_PATTERNS_SLUG}{suffix}.html', 'chapter-title') for suffix in ('', '-es')
         )
+    elif args.lesson == FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY:
+        pages.extend(
+            (f'foundations/{FIVE_ELEMENTS_PATTERNS_SLUG}{suffix}.html', 'chapter-title') for suffix in ('', '-es')
+        )
     elif args.lesson == TREATMENT_PRINCIPLES_SUMMARY:
         pages.extend((f'foundations/{name}', 'chapter-title') for name in TREATMENT_PRINCIPLES_FILES)
     if publish_cases:
@@ -1347,6 +1352,9 @@ if __name__ == '__main__':
                        help='Publica los diagramas de los principios de tratamiento y las incorporaciones a su lección.')
     scope.add_argument('--pathogenic-factors-summary', dest='lesson', action='store_const', const=PATHOGENIC_FACTORS_SUMMARY,
                        help='Publica los diagramas de diferenciación por factores patógenos y las incorporaciones a su lección.')
+    scope.add_argument('--five-elements-differentiation-summary', dest='lesson', action='store_const',
+                       const=FIVE_ELEMENTS_DIFFERENTIATION_SUMMARY,
+                       help='Publica los diagramas de diferenciación por los Cinco Elementos y las incorporaciones a su lección.')
     scope.add_argument('--subject-study-guides', dest='lesson', action='store_const', const=SUBJECT_STUDY_GUIDES,
                        help='Publica la estructura de Study Guide para los módulos restantes del Board.')
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,

@@ -776,6 +776,11 @@ if ($landing) {
                     $spanish ? 'Gráficos de los seis factores y sus signos distintivos'
                         : 'Diagrams of the six factors and their distinguishing signs',
                     new moodle_url("/study-guide/foundations/pathogenic-factors-patterns-summary{$suffix}.html"),
+                ], [
+                    $spanish ? 'Diferenciación por los Cinco Elementos Summary' : 'Five Elements Differentiation Summary',
+                    $spanish ? 'Ciclos, generación insuficiente, dominación excesiva y contradominación'
+                        : 'Cycles, failed generation, overacting, and insulting',
+                    new moodle_url("/study-guide/foundations/five-elements-patterns-summary{$suffix}.html"),
                 ]],
                 'treatment-principles' => [[
                     $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
