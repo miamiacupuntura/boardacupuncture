@@ -459,6 +459,8 @@ if ($exampublished) {
             ?? block_myprogress_foundations_question_chapter($question, $candidates);
     }
     unset($question);
+} else {
+    $examquestions = block_myprogress_foundations_order_exam_questions($examquestions);
 }
 $counts = block_myprogress_foundations_exam_counts($examquestions, $examnumber);
 $canpublishexam = !$exampublished && $counts === $quotas;
@@ -484,7 +486,13 @@ foreach ($examquestions as $question) {
     }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)]['published']++;
 }
-$drafts = array_filter($showexam ? $examquestions : $allquestions, static function (array $item) use (
+$topicorder = array_flip(array_keys($topics));
+uasort($allquestions, static fn(array $a, array $b): int => [
+    $topicorder[$a['category'] ?? ''] ?? PHP_INT_MAX, -($a['updated'] ?? 0),
+] <=> [$topicorder[$b['category'] ?? ''] ?? PHP_INT_MAX, -($b['updated'] ?? 0)]);
+$numberedquestions = $showexam ? $examquestions : $allquestions;
+$questionpositions = array_flip(array_keys($numberedquestions));
+$drafts = array_filter($numberedquestions, static function (array $item) use (
     $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $savedquestions, $candidates, $showexam
 ): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
@@ -494,10 +502,6 @@ $drafts = array_filter($showexam ? $examquestions : $allquestions, static functi
         && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
 });
-$topicorder = array_flip(array_keys($topics));
-uasort($drafts, static fn(array $a, array $b): int => [
-    $topicorder[$a['category'] ?? ''] ?? PHP_INT_MAX, -($a['updated'] ?? 0),
-] <=> [$topicorder[$b['category'] ?? ''] ?? PHP_INT_MAX, -($b['updated'] ?? 0)]);
 $statuses = [
     'candidate' => $copy('Candidate', 'Candidata'),
     'draft' => $copy('Draft', 'Borrador'),
@@ -571,6 +575,8 @@ echo $OUTPUT->header();
 .fom-bank__question{padding:14px 16px;margin:0 0 10px;border:1px solid #b9cedb;border-radius:9px;background:#fff;scroll-margin-top:5rem}
 .fom-bank__question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:.84rem}
 .fom-bank__badge{padding:2px 7px;border-radius:999px;background:#edf3f5;color:#294a5a}
+.fom-bank__question-number{font-weight:700;color:#5323a0;background:#f1eaff}
+.fom-bank__question-id{font-family:monospace;overflow-wrap:anywhere}
 .fom-bank__badge--published{background:#def3ea;color:#075e47}
 .fom-bank__card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .fom-bank__card-actions form{margin:0}

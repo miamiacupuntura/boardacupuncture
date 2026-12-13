@@ -222,24 +222,28 @@ function block_myprogress_foundations_exam_counts(array $drafts, int $examnumber
     return $counts;
 }
 
+/** Put approved questions in the order used for a complete exam. */
+function block_myprogress_foundations_order_exam_questions(array $questions): array {
+    $domains = array_flip(array_keys(block_myprogress_foundations_exam_quotas()));
+    uasort($questions, static fn(array $a, array $b): int => [
+        $domains[$a['domain']] ?? PHP_INT_MAX, $a['published'] ?? 0, $a['questionId'],
+    ] <=> [
+        $domains[$b['domain']] ?? PHP_INT_MAX, $b['published'] ?? 0, $b['questionId'],
+    ]);
+    return $questions;
+}
+
 /** Build the immutable student snapshot after all domain quotas have been met. */
 function block_myprogress_foundations_exam_snapshot(array $drafts, int $examnumber = 1): array {
     if (block_myprogress_foundations_exam_counts($drafts, $examnumber) !== block_myprogress_foundations_exam_quotas()) {
         throw new DomainException('quota');
     }
-    $bydomain = [];
-    foreach (block_myprogress_foundations_exam_questions($drafts, $examnumber) as $draft) {
-        if (isset(block_myprogress_foundations_exam_quotas()[$draft['domain']])) {
-            $bydomain[$draft['domain']][] = $draft;
-        }
-    }
-    $ordered = [];
-    foreach (array_keys(block_myprogress_foundations_exam_quotas()) as $domain) {
-        usort($bydomain[$domain], static fn(array $a, array $b): int => [$a['published'], $a['questionId']]
-            <=> [$b['published'], $b['questionId']]);
-        array_push($ordered, ...$bydomain[$domain]);
-    }
-    return ['published' => time(), 'questions' => $ordered];
+    $questions = array_filter(
+        block_myprogress_foundations_exam_questions($drafts, $examnumber),
+        static fn(array $question): bool => isset(block_myprogress_foundations_exam_quotas()[$question['domain']])
+    );
+    $ordered = block_myprogress_foundations_order_exam_questions($questions);
+    return ['published' => time(), 'questions' => array_values($ordered)];
 }
 
 /** Preserve the Foundations Exams List order in the editorial catalogue. */

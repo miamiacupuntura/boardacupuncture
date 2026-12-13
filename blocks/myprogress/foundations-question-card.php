@@ -4,6 +4,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $cardid = $card['questionId'];
+$cardnumber = $questionpositions[$cardid] + 1;
 $cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $listparams);
 $cardlanguageurl = $showexam
     ? new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es'], $cardid)
@@ -26,6 +27,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
 <article class="fom-bank__question" id="<?php echo $cardincollection ? s($cardid) : 'foundations-preview'; ?>"
          aria-labelledby="<?php echo s($cardheading); ?>">
     <div class="fom-bank__question-meta">
+        <span class="fom-bank__badge fom-bank__question-number"><?php echo s($showexam
+            ? $copy("Question #$cardnumber", "Pregunta n.º $cardnumber")
+            : $copy("Bank #$cardnumber", "Banco n.º $cardnumber")); ?></span>
+        <span class="fom-bank__badge fom-bank__question-id">ID <?php echo s($cardid); ?></span>
         <strong id="<?php echo s($cardheading); ?>"><?php echo s($card['topic']); ?></strong>
         <span class="fom-bank__badge"><?php echo s($domains[$card['domain']] ?? $card['domain']); ?></span>
         <?php if (isset($topics[$cardcategory])): ?>
