@@ -130,14 +130,15 @@ if (in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
         }
     }
     if ($error === '') {
-        $destination = $id === '' ? ['panel' => 'exam'] : ['draft' => $id];
+        $destination = $action === 'publishexam' ? ['panel' => 'exam'] : [];
+        $anchor = $action === 'publish' ? 'foundations-saved-drafts' : null;
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
             $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved);
             $destination = $next === null ? ['panel' => 'exam'] : ['draft' => $next];
         }
         redirect(
-            new moodle_url($pageurl, $destination + $listparams),
+            new moodle_url($pageurl, $destination + $listparams, $anchor),
             $id !== '' ? $copy('Question added to Exam 1.', 'Pregunta publicada en el Examen 1.')
                 : $copy('Exam 1 is available to students.', 'El Examen 1 está disponible para estudiantes.'),
             null,
