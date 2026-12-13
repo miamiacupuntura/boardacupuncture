@@ -252,3 +252,46 @@ function block_myprogress_foundations_exam_topics(): array {
         'terminology' => 'Standard Terminologies on Traditional Medicine',
     ];
 }
+
+/** Request and decode a structured text response from the site's configured Moodle AI provider. */
+function block_myprogress_foundations_ai_json(int $contextid, int $userid, string $prompt): array {
+    try {
+        $response = \core\di::get(\core_ai\manager::class)->process_action(
+            new \core_ai\aiactions\generate_text($contextid, $userid, $prompt)
+        );
+        if (!$response->get_success()) {
+            throw new RuntimeException('provider response');
+        }
+        $generated = trim((string)($response->get_response_data()['generatedcontent'] ?? ''));
+        $generated = preg_replace('/\A```(?:json)?\s*(.*?)\s*```\z/is', '$1', $generated);
+        $result = json_decode($generated, true, 32, JSON_THROW_ON_ERROR);
+        if (!is_array($result)) {
+            throw new InvalidArgumentException('provider format');
+        }
+        return $result;
+    } catch (Exception $failure) {
+        throw new UnexpectedValueException('generation', 0, $failure);
+    }
+}
+
+/** Select the next question to review, preferring the current topic, then the current domain. */
+function block_myprogress_foundations_next_review(array $pool, array $current): ?string {
+    $quotas = block_myprogress_foundations_exam_quotas();
+    $counts = block_myprogress_foundations_exam_counts($pool);
+    $topicorder = array_flip(array_keys(block_myprogress_foundations_exam_topics()));
+    $priority = static function (array $question) use ($current, $topicorder): array {
+        $category = $question['category'] ?? '';
+        return [
+            $question['domain'] === $current['domain'] ? 0 : 1,
+            $category === ($current['category'] ?? '') ? 0 : 1,
+            $topicorder[$category] ?? PHP_INT_MAX,
+        ];
+    };
+    $pending = array_filter($pool, static function (array $question) use ($current, $quotas, $counts): bool {
+        $domain = $question['domain'];
+        return $question['questionId'] !== $current['questionId'] && $question['status'] !== 'published'
+            && isset($quotas[$domain]) && $counts[$domain] < $quotas[$domain];
+    });
+    uasort($pending, static fn(array $a, array $b): int => $priority($a) <=> $priority($b));
+    return array_key_first($pending);
+}

@@ -34,6 +34,10 @@ $key = $card['correctLabel'];
             <?php echo $spanish ? 'English' : 'Español'; ?></a>
         <?php if ($cardstatus !== 'published'): ?>
             <a href="<?php echo $cardediturl->out(); ?>"><?php echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
+            <?php if ($aienabled): ?>
+                <a class="fom-bank__automatic" href="<?php echo (new moodle_url($cardurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
+                    echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
+            <?php endif; ?>
         <?php endif; ?>
         <?php if ($cardstatus === 'candidate'): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">
@@ -46,9 +50,17 @@ $key = $card['correctLabel'];
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publish" type="submit"<?php echo $canpublishcard ? '' : ' disabled'; ?>><?php
                     echo s($copy('Publish to Exam 1', 'Publicar en el Examen 1')); ?></button>
+                <?php if (!$showlist && $canpublishcard): ?>
+                    <button name="action" value="publishnext" type="submit"><?php
+                        echo s($copy('Publish and review next', 'Publicar y revisar siguiente')); ?></button>
+                <?php endif; ?>
             </form>
         <?php endif; ?>
         <?php if (!$showlist): ?>
+            <?php if ($cardstatus === 'published' && $nextreview !== null): ?>
+                <a href="<?php echo (new moodle_url($pageurl, ['draft' => $nextreview] + $listparams))->out(); ?>"><?php
+                    echo s($copy('Review next question', 'Revisar siguiente pregunta')); ?></a>
+            <?php endif; ?>
             <a href="<?php echo (new moodle_url($cardurl, ['download' => 1]))->out(); ?>"><?php
                 echo s($copy('Download JSON', 'Descargar JSON')); ?></a>
         <?php endif; ?>

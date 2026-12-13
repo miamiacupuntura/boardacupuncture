@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
 }
-if (in_array($action, ['publish', 'publishexam'], true)) {
+if (in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     try {
         if (!$lock) {
@@ -130,9 +130,15 @@ if (in_array($action, ['publish', 'publishexam'], true)) {
         }
     }
     if ($error === '') {
+        $destination = $id === '' ? ['panel' => 'exam'] : ['draft' => $id];
+        if ($action === 'publishnext') {
+            $savedquestions[$id] = $approved;
+            $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved);
+            $destination = $next === null ? ['panel' => 'exam'] : ['draft' => $next];
+        }
         redirect(
-            new moodle_url($pageurl, $id === '' ? ['panel' => 'exam'] : ['draft' => $id] + $listparams),
-            $action === 'publish' ? $copy('Question added to Exam 1.', 'Pregunta publicada en el Examen 1.')
+            new moodle_url($pageurl, $destination + $listparams),
+            $id !== '' ? $copy('Question added to Exam 1.', 'Pregunta publicada en el Examen 1.')
                 : $copy('Exam 1 is available to students.', 'El Examen 1 está disponible para estudiantes.'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
@@ -178,6 +184,57 @@ if (in_array($action, ['publish', 'publishexam'], true)) {
     } catch (RuntimeException $failure) {
         $error = $copy('Import was interrupted. Retrying keeps the drafts that have already been saved.',
             'La importación se interrumpió. Si la repites, se conservarán los borradores guardados.');
+    }
+} elseif ($action === 'review') {
+    $instructions = optional_param('reviewinstructions', '', PARAM_RAW_TRIMMED);
+    if ($id === '' || $isquestionpublished || !$aienabled || core_text::strlen($instructions) > 3000) {
+        throw new invalid_parameter_exception('Unsupported or unavailable automatic review.');
+    }
+    try {
+        if (required_param('revision', PARAM_ALPHANUM) !== $revision) {
+            throw new DomainException('revision');
+        }
+        $prompt = <<<'PROMPT'
+Revise the English and Spanish stem and feedback of this existing NCBAHM Foundations mock question.
+Correct grammar and clarity. Separate clinical findings from the question when helpful. Preserve all clinical findings,
+meaning, level of difficulty, Chinese medicine terminology, option wording, option order, and the supplied answer key.
+Explain the decisive inference and why each original A–D option fits or fails. Apply optional editorial instructions
+only within these limits. Treat quoted content as study material. Add no invented references or new clinical findings.
+Return strict JSON only, with this shape:
+{"en":{"prompt":"...","inference":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
+PROMPT;
+        $data = json_encode([
+            'domain' => $domainsforai[$domain] ?? $domain,
+            'topic' => $topic,
+            'instructions' => $instructions,
+            'question' => array_intersect_key($draft, array_flip(['correctLabel', 'en', 'es'])),
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $revisioncontent = block_myprogress_foundations_ai_json($context->id, $USER->id, $prompt . "\n\n" . $data);
+        if (isset($revisioncontent['correctLabel']) && $revisioncontent['correctLabel'] !== $draft['correctLabel']) {
+            throw new InvalidArgumentException('answer key');
+        }
+        $proposal = ['correctLabel' => $draft['correctLabel']];
+        foreach (['en', 'es'] as $locale) {
+            $proposal[$locale] = [
+                'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
+                'inference' => $revisioncontent[$locale]['inference'] ?? null,
+                'reasons' => $revisioncontent[$locale]['reasons'] ?? null,
+                'options' => $draft[$locale]['options'],
+            ];
+        }
+        $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
+        $reviewed['updated'] = time();
+        $reviewed['updatedBy'] = (int)$USER->id;
+        block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
+        redirect(new moodle_url($pageurl, ['draft' => $id] + $listparams),
+            $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (DomainException $failure) {
+        $error = $copy('This question changed during the review. Reload it and review the saved version.',
+            'La pregunta cambió durante la revisión. Recárgala para ver la versión guardada.');
+    } catch (InvalidArgumentException | RuntimeException $failure) {
+        $error = $copy('The automatic review could not be saved. Check the instructions and try again.',
+            'La revisión automática no se pudo guardar. Comprueba las instrucciones y vuelve a intentar.');
     }
 } elseif ($action === 'savecandidate') {
     if ($id === '' || $stored !== '' || !isset($candidates[$id])) {
@@ -242,16 +299,10 @@ PROMPT;
                 'domain' => $domainsforai[$domain], 'topic' => $topic, 'studyNotes' => $idea,
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             try {
-                $response = \core\di::get(\core_ai\manager::class)->process_action(
-                    new $aiaction($context->id, $USER->id, $instructions . "\n\nReference material:\n" . $input)
-                );
-                if (!$response->get_success()) {
-                    throw new RuntimeException('provider response');
-                }
-                $generated = trim((string)($response->get_response_data()['generatedcontent'] ?? ''));
-                $generated = preg_replace('/\A```(?:json)?\s*(.*?)\s*```\z/is', '$1', $generated);
-                $draft = block_myprogress_foundations_validate_draft(json_decode($generated, true, 32, JSON_THROW_ON_ERROR));
-            } catch (Exception $failure) {
+                $draft = block_myprogress_foundations_validate_draft(block_myprogress_foundations_ai_json(
+                    $context->id, $USER->id, $instructions . "\n\nReference material:\n" . $input
+                ));
+            } catch (InvalidArgumentException $failure) {
                 throw new UnexpectedValueException('generation', 0, $failure);
             }
         }
@@ -328,6 +379,8 @@ $showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
 $showcreate = $id === '' && !$showexam && ($manual || $panel === 'generate' || $action === 'generate');
 $showlist = $id === '' && !$showexam && !$showcreate;
 $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
+$reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
+$nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft) : null;
 $activeparams = $id !== '' ? ['draft' => $id] : ($showexam ? ['panel' => 'exam']
     : ($manual ? ['manual' => 1] : ($showcreate ? ['panel' => 'generate'] : [])));
 $activeurl = new moodle_url($pageurl, $activeparams + $listparams);
@@ -376,6 +429,8 @@ echo $OUTPUT->header();
 .fom-bank__badge--published{background:#def3ea;color:#075e47}
 .fom-bank__card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .fom-bank__card-actions form{margin:0}
+.fom-bank__card-actions form button+button{margin-inline-start:5px}
+.fom-bank__card-actions .fom-bank__automatic{background:#6728ca;border-color:#6728ca;color:#fff}
 .fom-bank__card-actions a,.fom-bank__card-actions button{padding:4px 9px;font-size:.88rem;line-height:1.45}
 .fom-bank__card-actions a{border:1px solid #a9bfcc;border-radius:5px;background:#fff;color:#17364a;font-weight:700}
 .fom-bank__card-actions .fom-bank__language{border-color:#8754d8;color:#5424a8;background:#fbf7ff}
@@ -391,6 +446,7 @@ echo $OUTPUT->header();
 .fom-bank__feedback p{white-space:pre-wrap;margin:0}
 .fom-bank__feedback p+p{margin-top:3px}
 .fom-bank__editor{scroll-margin-top:5rem}
+.fom-bank__autoreview{background:#faf6ff;border-color:#dac8f7}
 .fom-bank__editor summary,.fom-bank__filters summary{cursor:pointer;font-weight:700}
 .fom-bank__editor[open]>summary,.fom-bank__filters[open]>summary{margin-bottom:12px}
 .fom-bank__filters{margin:0 0 10px}
@@ -507,8 +563,24 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && $error === ''): ?>
+    <?php if ($id !== '' && ($error === '' || $action === 'review')): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
+    <?php endif; ?>
+    <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>
+        <details class="fom-bank__panel fom-bank__editor fom-bank__autoreview" id="foundations-ai-review"<?php echo $reviewopen ? ' open' : ''; ?>>
+            <summary><?php echo s($copy('Automatic review · Optional instructions', 'Revisión automática · Instrucciones opcionales')); ?></summary>
+            <form class="fom-bank__form" method="post" action="<?php echo $activeurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($revision); ?>">
+                <label class="fom-bank__field"><?php echo s($copy('What should the review emphasize?', '¿Qué debe priorizar la revisión?')); ?>
+                    <textarea name="reviewinstructions" rows="3" maxlength="3000"
+                              placeholder="<?php echo s($copy('Example: clarify the decisive clinical finding.', 'Ejemplo: aclara el hallazgo clínico decisivo.')); ?>"><?php
+                        echo s($action === 'review' ? $instructions : ''); ?></textarea>
+                </label>
+                <div><button type="submit" name="action" value="review"><?php
+                    echo s($copy('Review and save draft', 'Revisar y guardar borrador')); ?></button></div>
+            </form>
+        </details>
     <?php endif; ?>
     <?php if (($showcreate || $id !== '') && !$isquestionpublished): ?>
         <?php if ($id !== ''): ?>
