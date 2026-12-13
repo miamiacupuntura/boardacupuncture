@@ -1,0 +1,645 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+return <<<'FOUNDATIONS_CANDIDATES'
+[
+  {
+    "questionId": "FOM-bdec4b2d5eb167a88b552a4c",
+    "domain": "differentiation",
+    "topic": "Yin and Yang: movement and direction",
+    "source": "Foundation Multiple Choice New.docx · #76",
+    "status": "draft",
+    "prompt": "Which characteristic is associated with Yang?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Downward movement"
+      },
+      {
+        "label": "B",
+        "text": "Material substance"
+      },
+      {
+        "label": "C",
+        "text": "Lower position"
+      },
+      {
+        "label": "D",
+        "text": "Expansion"
+      }
+    ],
+    "explanation": "Inference step 1: Yang is associated with outward movement and expansion. Yin describes the more inward, substantial, or lower aspect in these comparisons.\n\nOption A: Incorrect. Downward movement is associated with Yin.\n\nOption B: Incorrect. Material substance is associated with Yin.\n\nOption C: Incorrect. A lower position is Yin relative to an upper position.\n\nOption D: Correct. Expansion expresses outward movement, a Yang characteristic.",
+    "correctLabel": "D",
+    "translations": {
+      "es": {
+        "prompt": "¿Qué característica se asocia con el Yang?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Movimiento descendente"
+          },
+          {
+            "label": "B",
+            "text": "Sustancia material"
+          },
+          {
+            "label": "C",
+            "text": "Posición inferior"
+          },
+          {
+            "label": "D",
+            "text": "Expansión"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El Yang se asocia con el movimiento hacia afuera y la expansión. En estas comparaciones, el Yin corresponde al aspecto más interno, sustancial o inferior.\n\nOpción A: Incorrecta. El movimiento descendente se asocia con el Yin.\n\nOpción B: Incorrecta. La sustancia material se asocia con el Yin.\n\nOpción C: Incorrecta. Una posición inferior es Yin en relación con una superior.\n\nOpción D: Correcta. La expansión expresa movimiento hacia afuera, una característica Yang."
+      }
+    },
+    "category": "yinyang"
+  },
+  {
+    "questionId": "FOM-9c8a0532fda1754fa40305ef",
+    "domain": "differentiation",
+    "topic": "Five Elements: the Metal phase",
+    "source": "Foundation Multiple Choice New.docx · #144",
+    "status": "draft",
+    "prompt": "In the Five Elements seasonal cycle, which activity corresponds to the Metal phase?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Harvest"
+      },
+      {
+        "label": "B",
+        "text": "Storage"
+      },
+      {
+        "label": "C",
+        "text": "Growth"
+      },
+      {
+        "label": "D",
+        "text": "Birth"
+      }
+    ],
+    "explanation": "Inference step 1: Metal corresponds to autumn, the season of harvest and gathering in.\n\nOption A: Correct. Harvest is the autumn activity associated with Metal.\n\nOption B: Incorrect. Storage corresponds to Water and winter.\n\nOption C: Incorrect. In this cycle, Growth corresponds to Fire and summer.\n\nOption D: Incorrect. Birth corresponds to Wood and spring.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "En el ciclo estacional de los Cinco Elementos, ¿qué actividad corresponde a la fase Metal?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Cosecha"
+          },
+          {
+            "label": "B",
+            "text": "Almacenamiento"
+          },
+          {
+            "label": "C",
+            "text": "Crecimiento"
+          },
+          {
+            "label": "D",
+            "text": "Nacimiento"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El Metal corresponde al otoño, la estación de la cosecha y la recolección.\n\nOpción A: Correcta. La cosecha es la actividad otoñal asociada con el Metal.\n\nOpción B: Incorrecta. El almacenamiento corresponde al Agua y al invierno.\n\nOpción C: Incorrecta. En este ciclo, el crecimiento corresponde al Fuego y al verano.\n\nOpción D: Incorrecta. El nacimiento corresponde a la Madera y a la primavera."
+      }
+    },
+    "category": "fiveelements"
+  },
+  {
+    "questionId": "FOM-694b6a39c13db5c9ca78d367",
+    "domain": "differentiation",
+    "topic": "Vital Substances: Essence",
+    "source": "Foundation Multiple Choice New.docx · #178",
+    "status": "draft",
+    "prompt": "Which vital substance provides the foundation for growth, development, and reproduction in Chinese medicine?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Essence (Jing)"
+      },
+      {
+        "label": "B",
+        "text": "Blood (Xue)"
+      },
+      {
+        "label": "C",
+        "text": "Qi"
+      },
+      {
+        "label": "D",
+        "text": "Body Fluids (Jin Ye)"
+      }
+    ],
+    "explanation": "Inference step 1: The combination of growth, maturation, and reproductive capacity points to Kidney Essence (Jing).\n\nOption A: Correct. Essence underlies growth, maturation, and reproductive capacity.\n\nOption B: Incorrect. Blood nourishes and moistens tissues. The three life-cycle functions together point to Essence.\n\nOption C: Incorrect. Qi drives functions such as transformation and transportation. The question asks about the basis of maturation and reproduction.\n\nOption D: Incorrect. Body Fluids moisten and lubricate tissues. Their main role differs from the life-cycle functions in the stem.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "Según la medicina china, ¿qué sustancia vital constituye la base del crecimiento, el desarrollo y la reproducción?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Esencia (Jing)"
+          },
+          {
+            "label": "B",
+            "text": "Sangre (Xue)"
+          },
+          {
+            "label": "C",
+            "text": "Qi"
+          },
+          {
+            "label": "D",
+            "text": "Líquidos Orgánicos (Jin Ye)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La combinación de crecimiento, maduración y capacidad reproductiva orienta hacia la Esencia de Riñón (Jing).\n\nOpción A: Correcta. La Esencia sustenta el crecimiento, la maduración y la capacidad reproductiva.\n\nOpción B: Incorrecta. La Sangre nutre y humedece los tejidos. Las tres funciones del ciclo vital apuntan a la Esencia.\n\nOpción C: Incorrecta. El Qi impulsa funciones como la transformación y el transporte. Aquí se pregunta por la base de la maduración y la reproducción.\n\nOpción D: Incorrecta. Los Líquidos Orgánicos humedecen y lubrican los tejidos. Su función principal difiere de las funciones del ciclo vital descritas."
+      }
+    },
+    "category": "vitals"
+  },
+  {
+    "questionId": "FOM-ad4ed1907bc8f6d00011ce25",
+    "domain": "differentiation",
+    "topic": "Vital Substances: functions of Qi",
+    "source": "Foundation Multiple Choice New.docx · #182",
+    "status": "draft",
+    "prompt": "Which vital substance performs transformation, transportation, containment, lifting, protection, and warming?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Essence (Jing)"
+      },
+      {
+        "label": "B",
+        "text": "Blood (Xue)"
+      },
+      {
+        "label": "C",
+        "text": "Qi"
+      },
+      {
+        "label": "D",
+        "text": "Body Fluids (Jin Ye)"
+      }
+    ],
+    "explanation": "Inference step 1: These are functional actions of Qi. Containment, lifting, and protection are particularly helpful for identifying the substance.\n\nOption A: Incorrect. Essence underlies growth and reproduction. The list describes active physiological functions.\n\nOption B: Incorrect. Blood nourishes and moistens tissues. Containment is an action of Qi that helps keep Blood within the vessels.\n\nOption C: Correct. Qi accounts for all the actions listed, including lifting, containing, protecting, and warming.\n\nOption D: Incorrect. Body Fluids moisten and lubricate. Their distribution depends on the activity of Qi.",
+    "correctLabel": "C",
+    "translations": {
+      "es": {
+        "prompt": "¿Qué sustancia vital cumple las funciones de transformar, transportar, contener, elevar, proteger y calentar?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Esencia (Jing)"
+          },
+          {
+            "label": "B",
+            "text": "Sangre (Xue)"
+          },
+          {
+            "label": "C",
+            "text": "Qi"
+          },
+          {
+            "label": "D",
+            "text": "Líquidos Orgánicos (Jin Ye)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Estas son acciones funcionales del Qi. Contener, elevar y proteger son pistas especialmente útiles para identificar la sustancia.\n\nOpción A: Incorrecta. La Esencia sustenta el crecimiento y la reproducción. La lista describe acciones fisiológicas.\n\nOpción B: Incorrecta. La Sangre nutre y humedece los tejidos. La contención es una acción del Qi que ayuda a mantener la Sangre dentro de los vasos.\n\nOpción C: Correcta. Al Qi corresponden todas las acciones enumeradas, incluida la elevación, la contención, la protección y el calentamiento.\n\nOpción D: Incorrecta. Los Líquidos Orgánicos humedecen y lubrican. Su distribución depende de la actividad del Qi."
+      }
+    },
+    "category": "vitals"
+  },
+  {
+    "questionId": "FOM-dc6f7f7b3ff25268d4f1421e",
+    "domain": "differentiation",
+    "topic": "Vital Substances: Liver Blood",
+    "source": "Foundation Multiple Choice New.docx · #184",
+    "status": "draft",
+    "prompt": "In Chinese medicine, which vital substance stored by the Liver nourishes the eyes and sinews and helps moisten the skin and hair?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Essence (Jing)"
+      },
+      {
+        "label": "B",
+        "text": "Blood (Xue)"
+      },
+      {
+        "label": "C",
+        "text": "Qi"
+      },
+      {
+        "label": "D",
+        "text": "Body Fluids (Jin Ye)"
+      }
+    ],
+    "explanation": "Inference step 1: The decisive clue is the Liver’s storage function combined with nourishment of the eyes and sinews. This identifies Liver Blood.\n\nOption A: Incorrect. Essence is associated chiefly with the Kidneys and with growth and development.\n\nOption B: Correct. The Liver stores Blood. Liver Blood nourishes the eyes and sinews, and Blood helps moisten the skin and hair.\n\nOption C: Incorrect. Liver Qi promotes the free flow of Qi. The stem describes the substance the Liver stores to nourish tissues.\n\nOption D: Incorrect. Body Fluids contribute moisture, which makes this choice plausible. The Liver storage clue identifies Blood.",
+    "correctLabel": "B",
+    "translations": {
+      "es": {
+        "prompt": "En medicina china, ¿qué sustancia vital almacena el Hígado para nutrir los ojos y los tendones y contribuir a humedecer la piel y el cabello?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Esencia (Jing)"
+          },
+          {
+            "label": "B",
+            "text": "Sangre (Xue)"
+          },
+          {
+            "label": "C",
+            "text": "Qi"
+          },
+          {
+            "label": "D",
+            "text": "Líquidos Orgánicos (Jin Ye)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La pista decisiva es la función de almacenamiento del Hígado junto con la nutrición de los ojos y los tendones. Esa combinación identifica la Sangre de Hígado.\n\nOpción A: Incorrecta. La Esencia se relaciona principalmente con el Riñón y con el crecimiento y el desarrollo.\n\nOpción B: Correcta. El Hígado almacena la Sangre. La Sangre de Hígado nutre los ojos y los tendones, y la Sangre contribuye a humedecer la piel y el cabello.\n\nOpción C: Incorrecta. El Qi de Hígado favorece el libre flujo del Qi. El enunciado describe la sustancia que el Hígado almacena para nutrir los tejidos.\n\nOpción D: Incorrecta. Los Líquidos Orgánicos aportan humedad, lo que hace plausible esta opción. La función de almacenamiento del Hígado identifica la Sangre."
+      }
+    },
+    "category": "zangfuvitals"
+  },
+  {
+    "questionId": "FOM-fb4a0eb466a67beed7cb5b05",
+    "domain": "differentiation",
+    "topic": "Vital Substances: Jin and Ye",
+    "source": "Foundation Multiple Choice New.docx · #189",
+    "status": "draft",
+    "prompt": "Which substance is clear and thin, moves with Defensive Qi (Wei Qi) toward the exterior, and is dispersed by the Lung to the skin and muscles?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Thicker fluids (Ye)"
+      },
+      {
+        "label": "B",
+        "text": "Blood (Xue)"
+      },
+      {
+        "label": "C",
+        "text": "Essence (Jing)"
+      },
+      {
+        "label": "D",
+        "text": "Thin fluids (Jin)"
+      }
+    ],
+    "explanation": "Inference step 1: The thin, clear consistency and relatively mobile distribution toward the exterior with Wei Qi identify Jin.\n\nOption A: Incorrect. Ye are thicker and circulate more slowly, with a greater role in lubricating deeper tissues.\n\nOption B: Incorrect. Blood nourishes tissues and circulates in the vessels. The stem describes clear fluids moving toward the exterior with Wei Qi.\n\nOption C: Incorrect. Essence supports development and reproduction. It does not describe this fluid distribution pathway.\n\nOption D: Correct. Jin are the relatively thin, mobile fluids that accompany Wei Qi toward the exterior and moisten superficial tissues.",
+    "correctLabel": "D",
+    "translations": {
+      "es": {
+        "prompt": "¿Qué sustancia es clara y fluida, se moviliza con el Qi Defensivo (Wei Qi) hacia el Exterior y es dispersada por el Pulmón hacia la piel y los músculos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Líquidos espesos (Ye)"
+          },
+          {
+            "label": "B",
+            "text": "Sangre (Xue)"
+          },
+          {
+            "label": "C",
+            "text": "Esencia (Jing)"
+          },
+          {
+            "label": "D",
+            "text": "Líquidos ligeros (Jin)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La consistencia ligera y clara, junto con el desplazamiento relativamente rápido hacia el Exterior con el Wei Qi, identifica a los Jin.\n\nOpción A: Incorrecta. Los Ye son más espesos y circulan más lentamente. Tienen mayor participación en la lubricación de tejidos profundos.\n\nOpción B: Incorrecta. La Sangre nutre los tejidos y circula en los vasos. El enunciado describe líquidos claros que se dirigen al Exterior con el Wei Qi.\n\nOpción C: Incorrecta. La Esencia sustenta el desarrollo y la reproducción. Esa función no corresponde a la vía de distribución descrita.\n\nOpción D: Correcta. Los Jin son los líquidos relativamente ligeros y móviles que acompañan al Wei Qi hacia el Exterior y humedecen los tejidos superficiales."
+      }
+    },
+    "category": "vitals"
+  },
+  {
+    "questionId": "FOM-fbc243bc2fbd2d17235aa364",
+    "domain": "differentiation",
+    "topic": "Zang Fu: San Jiao and the water passages",
+    "source": "Foundation Multiple Choice New.docx · #195",
+    "status": "draft",
+    "prompt": "Which organ system coordinates the water passages and supports fluid transformation, transportation, and excretion across all three burners?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Triple Burner (San Jiao)"
+      },
+      {
+        "label": "B",
+        "text": "Kidney"
+      },
+      {
+        "label": "C",
+        "text": "Spleen"
+      },
+      {
+        "label": "D",
+        "text": "Bladder"
+      }
+    ],
+    "explanation": "Inference step 1: The clue is coordination across the upper, middle, and lower burners. The San Jiao regulates the water passages that link these regions.\n\nOption A: Correct. The San Jiao coordinates fluid movement and the water passages across the three burners.\n\nOption B: Incorrect. The Kidney contributes to fluid transformation and water metabolism. The question asks about coordination across all three burners.\n\nOption C: Incorrect. The Spleen transforms and transports fluids mainly through its Middle Jiao functions.\n\nOption D: Incorrect. The Bladder stores and excretes urine. The stem includes fluid transport and transformation throughout the body.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "¿Qué sistema orgánico coordina las vías del agua y favorece la transformación, el transporte y la excreción de líquidos en los tres calentadores?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Triple Calentador (San Jiao)"
+          },
+          {
+            "label": "B",
+            "text": "Riñón"
+          },
+          {
+            "label": "C",
+            "text": "Bazo"
+          },
+          {
+            "label": "D",
+            "text": "Vejiga"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La pista es la coordinación entre los calentadores superior, medio e inferior. El San Jiao regula las vías del agua que comunican estas regiones.\n\nOpción A: Correcta. El San Jiao coordina el movimiento de los líquidos y las vías del agua en los tres calentadores.\n\nOpción B: Incorrecta. El Riñón participa en la transformación de líquidos y en el metabolismo del agua. La pregunta se refiere a la coordinación de los tres calentadores.\n\nOpción C: Incorrecta. El Bazo transforma y transporta líquidos principalmente a través de sus funciones en el Jiao medio.\n\nOpción D: Incorrecta. La Vejiga almacena y excreta orina. El enunciado incluye el transporte y la transformación de líquidos en todo el cuerpo."
+      }
+    },
+    "category": "zangfuvitals"
+  },
+  {
+    "questionId": "FOM-cc85be14b35360cfa0221e3a",
+    "domain": "differentiation",
+    "topic": "Vital Substances: Gathering Qi",
+    "source": "Foundation Multiple Choice New.docx · #212",
+    "status": "draft",
+    "prompt": "Food Qi (Gu Qi) rises to the chest and combines with inhaled air.\n\nWhich form of Qi is produced directly by this combination?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Original Qi (Yuan Qi)"
+      },
+      {
+        "label": "B",
+        "text": "Defensive Qi (Wei Qi)"
+      },
+      {
+        "label": "C",
+        "text": "Gathering Qi (Zong Qi)"
+      },
+      {
+        "label": "D",
+        "text": "True Qi (Zhen Qi)"
+      }
+    ],
+    "explanation": "Inference step 1: Food Qi and inhaled air form Gathering Qi in the chest. The question asks for the immediate product of that combination.\n\nOption A: Incorrect. Original Qi is rooted in Kidney Essence and helps with further transformation.\n\nOption B: Incorrect. Defensive Qi is a functional expression of True Qi that protects the Exterior.\n\nOption C: Correct. Gathering Qi is the direct product of Food Qi combining with inhaled air.\n\nOption D: Incorrect. True Qi is formed at a later stage when Original Qi assists the transformation of Gathering Qi.",
+    "correctLabel": "C",
+    "translations": {
+      "es": {
+        "prompt": "El Qi de los Alimentos (Gu Qi) asciende al tórax y se combina con el aire inhalado.\n\n¿Qué forma de Qi resulta directamente de esta combinación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Qi Original (Yuan Qi)"
+          },
+          {
+            "label": "B",
+            "text": "Qi Defensivo (Wei Qi)"
+          },
+          {
+            "label": "C",
+            "text": "Qi de Reunión (Zong Qi)"
+          },
+          {
+            "label": "D",
+            "text": "Qi Verdadero (Zhen Qi)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El Qi de los Alimentos y el aire inhalado forman el Qi de Reunión en el tórax. La pregunta pide el producto inmediato de esa combinación.\n\nOpción A: Incorrecta. El Qi Original tiene su raíz en la Esencia de Riñón y participa en la transformación posterior.\n\nOpción B: Incorrecta. El Qi Defensivo es una expresión funcional del Qi Verdadero que protege el Exterior.\n\nOpción C: Correcta. El Qi de Reunión es el producto directo de la combinación del Qi de los Alimentos con el aire inhalado.\n\nOpción D: Incorrecta. El Qi Verdadero se forma en una etapa posterior, cuando el Qi Original favorece la transformación del Qi de Reunión."
+      }
+    },
+    "category": "vitals"
+  },
+  {
+    "questionId": "FOM-14b9e1fdd380681a6240899d",
+    "domain": "assessment",
+    "topic": "Observation: nasal discharge",
+    "source": "Foundation Multiple Choice New.docx · #376",
+    "status": "draft",
+    "prompt": "During observation, you note a clear, watery nasal discharge. In Chinese medicine, which pattern does this finding most strongly support among the choices?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Cold pattern"
+      },
+      {
+        "label": "B",
+        "text": "Heat in the Lung and Spleen"
+      },
+      {
+        "label": "C",
+        "text": "Dampness pattern"
+      },
+      {
+        "label": "D",
+        "text": "Liver Fire"
+      }
+    ],
+    "explanation": "Inference step 1: Clear, watery nasal discharge favors Cold. Interpret this clue together with the rest of the assessment.\n\nOption A: Correct. The clear, watery quality is consistent with Cold, as commonly seen in Wind-Cold.\n\nOption B: Incorrect. Yellow or thicker discharge and other signs of Heat would make this option more likely.\n\nOption C: Incorrect. Dampness is often supported by signs such as heaviness or sticky secretions. Those clues are absent here.\n\nOption D: Incorrect. Liver Fire is supported by signs such as red eyes, a bitter taste, or irritability. The discharge provides little evidence for it.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "Durante la observación, notas una secreción nasal clara y acuosa.\n\nSegún la medicina china, ¿qué patrón apoya más este hallazgo entre las opciones?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Patrón de Frío"
+          },
+          {
+            "label": "B",
+            "text": "Calor en Pulmón y Bazo"
+          },
+          {
+            "label": "C",
+            "text": "Patrón de Humedad"
+          },
+          {
+            "label": "D",
+            "text": "Fuego de Hígado"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La secreción nasal clara y acuosa orienta hacia el Frío. Este hallazgo se interpreta junto con el resto de la evaluación.\n\nOpción A: Correcta. La cualidad clara y acuosa es compatible con el Frío, como suele verse en Viento-Frío.\n\nOpción B: Incorrecta. Una secreción amarilla o más espesa y otros signos de Calor harían más probable esta opción.\n\nOpción C: Incorrecta. La Humedad suele apoyarse en signos como pesadez o secreciones pegajosas. Aquí faltan esas pistas.\n\nOpción D: Incorrecta. El Fuego de Hígado se apoya en signos como ojos rojos, sabor amargo o irritabilidad. La secreción descrita aporta poca evidencia a favor."
+      }
+    },
+    "category": "diagnostics"
+  },
+  {
+    "questionId": "FOM-f14369d4392a18fb49623b4d",
+    "domain": "assessment",
+    "topic": "Inquiry: preferred drink temperature",
+    "source": "Foundation Multiple Choice New.docx · #477",
+    "status": "draft",
+    "prompt": "During inquiry, a patient says they prefer warm drinks.\n\nWhich pattern does this preference most directly support among the choices?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Liver Qi stagnation"
+      },
+      {
+        "label": "B",
+        "text": "Cold pattern"
+      },
+      {
+        "label": "C",
+        "text": "Damp-Heat"
+      },
+      {
+        "label": "D",
+        "text": "Yin deficiency, usually of the Stomach or Kidney"
+      }
+    ],
+    "explanation": "Inference step 1: The useful feature is the preference for warmth. It supports Cold, especially when other findings point in the same direction.\n\nOption A: Incorrect. Liver Qi stagnation is supported by clues such as distension that varies with emotional tension. A preference for warmth is less specific to it.\n\nOption B: Correct. A preference for warm drinks supports Cold in the assessment of thirst and drinking.\n\nOption C: Incorrect. Damp-Heat may cause thirst with little desire to drink, often with signs of Heat and Dampness. The stem supplies neither cluster.\n\nOption D: Incorrect. Yin deficiency may cause dryness and a desire to sip. No dryness or other signs of Yin deficiency are given.",
+    "correctLabel": "B",
+    "translations": {
+      "es": {
+        "prompt": "Durante el interrogatorio, el paciente dice que prefiere las bebidas calientes.\n\n¿Qué patrón apoya más directamente esta preferencia entre las opciones?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Estancamiento de Qi de Hígado"
+          },
+          {
+            "label": "B",
+            "text": "Patrón de Frío"
+          },
+          {
+            "label": "C",
+            "text": "Humedad-Calor"
+          },
+          {
+            "label": "D",
+            "text": "Deficiencia de Yin, generalmente de Estómago o Riñón"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El dato útil es la preferencia por el calor. Este hallazgo apoya el Frío, sobre todo cuando otros signos apuntan en la misma dirección.\n\nOpción A: Incorrecta. El estancamiento de Qi de Hígado se apoya en pistas como una distensión que varía con la tensión emocional. La preferencia por el calor es menos específica para ese patrón.\n\nOpción B: Correcta. La preferencia por bebidas calientes apoya el Frío al evaluar la sed y la forma de beber.\n\nOpción C: Incorrecta. La Humedad-Calor puede causar sed con poco deseo de beber y suele acompañarse de signos de Calor y Humedad. Aquí no se describe ninguno de esos grupos de signos.\n\nOpción D: Incorrecta. La deficiencia de Yin puede causar sequedad y deseo de beber a sorbos. El enunciado no aporta sequedad ni otros signos de esa deficiencia."
+      }
+    },
+    "category": "diagnostics"
+  },
+  {
+    "questionId": "FOM-b0b8f4f172ae6d7b9a580fb1",
+    "domain": "planning",
+    "topic": "Treatment principles: address root and branch together",
+    "source": "Foundation Multiple Choice New.docx · #1708",
+    "status": "draft",
+    "prompt": "A patient’s headaches are attributed to Liver Yang rising due to Kidney Yin deficiency.\n\nWhich treatment principle addresses both the root and the branch in the same plan?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nourish Kidney Yin and subdue Liver Yang together"
+      },
+      {
+        "label": "B",
+        "text": "Tonify the Kidneys alone"
+      },
+      {
+        "label": "C",
+        "text": "Subdue Liver Yang alone"
+      },
+      {
+        "label": "D",
+        "text": "Nourish Kidney and Liver Yin alone"
+      }
+    ],
+    "explanation": "Inference step 1: Kidney Yin deficiency is the root. Rising Liver Yang is the mechanism of the branch manifestation, the headache. The question asks for a plan that addresses both.\n\nOption A: Correct. Nourishing Kidney Yin addresses the deficiency, and subduing Liver Yang addresses the branch.\n\nOption B: Incorrect. Kidney tonification alone targets the root without directly subduing rising Liver Yang.\n\nOption C: Incorrect. Subduing Liver Yang addresses the branch while leaving the underlying Kidney Yin deficiency untreated.\n\nOption D: Incorrect. Nourishing Kidney and Liver Yin supports Yin. This choice omits the direct principle of subduing rising Liver Yang.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "La cefalea de un paciente se atribuye al ascenso de Yang de Hígado por deficiencia de Yin de Riñón.\n\n¿Qué principio de tratamiento aborda la raíz y la manifestación en el mismo plan?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nutrir el Yin de Riñón y someter el Yang de Hígado a la vez"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar solo el Riñón"
+          },
+          {
+            "label": "C",
+            "text": "Someter solo el Yang de Hígado"
+          },
+          {
+            "label": "D",
+            "text": "Nutrir solo el Yin de Riñón y de Hígado"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La raíz es la deficiencia de Yin de Riñón. El ascenso de Yang de Hígado es el mecanismo de la manifestación, la cefalea. La pregunta pide un plan que aborde ambos.\n\nOpción A: Correcta. Nutrir el Yin de Riñón aborda la deficiencia y someter el Yang de Hígado trata la manifestación.\n\nOpción B: Incorrecta. Tonificar solo el Riñón se dirige a la raíz sin someter directamente el Yang de Hígado ascendente.\n\nOpción C: Incorrecta. Someter el Yang de Hígado aborda la manifestación y deja sin tratar la deficiencia de Yin de Riñón subyacente.\n\nOpción D: Incorrecta. Nutrir el Yin de Riñón y de Hígado apoya el Yin. Esta opción omite el principio directo de someter el Yang de Hígado ascendente."
+      }
+    },
+    "category": "rootbranch"
+  },
+  {
+    "questionId": "FOM-b4eeae8f3679801af2be50ef",
+    "domain": "planning",
+    "topic": "Treatment priorities: Phlegm-Heat and the branch",
+    "source": "Foundation Multiple Choice New.docx · #1716",
+    "status": "draft",
+    "prompt": "A patient has breathlessness attributed to Phlegm-Heat obstructing the Lung. Underlying Spleen deficiency contributed to the Phlegm.\n\nIn a root-and-branch treatment plan, which principle takes priority while the obstruction is active?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Resolve Phlegm and clear Heat before tonifying the Spleen"
+      },
+      {
+        "label": "B",
+        "text": "Clear Heat first, then nourish the Kidney and Spleen"
+      },
+      {
+        "label": "C",
+        "text": "Tonify the Spleen first, then resolve Phlegm-Heat"
+      },
+      {
+        "label": "D",
+        "text": "Give equal priority to tonifying the Spleen and resolving Phlegm-Heat at the outset"
+      }
+    ],
+    "explanation": "Inference step 1: The active Phlegm-Heat obstruction is the branch driving the immediate symptom. The priority is to resolve both Phlegm and Heat before emphasizing the deficient root.\n\nOption A: Correct. Resolving Phlegm and clearing Heat directly address the active obstruction.\n\nOption B: Incorrect. Clearing Heat alone omits resolving the Phlegm. The case also gives no evidence of Kidney deficiency.\n\nOption C: Incorrect. Tonifying the Spleen first addresses the root before relieving the active obstruction.\n\nOption D: Incorrect. A plan may address both mechanisms, but giving them equal initial priority does not reflect the active obstruction described.",
+    "correctLabel": "A",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente tiene dificultad respiratoria atribuida a Flema-Calor que obstruye el Pulmón. Una deficiencia de Bazo subyacente contribuyó a formar la Flema.\n\nEn un plan que distingue raíz y manifestación, ¿qué principio tiene prioridad mientras la obstrucción está activa?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Resolver la Flema y aclarar el Calor antes de tonificar el Bazo"
+          },
+          {
+            "label": "B",
+            "text": "Aclarar primero el Calor y después nutrir el Riñón y el Bazo"
+          },
+          {
+            "label": "C",
+            "text": "Tonificar primero el Bazo y después resolver la Flema-Calor"
+          },
+          {
+            "label": "D",
+            "text": "Dar la misma prioridad inicial a tonificar el Bazo y resolver la Flema-Calor"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La obstrucción activa por Flema-Calor es la manifestación responsable del síntoma inmediato. La prioridad es resolver tanto la Flema como el Calor antes de centrarse en la raíz deficiente.\n\nOpción A: Correcta. Resolver la Flema y aclarar el Calor aborda directamente la obstrucción activa.\n\nOpción B: Incorrecta. Aclarar solo el Calor deja sin resolver la Flema. El caso tampoco aporta signos de deficiencia de Riñón.\n\nOpción C: Incorrecta. Tonificar primero el Bazo aborda la raíz antes de aliviar la obstrucción activa.\n\nOpción D: Incorrecta. El plan puede abordar ambos mecanismos, pero darles la misma prioridad inicial no refleja la obstrucción activa descrita."
+      }
+    },
+    "category": "rootbranch"
+  }
+]
+FOUNDATIONS_CANDIDATES;

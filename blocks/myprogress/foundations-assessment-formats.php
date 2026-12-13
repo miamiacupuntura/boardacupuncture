@@ -97,7 +97,14 @@ echo $OUTPUT->header();
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
-        <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
+        <?php if (!$simulation && (!$selected || $mode === 'linear')
+                && is_file($CFG->dataroot . '/foundations-question-drafts/exam-1.json')): ?>
+            <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
+                '/blocks/myprogress/foundations-exam-one.php', ['lang' => $language]
+            ))->out(); ?>"><?php echo $spanish ? 'Abrir Examen 1' : 'Open Exam 1'; ?></a></p>
+        <?php else: ?>
+            <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
+        <?php endif; ?>
     </div>
 </section>
 <?php

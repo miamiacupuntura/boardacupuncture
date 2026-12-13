@@ -1,0 +1,108 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+require_once(__DIR__ . '/../../config.php');
+require_login();
+require_once(__DIR__ . '/foundations-question-drafts.php');
+
+$spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', current_language(), PARAM_ALPHANUMEXT)) === 1;
+$copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
+$lang = $spanish ? 'es' : 'en';
+$url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang]);
+$backurl = new moodle_url('/blocks/myprogress/study-guide.php', [
+    'area' => 'foundations', 'view' => 'exams', 'mode' => 'linear', 'lang' => $lang,
+]);
+$path = $CFG->dataroot . '/foundations-question-drafts/exam-1.json';
+$snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
+$questions = $snapshot['questions'] ?? [];
+$total = count($questions);
+$title = $copy('Foundations Exam 1', 'Examen 1 de Foundations');
+$attempt = $SESSION->foundations_exam_one ?? ['index' => 0, 'answers' => []];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
+    require_sesskey();
+    $action = required_param('action', PARAM_ALPHA);
+    $index = required_param('index', PARAM_INT);
+    if ($action === 'restart' && $attempt['index'] >= $total) {
+        $attempt = ['index' => 0, 'answers' => []];
+    } elseif ($index === $attempt['index'] && isset($questions[$index])) {
+        if ($action === 'answer' && !isset($attempt['answers'][$index])) {
+            $answer = required_param('answer', PARAM_ALPHA);
+            if (!in_array($answer, ['A', 'B', 'C', 'D'], true)) {
+                throw new invalid_parameter_exception('Invalid answer choice.');
+            }
+            $attempt['answers'][$index] = $answer;
+        } elseif ($action === 'next' && isset($attempt['answers'][$index])) {
+            $attempt['index']++;
+        }
+    }
+    $SESSION->foundations_exam_one = $attempt;
+    redirect($url);
+}
+$index = $attempt['index'];
+$question = $questions[$index] ?? null;
+$answer = $attempt['answers'][$index] ?? null;
+
+$PAGE->set_url($url);
+$PAGE->set_context(context_system::instance());
+$PAGE->set_pagelayout('standard');
+$PAGE->set_title($title);
+$PAGE->set_heading($title);
+echo $OUTPUT->header();
+?>
+<main class="container py-4" lang="<?php echo s($lang); ?>" style="max-width:820px">
+    <nav class="d-flex justify-content-between mb-3">
+        <a href="<?php echo $backurl->out(); ?>"><?php echo s($copy('← Back to Exams', '← Volver a Exámenes')); ?></a>
+        <a href="<?php echo (new moodle_url($url, ['lang' => $spanish ? 'en' : 'es']))->out(); ?>"><?php
+            echo $spanish ? 'English' : 'Español'; ?></a>
+    </nav>
+    <?php if (!$total): ?>
+        <p><?php echo s($copy('Exam 1 has not been published yet.', 'El Examen 1 aún no se ha publicado.')); ?></p>
+    <?php else: ?>
+        <section class="card card-body">
+            <form method="post" action="<?php echo $url->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="index" value="<?php echo $index; ?>">
+                <?php if (!$question): ?>
+                    <?php
+                    $score = 0;
+                    foreach ($attempt['answers'] as $number => $choice) {
+                        $score += ($questions[$number]['correctLabel'] ?? null) === $choice ? 1 : 0;
+                    }
+                    ?>
+                    <h2><?php echo s($copy('Exam complete', 'Examen terminado')); ?></h2>
+                    <p><?php echo s($copy('Score', 'Puntuación')); ?> · <?php echo "$score / $total"; ?></p>
+                    <button class="btn btn-primary" type="submit" name="action" value="restart"><?php
+                        echo s($copy('Start a new attempt', 'Iniciar un nuevo intento')); ?></button>
+                <?php else: ?>
+                    <h2><?php echo s($copy('Question', 'Pregunta')); ?> <?php echo ($index + 1) . " / $total"; ?></h2>
+                    <fieldset>
+                        <legend class="h5"><?php echo nl2br(s($question[$lang]['prompt'])); ?></legend>
+                        <?php foreach ($question[$lang]['options'] as $letter => $option): ?>
+                            <label class="d-block mb-2">
+                                <input type="radio" name="answer" value="<?php echo s($letter); ?>" required
+                                    <?php echo $answer !== null ? ' disabled' : ''; ?><?php echo $answer === $letter ? ' checked' : ''; ?>>
+                                <?php echo s($letter . '. ' . $option); ?>
+                            </label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                    <?php if ($answer !== null): ?>
+                        <div class="alert alert-info">
+                            <p><strong><?php echo s($answer === $question['correctLabel'] ? $copy('Correct', 'Correcta')
+                                : $copy('Incorrect', 'Incorrecta')); ?> · <?php echo s($copy('Answer', 'Respuesta')); ?>
+                                <?php echo s($question['correctLabel']); ?></strong></p>
+                            <?php echo nl2br(s(block_myprogress_foundations_export_locale(
+                                $question[$lang], $question['correctLabel'], $spanish
+                            )['explanation'])); ?>
+                        </div>
+                    <?php endif; ?>
+                    <button class="btn btn-primary" type="submit" name="action" value="<?php echo $answer === null ? 'answer' : 'next'; ?>">
+                        <?php echo s($answer === null ? $copy('Check answer', 'Comprobar respuesta') : $copy('Continue', 'Continuar')); ?>
+                    </button>
+                <?php endif; ?>
+            </form>
+        </section>
+    <?php endif; ?>
+</main>
+<?php
+echo $OUTPUT->footer();

@@ -24,9 +24,14 @@ SIMULATION = 'Simulation'
 FOUNDATIONS_AUDIO = 'blocks/myprogress/foundations-audio.php'
 AUDIO_REVIEW = 'Audio Review'
 QUESTION_BANK = 'Question Bank'
+QUESTION_BANK_MENU = 'blocks/myprogress/cli/configure_question_bank_menu.php'
+HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
 FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
     ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),
+    ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
+    ('blocks/myprogress/foundations-exam-one.php', b'foundations_exam_one'),
+    (QUESTION_BANK_MENU, b'custommenuitems'),
 )
 SUBJECT_LIBRARY = 'blocks/myprogress/subject-study-library.php'
 QUIZ = 'blocks/myprogress/foundations-quiz.php'
@@ -624,7 +629,10 @@ def stage_foundations_question_bank(args, changes):
     if count != 1:
         raise ValueError('No se identificó dónde conectar el banco de preguntas de Foundations.')
     previous = {library: original}
-    for filename, marker in FOUNDATIONS_QUESTION_BANK_FILES:
+    for filename, marker in (
+        *FOUNDATIONS_QUESTION_BANK_FILES,
+        (FOUNDATIONS_FORMATS, b'/blocks/myprogress/foundations-exam-one.php'),
+    ):
         target = args.moodle / filename
         content = download(args.source_url, filename)
         if marker not in content:
@@ -634,6 +642,18 @@ def stage_foundations_question_bank(args, changes):
             changes[target] = content
     if updated != source:
         changes[library] = updated.replace('\n', newline).encode('utf-8')
+    herb = args.moodle / HERB_QUESTION_BANK
+    if herb.is_file():
+        previous[herb] = herb.read_bytes()
+        renamed = previous[herb]
+        for old, new in (
+            (b"set_title('NCBAHM Question Bank')", b"set_title('NCBAHM Herb Question Bank')"),
+            (b"set_heading('NCBAHM Question Bank')", b"set_heading('NCBAHM Herb Question Bank')"),
+            (b'<h2>NCBAHM Question Bank</h2>', b'<h2>NCBAHM Herb Question Bank</h2>'),
+        ):
+            renamed = renamed.replace(old, new)
+        if renamed != previous[herb]:
+            changes[herb] = renamed
     return previous
 
 
