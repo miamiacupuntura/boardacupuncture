@@ -18,16 +18,21 @@ if ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid)) {
     throw new invalid_parameter_exception('Invalid clinical case.');
 }
 $clinical = !$mock && $caseid !== '';
+$adaptive = !$mock && !$clinical && optional_param('mode', '', PARAM_ALPHA) === 'adaptive';
+$simulation = !$mock && !$clinical && optional_param('simulation', false, PARAM_BOOL);
+$modekey = $simulation ? ($adaptive ? 'adaptive-simulation' : 'linear-simulation') : 'adaptive-exam';
 $examnumber = max(1, optional_param('exam', 1, PARAM_INT));
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
+$formatparams = ($adaptive ? ['mode' => 'adaptive'] : []) + ($simulation ? ['simulation' => 1] : []);
 $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + match (true) {
     $mock => ['mock' => $mockid],
     $clinical => ['case' => $caseid],
-    default => $examparams,
+    default => $examparams + $formatparams,
 });
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
     'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
-] : ['area' => 'foundations', 'view' => 'exams', 'lang' => $lang] + ($clinical ? ['mode' => 'clinical'] : []));
+] : ['area' => 'foundations', 'view' => $simulation ? 'simulation' : 'exams', 'lang' => $lang]
+    + ($clinical ? ['mode' => 'clinical'] : []));
 if ($mock) {
     $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
 } else {
@@ -40,37 +45,54 @@ $total = count($questions);
 $title = match (true) {
     $mock => $copy('Foundations Mock Exam', 'Examen de práctica de Foundations'),
     $clinical => $snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'),
+    $simulation && $adaptive => $copy("Exam $examnumber · Adaptive simulation", "Examen $examnumber · Simulación adaptativa"),
+    $simulation => $copy("Exam $examnumber · Linear simulation", "Examen $examnumber · Simulación lineal"),
+    $adaptive => $copy("Exam $examnumber · Adaptive exam", "Examen $examnumber · Examen adaptativo"),
     default => $copy("Foundations Exam $examnumber", "Examen $examnumber de Foundations"),
 };
 $attempt = match (true) {
     $mock => $snapshot['attempt'] ?? null,
     $clinical => $SESSION->foundations_clinical_attempts[$caseid] ?? null,
+    $simulation || $adaptive => $SESSION->foundations_format_attempts[$modekey][$examnumber] ?? null,
     $examnumber === 1 => $SESSION->foundations_exam_one ?? null,
     default => $SESSION->foundations_exam_attempts[$examnumber] ?? null,
 };
-$attempt ??= ['index' => 0, 'answers' => []];
+$initialattempt = ['index' => 0, 'answers' => []] + ($adaptive ? ['order' => [0]] : []);
+$attempt ??= $initialattempt;
+$questionindex = $adaptive ? ($attempt['order'][$attempt['index']] ?? -1) : $attempt['index'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
     $index = required_param('index', PARAM_INT);
     if ($action === 'restart' && $attempt['index'] >= $total) {
-        $attempt = ['index' => 0, 'answers' => []];
-    } elseif ($index === $attempt['index'] && isset($questions[$index])) {
+        $attempt = $initialattempt;
+    } elseif ($index === $attempt['index'] && isset($questions[$questionindex])) {
+        $advance = false;
         if ($action === 'answer' && !isset($attempt['answers'][$index])) {
             $answer = required_param('answer', PARAM_ALPHA);
             if (!in_array($answer, ['A', 'B', 'C', 'D'], true)) {
                 throw new invalid_parameter_exception('Invalid answer choice.');
             }
             $attempt['answers'][$index] = $answer;
+            $advance = $simulation;
         } elseif ($action === 'next' && isset($attempt['answers'][$index])) {
+            $advance = true;
+        }
+        if ($advance) {
             $attempt['index']++;
+            if ($adaptive && $attempt['index'] < $total) {
+                $correct = $questions[$questionindex]['correctLabel'] === $attempt['answers'][$index];
+                $attempt['order'][] = block_myprogress_foundations_adaptive_next($questions, $attempt['order'], $correct);
+            }
         }
     }
     if ($mock) {
         $SESSION->foundations_mock_runs[$mockid]['attempt'] = $attempt;
     } elseif ($clinical) {
         $SESSION->foundations_clinical_attempts[$caseid] = $attempt;
+    } elseif ($simulation || $adaptive) {
+        $SESSION->foundations_format_attempts[$modekey][$examnumber] = $attempt;
     } elseif ($examnumber === 1) {
         $SESSION->foundations_exam_one = $attempt;
     } else {
@@ -79,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     redirect($url);
 }
 $index = $attempt['index'];
-$question = $questions[$index] ?? null;
+$question = $questions[$questionindex] ?? null;
 $answer = $attempt['answers'][$index] ?? null;
 $history = $clinical ? ($snapshot['history'][$lang] ?? '') : ($question['caseContext']['history'][$lang] ?? '');
 
@@ -94,7 +116,7 @@ echo $OUTPUT->header();
     <nav class="d-flex justify-content-between mb-3">
         <a href="<?php echo $backurl->out(); ?>"><?php echo s($mock
             ? $copy('← Back to Mock categories', '← Volver a las categorías de práctica')
-            : $copy('← Back to Exams', '← Volver a Exámenes')); ?></a>
+            : ($simulation ? $copy('← Back to Simulations', '← Volver a Simulaciones') : $copy('← Back to Exams', '← Volver a Exámenes'))); ?></a>
         <a href="<?php echo (new moodle_url($url, ['lang' => $spanish ? 'en' : 'es']))->out(); ?>"><?php
             echo $spanish ? 'English' : 'Español'; ?></a>
     </nav>
@@ -114,7 +136,8 @@ echo $OUTPUT->header();
                     <?php
                     $score = 0;
                     foreach ($attempt['answers'] as $number => $choice) {
-                        $score += ($questions[$number]['correctLabel'] ?? null) === $choice ? 1 : 0;
+                        $questionkey = $adaptive ? $attempt['order'][$number] : $number;
+                        $score += ($questions[$questionkey]['correctLabel'] ?? null) === $choice ? 1 : 0;
                     }
                     ?>
                     <h2><?php echo s($copy('Exam complete', 'Examen terminado')); ?></h2>
@@ -139,7 +162,7 @@ echo $OUTPUT->header();
                             </label>
                         <?php endforeach; ?>
                     </fieldset>
-                    <?php if ($answer !== null): ?>
+                    <?php if (!$simulation && $answer !== null): ?>
                         <div class="alert alert-info">
                             <p><strong><?php echo s($answer === $question['correctLabel'] ? $copy('Correct', 'Correcta')
                                 : $copy('Incorrect', 'Incorrecta')); ?> · <?php echo s($copy('Answer', 'Respuesta')); ?>
@@ -150,10 +173,35 @@ echo $OUTPUT->header();
                         </div>
                     <?php endif; ?>
                     <button class="btn btn-primary" type="submit" name="action" value="<?php echo $answer === null ? 'answer' : 'next'; ?>">
-                        <?php echo s($answer === null ? $copy('Check answer', 'Comprobar respuesta') : $copy('Continue', 'Continuar')); ?>
+                        <?php echo s($simulation ? ($index + 1 === $total ? $copy('Finish simulation', 'Finalizar simulación')
+                            : $copy('Save and continue', 'Guardar y continuar'))
+                            : ($answer === null ? $copy('Check answer', 'Comprobar respuesta') : $copy('Continue', 'Continuar'))); ?>
                     </button>
                 <?php endif; ?>
             </form>
+            <?php if ($simulation && $index >= $total): ?>
+                <details class="mt-3">
+                    <summary><?php echo s($copy('Review answers and feedback', 'Revisar respuestas y explicaciones')); ?></summary>
+                    <?php foreach ($attempt['answers'] as $number => $choice): ?>
+                        <?php
+                        $reviewed = $questions[$adaptive ? $attempt['order'][$number] : $number];
+                        $correct = $reviewed['correctLabel'];
+                        $feedback = block_myprogress_foundations_export_locale($reviewed[$lang], $correct, $spanish);
+                        ?>
+                        <details class="mt-2">
+                            <summary><?php echo s($copy('Question', 'Pregunta') . ' ' . ($number + 1) . ' · '
+                                . ($choice === $correct ? $copy('Correct', 'Correcta') : $copy('Incorrect', 'Incorrecta'))); ?></summary>
+                            <?php if (!empty($reviewed['caseContext']['history'][$lang])): ?>
+                                <p><?php echo nl2br(s($reviewed['caseContext']['history'][$lang])); ?></p>
+                            <?php endif; ?>
+                            <p><?php echo nl2br(s($feedback['prompt'])); ?></p>
+                            <p><?php echo s($copy('Your answer', 'Tu respuesta') . ' · ' . $choice . '. ' . $reviewed[$lang]['options'][$choice]); ?></p>
+                            <p><?php echo s($copy('Correct answer', 'Respuesta correcta') . ' · ' . $correct . '. ' . $reviewed[$lang]['options'][$correct]); ?></p>
+                            <p><?php echo nl2br(s($feedback['explanation'])); ?></p>
+                        </details>
+                    <?php endforeach; ?>
+                </details>
+            <?php endif; ?>
         </section>
     <?php endif; ?>
 </main>

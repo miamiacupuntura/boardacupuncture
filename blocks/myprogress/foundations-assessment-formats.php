@@ -33,11 +33,13 @@ if ($simulation) {
 $blueprint = $simulation && $mode === 'blueprint';
 $publishedexams = [];
 $examplayer = '/blocks/myprogress/foundations-exam-one.php';
-if (!$simulation && (!$selected || $mode === 'linear') && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
+$playablemode = in_array($mode, ['linear', 'adaptive'], true);
+$playerparams = ['lang' => $language] + ($simulation ? ['simulation' => 1] : []) + ($mode === 'adaptive' ? ['mode' => 'adaptive'] : []);
+if ((!$selected || $playablemode) && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
     require_once(__DIR__ . '/foundations-question-drafts.php');
     $publishedexams = block_myprogress_foundations_exam_numbers($CFG->dataroot . '/foundations-question-drafts', true);
-    if ($mode === 'linear' && $publishedexams === [1]) {
-        redirect(new moodle_url($examplayer, ['lang' => $language, 'exam' => 1]));
+    if ($playablemode && count($publishedexams) === 1) {
+        redirect(new moodle_url($examplayer, $playerparams + ['exam' => $publishedexams[0]]));
     }
 }
 $clinicalcases = [];
@@ -134,18 +136,18 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-        <?php elseif ($publishedexams): ?>
+        <?php elseif ($publishedexams && (!$simulation || $selected)): ?>
             <ul class="foundations-exams__formats mt-3" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
                 <?php foreach ($publishedexams as $number): ?>
                     <li><a class="foundations-exams__card" href="<?php echo (new moodle_url(
-                        $examplayer, ['lang' => $language, 'exam' => $number]
+                        $examplayer, $playerparams + ['exam' => $number]
                     ))->out(); ?>">
                         <h3><?php echo $spanish ? "Abrir Examen $number" : "Open Exam $number"; ?> <span aria-hidden="true">›</span></h3>
-                        <p><?php echo $spanish ? 'Secuencia fija · feedback inmediato' : 'Fixed sequence · immediate feedback'; ?></p>
+                        <p><?php echo s($selected[1] ?? ($spanish ? 'Secuencia fija · feedback inmediato' : 'Fixed sequence · immediate feedback')); ?></p>
                     </a></li>
                 <?php endforeach; ?>
             </ul>
-        <?php else: ?>
+        <?php elseif (!$publishedexams && !$blueprint): ?>
             <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
         <?php endif; ?>
     </div>

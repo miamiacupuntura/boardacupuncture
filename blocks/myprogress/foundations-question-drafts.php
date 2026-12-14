@@ -477,6 +477,36 @@ function block_myprogress_foundations_exam_snapshot(array $drafts, int $examnumb
     return ['published' => time(), 'questions' => array_values($ordered)];
 }
 
+/** Choose an unseen question, revisiting a missed domain before balancing coverage. */
+function block_myprogress_foundations_adaptive_next(array $questions, array $order, bool $correct): ?int {
+    $remaining = array_diff_key($questions, array_fill_keys($order, true));
+    if (!$remaining) {
+        return null;
+    }
+    $last = $questions[$order[count($order) - 1]]['domain'];
+    $previous = $questions[$order[count($order) - 2] ?? -1]['domain'] ?? null;
+    if (!$correct && $previous !== $last) {
+        foreach ($remaining as $index => $question) {
+            if ($question['domain'] === $last) {
+                return $index;
+            }
+        }
+    }
+    $totals = array_count_values(array_column($questions, 'domain'));
+    $seen = array_count_values(array_map(static fn(int $index): string => $questions[$index]['domain'], $order));
+    $best = null;
+    $priority = null;
+    foreach ($remaining as $index => $question) {
+        $domain = $question['domain'];
+        $rank = [($seen[$domain] ?? 0) / $totals[$domain], $domain === $last];
+        if ($best === null || $rank < $priority) {
+            $best = $index;
+            $priority = $rank;
+        }
+    }
+    return $best;
+}
+
 /** Preserve the Foundations Exams List order in the editorial catalogue. */
 function block_myprogress_foundations_exam_topics(): array {
     return [

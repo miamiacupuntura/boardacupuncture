@@ -717,10 +717,14 @@ def stage_foundations_library_view(args, changes):
         insert_before = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
     else:
         view, label = ('simulation', 'Simulaciones') if args.lesson == SIMULATION else ('exams', 'Exámenes')
-        files = [(FOUNDATIONS_FORMATS, b'foundations-exams--simulation')]
+        files = [
+            (FOUNDATIONS_FORMATS, b'foundations-exams--simulation'),
+            ('blocks/myprogress/foundations-exam-one.php', b'foundations_format_attempts'),
+            ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
+            ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_adaptive_next'),
+        ]
         if args.lesson == EXAMS:
             files.append((FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'))
-            files.append(('blocks/myprogress/foundations-exam-one.php', b'foundations_exam_one'))
         insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
 
     library = args.moodle / LIBRARY

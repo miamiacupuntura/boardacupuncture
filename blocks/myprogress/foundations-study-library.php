@@ -192,12 +192,12 @@ $groups = [
         'links' => [
             [
                 $spanish ? 'Simulación lineal' : 'Linear simulation',
-                $spanish ? 'Secuencia fija' : 'Fixed sequence',
+                $spanish ? 'Secuencia fija · feedback al finalizar' : 'Fixed sequence · feedback at the end',
                 new moodle_url($route, array_replace($params, ['view' => 'simulation', 'mode' => 'linear'])),
             ],
             [
                 $spanish ? 'Simulación adaptativa' : 'Adaptive simulation',
-                $spanish ? 'Secuencia ajustada según las respuestas' : 'Sequence adjusted based on responses',
+                $spanish ? 'Secuencia según las respuestas · feedback al finalizar' : 'Sequence based on responses · feedback at the end',
                 new moodle_url($route, array_replace($params, ['view' => 'simulation', 'mode' => 'adaptive'])),
             ],
             [
