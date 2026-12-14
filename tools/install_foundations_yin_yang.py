@@ -670,6 +670,7 @@ def stage_foundations_question_bank(args, changes):
     previous = {library: original}
     for filename, marker in (
         *FOUNDATIONS_QUESTION_BANK_FILES,
+        (QUIZ, b'foundations-quiz__explanation'),
         (FOUNDATIONS_FORMATS, b'/blocks/myprogress/foundations-exam-one.php'),
     ):
         target = args.moodle / filename

@@ -652,6 +652,646 @@ return <<<'FOUNDATIONS_CANDIDATES'
       }
     },
     "category": "rootbranch"
+  },
+  {
+    "questionId": "FOM-526263669f61b9f3132e67ef",
+    "domain": "assessment",
+    "topic": "Pulse depth: floating pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "A",
+    "quizFingerprint": "c7da5687830a7cc3645b07a51d963cdef430b3af8923efaedfe1c58ad738cea9",
+    "prompt": "The radial pulse is readily palpable with light pressure. Which pulse quality best describes this finding?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Floating pulse"
+      },
+      {
+        "label": "B",
+        "text": "Deep pulse"
+      },
+      {
+        "label": "C",
+        "text": "Slow pulse"
+      },
+      {
+        "label": "D",
+        "text": "Rapid pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Light pressure tests the superficial level. A pulse readily felt at this level is described as floating.\n\nOption A: Correct. A floating pulse is readily felt with light pressure.\n\nOption B: Incorrect. A deep pulse requires firmer pressure.\n\nOption C: Incorrect. A slow pulse describes the rate of pulsation.\n\nOption D: Incorrect. A rapid pulse describes the rate of pulsation.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial se palpa con facilidad al aplicar una presión ligera. ¿Qué cualidad del pulso describe mejor este hallazgo?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso flotante"
+          },
+          {
+            "label": "B",
+            "text": "Pulso profundo"
+          },
+          {
+            "label": "C",
+            "text": "Pulso lento"
+          },
+          {
+            "label": "D",
+            "text": "Pulso rápido"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La presión ligera explora el nivel superficial. Un pulso que se percibe con facilidad a ese nivel se describe como flotante.\n\nOpción A: Correcta. El pulso flotante se percibe con facilidad con presión ligera.\n\nOpción B: Incorrecta. El pulso profundo requiere mayor presión.\n\nOpción C: Incorrecta. El pulso lento describe la frecuencia de las pulsaciones.\n\nOpción D: Incorrecta. El pulso rápido describe la frecuencia de las pulsaciones."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-016bc09a81677798ff4945b0",
+    "domain": "assessment",
+    "topic": "Pulse depth: hollow pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "B",
+    "quizFingerprint": "dc37fb20a2e5656bc275be4f6aaa2cf7211633c86e88e113ea1f93d58ff9c8c0",
+    "prompt": "A pulse is felt with light pressure, disappears at the middle level, and is felt again with firm pressure. Which quality matches these findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Choppy pulse"
+      },
+      {
+        "label": "B",
+        "text": "Hollow pulse"
+      },
+      {
+        "label": "C",
+        "text": "Minute pulse"
+      },
+      {
+        "label": "D",
+        "text": "Wiry pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Check what happens at each depth. The gap at the middle level is the defining clue.\n\nOption A: Incorrect. A choppy pulse has an uneven, rough wave.\n\nOption B: Correct. A hollow pulse can be felt at the superficial and deep levels but is empty in the middle.\n\nOption C: Incorrect. A minute pulse is very fine and faint.\n\nOption D: Incorrect. A wiry pulse has a taut, string-like quality.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso se percibe con presión ligera, desaparece en el nivel medio y reaparece con presión firme. ¿Qué cualidad corresponde a estos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso entrecortado"
+          },
+          {
+            "label": "B",
+            "text": "Pulso hueco"
+          },
+          {
+            "label": "C",
+            "text": "Pulso diminuto"
+          },
+          {
+            "label": "D",
+            "text": "Pulso en cuerda"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Compara lo que ocurre en cada nivel. El vacío en el nivel medio es la pista decisiva.\n\nOpción A: Incorrecta. El pulso entrecortado tiene una onda áspera e irregular.\n\nOpción B: Correcta. El pulso hueco se percibe en los niveles superficial y profundo, con un vacío en el nivel medio.\n\nOpción C: Incorrecta. El pulso diminuto es muy fino y apenas perceptible.\n\nOpción D: Incorrecta. El pulso en cuerda se siente tenso, como una cuerda."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-b919d5536c8a866185814832",
+    "domain": "assessment",
+    "topic": "Pulse depth and strength: weak pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "A",
+    "quizFingerprint": "7a241571d206e47a680e2c1d0a884f6d499a2fe81bc3eb1618c1b6707c2700bc",
+    "prompt": "The radial pulse is soft and can be felt only at the deep level. Which pulse quality combines these characteristics?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Weak pulse"
+      },
+      {
+        "label": "B",
+        "text": "Hollow pulse"
+      },
+      {
+        "label": "C",
+        "text": "Leather pulse"
+      },
+      {
+        "label": "D",
+        "text": "Soggy pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Identify depth and strength separately. The deep position combined with a soft, low-force wave characterizes a weak pulse.\n\nOption A: Correct. A weak pulse is soft and deep.\n\nOption B: Incorrect. A hollow pulse has a gap at the middle level.\n\nOption C: Incorrect. A leather pulse is taut and superficial with an empty depth.\n\nOption D: Incorrect. A soggy pulse is soft and superficial.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial es blando y solo se percibe en el nivel profundo. ¿Qué cualidad del pulso reúne estas características?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso débil"
+          },
+          {
+            "label": "B",
+            "text": "Pulso hueco"
+          },
+          {
+            "label": "C",
+            "text": "Pulso de cuero"
+          },
+          {
+            "label": "D",
+            "text": "Pulso blando superficial"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Evalúa por separado la profundidad y la fuerza. La combinación de un nivel profundo y una onda blanda, con poca fuerza, caracteriza al pulso débil.\n\nOpción A: Correcta. El pulso débil es blando y profundo.\n\nOpción B: Incorrecta. El pulso hueco presenta un vacío en el nivel medio.\n\nOpción C: Incorrecta. El pulso de cuero es tenso y superficial, con vacío en profundidad.\n\nOpción D: Incorrecta. El pulso blando superficial se percibe en el nivel superficial."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-cb7fa3475f69ae23bb37e23c",
+    "domain": "assessment",
+    "topic": "Listening: forceful, shouting voice",
+    "chapter": "ch26",
+    "category": "fiveelements",
+    "source": "Foundations Quiz · Five Elements",
+    "correctLabel": "A",
+    "quizFingerprint": "40e4e8c48ee85f38bf22dc37b3e2ec3d870539568a9a669020eb9a6cfdc4347a",
+    "prompt": "During listening assessment, a patient’s voice has a forceful, shouting quality. Which phase is traditionally associated with this sound?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Wood"
+      },
+      {
+        "label": "B",
+        "text": "Earth"
+      },
+      {
+        "label": "C",
+        "text": "Metal"
+      },
+      {
+        "label": "D",
+        "text": "Fire"
+      }
+    ],
+    "explanation": "Inference step 1: In the traditional Five Elements sound correspondences, shouting is associated with Wood.\n\nOption A: Correct. Wood corresponds to shouting.\n\nOption B: Incorrect. Earth corresponds to singing.\n\nOption C: Incorrect. Metal corresponds to weeping.\n\nOption D: Incorrect. Fire corresponds to laughing.",
+    "translations": {
+      "es": {
+        "prompt": "Durante la auscultación, la voz del paciente tiene una cualidad fuerte, similar a un grito. ¿Con qué fase se asocia tradicionalmente este sonido?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Madera"
+          },
+          {
+            "label": "B",
+            "text": "Tierra"
+          },
+          {
+            "label": "C",
+            "text": "Metal"
+          },
+          {
+            "label": "D",
+            "text": "Fuego"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: En las correspondencias sonoras tradicionales de los Cinco Elementos, el grito se asocia con Madera.\n\nOpción A: Correcta. A Madera le corresponde el grito.\n\nOpción B: Incorrecta. A Tierra le corresponde el canto.\n\nOpción C: Incorrecta. A Metal le corresponde el llanto.\n\nOpción D: Incorrecta. A Fuego le corresponde la risa."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-a13a3f93f3d57e67a0695f3a",
+    "domain": "assessment",
+    "topic": "Inquiry: desire to drink",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #475",
+    "correctLabel": "C",
+    "prompt": "A patient reports being thirsty. Which follow-up question best clarifies whether the patient actually wants to drink?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“When did you first notice the thirst?”"
+      },
+      {
+        "label": "B",
+        "text": "“Do you prefer warm or cold drinks?”"
+      },
+      {
+        "label": "C",
+        "text": "“When you feel thirsty, do you feel like drinking?”"
+      },
+      {
+        "label": "D",
+        "text": "“How many times do you urinate during the day?”"
+      }
+    ],
+    "explanation": "Inference step 1: Thirst and desire to drink are recorded separately. Ask directly about the desire before characterizing preferences or intake.\n\nOption A: Incorrect. This establishes onset.\n\nOption B: Incorrect. This explores temperature preference.\n\nOption C: Correct. This directly distinguishes the sensation of thirst from the desire to drink.\n\nOption D: Incorrect. This explores urinary frequency.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere sed. ¿Qué pregunta de seguimiento aclara mejor si realmente tiene ganas de beber?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿Cuándo empezó a notar la sed?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿Prefiere las bebidas calientes o frías?»"
+          },
+          {
+            "label": "C",
+            "text": "«Cuando tiene sed, ¿siente ganas de beber?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿Cuántas veces orina durante el día?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La sensación de sed y las ganas de beber se registran por separado. Pregunta directamente por el deseo antes de explorar preferencias o consumo.\n\nOpción A: Incorrecta. Esta pregunta establece el inicio.\n\nOpción B: Incorrecta. Esta pregunta explora la preferencia de temperatura.\n\nOpción C: Correcta. Esta pregunta distingue directamente la sensación de sed de las ganas de beber.\n\nOpción D: Incorrecta. Esta pregunta explora la frecuencia urinaria."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-921e5446bc56cc2798b466b1",
+    "domain": "differentiation",
+    "topic": "Original Qi and the Triple Burner",
+    "chapter": "ch3",
+    "category": "zangfuvitals",
+    "source": "Foundation Multiple Choice New.docx · #204",
+    "correctLabel": "A",
+    "prompt": "Which form of Qi is distributed through the Triple Burner to the organs and channels and is associated with the Yuan-Source points?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Original Qi (Yuan Qi)"
+      },
+      {
+        "label": "B",
+        "text": "Food Qi (Gu Qi)"
+      },
+      {
+        "label": "C",
+        "text": "Gathering Qi (Zong Qi)"
+      },
+      {
+        "label": "D",
+        "text": "True Qi (Zhen Qi)"
+      }
+    ],
+    "explanation": "Inference step 1: Distribution through the Triple Burner together with the association with Yuan-Source points identifies Yuan Qi.\n\nOption A: Correct. The Triple Burner distributes Original Qi, which is associated with the Yuan-Source points.\n\nOption B: Incorrect. Food Qi is extracted from food and drink.\n\nOption C: Incorrect. Gathering Qi forms in the chest from Food Qi and inhaled air.\n\nOption D: Incorrect. True Qi is formed after the transformation of Gathering Qi.",
+    "translations": {
+      "es": {
+        "prompt": "¿Qué forma de Qi se distribuye por el Triple Calentador hacia los órganos y canales y se asocia con los puntos Yuan?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Qi Original (Yuan Qi)"
+          },
+          {
+            "label": "B",
+            "text": "Qi de los Alimentos (Gu Qi)"
+          },
+          {
+            "label": "C",
+            "text": "Qi de Reunión (Zong Qi)"
+          },
+          {
+            "label": "D",
+            "text": "Qi Verdadero (Zhen Qi)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La distribución por el Triple Calentador y la asociación con los puntos Yuan identifican al Yuan Qi.\n\nOpción A: Correcta. El Triple Calentador distribuye el Qi Original, que se asocia con los puntos Yuan.\n\nOpción B: Incorrecta. El Qi de los Alimentos se extrae de los alimentos y las bebidas.\n\nOpción C: Incorrecta. El Qi de Reunión se forma en el pecho a partir del Qi de los Alimentos y el aire inhalado.\n\nOpción D: Incorrecta. El Qi Verdadero se forma después de la transformación del Qi de Reunión."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-d246e03b7109707da7ac73db",
+    "domain": "differentiation",
+    "topic": "Pain quality: Blood stasis",
+    "chapter": "ch31",
+    "category": "vitalpatterns",
+    "source": "Foundation Multiple Choice New.docx · #480",
+    "correctLabel": "C",
+    "prompt": "A patient can point to one small area where the pain remains fixed. The pain is severe and feels piercing. Which pattern best explains this combination?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Deficiency pattern"
+      },
+      {
+        "label": "B",
+        "text": "Qi stagnation"
+      },
+      {
+        "label": "C",
+        "text": "Blood stasis"
+      },
+      {
+        "label": "D",
+        "text": "Blood deficiency"
+      }
+    ],
+    "explanation": "Inference step 1: Fixed location and a piercing quality together point to stasis of Blood in traditional pattern differentiation.\n\nOption A: Incorrect. Deficiency pain is more often dull and may improve with pressure.\n\nOption B: Incorrect. Qi stagnation more often produces distension or pain that shifts location.\n\nOption C: Correct. Blood stasis characteristically produces fixed, sharp or piercing pain.\n\nOption D: Incorrect. Blood deficiency can give rise to a dull ache alongside signs of poor nourishment.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente señala una zona pequeña donde el dolor permanece fijo. El dolor es intenso y punzante. ¿Qué patrón explica mejor esta combinación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Patrón de insuficiencia"
+          },
+          {
+            "label": "B",
+            "text": "Estancamiento de Qi"
+          },
+          {
+            "label": "C",
+            "text": "Estasis de Sangre"
+          },
+          {
+            "label": "D",
+            "text": "Insuficiencia de Sangre"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La localización fija y el carácter punzante en conjunto orientan a estasis de Sangre en la diferenciación tradicional.\n\nOpción A: Incorrecta. El dolor por insuficiencia suele ser sordo y puede mejorar con la presión.\n\nOpción B: Incorrecta. El estancamiento de Qi se asocia con distensión o dolor que cambia de lugar.\n\nOpción C: Correcta. La estasis de Sangre se caracteriza por dolor fijo, agudo o punzante.\n\nOpción D: Incorrecta. La insuficiencia de Sangre puede producir dolor sordo acompañado de signos de nutrición insuficiente."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-bd012e33d0a7f8999ad4db4a",
+    "domain": "differentiation",
+    "topic": "Lung patterns: Cold-Phlegm",
+    "chapter": "ch35",
+    "category": "zangfupatterns",
+    "source": "Foundation Multiple Choice New.docx · #639",
+    "correctLabel": "C",
+    "prompt": "A patient has a cough with thin white sputum that worsens with exposure to cold. The hands are cold, the tongue coating is sticky and white, and the pulse is slow and slippery. Which pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Phlegm-Heat in the Lung"
+      },
+      {
+        "label": "B",
+        "text": "Damp-Phlegm in the Lung"
+      },
+      {
+        "label": "C",
+        "text": "Cold-Phlegm in the Lung"
+      },
+      {
+        "label": "D",
+        "text": "Dry-Phlegm in the Lung"
+      }
+    ],
+    "explanation": "Inference step 1: The sticky coating and slippery pulse support Phlegm. Clear signs of Cold distinguish the specific pattern.\n\nOption A: Incorrect. Phlegm-Heat is more consistent with yellow sputum and signs of Heat.\n\nOption B: Incorrect. Damp-Phlegm can produce a sticky coating and white sputum. The cold hands and slow pulse identify a more specific pattern here.\n\nOption C: Correct. Cold-Phlegm accounts for the thin white sputum along with symptoms aggravated by cold and a slow pulse.\n\nOption D: Incorrect. Dry-Phlegm typically produces scant sputum that is difficult to expectorate.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta tos con expectoración blanca y fluida que empeora al exponerse al frío. Tiene las manos frías, saburra blanca pegajosa y pulso lento y resbaladizo. ¿Qué patrón concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Flema-Calor en Pulmón"
+          },
+          {
+            "label": "B",
+            "text": "Flema-Humedad en Pulmón"
+          },
+          {
+            "label": "C",
+            "text": "Flema-Frío en Pulmón"
+          },
+          {
+            "label": "D",
+            "text": "Flema-Sequedad en Pulmón"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La saburra pegajosa y el pulso resbaladizo apoyan la presencia de Flema. Los signos claros de Frío permiten precisar el patrón.\n\nOpción A: Incorrecta. La Flema-Calor concuerda mejor con expectoración amarilla y signos de Calor.\n\nOpción B: Incorrecta. La Flema-Humedad puede producir saburra pegajosa y expectoración blanca. Las manos frías y el pulso lento precisan el patrón en este caso.\n\nOpción C: Correcta. La Flema-Frío explica la expectoración blanca y fluida junto con la agravación por frío y el pulso lento.\n\nOpción D: Incorrecta. La Flema-Sequedad suele producir expectoración escasa y difícil de expulsar."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-80f10e01978971c26d930249",
+    "domain": "planning",
+    "topic": "Treatment planning: deficient Root and retained Phlegm",
+    "chapter": "ch69",
+    "category": "rootbranch",
+    "source": "Foundation Multiple Choice New.docx · #1584",
+    "correctLabel": "D",
+    "prompt": "A patient has chronic dull headaches with a sensation of heaviness, poor energy, and cold intolerance. The tongue body is pale and swollen with a thick, sticky coating, and the pulse is deep and slippery. In traditional Chinese medicine, which treatment principle accounts for both groups of findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tonify upright Qi before addressing Phlegm"
+      },
+      {
+        "label": "B",
+        "text": "Tonify upright Qi alone"
+      },
+      {
+        "label": "C",
+        "text": "Resolve Phlegm alone"
+      },
+      {
+        "label": "D",
+        "text": "Tonify upright Qi while resolving Phlegm"
+      }
+    ],
+    "explanation": "Inference step 1: Chronic fatigue and a pale, swollen tongue indicate deficiency. Persistent heaviness, a sticky coating, and a slippery pulse also support retained Phlegm.\n\nOption A: Incorrect. The findings support including both components in the initial strategy.\n\nOption B: Incorrect. Supporting upright Qi addresses deficiency. The heaviness and coating still require a principle for Phlegm.\n\nOption C: Incorrect. Resolving Phlegm addresses the obstructive component. Fatigue and the pale, swollen tongue also support deficiency.\n\nOption D: Correct. A combined principle accounts for both the deficient Root and the retained Phlegm.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta cefalea sorda crónica con sensación de pesadez, falta de energía e intolerancia al frío. El cuerpo de la lengua es pálido e hinchado, con saburra gruesa y pegajosa. El pulso es profundo y resbaladizo. En medicina china tradicional, ¿qué principio de tratamiento aborda ambos grupos de hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Tonificar el Qi Recto antes de abordar la Flema"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar solo el Qi Recto"
+          },
+          {
+            "label": "C",
+            "text": "Resolver solo la Flema"
+          },
+          {
+            "label": "D",
+            "text": "Tonificar el Qi Recto al mismo tiempo que se resuelve la Flema"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La fatiga crónica y la lengua pálida e hinchada indican insuficiencia. La pesadez persistente, la saburra pegajosa y el pulso resbaladizo apoyan la presencia de Flema retenida.\n\nOpción A: Incorrecta. Los hallazgos respaldan incluir ambos componentes en la estrategia inicial.\n\nOpción B: Incorrecta. Tonificar el Qi Recto aborda la insuficiencia. La pesadez y la saburra requieren además un principio para tratar la Flema.\n\nOpción C: Incorrecta. Resolver la Flema aborda la obstrucción. La fatiga y la lengua pálida e hinchada también apoyan la insuficiencia.\n\nOpción D: Correcta. El principio combinado aborda la Raíz deficiente y la Flema retenida."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-9b3943dda112cb0e1b88d891",
+    "domain": "planning",
+    "topic": "Treatment priority: chronic Lung and Kidney deficiency",
+    "chapter": "ch69",
+    "category": "rootbranch",
+    "source": "Foundation Multiple Choice New.docx · #1717",
+    "correctLabel": "B",
+    "prompt": "In a traditional Chinese medicine case, stable chronic breathlessness is attributed to Lung and Kidney deficiency. Signs of retained Phlegm are mild. Which treatment priority best fits the Root–Manifestation framework?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Resolve Phlegm first and support the Lung and Kidney later"
+      },
+      {
+        "label": "B",
+        "text": "Support the Lung and Kidney first and address minor Phlegm as needed"
+      },
+      {
+        "label": "C",
+        "text": "Support the Kidney alone and defer Lung support"
+      },
+      {
+        "label": "D",
+        "text": "Give resolving Phlegm and supporting deficiency equal priority"
+      }
+    ],
+    "explanation": "Inference step 1: When deficiency drives the presentation and the secondary manifestation is mild, the deficient Root receives priority.\n\nOption A: Incorrect. Resolving Phlegm first suits a dominant obstructive manifestation.\n\nOption B: Correct. Supporting the Lung and Kidney addresses the stated Root. The mild Phlegm receives secondary attention.\n\nOption C: Incorrect. The Root involves both the Lung and the Kidney.\n\nOption D: Incorrect. Equal priority is more suitable when both components contribute substantially to the presentation.",
+    "translations": {
+      "es": {
+        "prompt": "En un caso de medicina china tradicional, la disnea crónica estable se atribuye a insuficiencia de Pulmón y Riñón. Los signos de Flema retenida son leves. ¿Qué prioridad encaja mejor con el enfoque de Raíz y Manifestación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Resolver primero la Flema y luego apoyar Pulmón y Riñón"
+          },
+          {
+            "label": "B",
+            "text": "Apoyar primero Pulmón y Riñón y abordar la Flema leve según sea necesario"
+          },
+          {
+            "label": "C",
+            "text": "Apoyar solo Riñón y posponer el apoyo de Pulmón"
+          },
+          {
+            "label": "D",
+            "text": "Dar la misma prioridad a resolver la Flema y tratar la insuficiencia"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Cuando la insuficiencia predomina y la Manifestación secundaria es leve, se prioriza la Raíz deficiente.\n\nOpción A: Incorrecta. Resolver la Flema primero encaja cuando predomina una Manifestación obstructiva.\n\nOpción B: Correcta. Apoyar Pulmón y Riñón aborda la Raíz descrita. La Flema leve recibe atención secundaria.\n\nOpción C: Incorrecta. La Raíz implica tanto a Pulmón como a Riñón.\n\nOpción D: Incorrecta. Dar la misma prioridad encaja mejor si ambos componentes contribuyen de forma importante al cuadro."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-cb5d4f3377174ed598769eb9",
+    "domain": "planning",
+    "topic": "Nutrition: astringent action of sour flavor",
+    "chapter": "unclassified",
+    "category": "nutrition",
+    "source": "Foundation Multiple Choice New.docx · #757",
+    "correctLabel": "B",
+    "prompt": "When explaining traditional dietary principles, which flavor is associated with an astringent action that helps contain leakage?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Acrid"
+      },
+      {
+        "label": "B",
+        "text": "Sour"
+      },
+      {
+        "label": "C",
+        "text": "Salty"
+      },
+      {
+        "label": "D",
+        "text": "Sweet"
+      }
+    ],
+    "explanation": "Inference step 1: Containment and astringency identify the traditional action of the sour flavor.\n\nOption A: Incorrect. Acrid is associated with dispersing and moving.\n\nOption B: Correct. Sour is associated with contracting and containing.\n\nOption C: Incorrect. Salty is associated with softening hardness and directing downward.\n\nOption D: Incorrect. Sweet is associated with tonifying and moderating.",
+    "translations": {
+      "es": {
+        "prompt": "Al explicar los principios dietéticos tradicionales, ¿qué sabor se asocia con la acción astringente que ayuda a contener las pérdidas?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Picante"
+          },
+          {
+            "label": "B",
+            "text": "Ácido"
+          },
+          {
+            "label": "C",
+            "text": "Salado"
+          },
+          {
+            "label": "D",
+            "text": "Dulce"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La contención y la astringencia identifican la acción tradicional del sabor ácido.\n\nOpción A: Incorrecta. El picante se asocia con dispersar y movilizar.\n\nOpción B: Correcta. El ácido se asocia con contraer y contener.\n\nOpción C: Incorrecta. El salado se asocia con ablandar durezas y dirigir hacia abajo.\n\nOpción D: Incorrecta. El dulce se asocia con tonificar y moderar."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-b16176bc3f337901c3d24751",
+    "domain": "planning",
+    "topic": "Nutrition: draining action of bland flavor",
+    "chapter": "unclassified",
+    "category": "nutrition",
+    "source": "Foundation Multiple Choice New.docx · #760",
+    "correctLabel": "C",
+    "prompt": "In traditional Chinese dietary theory, which flavor is classically associated with draining Dampness by promoting urination?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Bitter"
+      },
+      {
+        "label": "B",
+        "text": "Sour"
+      },
+      {
+        "label": "C",
+        "text": "Bland"
+      },
+      {
+        "label": "D",
+        "text": "Sweet"
+      }
+    ],
+    "explanation": "Inference step 1: The combination of draining Dampness and promoting urination identifies the traditional action associated with bland flavor.\n\nOption A: Incorrect. Bitter is classically associated with drying and draining downward.\n\nOption B: Incorrect. Sour is classically associated with astringency and containment.\n\nOption C: Correct. Bland is classically associated with draining Dampness through urination.\n\nOption D: Incorrect. Sweet is classically associated with tonification and moderation.",
+    "translations": {
+      "es": {
+        "prompt": "En la dietética china tradicional, ¿qué sabor se asocia clásicamente con drenar la Humedad al favorecer la micción?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Amargo"
+          },
+          {
+            "label": "B",
+            "text": "Ácido"
+          },
+          {
+            "label": "C",
+            "text": "Insípido"
+          },
+          {
+            "label": "D",
+            "text": "Dulce"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Drenar la Humedad y favorecer la micción son acciones tradicionales asociadas con el sabor insípido.\n\nOpción A: Incorrecta. El amargo se asocia clásicamente con secar y hacer descender.\n\nOpción B: Incorrecta. El ácido se asocia clásicamente con la astringencia y la contención.\n\nOpción C: Correcta. El insípido se asocia clásicamente con drenar la Humedad por la orina.\n\nOpción D: Incorrecta. El dulce se asocia clásicamente con tonificar y moderar."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;

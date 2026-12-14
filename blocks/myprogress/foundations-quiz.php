@@ -113,8 +113,32 @@ if ($bank) {
         'response' => 'block_myprogress_format_foundations_multiple_response',
         default => 'block_myprogress_format_foundations_question',
     };
+    $mockfeedback = [];
+    $candidatepath = __DIR__ . '/foundations-exam-candidates.php';
+    if ($view === 'quiz' && is_readable($candidatepath)) {
+        foreach (json_decode(require($candidatepath), true) ?? [] as $candidate) {
+            if (isset($candidate['quizFingerprint'])) {
+                $mockfeedback[$candidate['quizFingerprint']] = $spanish
+                    ? $candidate['translations']['es']['explanation']
+                    : $candidate['explanation'];
+            }
+        }
+    }
     foreach ($bank as $index => $group) {
-        $bank[$index]['questions'] = array_map($editor, $group['questions']);
+        $bank[$index]['questions'] = array_map(static function (array $question) use ($editor, $mockfeedback): array {
+            $edited = $editor($question);
+            if ($mockfeedback && count($edited[1]) === 4 && count($question[1]) === 4 && $edited[2] === $question[2]) {
+                // Match the original stem, option order and key before applying editorial feedback.
+                $compact = static fn(string $text): string => trim(preg_replace('/\s+/u', ' ', $text));
+                $fingerprint = hash('sha256', json_encode([
+                    $compact($question[0]), array_map($compact, $question[1]), $question[2],
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                if (isset($mockfeedback[$fingerprint])) {
+                    $edited[] = $mockfeedback[$fingerprint];
+                }
+            }
+            return $edited;
+        }, $group['questions']);
     }
 }
 $copy = $spanish ? [
@@ -187,6 +211,7 @@ echo $OUTPUT->header();
 .foundations-quiz__pair .foundations-quiz__feedback{grid-column:1 / -1}
 @media(max-width:640px){.foundations-quiz__pair{grid-template-columns:minmax(0,1fr)}}
 .foundations-quiz__feedback{margin:8px 0 0;font-weight:700;white-space:pre-line}
+.foundations-quiz__explanation{margin:10px 0 0;padding:10px 12px;border-inline-start:3px solid #087d75;background:#ecf7f4;white-space:pre-line}
 .foundations-quiz__question [data-quiz-check]{margin-top:8px}
 .foundations-quiz__feedback[data-result="correct"]{color:#086457}
 .foundations-quiz__feedback[data-result="incorrect"]{color:#9d3719}
@@ -322,6 +347,7 @@ echo $OUTPUT->header();
                     };
                 ?></button>
                 <p class="foundations-quiz__feedback" tabindex="-1" hidden></p>
+                <div class="foundations-quiz__explanation" hidden></div>
             </section>
         </template>
         <script type="application/json" id="foundations-quiz-data"><?php
@@ -404,7 +430,7 @@ echo $OUTPUT->header();
                 return feedback;
             }
 
-            function gradeExercise(card, [, options, key]) {
+            function gradeExercise(card, [, options, key, , , explanation]) {
                 const answered = isAnswered(card);
                 card.querySelector('fieldset').disabled = true;
                 card.querySelector('[data-quiz-check]').hidden = true;
@@ -415,6 +441,11 @@ echo $OUTPUT->header();
                     const correct = choices.length === keys.length && choices.every(choice => keys.includes(choice));
                     const correction = multipleResponse ? copy.incorrectMultiple + '\n' + keys.map(i => '• ' + options[i]).join('\n')
                         : copy.incorrect.replace('{answer}', options[key]);
+                    if (explanation) {
+                        const detail = card.querySelector('.foundations-quiz__explanation');
+                        detail.textContent = explanation;
+                        detail.hidden = false;
+                    }
                     return {answered, correct, feedback: showAnswerFeedback(card, correct, correction)};
                 }
 
@@ -471,7 +502,7 @@ echo $OUTPUT->header();
                 active = shuffled(selected).slice(0, sessionSize(selected.length));
 
                 questionList.replaceChildren();
-                for (const [index, [prompt, options, , topic, details]] of active.entries()) {
+                for (const [index, [prompt, options, , topic, details, explanation]] of active.entries()) {
                     const card = template.content.cloneNode(true);
                     const heading = card.querySelector('h3');
                     const optionsGroup = card.querySelector('fieldset');
@@ -509,7 +540,7 @@ echo $OUTPUT->header();
                             input.type = multipleResponse ? 'checkbox' : 'radio';
                             input.name = heading.id;
                             input.value = position;
-                            label.append(input, option);
+                            label.append(input, explanation ? 'ABCD'[position] + '. ' + option : option);
                             optionsGroup.append(label);
                         }
                     }
