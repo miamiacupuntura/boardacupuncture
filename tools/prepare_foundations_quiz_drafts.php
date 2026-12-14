@@ -14,6 +14,7 @@ if ($exam === false || $limit === false || !is_readable('config.php')) {
     fwrite(STDERR, "Ejecuta desde el directorio de Moodle: php archivo.php NUMERO_EXAMEN CANTIDAD (1 a 100) o --audit.\n");
     exit(1);
 }
+fwrite(STDERR, "Abriendo Moodle…\n");
 require(getcwd() . '/config.php');
 
 $created = 0;
@@ -56,8 +57,15 @@ try {
         return $index;
     };
     if ($audit) {
+        fwrite(STDERR, "Revisando el inventario del Exam {$exam}…\n");
         $bank = block_myprogress_foundations_read_drafts($directory);
         $index = $comparisonindex($bank);
+        $pending = array_filter($bank, static fn(array $item): bool =>
+            $item['status'] === 'draft' && ($item['reservedExam'] ?? 0) === $exam);
+        printf("Exam %d: %d borradores reservados.\n", $exam, count($pending));
+        foreach ($pending as $id => $item) {
+            printf("%s · %s\n", $id, $item['topic']);
+        }
         $matches = 0;
         foreach ($bank as $id => $item) {
             if (($item['examNumber'] ?? $item['reservedExam'] ?? 1) !== $exam) {
@@ -98,14 +106,14 @@ try {
     $admin = get_admin();
     $userid = (int)$admin->id;
     $action = \core_ai\aiactions\generate_text::class;
-    $providers = \core_ai\manager::get_providers_for_actions([$action], true);
-    $hasprovider = !empty($providers[$action]);
+    $hasprovider = null;
     $examlocks = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam');
     $available = static fn(array $bank): array => block_myprogress_foundations_exam_questions($bank, $exam)
         + array_filter($bank, static fn(array $item): bool =>
             $item['status'] === 'draft' && ($item['reservedExam'] ?? 0) === $exam);
 
     for ($attempts = 0; $created < $limit && $attempts < $limit * 3; $attempts++) {
+        fprintf(STDERR, "Exam %d: buscando borrador %d de %d (intento %d).\n", $exam, $created + 1, $limit, $attempts + 1);
         clearstatcache(true, $examfile);
         if (is_file($examfile)) {
             throw new RuntimeException('El examen completo ya fue publicado.');
@@ -117,6 +125,10 @@ try {
             !array_intersect_key($index, array_fill_keys($comparisonkeys($item), true)));
         $draft = block_myprogress_foundations_pick_editorial_application($current, $saved, $prepared);
         if ($draft === null) {
+            if ($hasprovider === null) {
+                $providers = \core_ai\manager::get_providers_for_actions([$action], true);
+                $hasprovider = !empty($providers[$action]);
+            }
             if (!$hasprovider) {
                 $reason = 'Moodle no tiene un proveedor activo para generar texto y no quedan borradores preparados del Quiz que encajen.';
                 break;
@@ -137,6 +149,7 @@ try {
             $related = array_filter($current + $saved, static fn(array $item): bool => $item['category'] === $source['category']);
             $existing = array_slice(array_column(array_column($related, 'en'), 'prompt'), 0, 16);
             try {
+                fwrite(STDERR, "Esperando respuesta de la IA de Moodle para {$source['source']}…\n");
                 $draft = block_myprogress_foundations_quiz_application(
                     $source, $domains[$source['domain']], $existing, $context->id, $userid
                 );
