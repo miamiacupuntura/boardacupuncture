@@ -8,9 +8,10 @@ if (PHP_SAPI !== 'cli') {
 define('CLI_SCRIPT', true);
 
 $exam = filter_var($argv[1] ?? '2', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$limit = filter_var($argv[2] ?? '4', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+$audit = ($argv[2] ?? '') === '--audit';
+$limit = $audit ? 0 : filter_var($argv[2] ?? '4', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
 if ($exam === false || $limit === false || !is_readable('config.php')) {
-    fwrite(STDERR, "Ejecuta desde el directorio de Moodle: php archivo.php NUMERO_EXAMEN CANTIDAD (1 a 100).\n");
+    fwrite(STDERR, "Ejecuta desde el directorio de Moodle: php archivo.php NUMERO_EXAMEN CANTIDAD (1 a 100) o --audit.\n");
     exit(1);
 }
 require(getcwd() . '/config.php');
@@ -25,6 +26,58 @@ try {
     $examfile = "$directory/exam-$exam.json";
     if (!in_array($exam, block_myprogress_foundations_exam_numbers($directory), true)) {
         throw new RuntimeException('El examen no existe en Foundations.');
+    }
+
+    $comparisonkeys = static function (array $item): array {
+        $keys = [];
+        $source = $item['source'] ?? '';
+        if (str_starts_with($source, 'Foundations Quiz · ')) {
+            $keys[] = 'source:' . $source;
+        }
+        if (!empty($item['quizFingerprint'])) {
+            $keys[] = 'fingerprint:' . $item['quizFingerprint'];
+        }
+        foreach (['en', 'es'] as $locale) {
+            $prompt = $item[$locale]['prompt'] ?? '';
+            $normalized = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($prompt)));
+            if ($normalized !== '') {
+                $keys[] = $locale . ':' . $normalized;
+            }
+        }
+        return $keys;
+    };
+    $comparisonindex = static function (array $bank) use ($comparisonkeys): array {
+        $index = [];
+        foreach ($bank as $id => $item) {
+            foreach ($comparisonkeys($item) as $key) {
+                $index[$key][] = $id;
+            }
+        }
+        return $index;
+    };
+    if ($audit) {
+        $bank = block_myprogress_foundations_read_drafts($directory);
+        $index = $comparisonindex($bank);
+        $matches = 0;
+        foreach ($bank as $id => $item) {
+            if (($item['examNumber'] ?? $item['reservedExam'] ?? 1) !== $exam) {
+                continue;
+            }
+            $related = [];
+            foreach ($comparisonkeys($item) as $key) {
+                foreach ($index[$key] as $match) {
+                    if ($id !== $match) {
+                        $related[$match] = true;
+                    }
+                }
+            }
+            if ($related) {
+                $matches++;
+                printf("%s (%s) coincide con %s\n", $id, $item['status'], implode(', ', array_keys($related)));
+            }
+        }
+        printf("Exam %d: %d preguntas con coincidencia de fuente o enunciado.\n", $exam, $matches);
+        exit;
     }
 
     $seed = json_decode(require($CFG->dirroot . '/blocks/myprogress/foundations-exam-candidates.php'), true, 32, JSON_THROW_ON_ERROR);
@@ -59,8 +112,9 @@ try {
         }
         $saved = block_myprogress_foundations_read_drafts($directory);
         $current = $available($saved);
-        $usedsources = array_flip(array_column($saved, 'source'));
-        $prepared = array_filter($quizcandidates, static fn(array $item): bool => !isset($usedsources[$item['source']]));
+        $index = $comparisonindex($saved);
+        $prepared = array_filter($quizcandidates, static fn(array $item): bool =>
+            !array_intersect_key($index, array_fill_keys($comparisonkeys($item), true)));
         $draft = block_myprogress_foundations_pick_editorial_application($current, $saved, $prepared);
         if ($draft === null) {
             if (!$hasprovider) {
@@ -80,8 +134,8 @@ try {
             if (in_array($source['source'], array_column($saved + $candidates, 'source'), true)) {
                 continue;
             }
-            $related = array_filter($current, static fn(array $item): bool => $item['category'] === $source['category']);
-            $existing = array_slice(array_column(array_column($related, 'en'), 'prompt'), -8);
+            $related = array_filter($current + $saved, static fn(array $item): bool => $item['category'] === $source['category']);
+            $existing = array_slice(array_column(array_column($related, 'en'), 'prompt'), 0, 16);
             try {
                 $draft = block_myprogress_foundations_quiz_application(
                     $source, $domains[$source['domain']], $existing, $context->id, $userid
@@ -111,6 +165,10 @@ try {
             }
             $saved = block_myprogress_foundations_read_drafts($directory);
             $method = block_myprogress_foundations_assessment_method($draft, $candidates);
+            if (array_intersect_key($comparisonindex($saved), array_fill_keys($comparisonkeys($draft), true))) {
+                printf("Omitida por coincidencia de fuente o enunciado: %s\n", $draft['source']);
+                continue;
+            }
             if (isset($saved[$id])
                     || !block_myprogress_foundations_has_exam_slot($available($saved), $draft['domain'], $method, $candidates)) {
                 continue;
