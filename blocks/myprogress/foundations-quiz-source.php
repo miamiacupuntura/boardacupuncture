@@ -143,6 +143,35 @@ function block_myprogress_foundations_quiz_answer_key(string $option): string {
     return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($option)));
 }
 
+/** Choose an unused editorial application question for an unfilled exam slot. */
+function block_myprogress_foundations_pick_editorial_application(array $available, array $saved, array $candidates): ?array {
+    $quota = block_myprogress_foundations_exam_quotas();
+    $counts = array_count_values(array_column($available, 'domain'));
+    $topics = [];
+    foreach ($available as $question) {
+        $category = $question['category'] ?? '';
+        $topics[$category] = ($topics[$category] ?? 0) + 1;
+    }
+    $best = null;
+    $bestrank = null;
+    foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidate) {
+        $domain = $candidate['domain'];
+        $category = $candidate['category'] ?? '';
+        $method = block_myprogress_foundations_assessment_method($candidate, $candidates);
+        if (!isset($candidate['en']['inference2'], $candidate['es']['inference2'])
+                || $category === '' || !empty($candidate['caseId']) || $method === 'unclassified'
+                || !block_myprogress_foundations_has_exam_slot($available, $domain, $method, $candidates)) {
+            continue;
+        }
+        $rank = [($counts[$domain] ?? 0) / $quota[$domain], $topics[$category] ?? 0];
+        if ($best === null || $rank < $bestrank) {
+            $best = $candidate;
+            $bestrank = $rank;
+        }
+    }
+    return $best;
+}
+
 /** Adapt a source item to a bilingual clinical application question while retaining the answer choices and key. */
 function block_myprogress_foundations_quiz_application(
     array $source, string $domain, array $existing, int $contextid, int $userid
@@ -179,6 +208,14 @@ PROMPT;
     foreach (['en', 'es'] as $locale) {
         $scenario = $generated[$locale]['vignette'] ?? null;
         $question = $generated[$locale]['question'] ?? null;
+        $combined = $generated[$locale]['prompt'] ?? null;
+        if ($scenario === null && $question === null && is_string($combined)) {
+            $paragraphs = preg_split('/\R[\t ]*\R/', trim($combined));
+            if (count($paragraphs) >= 2) {
+                $question = array_pop($paragraphs);
+                $scenario = implode("\n\n", $paragraphs);
+            }
+        }
         $step = $generated[$locale]['inference'] ?? null;
         $second = $generated[$locale]['inference2'] ?? null;
         if (!is_string($scenario) || trim($scenario) === '' || !is_string($question) || !str_ends_with(trim($question), '?')

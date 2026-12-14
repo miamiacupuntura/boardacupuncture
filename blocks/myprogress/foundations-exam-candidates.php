@@ -4304,6 +4304,222 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: La duración y la frecuencia describen los episodios, mientras que «mareo» puede referirse a varias sensaciones distintas.\n\nPaso de inferencia 2: Pedir al paciente que describa lo que siente aclara el motivo de consulta antes de explorar desencadenantes, síntomas acompañantes o factores de alivio.\n\nOpción A: Correcta. Distingue entre sensación de giro, sensación de desmayo e inestabilidad, y permite al paciente describir su experiencia.\n\nOpción B: Incorrecta. La actividad previa puede revelar un desencadenante y deja sin precisar la sensación.\n\nOpción C: Incorrecta. Los síntomas acompañantes ayudan a diferenciar el cuadro una vez aclarada la sensación principal.\n\nOpción D: Incorrecta. Los factores de alivio indican qué modifica el episodio y dejan sin identificar la sensación."
       }
     }
+  },
+  {
+    "questionId": "FOM-8f419d7e69d0a55a3bf5f476",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Listening: distinguishing voice from breathing findings",
+    "chapter": "ch26",
+    "source": "Foundations Board Guideline · I.B.1",
+    "correctLabel": "D",
+    "assessmentMethod": "listening",
+    "prompt": "While a patient reads aloud, the voice becomes progressively softer. During the silent pauses between sentences, the breathing remains audible and regular. Which entry best documents the listening findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Breathing becomes progressively faint during the pauses."
+      },
+      {
+        "label": "B",
+        "text": "Both the voice and breathing become progressively faint."
+      },
+      {
+        "label": "C",
+        "text": "The voice remains steady while breathing becomes irregular."
+      },
+      {
+        "label": "D",
+        "text": "Voice volume diminishes during speech; breathing remains regular during the pauses."
+      }
+    ],
+    "explanation": "Inference step 1: Speech and silent pauses allow the examiner to assess two distinct sound sources.\n\nInference step 2: The change occurred in the patient’s voice. The sounds heard between sentences support documenting the breathing as regular.\n\nOption A: Incorrect. The change was heard during speech, and regular breathing was heard during the pauses.\n\nOption B: Incorrect. The vignette supports a change in voice volume only.\n\nOption C: Incorrect. This reverses the observed findings.\n\nOption D: Correct. This records both sound sources and describes what actually changed.",
+    "translations": {
+      "es": {
+        "prompt": "Mientras un paciente lee en voz alta, el volumen de su voz disminuye progresivamente. Durante las pausas entre frases, la respiración sigue siendo audible y regular. ¿Qué anotación documenta mejor los hallazgos de la auscultación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "La respiración se vuelve cada vez más débil durante las pausas."
+          },
+          {
+            "label": "B",
+            "text": "La voz y la respiración se vuelven cada vez más débiles."
+          },
+          {
+            "label": "C",
+            "text": "La voz permanece estable mientras la respiración se vuelve irregular."
+          },
+          {
+            "label": "D",
+            "text": "El volumen de la voz disminuye al hablar y la respiración sigue siendo regular durante las pausas."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El habla y las pausas permiten evaluar dos fuentes de sonido distintas.\n\nPaso de inferencia 2: El cambio se produjo en la voz. Lo que se escuchó entre frases permite registrar la respiración como regular.\n\nOpción A: Incorrecta. El cambio se oyó al hablar y la respiración fue regular en las pausas.\n\nOpción B: Incorrecta. El caso solo indica un cambio en el volumen de la voz.\n\nOpción C: Incorrecta. Esta anotación invierte los hallazgos.\n\nOpción D: Correcta. Registra ambas fuentes de sonido y precisa cuál cambió."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-d5bdcd4f8293c83f5044baa0",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Palpation: comparing localized warmth",
+    "chapter": "ch25",
+    "source": "Foundations Board Guideline · I.D.2",
+    "correctLabel": "A",
+    "assessmentMethod": "palpation",
+    "prompt": "A patient reports that one forearm feels warmer than the other. During inspection, the examiner sees no difference in skin color. Which palpation technique would best check for a side-to-side difference in skin temperature?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Compare corresponding sites using the back of the same fingers with similar light contact."
+      },
+      {
+        "label": "B",
+        "text": "Press deeply into the tenderest point of each forearm and compare the pain response."
+      },
+      {
+        "label": "C",
+        "text": "Hold both radial pulses and compare their rate and strength."
+      },
+      {
+        "label": "D",
+        "text": "Gently pinch the skin on each forearm and compare how quickly it returns."
+      }
+    ],
+    "explanation": "Inference step 1: The complaint concerns local temperature. The absence of visible color change leaves the temperature comparison unresolved.\n\nInference step 2: Comparing corresponding sites with the same surface of the examiner’s hand and similar contact helps isolate temperature as the variable being assessed.\n\nOption A: Correct. This compares surface warmth while keeping the contact method and location comparable.\n\nOption B: Incorrect. Deep pressure assesses tenderness rather than surface temperature.\n\nOption C: Incorrect. Pulse rate and strength do not directly assess warmth over the reported area.\n\nOption D: Incorrect. The skin-fold maneuver evaluates recoil rather than side-to-side warmth.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere que un antebrazo se siente más caliente que el otro. En la inspección no se observa una diferencia en el color de la piel. ¿Qué técnica de palpación permite comprobar mejor si hay una diferencia de temperatura entre ambos lados?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Comparar puntos equivalentes con el dorso de los mismos dedos y un contacto ligero similar."
+          },
+          {
+            "label": "B",
+            "text": "Presionar en profundidad el punto más sensible de cada antebrazo y comparar la respuesta al dolor."
+          },
+          {
+            "label": "C",
+            "text": "Palpar ambos pulsos radiales y comparar su frecuencia y fuerza."
+          },
+          {
+            "label": "D",
+            "text": "Pellizcar suavemente la piel de ambos antebrazos y comparar cuánto tarda en recuperar su forma."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La queja se refiere a la temperatura local. La ausencia de un cambio de color visible deja sin resolver esa comparación.\n\nPaso de inferencia 2: Comparar puntos equivalentes con la misma superficie de la mano y un contacto similar ayuda a aislar la temperatura como variable de evaluación.\n\nOpción A: Correcta. Compara el calor superficial con un método de contacto y una ubicación equivalentes.\n\nOpción B: Incorrecta. La presión profunda evalúa la sensibilidad y aporta poca información sobre la temperatura superficial.\n\nOpción C: Incorrecta. La frecuencia y la fuerza del pulso no evalúan directamente el calor en la zona indicada.\n\nOpción D: Incorrecta. El pliegue cutáneo evalúa el retroceso de la piel, no la diferencia de calor entre lados."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-59481f1d104cccd66593d67b",
+    "domain": "planning",
+    "category": "nutrition",
+    "topic": "Dietary counseling: adapting meal temperature to digestive Cold",
+    "chapter": "ch69",
+    "source": "Foundations Board Guideline · III.6",
+    "correctLabel": "C",
+    "outlineArea": "diet",
+    "prompt": "A patient reports abdominal discomfort after iced smoothies and uncooked meals. The same portions of gently cooked foods served warm are better tolerated. Which dietary advice best applies Chinese medicine principles to the reported response?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Keep serving the meals cold and reduce the portions instead."
+      },
+      {
+        "label": "B",
+        "text": "Increase the proportion of uncooked foods while keeping the same meal schedule."
+      },
+      {
+        "label": "C",
+        "text": "Try mostly warm, cooked meals and track whether the discomfort changes."
+      },
+      {
+        "label": "D",
+        "text": "Add strongly heating spices to every meal regardless of how the patient tolerates them."
+      }
+    ],
+    "explanation": "Inference step 1: The response varies with food preparation and serving temperature even though portions are comparable.\n\nInference step 2: A trial of foods the patient already tolerates better applies the warming approach and lets the clinician reassess the response.\n\nOption A: Incorrect. The portions are comparable in the history, so reducing portions leaves the temperature association unaddressed.\n\nOption B: Incorrect. More uncooked food does not follow the better tolerance of warm, cooked meals.\n\nOption C: Correct. This matches the observed response and includes a way to evaluate the change.\n\nOption D: Incorrect. Aggressively heating every meal goes beyond the findings and ignores individual tolerance.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere malestar abdominal después de tomar batidos con hielo y comer alimentos crudos. Tolera mejor las mismas porciones de alimentos cocidos servidos calientes. ¿Qué recomendación dietética aplica mejor los principios de la medicina china a la respuesta descrita?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Mantener las comidas frías y reducir el tamaño de las porciones."
+          },
+          {
+            "label": "B",
+            "text": "Aumentar la proporción de alimentos crudos y mantener el mismo horario de comidas."
+          },
+          {
+            "label": "C",
+            "text": "Probar comidas predominantemente calientes y cocidas y observar cómo cambia el malestar."
+          },
+          {
+            "label": "D",
+            "text": "Añadir especias muy calientes a todas las comidas sin tener en cuenta la tolerancia."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La respuesta cambia con la preparación y la temperatura de los alimentos aunque las porciones sean comparables.\n\nPaso de inferencia 2: Probar los alimentos que el paciente ya tolera mejor aplica el principio de calentar y permite reevaluar la respuesta.\n\nOpción A: Incorrecta. Las porciones eran comparables, por lo que reducirlas deja sin atender la relación con la temperatura.\n\nOpción B: Incorrecta. Aumentar los alimentos crudos no sigue la mejor tolerancia a las comidas calientes y cocidas.\n\nOpción C: Correcta. Sigue la respuesta observada y permite evaluar el efecto del cambio.\n\nOpción D: Incorrecta. Calentar intensamente todas las comidas excede lo que indican los hallazgos e ignora la tolerancia individual."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-96005fb2b408b12d933924d7",
+    "domain": "planning",
+    "category": "strategies",
+    "topic": "Follow-up: reconsidering a warming plan after new Heat signs",
+    "chapter": "ch69",
+    "source": "Foundations Board Guideline · III.3",
+    "correctLabel": "A",
+    "outlineArea": "modifyplan",
+    "prompt": "A treatment plan was directed at a Cold pattern supported by a cold sensation and pale tongue. At follow-up, those findings have resolved, but the patient now reports dry mouth and a sensation of heat in the evening. Which next step best reflects the change in presentation?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Reassess the pattern before continuing or adjusting the warming plan."
+      },
+      {
+        "label": "B",
+        "text": "Increase the warming approach because it helped the original symptoms."
+      },
+      {
+        "label": "C",
+        "text": "Continue the plan unchanged because the initial diagnosis still determines treatment."
+      },
+      {
+        "label": "D",
+        "text": "Begin clearing Excess Heat solely because the patient now reports a heat sensation."
+      }
+    ],
+    "explanation": "Inference step 1: The findings that supported the earlier plan resolved, and a different cluster of symptoms has appeared.\n\nInference step 2: New symptoms warrant another assessment to determine whether warming is still appropriate and what kind of Heat, if any, is present.\n\nOption A: Correct. This bases the next decision on the patient’s current findings and response to treatment.\n\nOption B: Incorrect. Prior improvement alone does not support increasing warming in the new presentation.\n\nOption C: Incorrect. Keeping the original plan ignores the change in the clinical findings.\n\nOption D: Incorrect. A heat sensation by itself does not establish an Excess Heat pattern.",
+    "translations": {
+      "es": {
+        "prompt": "Un plan de tratamiento se dirigía a un patrón de Frío respaldado por sensación de frío y lengua pálida. En el seguimiento, esos hallazgos han desaparecido, pero ahora el paciente refiere boca seca y sensación de calor al atardecer. ¿Qué paso refleja mejor el cambio del cuadro?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Reevaluar el patrón antes de continuar o ajustar el plan de calentamiento."
+          },
+          {
+            "label": "B",
+            "text": "Intensificar el calentamiento porque ayudó con los síntomas iniciales."
+          },
+          {
+            "label": "C",
+            "text": "Mantener el plan sin cambios porque el diagnóstico inicial sigue determinando el tratamiento."
+          },
+          {
+            "label": "D",
+            "text": "Empezar a eliminar Calor de Exceso solo porque el paciente ahora siente calor."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los hallazgos que sustentaban el plan previo desaparecieron y surgió un conjunto distinto de síntomas.\n\nPaso de inferencia 2: Los síntomas nuevos justifican reevaluar si conviene seguir calentando y si existe algún tipo de Calor.\n\nOpción A: Correcta. Basa la siguiente decisión en los hallazgos actuales y en la respuesta del paciente.\n\nOpción B: Incorrecta. La mejoría anterior por sí sola no justifica intensificar el calentamiento ante el nuevo cuadro.\n\nOpción C: Incorrecta. Mantener el plan inicial pasa por alto el cambio en los hallazgos.\n\nOpción D: Incorrecta. Una sensación de calor aislada no establece un patrón de Calor de Exceso."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;

@@ -494,28 +494,20 @@ if ($action === 'createexam') {
                     return $method !== 'unclassified' && isset(block_myprogress_foundations_exam_topics()[$question['category'] ?? ''])
                         && block_myprogress_foundations_has_exam_slot($approved, $question['domain'], $method, $candidates);
                 });
-                $inquirydraftid = null;
-                if (block_myprogress_foundations_has_exam_slot($approved + $pending, 'assessment', 'inquiry', $candidates)) {
-                    foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidateid => $candidate) {
-                        if ($candidate['domain'] === 'assessment'
-                                && isset($candidate['en']['inference2'], $candidate['es']['inference2'])
-                                && block_myprogress_foundations_assessment_method($candidate, $candidates) === 'inquiry') {
-                            $inquirydraftid = $candidateid;
-                            $candidate['reservedExam'] = $generationexam;
-                            $candidate['updated'] = time();
-                            $candidate['updatedBy'] = (int)$USER->id;
-                            block_myprogress_foundations_write_draft($directory, $candidateid, $candidate, '');
-                            break;
-                        }
-                    }
+                $editorial = block_myprogress_foundations_pick_editorial_application($approved + $pending, $saved, $candidates);
+                if ($editorial !== null) {
+                    $editorial['reservedExam'] = $generationexam;
+                    $editorial['updated'] = time();
+                    $editorial['updatedBy'] = (int)$USER->id;
+                    block_myprogress_foundations_write_draft($directory, $editorial['questionId'], $editorial, '');
                 }
             } finally {
                 $lock->release();
             }
-            if ($inquirydraftid !== null) {
-                redirect(new moodle_url($generationurl, ['draft' => $inquirydraftid]),
-                    $copy('Inquiry question saved for review from the curated bank.',
-                        'Pregunta de interrogatorio del banco editorial guardada para revisión.'),
+            if ($editorial !== null) {
+                redirect(new moodle_url($generationurl, ['draft' => $editorial['questionId']]),
+                    $copy("Reviewed application draft from the bank reserved for Exam $generationexam.",
+                        "Borrador de aplicación del banco editorial reservado para el Examen $generationexam."),
                     null, \core\output\notification::NOTIFY_SUCCESS);
             }
             if ($pending) {
@@ -545,8 +537,8 @@ if ($action === 'createexam') {
             : ($aienabled
             ? $copy('No unused question is available for the current slots. Check the exam inventory and draft list.',
                 'No hay preguntas disponibles para los cupos actuales. Revisa el inventario y la lista de borradores.')
-            : $copy('There is no available Inquiry draft and Moodle has no active AI text provider.',
-                'No hay borradores de interrogatorio disponibles y Moodle no tiene un proveedor de texto activo.'));
+            : $copy('No reviewed draft fits an open slot, and the Moodle text provider is unavailable.',
+                'No hay borradores revisados que encajen en un cupo y el proveedor de texto de Moodle no está disponible.'));
     } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
         $error = $copy('Moodle could not prepare a complete application draft. Check the text provider and try again.',
             'Moodle no pudo preparar un borrador de aplicación completo. Revisa el proveedor de texto y vuelve a intentarlo.');
