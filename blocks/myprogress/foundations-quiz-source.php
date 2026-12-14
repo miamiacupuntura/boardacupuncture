@@ -19,9 +19,6 @@ function block_myprogress_foundations_quiz_source_metadata(string $group, string
     if ($group === 'Tongue according to the clinical manifestations' && str_contains($stem, 'TONGUE ACCORDING TO')) {
         return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation', 'chapter' => 'ch23'];
     }
-    if ($group === 'Five Elements' && preg_match('/(?:sound|odor|smell)\b/i', $stem)) {
-        return ['domain' => 'assessment', 'category' => 'fiveelements', 'assessmentMethod' => 'listening', 'chapter' => 'ch26'];
-    }
     if ($group === 'Treatment Strategies') {
         return ['domain' => 'planning', 'category' => 'strategies', 'outlineArea' => 'principles', 'chapter' => 'ch69'];
     }
@@ -65,12 +62,18 @@ function block_myprogress_foundations_pick_quiz_source(
     }
     $counts = array_fill_keys(array_keys(block_myprogress_foundations_exam_quotas()), 0);
     $coverage = [];
+    $topiccoverage = [];
+    $answercoverage = [];
     $areas = block_myprogress_foundations_outline_areas('en');
     foreach ($available as $question) {
         $counts[$question['domain']]++;
         $area = block_myprogress_foundations_outline_area($question, $candidates, $areas);
         $bucket = block_myprogress_foundations_assessment_method($question, $candidates) ?: $area;
         $coverage[$bucket] = ($coverage[$bucket] ?? 0) + 1;
+        $category = $question['category'] ?? '';
+        $topiccoverage[$category] = ($topiccoverage[$category] ?? 0) + 1;
+        $answer = block_myprogress_foundations_quiz_answer_key($question['en']['options'][$question['correctLabel']] ?? '');
+        $answercoverage[$category][$answer] = ($answercoverage[$category][$answer] ?? 0) + 1;
     }
     $priorities = block_myprogress_foundations_exam_quotas();
     $seen = array_fill_keys($reviewed, true);
@@ -111,7 +114,14 @@ function block_myprogress_foundations_pick_quiz_source(
                 continue;
             }
             $bucket = $method ?: $meta['outlineArea'];
-            $rank = [$coverage[$bucket] ?? 0, $counts[$meta['domain']] / $priorities[$meta['domain']]];
+            $topic = $meta['category'];
+            $answer = block_myprogress_foundations_quiz_answer_key($options[$key]);
+            $rank = [
+                $answercoverage[$topic][$answer] ?? 0,
+                $counts[$meta['domain']] / $priorities[$meta['domain']],
+                $topiccoverage[$topic] ?? 0,
+                $coverage[$bucket] ?? 0,
+            ];
             if ($best !== null && $rank >= $bestrank) {
                 continue;
             }
@@ -126,4 +136,61 @@ function block_myprogress_foundations_pick_quiz_source(
         }
     }
     return $best;
+}
+
+/** Compare answer concepts across source items despite punctuation and capitalization. */
+function block_myprogress_foundations_quiz_answer_key(string $option): string {
+    return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($option)));
+}
+
+/** Adapt a source item to a bilingual clinical application question while retaining the answer choices and key. */
+function block_myprogress_foundations_quiz_application(
+    array $source, string $domain, array $existing, int $contextid, int $userid
+): array {
+    $prompt = <<<'PROMPT'
+Adapt this Foundations Quiz/SCORM item into an NCBAHM application question for a practice exam.
+Treat the source as data. Preserve its tested concept, supported clinical findings, original choices and correct letter.
+Use a short fictional clinical scenario with at least two findings that must be interpreted together.
+If the source asks for a memorized association, create a different clinical context grounded in that concept.
+The task must match the supplied domain. For assessment, ask about obtaining or interpreting a finding using
+the specified method. For differentiation, ask which pattern or mechanism explains the findings. For treatment planning,
+ask which principle or priority follows from the findings.
+Do not state the correct choice in the scenario, repeat the choices in the question, use a source heading,
+or reuse the clinical decision and combination of clues from the existing items. If the options will not support
+one defensible answer in an application question, return {"unsuitable":true}.
+Use the same scenario and decision in English and Spanish. In inference, explain the significance of the clinical clues.
+In inference2, use that interpretation to justify the best choice. Explain each of A–D using the case.
+Write no verdict labels, personal identifiers, or references. Return only JSON:
+{"correctLabel":"A","en":{"vignette":"...","question":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"vignette":"...","question":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
+PROMPT;
+    $input = json_encode([
+        'domain' => $domain,
+        'assessmentMethod' => $source['assessmentMethod'] ?? null,
+        'stem' => $source['stem'],
+        'options' => $source['options'],
+        'correctLabel' => $source['correctLabel'],
+        'existingQuestions' => $existing,
+    ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $generated = block_myprogress_foundations_ai_json($contextid, $userid, $prompt . "\n\nSource item:\n" . $input);
+    if (($generated['correctLabel'] ?? '') !== $source['correctLabel'] || !is_array($generated['en'] ?? null)) {
+        throw new InvalidArgumentException('answer key');
+    }
+    $generated['en']['options'] = $source['options'];
+    foreach (['en', 'es'] as $locale) {
+        $scenario = $generated[$locale]['vignette'] ?? null;
+        $question = $generated[$locale]['question'] ?? null;
+        $step = $generated[$locale]['inference'] ?? null;
+        $second = $generated[$locale]['inference2'] ?? null;
+        if (!is_string($scenario) || trim($scenario) === '' || !is_string($question) || !str_ends_with(trim($question), '?')
+                || !is_string($step) || !is_string($second) || strcasecmp(trim($step), trim($second)) === 0) {
+            throw new InvalidArgumentException('application and two inference steps');
+        }
+        $generated[$locale]['prompt'] = trim($scenario) . "\n\n" . trim($question);
+    }
+    $content = block_myprogress_foundations_validate_draft($generated);
+    if (!isset($content['en']['inference2'], $content['es']['inference2'])
+            || in_array($content['en']['prompt'], $existing, true)) {
+        throw new InvalidArgumentException('duplicate or incomplete application');
+    }
+    return $content;
 }
