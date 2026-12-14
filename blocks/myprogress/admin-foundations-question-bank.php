@@ -7,13 +7,13 @@ $context = context_system::instance();
 require_capability('moodle/site:config', $context);
 require_once(__DIR__ . '/foundations-question-drafts.php');
 require_once(__DIR__ . '/foundations-clinical-lib.php');
-$clinicalcases = block_myprogress_foundations_clinical_catalogue();
+$directory = $CFG->dataroot . '/foundations-question-drafts';
+$clinicalcases = block_myprogress_foundations_clinical_catalogue($directory);
 
 $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', 'en', PARAM_ALPHANUMEXT)) === 1;
 $lang = $spanish ? 'es' : 'en';
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $route = '/blocks/myprogress/admin-foundations-question-bank.php';
-$directory = $CFG->dataroot . '/foundations-question-drafts';
 $examnumber = optional_param('exam', 1, PARAM_INT);
 $examnumbers = block_myprogress_foundations_exam_numbers($directory);
 if (!in_array($examnumber, $examnumbers, true)) {
@@ -244,6 +244,36 @@ if ($action === 'createexam') {
         $panel = 'exam';
         $id = '';
     }
+} elseif ($action === 'createcase') {
+    $newcase = ['source' => optional_param('casesource', '', PARAM_RAW_TRIMMED)];
+    foreach (['en', 'es'] as $locale) {
+        $newcase['title'][$locale] = optional_param("casetitle_$locale", '', PARAM_RAW_TRIMMED);
+        $newcase['history'][$locale] = optional_param("casehistory_$locale", '', PARAM_RAW_TRIMMED);
+    }
+    try {
+        foreach (['en', 'es'] as $locale) {
+            $casetitle = $newcase['title'][$locale];
+            $casehistory = $newcase['history'][$locale];
+            if ($casetitle === '' || core_text::strlen($casetitle) > 100
+                    || $casehistory === '' || core_text::strlen($casehistory) > 8000) {
+                throw new InvalidArgumentException('case text');
+            }
+        }
+        if (core_text::strlen($newcase['source']) > 500) {
+            throw new InvalidArgumentException('case source');
+        }
+        $code = bin2hex(random_bytes(12));
+        block_myprogress_foundations_write_draft($directory, "clinical-draft-$code", $newcase, '');
+        redirect(new moodle_url($pageurl, ['panel' => 'clinical'], "clinical-case-$code"),
+            $copy('Clinical case saved as a draft.', 'Caso clínico guardado como borrador.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (InvalidArgumentException $failure) {
+        $error = $copy('Enter a title and case history in English and Spanish within the field limits.',
+            'Completa el título y la historia clínica en inglés y español dentro de los límites de cada campo.');
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('Moodle could not save the clinical case. Try again.',
+            'Moodle no pudo guardar el caso clínico. Vuelve a intentarlo.');
+    }
 } elseif ($action === 'publishcase') {
     $releaseid = required_param('case', PARAM_ALPHANUMEXT);
     if (!isset($clinicalcases[$releaseid])) {
@@ -254,7 +284,8 @@ if ($action === 'createexam') {
         $approved = block_myprogress_foundations_case_questions(
             $releaseid, $case, block_myprogress_foundations_read_drafts($directory)
         );
-        if (array_diff_key($case['questions'], $approved)) {
+        [$approvedcount, $requiredcount] = block_myprogress_foundations_case_progress($case, $approved);
+        if ($approvedcount < $requiredcount) {
             throw new DomainException('pending case questions');
         }
         $contextdata = block_myprogress_foundations_case_context($case);
@@ -728,7 +759,7 @@ $allquestions = $savedquestions + $candidates;
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
-$showclinical = $id === '' && ($panel === 'clinical' || $action === 'publishcase');
+$showclinical = $id === '' && ($panel === 'clinical' || in_array($action, ['createcase', 'publishcase'], true));
 $showguideline = $id === '' && $panel === 'guideline';
 $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
     && ($manual || $panel === 'generate' || $action === 'generate');

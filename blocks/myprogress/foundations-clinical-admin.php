@@ -17,12 +17,42 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
         'Review and approve the required questions, then publish the complete case when it is ready for students.',
         'Revisa y aprueba las preguntas requeridas. Después publica el caso completo cuando esté listo para los estudiantes.'
     )); ?></p>
+    <details class="fom-bank__question mb-3"<?php echo $action === 'createcase' && $error !== '' ? ' open' : ''; ?>>
+        <summary><strong><?php echo s($copy('Create clinical case', 'Crear caso clínico')); ?></strong></summary>
+        <form method="post" action="<?php echo $activeurl->out(); ?>" class="mt-3">
+            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+            <div class="fom-bank__columns">
+                <?php foreach (['en' => 'English', 'es' => 'Español'] as $locale => $label): ?>
+                    <div lang="<?php echo $locale; ?>">
+                        <h4><?php echo s($label); ?></h4>
+                        <label class="fom-bank__field">
+                            <?php echo s($locale === 'en' ? 'Case title' : 'Título del caso'); ?>
+                            <input name="casetitle_<?php echo $locale; ?>" maxlength="100" required
+                                   value="<?php echo s($newcase['title'][$locale] ?? ''); ?>">
+                        </label>
+                        <label class="fom-bank__field mt-2">
+                            <?php echo s($locale === 'en' ? 'Case history' : 'Historia clínica'); ?>
+                            <textarea name="casehistory_<?php echo $locale; ?>" rows="5" maxlength="8000"
+                                      required><?php echo s($newcase['history'][$locale] ?? ''); ?></textarea>
+                        </label>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <label class="fom-bank__field mt-2">
+                <?php echo s($copy('Source (optional)', 'Fuente (opcional)')); ?>
+                <input name="casesource" maxlength="500" value="<?php echo s($newcase['source'] ?? ''); ?>">
+            </label>
+            <div class="fom-bank__links mt-3">
+                <button type="submit" name="action" value="createcase"><?php
+                    echo s($copy('Save case as draft', 'Guardar caso como borrador')); ?></button>
+            </div>
+        </form>
+    </details>
     <div class="fom-bank__columns">
         <?php foreach ($clinicalcases as $code => $case): ?>
             <?php
-            $requiredcount = count($case['questions']);
             $approved = block_myprogress_foundations_case_questions($code, $case, $savedquestions);
-            $approvedcount = count(array_intersect_key($case['questions'], $approved));
+            [$approvedcount, $requiredcount] = block_myprogress_foundations_case_progress($case, $approved);
             $released = isset($publishedcases[$code]);
             $ready = $approvedcount === $requiredcount;
             $reviewurl = new moodle_url($pageurl, ['casefilter' => $code]);
@@ -30,14 +60,16 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 'case' => $code, 'caseinference' => 1,
             ] + ($aienabled ? ['panel' => 'generate'] : ['manual' => 1]), 'foundations-draft-editor');
             ?>
-            <article class="fom-bank__question">
+            <article class="fom-bank__question" id="clinical-case-<?php echo s($code); ?>">
                 <h4><?php echo s($case['title'][$lang]); ?></h4>
                 <p><strong><?php echo $approvedcount . ' / ' . $requiredcount; ?></strong>
                     <?php echo s($copy('required questions approved', 'preguntas requeridas aprobadas')); ?></p>
                 <details>
                     <summary><?php echo s($copy('Case history', 'Historia clínica')); ?></summary>
                     <p class="fom-bank__case"><?php echo s($case['history'][$lang]); ?></p>
-                    <small><?php echo s($case['source']); ?></small>
+                    <?php if ($case['source'] !== ''): ?>
+                        <small><?php echo s($case['source']); ?></small>
+                    <?php endif; ?>
                 </details>
                 <div class="fom-bank__links mt-3">
                     <a href="<?php echo $reviewurl->out(); ?>"><?php echo s($copy('Review questions', 'Revisar preguntas')); ?></a>
