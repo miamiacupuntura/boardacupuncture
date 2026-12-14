@@ -3276,6 +3276,656 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: La frecuencia y la intensidad de las cefaleas hacen que la Manifestación sea la prioridad inmediata. La Raíz deficiente requiere atención cuando se hayan abordado los síntomas que predominan.\n\nOpción A: Incorrecta. Aborda los síntomas inmediatos, pero deja fuera del plan la Raíz deficiente.\n\nOpción B: Incorrecta. Tratar solo la Raíz es más apropiado cuando la Manifestación es leve.\n\nOpción C: Correcta. Esta secuencia prioriza las cefaleas intensas y conserva el tratamiento posterior de la Raíz.\n\nOpción D: Incorrecta. La prioridad simultánea puede encajar si ambos componentes requieren igual atención. Aquí predominan las cefaleas intensas."
       }
     }
+  },
+  {
+    "questionId": "FOM-6b6bfa6f3c2d719f20bc7d68",
+    "domain": "assessment",
+    "topic": "Observation: inspecting the sublingual veins",
+    "chapter": "ch23",
+    "category": "tonguefindings",
+    "source": "Foundations Board Guideline · NCBAHM outline · I. Patient Assessment Methods",
+    "correctLabel": "B",
+    "prompt": "The anterior tongue has already been inspected. What should the examiner ask the patient to do to observe the sublingual veins?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Extend the tongue straight out"
+      },
+      {
+        "label": "B",
+        "text": "Lift the tip of the tongue toward the roof of the mouth"
+      },
+      {
+        "label": "C",
+        "text": "Press the tongue flat against the floor of the mouth"
+      },
+      {
+        "label": "D",
+        "text": "Move the tongue from one cheek to the other"
+      }
+    ],
+    "explanation": "Inference step 1: The sublingual veins lie under the tongue. Lifting the tip exposes that surface.\n\nOption A: Incorrect. Protruding the tongue helps show the dorsal surface and coating.\n\nOption B: Correct. Lifting the tip exposes the underside and its veins.\n\nOption C: Incorrect. Pressing the tongue downward covers the surface being assessed.\n\nOption D: Incorrect. Side-to-side movement assesses mobility and does not reliably expose the underside.",
+    "translations": {
+      "es": {
+        "prompt": "Ya se inspeccionó la parte anterior de la lengua. ¿Qué debe pedir el examinador al paciente para observar las venas sublinguales?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Sacar la lengua recta hacia delante"
+          },
+          {
+            "label": "B",
+            "text": "Elevar la punta de la lengua hacia el paladar"
+          },
+          {
+            "label": "C",
+            "text": "Presionar la lengua contra el suelo de la boca"
+          },
+          {
+            "label": "D",
+            "text": "Mover la lengua de una mejilla a la otra"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Las venas sublinguales se encuentran debajo de la lengua. Elevar la punta expone esa superficie.\n\nOpción A: Incorrecta. Sacar la lengua permite observar el dorso y la saburra.\n\nOpción B: Correcta. Elevar la punta expone la cara inferior y sus venas.\n\nOpción C: Incorrecta. Presionar la lengua hacia abajo cubre la superficie que se quiere evaluar.\n\nOpción D: Incorrecta. Moverla de lado a lado evalúa la movilidad y no expone de forma fiable la cara inferior."
+      }
+    },
+    "assessmentMethod": "observation"
+  },
+  {
+    "questionId": "FOM-8eff154ee7eec3adac0a868c",
+    "domain": "assessment",
+    "topic": "Inquiry: concurrent treatments",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundations Board Guideline · NCBAHM outline · I. Patient Assessment Methods",
+    "correctLabel": "C",
+    "prompt": "A patient mentions that another clinician started a treatment last month. Which question best clarifies the patient’s concurrent treatment history?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“Does anyone in your family have similar symptoms?”"
+      },
+      {
+        "label": "B",
+        "text": "“When did you first notice your main symptom?”"
+      },
+      {
+        "label": "C",
+        "text": "“What treatment are you currently using, and what changes have you noticed since starting it?”"
+      },
+      {
+        "label": "D",
+        "text": "“What makes your main symptom worse during the day?”"
+      }
+    ],
+    "explanation": "Inference step 1: A concurrent treatment history identifies what is in use and what changed after it began.\n\nOption A: Incorrect. This question takes a family history.\n\nOption B: Incorrect. This question establishes the onset of the presenting complaint.\n\nOption C: Correct. This question identifies the current treatment and the patient’s response to it.\n\nOption D: Incorrect. This question identifies aggravating factors for the presenting complaint.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente menciona que otro profesional inició un tratamiento el mes pasado. ¿Qué pregunta aclara mejor los tratamientos concurrentes?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿Alguien de su familia presenta síntomas parecidos?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿Cuándo notó por primera vez su síntoma principal?»"
+          },
+          {
+            "label": "C",
+            "text": "«¿Qué tratamiento usa actualmente y qué cambios ha notado desde que lo inició?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿Qué empeora su síntoma principal durante el día?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El historial de tratamientos concurrentes permite identificar qué se está usando y qué cambió después de iniciarlo.\n\nOpción A: Incorrecta. Esta pregunta recoge antecedentes familiares.\n\nOpción B: Incorrecta. Esta pregunta establece el inicio del motivo de consulta.\n\nOpción C: Correcta. Esta pregunta identifica el tratamiento actual y la respuesta del paciente.\n\nOpción D: Incorrecta. Esta pregunta identifica los factores que agravan el motivo de consulta."
+      }
+    },
+    "assessmentMethod": "inquiry"
+  },
+  {
+    "questionId": "FOM-33b2433c99eb8100e89c2158",
+    "domain": "assessment",
+    "topic": "Inquiry: timing of sweating",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundations Board Guideline · NCBAHM outline · I. Patient Assessment Methods",
+    "correctLabel": "A",
+    "prompt": "A patient says, “I have been sweating more lately.” Which follow-up question best distinguishes sweating during sleep from spontaneous sweating while awake?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“Does the sweating occur during sleep, while you are awake, or both?”"
+      },
+      {
+        "label": "B",
+        "text": "“Which parts of the body are most affected?”"
+      },
+      {
+        "label": "C",
+        "text": "“Does the sweat have an unusual odor?”"
+      },
+      {
+        "label": "D",
+        "text": "“Do you feel thirsty afterward?”"
+      }
+    ],
+    "explanation": "Inference step 1: The distinction depends first on when the sweating occurs in relation to sleep.\n\nOption A: Correct. This directly separates sweating during sleep from sweating while awake.\n\nOption B: Incorrect. This clarifies distribution.\n\nOption C: Incorrect. This clarifies odor.\n\nOption D: Incorrect. This explores an associated symptom.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente dice: «Últimamente sudo más». ¿Qué pregunta distingue mejor el sudor durante el sueño de la sudoración espontánea mientras está despierto?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿Suda mientras duerme, mientras está despierto o en ambos momentos?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿En qué zonas del cuerpo suda más?»"
+          },
+          {
+            "label": "C",
+            "text": "«¿El sudor tiene un olor diferente al habitual?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿Siente sed después?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La distinción depende primero del momento en que aparece la sudoración en relación con el sueño.\n\nOpción A: Correcta. Distingue directamente el sudor durante el sueño del sudor mientras el paciente está despierto.\n\nOpción B: Incorrecta. Aclara la distribución.\n\nOpción C: Incorrecta. Aclara el olor.\n\nOpción D: Incorrecta. Explora un síntoma asociado."
+      }
+    },
+    "assessmentMethod": "inquiry"
+  },
+  {
+    "questionId": "FOM-e13bddd2d534da03593ba569",
+    "domain": "differentiation",
+    "topic": "Six Stages: Tai Yang Wind attack",
+    "chapter": "ch44",
+    "category": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao",
+    "correctLabel": "A",
+    "quizFingerprint": "22557afb214bb61cb443f6191421e7d3bf9733a9b38473dd30be9fad7b585990",
+    "prompt": "A patient has slight fever and aversion to cold and wind, with spontaneous sweating, sneezing, headache, a stiff neck, and body aches. The pulse is floating and slow. Which Tai Yang pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tai Yang Wind attack"
+      },
+      {
+        "label": "B",
+        "text": "Tai Yang Cold attack"
+      },
+      {
+        "label": "C",
+        "text": "Tai Yang Water accumulation"
+      },
+      {
+        "label": "D",
+        "text": "Tai Yang Blood accumulation"
+      }
+    ],
+    "explanation": "Inference step 1: The onset and floating pulse support an exterior Tai Yang pattern. Spontaneous sweating and aversion to wind favor Wind attack.\n\nOption A: Correct. Wind attack fits the slight fever, spontaneous sweating, aversion to wind, and the floating, slow pulse.\n\nOption B: Incorrect. Cold attack more often features absence of sweating and a floating, tight pulse.\n\nOption C: Incorrect. Water accumulation is distinguished by impaired urination and disturbed fluid transformation.\n\nOption D: Incorrect. Blood accumulation is associated with lower abdominal findings and Blood stasis signs.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre leve y aversión al frío y al viento, con sudoración espontánea, estornudos, cefalea, rigidez de nuca y dolor corporal. El pulso es flotante y lento. ¿Qué patrón de Tai Yang concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Ataque de Viento en Tai Yang"
+          },
+          {
+            "label": "B",
+            "text": "Ataque de Frío en Tai Yang"
+          },
+          {
+            "label": "C",
+            "text": "Acumulación de Agua en Tai Yang"
+          },
+          {
+            "label": "D",
+            "text": "Acumulación de Sangre en Tai Yang"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El comienzo y el pulso flotante apoyan un patrón exterior de Tai Yang. La sudoración espontánea y la aversión al viento favorecen un ataque de Viento.\n\nOpción A: Correcta. El ataque de Viento concuerda con la fiebre leve, la sudoración espontánea, la aversión al viento y el pulso flotante y lento.\n\nOpción B: Incorrecta. El ataque de Frío suele cursar con ausencia de sudor y pulso flotante y tenso.\n\nOpción C: Incorrecta. La acumulación de Agua se distingue por dificultad para orinar y alteración en la transformación de líquidos.\n\nOpción D: Incorrecta. La acumulación de Sangre se asocia con hallazgos en el abdomen inferior y signos de estasis."
+      }
+    },
+    "outlineArea": "sixstages"
+  },
+  {
+    "questionId": "FOM-80d5d3ce31f066d0d2acb8cc",
+    "domain": "differentiation",
+    "topic": "External etiology: sweating with exterior Wind-Cold",
+    "chapter": "ch21",
+    "category": "pathogens",
+    "source": "Foundations Quiz · Pathogenic Factors",
+    "correctLabel": "A",
+    "quizFingerprint": "0cd81aefb4ccf79e43abdf024f25458787c99152610a76c119fc2072b88cf5c0",
+    "prompt": "Within the traditional differentiation of exterior Wind-Cold, what does spontaneous sweating suggest about the nature of the exterior pattern?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Exterior deficiency"
+      },
+      {
+        "label": "B",
+        "text": "Exterior excess"
+      },
+      {
+        "label": "C",
+        "text": "Strong Upright Qi (Zheng Qi)"
+      },
+      {
+        "label": "D",
+        "text": "Strong Defensive Qi (Wei Qi)"
+      }
+    ],
+    "explanation": "Inference step 1: In this framework, sweating indicates that the exterior is incompletely secured.\n\nOption A: Correct. Spontaneous sweating is characteristic of the deficiency presentation of exterior Wind-Cold.\n\nOption B: Incorrect. Exterior excess typically involves tight closure of the surface and absence of sweating.\n\nOption C: Incorrect. Sweating alone does not establish the overall strength of Upright Qi.\n\nOption D: Incorrect. The sweating is more consistent with impaired securing of the exterior than with strong containment by Defensive Qi.",
+    "translations": {
+      "es": {
+        "prompt": "En la diferenciación tradicional de Viento-Frío exterior, ¿qué indica la sudoración espontánea sobre la naturaleza del patrón exterior?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Insuficiencia exterior"
+          },
+          {
+            "label": "B",
+            "text": "Plenitud exterior"
+          },
+          {
+            "label": "C",
+            "text": "Qi Recto fuerte (Zheng Qi)"
+          },
+          {
+            "label": "D",
+            "text": "Qi Defensivo fuerte (Wei Qi)"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: En este marco, el sudor indica que la superficie no está bien asegurada.\n\nOpción A: Correcta. La sudoración espontánea caracteriza la presentación por insuficiencia de Viento-Frío exterior.\n\nOpción B: Incorrecta. La plenitud exterior suele cursar con cierre de la superficie y ausencia de sudor.\n\nOpción C: Incorrecta. La sudoración aislada no establece la fuerza global del Qi Recto.\n\nOpción D: Incorrecta. El sudor concuerda con una función de contención de la superficie debilitada."
+      }
+    },
+    "outlineArea": "externaletiology"
+  },
+  {
+    "questionId": "FOM-b8a3bab1f932b5bc4d146a8c",
+    "domain": "differentiation",
+    "topic": "Internal etiology: anger and the direction of Qi",
+    "chapter": "ch20",
+    "category": "pathogens",
+    "source": "Foundations Study Guide · Internal Causes of Disease",
+    "correctLabel": "B",
+    "prompt": "In the traditional account of the seven emotions, a sudden episode of anger is followed by a flushed face and a rising sensation toward the head. Which movement of Qi best explains that sequence?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Qi descends"
+      },
+      {
+        "label": "B",
+        "text": "Qi rises"
+      },
+      {
+        "label": "C",
+        "text": "Qi is consumed"
+      },
+      {
+        "label": "D",
+        "text": "Qi becomes knotted"
+      }
+    ],
+    "explanation": "Inference step 1: The emotion and the upward direction of the findings point to Qi rising.\n\nOption A: Incorrect. Qi descending is classically associated with fear.\n\nOption B: Correct. Anger is classically associated with Qi rising, which can help explain the upward symptoms in this model.\n\nOption C: Incorrect. Consumption of Qi is associated with prolonged grief or exhaustion. The case emphasizes direction.\n\nOption D: Incorrect. Knotted Qi is associated with pensiveness. The sudden upward symptoms fit anger-related rising.",
+    "translations": {
+      "es": {
+        "prompt": "Según el modelo tradicional de las siete emociones, tras un episodio súbito de ira aparece rubor facial y una sensación de ascenso hacia la cabeza. ¿Qué movimiento del Qi explica mejor esta secuencia?",
+        "options": [
+          {
+            "label": "A",
+            "text": "El Qi desciende"
+          },
+          {
+            "label": "B",
+            "text": "El Qi asciende"
+          },
+          {
+            "label": "C",
+            "text": "El Qi se consume"
+          },
+          {
+            "label": "D",
+            "text": "El Qi se anuda"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La emoción y la dirección ascendente de los hallazgos orientan al ascenso del Qi.\n\nOpción A: Incorrecta. El descenso del Qi se asocia clásicamente con el miedo.\n\nOpción B: Correcta. La ira se asocia clásicamente con el ascenso del Qi, que ayuda a explicar la dirección de los síntomas en este modelo.\n\nOpción C: Incorrecta. El consumo de Qi se asocia con tristeza prolongada o agotamiento. El caso destaca la dirección.\n\nOpción D: Incorrecta. El anudamiento se asocia con el exceso de reflexión. Los síntomas súbitos dirigidos hacia arriba concuerdan con el ascenso del Qi relacionado con la ira."
+      }
+    },
+    "outlineArea": "internaletiology"
+  },
+  {
+    "questionId": "FOM-3109656f9be4b62aa344040c",
+    "domain": "differentiation",
+    "topic": "Miscellaneous etiology: pain after an injury",
+    "chapter": "ch22",
+    "category": "pathogens",
+    "source": "Foundations Study Guide · Miscellaneous Causes of Disease",
+    "correctLabel": "D",
+    "prompt": "A patient reports new, localized discomfort that began immediately after a blunt impact. In the traditional etiological history, which factor has the strongest direct support?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Emotional strain"
+      },
+      {
+        "label": "B",
+        "text": "Excessive consumption of cold foods"
+      },
+      {
+        "label": "C",
+        "text": "Prolonged exposure to external Dampness"
+      },
+      {
+        "label": "D",
+        "text": "Physical trauma"
+      }
+    ],
+    "explanation": "Inference step 1: The close timing and matching location connect the complaint to the reported impact.\n\nOption A: Incorrect. The history provides no preceding emotional trigger.\n\nOption B: Incorrect. The onset is linked to an impact. The history provides no dietary trigger.\n\nOption C: Incorrect. The findings do not identify an environmental exposure.\n\nOption D: Correct. Local symptoms beginning immediately after a blow support physical trauma.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere una molestia nueva y localizada que comenzó inmediatamente después de un golpe. En la historia etiológica tradicional, ¿qué factor está más directamente respaldado?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Tensión emocional"
+          },
+          {
+            "label": "B",
+            "text": "Consumo excesivo de alimentos fríos"
+          },
+          {
+            "label": "C",
+            "text": "Exposición prolongada a Humedad externa"
+          },
+          {
+            "label": "D",
+            "text": "Traumatismo físico"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La proximidad temporal y la coincidencia de la localización vinculan la molestia con el golpe referido.\n\nOpción A: Incorrecta. La historia no aporta un desencadenante emocional previo.\n\nOpción B: Incorrecta. El inicio se relaciona con un golpe. La historia no aporta un desencadenante alimentario.\n\nOpción C: Incorrecta. Los datos no identifican una exposición ambiental.\n\nOpción D: Correcta. Los síntomas locales que comienzan justo después de un golpe apoyan un traumatismo físico."
+      }
+    },
+    "outlineArea": "otheretiology"
+  },
+  {
+    "questionId": "FOM-781feafe2e423a6609e81e8e",
+    "domain": "planning",
+    "topic": "Modify the plan when a new acute presentation appears",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Study Guide · Principles of Treatment, case 69.7",
+    "correctLabel": "B",
+    "prompt": "During follow-up for a chronic pattern, a patient reports newly developed symptoms. Reassessment supports an acute exterior presentation that was absent at the previous visit. Which planning decision best reflects the new findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Continue the original priorities without reassessment"
+      },
+      {
+        "label": "B",
+        "text": "Address the new acute presentation first and reassess the chronic priorities once it resolves"
+      },
+      {
+        "label": "C",
+        "text": "Discard the chronic assessment permanently"
+      },
+      {
+        "label": "D",
+        "text": "Intensify treatment of the chronic Root simply because new symptoms appeared"
+      }
+    ],
+    "explanation": "Inference step 1: The new presentation changes the immediate priority. The chronic findings remain relevant to later planning.\n\nOption A: Incorrect. The former priorities were based on an earlier set of findings.\n\nOption B: Correct. This addresses the new immediate priority and includes planned reassessment of the chronic pattern.\n\nOption C: Incorrect. Resolution of the acute presentation can make the original findings relevant again.\n\nOption D: Incorrect. New symptoms warrant reassessment of the priority before intensifying an earlier strategy.",
+    "translations": {
+      "es": {
+        "prompt": "Durante el seguimiento de un patrón crónico, un paciente refiere síntomas nuevos. La reevaluación indica un cuadro exterior agudo que no estaba presente en la visita anterior. ¿Qué decisión refleja mejor los nuevos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Mantener las prioridades iniciales sin reevaluación"
+          },
+          {
+            "label": "B",
+            "text": "Atender primero el cuadro agudo nuevo y reevaluar las prioridades crónicas tras su resolución"
+          },
+          {
+            "label": "C",
+            "text": "Descartar definitivamente la evaluación del cuadro crónico"
+          },
+          {
+            "label": "D",
+            "text": "Intensificar el tratamiento de la Raíz crónica por el solo hecho de que hayan aparecido síntomas nuevos"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El cuadro nuevo modifica la prioridad inmediata. Los hallazgos crónicos siguen siendo pertinentes para la planificación posterior.\n\nOpción A: Incorrecta. Las prioridades anteriores se basaban en un conjunto de hallazgos previo.\n\nOpción B: Correcta. Atiende la nueva prioridad inmediata e incluye reevaluar el patrón crónico.\n\nOpción C: Incorrecta. Tras resolverse el cuadro agudo, los hallazgos originales pueden volver a orientar la planificación.\n\nOpción D: Incorrecta. Los síntomas nuevos requieren reevaluar la prioridad antes de intensificar una estrategia previa."
+      }
+    },
+    "outlineArea": "modifyplan"
+  },
+  {
+    "questionId": "FOM-f60cd58228041afcf4b92799",
+    "domain": "planning",
+    "topic": "Modify the plan after an uneven response",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Board Guideline · NCBAHM outline · III. Treatment Planning",
+    "correctLabel": "C",
+    "prompt": "After an initial plan targeting two concerns, one concern has clearly improved while the other has become more troublesome. What is the best next step in planning?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Increase the intensity of the whole plan immediately"
+      },
+      {
+        "label": "B",
+        "text": "Repeat the plan unchanged because one concern improved"
+      },
+      {
+        "label": "C",
+        "text": "Review the updated findings and adjust the priorities to reflect the patient’s response"
+      },
+      {
+        "label": "D",
+        "text": "Replace the entire plan based only on the original assessment"
+      }
+    ],
+    "explanation": "Inference step 1: The uneven response is new evidence. Reassessing both concerns shows which elements to retain and which priorities to change.\n\nOption A: Incorrect. An across-the-board increase ignores that the concerns are responding differently.\n\nOption B: Incorrect. Improvement in one concern does not resolve the change in the other.\n\nOption C: Correct. This uses current findings and the patient’s response to guide a targeted revision.\n\nOption D: Incorrect. The original assessment provides context, but the change in presentation is central to the next decision.",
+    "translations": {
+      "es": {
+        "prompt": "Tras un plan inicial dirigido a dos problemas, uno mejora claramente y el otro causa más molestias. ¿Cuál es el siguiente paso más adecuado al planificar?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Aumentar de inmediato la intensidad de todo el plan"
+          },
+          {
+            "label": "B",
+            "text": "Repetir el plan sin cambios porque uno de los problemas mejoró"
+          },
+          {
+            "label": "C",
+            "text": "Revisar los hallazgos actuales y ajustar las prioridades según la respuesta del paciente"
+          },
+          {
+            "label": "D",
+            "text": "Sustituir todo el plan basándose solo en la evaluación inicial"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La respuesta desigual aporta información nueva. Reevaluar ambos problemas permite decidir qué conservar y qué prioridades cambiar.\n\nOpción A: Incorrecta. Aumentar todo por igual pasa por alto que los problemas responden de manera diferente.\n\nOpción B: Incorrecta. La mejoría de un problema no aclara el empeoramiento del otro.\n\nOpción C: Correcta. Usa los hallazgos actuales y la respuesta del paciente para orientar un ajuste específico.\n\nOpción D: Incorrecta. La evaluación inicial aporta contexto, pero el cambio del cuadro es decisivo para el siguiente paso."
+      }
+    },
+    "outlineArea": "modifyplan"
+  },
+  {
+    "questionId": "FOM-86df0ccdef06050157b2c5b0",
+    "domain": "planning",
+    "topic": "Explain assessment and priorities in plain language",
+    "chapter": "unclassified",
+    "category": "strategies",
+    "source": "Foundations Board Guideline · NCBAHM outline · III. Treatment Planning",
+    "correctLabel": "D",
+    "prompt": "A patient asks why the clinician has chosen one treatment priority before another. Which response best explains the assessment findings and the plan?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Name the pattern using technical terms and move on to treatment"
+      },
+      {
+        "label": "B",
+        "text": "Give the same explanation used for every patient with that pattern"
+      },
+      {
+        "label": "C",
+        "text": "Describe the plan in detail and leave the assessment findings unaddressed"
+      },
+      {
+        "label": "D",
+        "text": "Explain in plain language which findings guided the first priority, what the plan is meant to address, and how progress will be reviewed"
+      }
+    ],
+    "explanation": "Inference step 1: The patient asked for the reasoning behind the priority. A clear explanation connects the patient’s findings to the proposed action and follow-up.\n\nOption A: Incorrect. Naming the pattern alone omits the reasoning the patient asked for.\n\nOption B: Incorrect. The same pattern can present differently. The explanation should reflect this patient’s findings.\n\nOption C: Incorrect. Describing the plan without its basis omits the connection between assessment and action.\n\nOption D: Correct. This connects the findings, treatment goal, and reassessment in language the patient can understand.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente pregunta por qué el profesional ha elegido una prioridad antes que otra. ¿Qué respuesta explica mejor los hallazgos de la evaluación y el plan?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nombrar el patrón con términos técnicos y pasar al tratamiento"
+          },
+          {
+            "label": "B",
+            "text": "Dar la misma explicación que se usa con todos los pacientes que presentan ese patrón"
+          },
+          {
+            "label": "C",
+            "text": "Describir el plan en detalle y dejar sin explicar los hallazgos de la evaluación"
+          },
+          {
+            "label": "D",
+            "text": "Explicar con lenguaje claro qué hallazgos guiaron la primera prioridad, qué busca abordar el plan y cómo se revisará el avance"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El paciente pide el razonamiento detrás de la prioridad. Una explicación clara conecta sus hallazgos con la medida propuesta y el seguimiento.\n\nOpción A: Incorrecta. Nombrar únicamente el patrón omite el razonamiento que el paciente pide.\n\nOpción B: Incorrecta. Un mismo patrón puede presentarse de formas distintas. La explicación debe reflejar los hallazgos de este paciente.\n\nOpción C: Incorrecta. Describir el plan sin su fundamento omite la conexión entre la evaluación y la medida.\n\nOpción D: Correcta. Conecta los hallazgos, el objetivo del tratamiento y la reevaluación en lenguaje comprensible."
+      }
+    },
+    "outlineArea": "explainplan"
+  },
+  {
+    "questionId": "FOM-e219a49e2167381d4c5496c2",
+    "domain": "planning",
+    "topic": "Counsel on a feasible home practice",
+    "chapter": "unclassified",
+    "category": "strategies",
+    "source": "Foundations Board Guideline · NCBAHM outline · III. Treatment Planning",
+    "correctLabel": "A",
+    "prompt": "A patient is interested in a gentle home breathing practice but says a long daily session is unrealistic. Which counseling response best supports a feasible self-care plan?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Agree on a brief practice that fits the patient’s routine and review how it goes at follow-up"
+      },
+      {
+        "label": "B",
+        "text": "Give the same lengthy schedule to every patient"
+      },
+      {
+        "label": "C",
+        "text": "List several techniques without agreeing on which one to practice"
+      },
+      {
+        "label": "D",
+        "text": "Ask the patient to delay all home practice until a long session is possible"
+      }
+    ],
+    "explanation": "Inference step 1: A sustainable home plan accounts for the patient’s routine and includes an opportunity to review the experience.\n\nOption A: Correct. A brief agreed practice addresses the barrier and gives the patient a concrete starting point.\n\nOption B: Incorrect. A fixed lengthy schedule conflicts with the patient’s stated constraint.\n\nOption C: Incorrect. An unprioritized list leaves the patient without a clear first step.\n\nOption D: Incorrect. Delaying until a long session is possible overlooks the option of a practical shorter routine.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente se interesa por una práctica respiratoria suave en casa, pero dice que una sesión larga diaria no es realista. ¿Qué respuesta favorece mejor un plan de autocuidado viable?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Acordar una práctica breve que encaje en su rutina y revisar cómo le va en el seguimiento"
+          },
+          {
+            "label": "B",
+            "text": "Dar el mismo horario largo a todos los pacientes"
+          },
+          {
+            "label": "C",
+            "text": "Enumerar varias técnicas sin acordar cuál practicar"
+          },
+          {
+            "label": "D",
+            "text": "Pedirle que posponga toda práctica hasta que pueda hacer una sesión larga"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Un plan sostenible de autocuidado tiene en cuenta la rutina del paciente y deja espacio para revisar su experiencia.\n\nOpción A: Correcta. Una práctica breve y acordada aborda la dificultad y da al paciente un punto de partida concreto.\n\nOpción B: Incorrecta. Un horario largo y fijo choca con la limitación que el paciente acaba de indicar.\n\nOpción C: Incorrecta. Una lista sin prioridades deja al paciente sin un primer paso claro.\n\nOpción D: Incorrecta. Posponer todo hasta poder hacer una sesión larga pasa por alto la opción de una rutina breve y viable."
+      }
+    },
+    "outlineArea": "selfcare"
+  },
+  {
+    "questionId": "FOM-1b245315e2b7e015fb08bdd7",
+    "domain": "planning",
+    "topic": "Counsel on home practice and check understanding",
+    "chapter": "unclassified",
+    "category": "strategies",
+    "source": "Foundations Board Guideline · NCBAHM outline · III. Treatment Planning",
+    "correctLabel": "B",
+    "prompt": "A clinician and patient have agreed on a short Tai Ji practice for home. Which next step best checks that the patient can carry out the plan?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Ask whether the patient has heard of Tai Ji before"
+      },
+      {
+        "label": "B",
+        "text": "Ask the patient to describe when and how they plan to practice, then clarify any misunderstanding"
+      },
+      {
+        "label": "C",
+        "text": "Provide a detailed explanation of every traditional Tai Ji style"
+      },
+      {
+        "label": "D",
+        "text": "Ask whether the patient agrees with the overall treatment goal"
+      }
+    ],
+    "explanation": "Inference step 1: Checking what the patient plans to do reveals whether the instructions are understood and practical.\n\nOption A: Incorrect. Prior familiarity does not show that this plan is clear.\n\nOption B: Correct. Describing the plan in their own words lets the patient and clinician identify gaps before home practice.\n\nOption C: Incorrect. A review of styles adds information without checking understanding of the agreed practice.\n\nOption D: Incorrect. Agreement with the goal does not demonstrate understanding of the steps.",
+    "translations": {
+      "es": {
+        "prompt": "Un profesional y su paciente han acordado una práctica breve de Tai Ji en casa. ¿Qué paso permite comprobar mejor que el paciente puede llevar a cabo el plan?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Preguntar si el paciente ya había oído hablar del Tai Ji"
+          },
+          {
+            "label": "B",
+            "text": "Pedirle que describa cuándo y cómo piensa practicar, y aclarar cualquier malentendido"
+          },
+          {
+            "label": "C",
+            "text": "Explicar con detalle todos los estilos tradicionales de Tai Ji"
+          },
+          {
+            "label": "D",
+            "text": "Preguntar si está de acuerdo con el objetivo general del tratamiento"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Comprobar qué piensa hacer el paciente permite saber si las instrucciones son claras y factibles.\n\nOpción A: Incorrecta. Conocer el Tai Ji de antemano no demuestra que el plan esté claro.\n\nOpción B: Correcta. Describir el plan con sus propias palabras permite detectar dudas antes de practicar en casa.\n\nOpción C: Incorrecta. Un repaso de los estilos añade información sin comprobar si entendió la práctica acordada.\n\nOpción D: Incorrecta. Estar de acuerdo con el objetivo no demuestra que se hayan entendido los pasos."
+      }
+    },
+    "outlineArea": "selfcare"
   }
 ]
 FOUNDATIONS_CANDIDATES;
