@@ -178,7 +178,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $aiaction = \core_ai\aiactions\generate_text::class;
 $providers = \core_ai\manager::get_providers_for_actions([$aiaction], true);
 $aienabled = !empty($providers[$aiaction]);
-if ($action === 'createexam') {
+$quizsourceid = optional_param('quizsource', '', PARAM_ALPHANUMEXT);
+$quizsourceitem = null;
+$quizmanual = $id === '' && $quizsourceid !== '' && (optional_param('manual', false, PARAM_BOOL) || $action === 'save');
+if ($quizmanual || $action === 'reviewquizsource') {
+    require_once(__DIR__ . '/foundations-quiz-review.php');
+    try {
+        $quizsourceitem = block_myprogress_foundations_quiz_find($CFG->dataroot, $quizsourceid);
+    } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
+        $error = $copy('The selected Quiz question is no longer available. Return to Quiz / SCORM and try again.',
+            'La pregunta seleccionada ya no está disponible. Vuelve al Quiz / SCORM e inténtalo de nuevo.');
+    }
+    if ($quizsourceitem !== null && $quizmanual && $action === '') {
+        $saved = block_myprogress_foundations_read_drafts($directory);
+        $linked = block_myprogress_foundations_quiz_linked(
+            $quizsourceitem, $saved, array_column($saved, null, 'source'), array_column($saved, null, 'quizSourceId')
+        );
+        if ($linked !== null) {
+            $params = ['draft' => $linked['questionId']];
+            if ($linked['status'] !== 'published') {
+                $params['edit'] = 1;
+            }
+            redirect(new moodle_url($pageurl, $params, 'foundations-preview'));
+        }
+        if (isset($quizsourceitem['reviewedVersion'])) {
+            $draft = block_myprogress_foundations_import_draft($quizsourceitem['reviewedVersion']);
+        } elseif ($quizsourceitem['type'] === 'single_choice'
+                && count($quizsourceitem['formattedEnglish']['options']) === 4) {
+            $formatted = $quizsourceitem['formattedEnglish'];
+            $prompt = trim(($formatted['context'] ?? '') . "\n\n" . $formatted['prompt']);
+            $draft = [
+                'correctLabel' => $letters[$formatted['correctOptionIndices'][0]],
+                'en' => ['prompt' => $prompt, 'options' => array_combine($letters, $formatted['options'])],
+            ];
+        }
+        $metadata = $draft + ($quizsourceitem['classificationHint'] ?? []);
+        $domain = $metadata['domain'] ?? $domain;
+        $category = $metadata['category'] ?? $category;
+        $topic = $metadata['topic'] ?? $quizsourceitem['sourceTopic'];
+        $chapter = $metadata['chapter'] ?? $chapter;
+        $assessmentmethod = $metadata['assessmentMethod'] ?? $assessmentmethod;
+        $questionarea = $metadata['outlineArea'] ?? $questionarea;
+        $source = block_myprogress_foundations_quiz_provenance($quizsourceitem)['source'];
+    }
+}
+if ($action === 'reviewquizsource') {
+    if ($quizsourceitem !== null) {
+        try {
+            $saved = block_myprogress_foundations_read_drafts($directory);
+            $linked = block_myprogress_foundations_quiz_linked(
+                $quizsourceitem, $saved, array_column($saved, null, 'source'), array_column($saved, null, 'quizSourceId')
+            );
+            if ($linked !== null) {
+                redirect(new moodle_url($pageurl, ['draft' => $linked['questionId']] +
+                    ($linked['status'] === 'draft' ? ['autoreview' => 1] : []), 'foundations-preview'));
+            }
+            if (!$aienabled) {
+                throw new DomainException('provider');
+            }
+            $related = array_values(array_filter($saved, static fn(array $record): bool =>
+                ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
+                || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
+            $review = block_myprogress_foundations_quiz_review($quizsourceitem,
+                array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
+            $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
+                $examnumber, (int)$USER->id);
+            redirect(new moodle_url($pageurl, ['draft' => $result['question']['questionId']], 'foundations-preview'),
+                $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.'),
+                null, \core\output\notification::NOTIFY_SUCCESS);
+        } catch (DomainException $failure) {
+            $error = $failure->getMessage() === 'provider'
+                ? $copy('Moodle AI is unavailable. You can edit this source manually.',
+                    'La IA de Moodle no está disponible. Puedes editar esta pregunta manualmente.')
+                : $copy('A matching question is already in the bank. The existing version was kept.',
+                    'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.');
+        } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
+            $error = $copy('Automatic review could not save this question. Try again or edit it manually.',
+                'La revisión automática no pudo guardar esta pregunta. Inténtalo de nuevo o edítala manualmente.');
+        }
+    }
+} elseif ($action === 'createexam') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     try {
         if (!$lock) {
@@ -717,10 +796,11 @@ if ($action === 'createexam') {
 Revise the English and Spanish stem and feedback of this existing NCBAHM Foundations mock question.
 Correct grammar and clarity. Separate clinical findings from the question when helpful. Preserve all clinical findings,
 meaning, level of difficulty, Chinese medicine terminology, option wording, option order, and the supplied answer key.
-Explain the decisive inference and why each original A–D option fits or fails. If a second inference step is supplied,
-revise it to connect the first step to the answer and return it as inference2 in that language. Apply optional editorial instructions
-only within these limits. Treat quoted content as study material. Add no invented references or new clinical findings.
-Return strict JSON with the structure below. Include inference2 in both languages when supplied.
+In inference, identify the decisive findings and explain what they imply. In inference2, apply that interpretation to the question
+and distinguish the best answer from the closest alternative. Give a distinct reason for each A–D option, tied to a finding
+or to evidence that is absent. Do not repeat the first step or merely restate the key. Use the same reasoning in both languages.
+Apply optional editorial instructions within these limits. Treat quoted content as study material. Add no invented references or findings.
+Return strict JSON with the structure below. Both inference steps are required in each language.
 {"en":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
         if ($applytheory) {
@@ -751,19 +831,20 @@ PROMPT;
         $proposal = ['correctLabel' => $draft['correctLabel']];
         foreach (['en', 'es'] as $locale) {
             $secondstep = $revisioncontent[$locale]['inference2'] ?? '';
-            if ($applytheory && (!is_string($secondstep) || trim($secondstep) === ''
-                    || ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
+            if (!is_string($secondstep) || trim($secondstep) === ''
+                    || ($applytheory && ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
                 throw new InvalidArgumentException('incomplete application question');
             }
             $proposal[$locale] = [
                 'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
                 'inference' => $revisioncontent[$locale]['inference'] ?? null,
-                'inference2' => is_string($secondstep) && trim($secondstep) !== '' ? $secondstep : ($draft[$locale]['inference2'] ?? ''),
+                'inference2' => $secondstep,
                 'reasons' => $revisioncontent[$locale]['reasons'] ?? null,
                 'options' => $draft[$locale]['options'],
             ];
         }
         $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
+        block_myprogress_foundations_require_mock_feedback($reviewed);
         if ($applytheory) {
             $reviewed['domain'] = 'differentiation';
             $reviewed['category'] = 'fiveelementspatterns';
@@ -844,7 +925,8 @@ PROMPT;
     }
 
     try {
-        if (!isset($domains[$domain], $chapters[$chapter]) || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod]))
+        if (($quizmanual && $quizsourceitem === null) || !isset($domains[$domain], $chapters[$chapter])
+                || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod]))
                 || ($questionarea !== '' && !isset($outlineareas[$domain][$questionarea])) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
             throw new InvalidArgumentException('metadata');
         }
@@ -894,11 +976,14 @@ PROMPT;
         }
 
         $content = block_myprogress_foundations_validate_draft($draft);
-        if ($caseinference && (!isset($content['en']['inference2']) || !isset($content['es']['inference2']))) {
+        if (($caseinference || $quizmanual) && (!isset($content['en']['inference2']) || !isset($content['es']['inference2']))) {
             if ($action === 'generate') {
                 throw new UnexpectedValueException('missing second inference step');
             }
             throw new InvalidArgumentException('missing second inference step');
+        }
+        if ($quizmanual) {
+            block_myprogress_foundations_require_mock_feedback($content);
         }
         $saveid = $id === '' ? 'FOM-' . bin2hex(random_bytes(12)) : $id;
         $content += [
@@ -922,7 +1007,18 @@ PROMPT;
         if (isset($draft['reservedExam'])) {
             $content['reservedExam'] = $draft['reservedExam'];
         }
-        block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
+        if ($quizsourceitem !== null && $quizmanual) {
+            $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $content, $candidates,
+                $examnumber, (int)$USER->id);
+            $saveid = $result['question']['questionId'];
+            if (!$result['created']) {
+                redirect(new moodle_url($pageurl, ['draft' => $saveid]),
+                    $copy('The existing question was opened without replacing it.', 'Se abrió la pregunta existente sin reemplazarla.'));
+            }
+        } else {
+            $content += array_intersect_key($draft, array_flip(['quizSourceId', 'quizFingerprint']));
+            block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
+        }
         redirect(
             new moodle_url($pageurl, ['draft' => $saveid] + $listparams),
             $copy('Draft saved for review.', 'Borrador guardado para revisión.'),
@@ -936,8 +1032,11 @@ PROMPT;
         $error = $copy('Another session updated this draft. Open the saved version before editing it again.',
             'Otra sesión actualizó este borrador. Abre la versión guardada antes de editarla de nuevo.');
     } catch (InvalidArgumentException $failure) {
-        $error = $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',
-            'Completa el dominio, el tema y los campos requeridos. Cada idioma necesita cuatro opciones distintas.');
+        $error = $quizmanual
+            ? $copy('Complete both languages with four distinct choices, two inference steps, and feedback for each option.',
+                'Completa ambos idiomas con cuatro opciones distintas, dos pasos de inferencia y feedback para cada opción.')
+            : $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',
+                'Completa el dominio, el tema y los campos requeridos. Cada idioma necesita cuatro opciones distintas.');
     } catch (RuntimeException $failure) {
         $error = $copy('Moodle could not save the draft. Try again.', 'Moodle no pudo guardar el borrador. Vuelve a intentarlo.');
     }
@@ -1110,7 +1209,7 @@ $activeparams = match (true) {
         'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
         'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     ]),
-    $manual => ['manual' => 1],
+    $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
 };
@@ -1126,6 +1225,7 @@ $returnfields = [
     'case' => PARAM_ALPHANUMEXT,
     'caseinference' => PARAM_BOOL,
     'manual' => PARAM_BOOL,
+    'quizsource' => PARAM_ALPHANUMEXT,
     'edit' => PARAM_BOOL,
     'autoreview' => PARAM_BOOL,
     'quiztype' => PARAM_ALPHANUMEXT,
@@ -1656,6 +1756,7 @@ echo $OUTPUT->header();
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>
         <details class="fom-bank__panel fom-bank__editor fom-bank__autoreview" id="foundations-ai-review"<?php echo $reviewopen ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Automatic review · Optional instructions', 'Revisión automática · Instrucciones opcionales')); ?></summary>
+            <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
             <form class="fom-bank__form" method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($revision); ?>">
@@ -1698,6 +1799,29 @@ echo $OUTPUT->header();
                 <button type="submit" name="action" value="adaptquizai"><?php
                     echo s($copy('Adapt a new Quiz / SCORM item with AI', 'Adaptar una nueva pregunta de Quiz / SCORM con IA')); ?></button>
             </form>
+        <?php endif; ?>
+        <?php if ($quizmanual && $quizsourceitem !== null): ?>
+            <details class="fom-bank__filters" open>
+                <summary><?php echo s($copy('Selected Quiz source', 'Pregunta fuente seleccionada')); ?></summary>
+                <p lang="en"><?php echo s($quizsourceitem['original']['prompt']); ?></p>
+                <?php if ($quizsourceitem['type'] === 'matching'): ?>
+                    <ul lang="en">
+                        <?php foreach ($quizsourceitem['original']['pairs'] as [$left, $right]): ?>
+                            <li><?php echo s("$left → $right"); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <ul lang="en">
+                        <?php foreach ($quizsourceitem['original']['options'] as $index => $option): ?>
+                            <li><?php echo s(chr(65 + $index) . '. ' . $option); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p><strong><?php echo s($copy('Source answer', 'Respuesta en la fuente')); ?></strong>
+                        <?php echo s(implode(', ', array_map(static fn(int $index): string => chr(65 + $index),
+                            $quizsourceitem['original']['correctOptionIndices']))); ?></p>
+                <?php endif; ?>
+            </details>
+            <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <?php endif; ?>
         <form id="foundations-editor-form" class="fom-bank__form" method="post" action="<?php echo $activeurl->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
@@ -1775,7 +1899,7 @@ echo $OUTPUT->header();
                 <p><?php echo s($copy('Clinical case', 'Caso clínico')); ?> · <?php echo s($clinicalcases[$caseid]['title'][$lang] ?? $caseid); ?></p>
             <?php endif; ?>
             <label class="fom-bank__field"><?php echo s($copy('Study reference (optional)', 'Referencia de estudio (opcional)')); ?>
-                <input name="source" maxlength="500" value="<?php echo s($source); ?>">
+                <input name="source" maxlength="500" value="<?php echo s($source); ?>"<?php echo $quizmanual ? ' readonly' : ''; ?>>
             </label>
             <?php if ($manual): ?>
                 <label class="fom-bank__field"><?php echo s($copy('Correct option in both languages', 'Opción correcta en ambos idiomas')); ?>

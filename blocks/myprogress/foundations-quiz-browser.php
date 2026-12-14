@@ -2,7 +2,7 @@
 // This file is part of Moodle - http://moodle.org/.
 
 defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/foundations-quiz-export.php');
+require_once(__DIR__ . '/foundations-quiz-review.php');
 
 $quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank']);
 $quiztype = $activeparams['quiztype'] ?? '';
@@ -67,6 +67,7 @@ try {
         $quizoffset = $quizpage * $quizlimit;
         $quizrows = array_slice($quizmatches, $quizoffset, $quizlimit, true);
         $quizsavedbyorigin = array_column($savedquestions, null, 'source');
+        $quizsavedbysourceid = array_column($savedquestions, null, 'quizSourceId');
         $quizfilters = array_filter(
             ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery],
             static fn(string $value): bool => $value !== ''
@@ -80,6 +81,7 @@ try {
                 <li class="fom-bank__badge"><?php echo s($label); ?> · <?php echo (int)$quizbank['counts'][$type]; ?></li>
             <?php endforeach; ?>
         </ul>
+        <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <form method="get" class="fom-bank__form mb-3" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="panel" value="quizbank">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
@@ -132,12 +134,7 @@ try {
             <?php
             $quizformatted = $quizitem['formattedEnglish'];
             $quizreviewed = $quizitem['reviewedVersion'] ?? null;
-            $quizorigin = 'Foundations Quiz · ' . $quizitem['sourceTopic'] . ' · #' . $quizitem['sourceNumber'];
-            $quizsaved = $quizsavedbyorigin[$quizorigin] ?? $savedquestions[$quizreviewed['questionId'] ?? ''] ?? null;
-            if ($quizsaved === null && isset($quizitem['quizFingerprint'])) {
-                $quizdraftid = 'FOM-' . substr(hash('sha256', 'Foundations Quiz:' . $quizitem['quizFingerprint']), 0, 24);
-                $quizsaved = $savedquestions[$quizdraftid] ?? null;
-            }
+            $quizsaved = block_myprogress_foundations_quiz_linked($quizitem, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid);
             ?>
             <article class="fom-bank__question" id="<?php echo s($quizitem['sourceId']); ?>">
                 <div class="fom-bank__question-meta">
@@ -157,6 +154,38 @@ try {
                         <a class="fom-bank__badge<?php echo $quizpublished ? ' fom-bank__badge--published' : ''; ?>" href="<?php
                             echo (new moodle_url($pageurl, ['draft' => $quizsaved['questionId']]))->out(); ?>"><?php
                                 echo s($quizsavedlabel); ?></a>
+                    <?php endif; ?>
+                </div>
+                <div class="fom-bank__card-actions">
+                    <?php if ($quizsaved === null): ?>
+                        <?php if ($aienabled): ?>
+                            <form method="post" action="<?php echo $activeurl->out(); ?>" class="fom-bank__quiz-review-form">
+                                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                                <input type="hidden" name="quizsource" value="<?php echo s($quizitem['sourceId']); ?>">
+                                <input type="hidden" name="action" value="reviewquizsource">
+                                <button class="fom-bank__automatic" type="submit" data-wait-label="<?php echo s($copy(
+                                    'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
+                                )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                            </form>
+                        <?php endif; ?>
+                        <a href="<?php echo (new moodle_url($pageurl, [
+                            'manual' => 1, 'quizsource' => $quizitem['sourceId'],
+                        ], 'foundations-draft-editor'))->out(); ?>"><?php
+                            echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
+                    <?php else: ?>
+                        <?php $quizdrafturl = new moodle_url($pageurl, ['draft' => $quizsaved['questionId']]); ?>
+                        <a href="<?php echo $quizdrafturl->out(); ?>"><?php echo s($quizpublished
+                            ? $copy('View published question', 'Ver pregunta publicada')
+                            : $copy('Open draft and exam options', 'Abrir borrador y opciones de examen')); ?></a>
+                        <?php if (!$quizpublished): ?>
+                            <a href="<?php echo (new moodle_url($quizdrafturl, ['edit' => 1], 'foundations-draft-editor'))->out(); ?>">
+                                <?php echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
+                            <?php if ($aienabled): ?>
+                                <a class="fom-bank__automatic" href="<?php echo (new moodle_url($quizdrafturl,
+                                    ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
+                                    echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
                 <?php if (!empty($quizformatted['context'])): ?>
@@ -223,3 +252,21 @@ try {
         <?php endif; ?>
     <?php endif; ?>
 </section>
+<script>
+    document.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
+        const button = form.querySelector('button[type="submit"]');
+        const label = button.textContent;
+        form.addEventListener('submit', event => {
+            if (form.getAttribute('aria-busy') === 'true') {
+                event.preventDefault();
+                return;
+            }
+            form.setAttribute('aria-busy', 'true');
+            button.textContent = button.dataset.waitLabel;
+        });
+        window.addEventListener('pageshow', () => {
+            form.removeAttribute('aria-busy');
+            button.textContent = label;
+        });
+    });
+</script>

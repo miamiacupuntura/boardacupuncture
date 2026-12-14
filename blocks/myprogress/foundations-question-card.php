@@ -61,6 +61,12 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         </span>
     </div>
     <div class="fom-bank__card-actions">
+        <?php if (!$cardincollection && !empty($card['quizSourceId'])): ?>
+            <a href="<?php echo (new moodle_url($pageurl, [
+                'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
+            ], 'foundations-quiz-results'))->out(); ?>"><?php
+                echo s($copy('← View Quiz source', '← Ver pregunta fuente')); ?></a>
+        <?php endif; ?>
         <a class="fom-bank__language" href="<?php echo $cardlanguageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
             <?php echo $spanish ? 'English' : 'Español'; ?></a>
         <?php if ($cardstatus !== 'published'): ?>

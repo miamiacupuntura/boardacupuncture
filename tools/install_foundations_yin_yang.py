@@ -42,6 +42,8 @@ FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-quiz-source.php', b'block_myprogress_foundations_pick_quiz_source'),
     ('blocks/myprogress/foundations-quiz-export.php', b'block_myprogress_foundations_quiz_export'),
     ('blocks/myprogress/foundations-quiz-browser.php', b'foundations-quiz-browser'),
+    ('blocks/myprogress/foundations-quiz-review.php', b'block_myprogress_foundations_quiz_review'),
+    ('blocks/myprogress/foundations-mock-inference-guide.php', b'How mock feedback is structured'),
     ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),
     ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
     ('blocks/myprogress/foundations-clinical-cases.php', b'FOUNDATIONS_CLINICAL_CASES'),

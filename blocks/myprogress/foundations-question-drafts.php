@@ -53,6 +53,21 @@ function block_myprogress_foundations_validate_draft(mixed $draft): array {
     return $validated;
 }
 
+/** Require two distinct reasoning steps and option-specific feedback in both languages. */
+function block_myprogress_foundations_require_mock_feedback(array $draft): void {
+    $normalize = static fn(string $text): string =>
+        trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($text)));
+    foreach (['en', 'es'] as $locale) {
+        $first = $normalize($draft[$locale]['inference'] ?? '');
+        $second = $normalize($draft[$locale]['inference2'] ?? '');
+        $reasons = array_map($normalize, $draft[$locale]['reasons'] ?? []);
+        if ($first === '' || $second === '' || $first === $second || count(array_unique($reasons)) !== 4
+                || in_array('', $reasons, true)) {
+            throw new InvalidArgumentException('mock feedback');
+        }
+    }
+}
+
 /**
  * Render the Herbology Mock feedback headings and derive the verdict from the shared answer key.
  *
