@@ -118,9 +118,11 @@ if ($bank) {
     if ($view === 'quiz' && is_readable($candidatepath)) {
         foreach (json_decode(require($candidatepath), true) ?? [] as $candidate) {
             if (isset($candidate['quizFingerprint'])) {
-                $mockfeedback[$candidate['quizFingerprint']] = $spanish
-                    ? $candidate['translations']['es']['explanation']
-                    : $candidate['explanation'];
+                $mockfeedback[$candidate['quizFingerprint']] = [
+                    $candidate['prompt'],
+                    array_column($candidate['options'], 'text'),
+                    $spanish ? $candidate['translations']['es']['explanation'] : $candidate['explanation'],
+                ];
             }
         }
     }
@@ -128,13 +130,15 @@ if ($bank) {
         $bank[$index]['questions'] = array_map(static function (array $question) use ($editor, $mockfeedback): array {
             $edited = $editor($question);
             if ($mockfeedback && count($edited[1]) === 4 && count($question[1]) === 4 && $edited[2] === $question[2]) {
-                // Match the original stem, option order and key before applying editorial feedback.
+                // Match the original stem, option order and key before applying the reviewed version.
                 $compact = static fn(string $text): string => trim(preg_replace('/\s+/u', ' ', $text));
                 $fingerprint = hash('sha256', json_encode([
                     $compact($question[0]), array_map($compact, $question[1]), $question[2],
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 if (isset($mockfeedback[$fingerprint])) {
-                    $edited[] = $mockfeedback[$fingerprint];
+                    [$edited[0], $edited[1], $explanation] = $mockfeedback[$fingerprint];
+                    $edited[4] = '';
+                    $edited[] = $explanation;
                 }
             }
             return $edited;

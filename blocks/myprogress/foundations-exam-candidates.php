@@ -1292,6 +1292,654 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: Drenar la Humedad y favorecer la micción son acciones tradicionales asociadas con el sabor insípido.\n\nOpción A: Incorrecta. El amargo se asocia clásicamente con secar y hacer descender.\n\nOpción B: Incorrecta. El ácido se asocia clásicamente con la astringencia y la contención.\n\nOpción C: Correcta. El insípido se asocia clásicamente con drenar la Humedad por la orina.\n\nOpción D: Incorrecta. El dulce se asocia clásicamente con tonificar y moderar."
       }
     }
+  },
+  {
+    "questionId": "FOM-d3bffaad99cb8a9e7c89f89a",
+    "domain": "assessment",
+    "topic": "Pulse assessment: choppy pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "A",
+    "quizFingerprint": "0c17216bf2c32e81ae75d9d570a0d664df95c99a9bfee5b618f25a6ac1a96e46",
+    "prompt": "The radial pulse feels rough and uneven under the fingers, like a knife scraping bamboo. Which pulse quality does this describe?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Choppy pulse"
+      },
+      {
+        "label": "B",
+        "text": "Long pulse"
+      },
+      {
+        "label": "C",
+        "text": "Minute pulse"
+      },
+      {
+        "label": "D",
+        "text": "Wiry pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Focus on the texture of the wave. The rough, uneven sensation is characteristic of a choppy pulse.\n\nOption A: Correct. A choppy pulse feels rough and uneven.\n\nOption B: Incorrect. A long pulse extends beyond the usual palpation positions.\n\nOption C: Incorrect. A minute pulse is extremely fine and faint.\n\nOption D: Incorrect. A wiry pulse feels taut, like a string.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial se siente áspero e irregular bajo los dedos, como un cuchillo que raspa bambú. ¿Qué cualidad del pulso se describe?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso entrecortado"
+          },
+          {
+            "label": "B",
+            "text": "Pulso largo"
+          },
+          {
+            "label": "C",
+            "text": "Pulso diminuto"
+          },
+          {
+            "label": "D",
+            "text": "Pulso en cuerda"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Observa la textura de la onda. La sensación áspera e irregular caracteriza al pulso entrecortado.\n\nOpción A: Correcta. El pulso entrecortado se siente áspero e irregular.\n\nOpción B: Incorrecta. El pulso largo se extiende más allá de las posiciones habituales de palpación.\n\nOpción C: Incorrecta. El pulso diminuto es muy fino y apenas perceptible.\n\nOpción D: Incorrecta. El pulso en cuerda se siente tenso, como una cuerda."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-794a3e763fdb0ab0dba6744d",
+    "domain": "assessment",
+    "topic": "Pulse assessment: wiry pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "D",
+    "quizFingerprint": "d8bdefd40be72a701e8beeb3bfb9b4c8b3e0a3fb039f16e65d328bf1f9637c77",
+    "prompt": "The pulse strikes the fingers and feels taut like a guitar string. It feels thinner, harder, and more taut than a Tight pulse. Which pulse quality is described?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Choppy pulse"
+      },
+      {
+        "label": "B",
+        "text": "Long pulse"
+      },
+      {
+        "label": "C",
+        "text": "Minute pulse"
+      },
+      {
+        "label": "D",
+        "text": "Wiry pulse"
+      }
+    ],
+    "explanation": "Inference step 1: The string-like tension is the defining tactile clue.\n\nOption A: Incorrect. A choppy pulse is identified by a rough, uneven wave.\n\nOption B: Incorrect. A long pulse is identified by its extension along the radial artery.\n\nOption C: Incorrect. A minute pulse is exceptionally fine and faint.\n\nOption D: Correct. A wiry pulse feels taut and resistant, like a string.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso golpea los dedos y se siente tenso como una cuerda de guitarra. Se percibe más fino, duro y tirante que un pulso tenso. ¿Qué cualidad se describe?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso entrecortado"
+          },
+          {
+            "label": "B",
+            "text": "Pulso largo"
+          },
+          {
+            "label": "C",
+            "text": "Pulso diminuto"
+          },
+          {
+            "label": "D",
+            "text": "Pulso en cuerda"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La tensión semejante a la de una cuerda es el hallazgo táctil decisivo.\n\nOpción A: Incorrecta. El pulso entrecortado se reconoce por una onda áspera e irregular.\n\nOpción B: Incorrecta. El pulso largo se distingue por su extensión a lo largo de la arteria radial.\n\nOpción C: Incorrecta. El pulso diminuto es excepcionalmente fino y apenas perceptible.\n\nOpción D: Correcta. El pulso en cuerda se siente tenso y resistente, como una cuerda."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-07c5619978c9524ce9708777",
+    "domain": "assessment",
+    "topic": "Pulse assessment: leather pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "C",
+    "quizFingerprint": "d006b856ea7191c027d9d150bc90ecf67761d3bc9b9c868c76b5eb97446d8b54",
+    "prompt": "The radial pulse is broad, hard, and taut at the superficial level, like the surface of a drum. It feels completely empty at the deep level. Which pulse quality is described?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Choppy pulse"
+      },
+      {
+        "label": "B",
+        "text": "Hollow pulse"
+      },
+      {
+        "label": "C",
+        "text": "Leather pulse"
+      },
+      {
+        "label": "D",
+        "text": "Wiry pulse"
+      }
+    ],
+    "explanation": "Inference step 1: The combination of a drumlike surface and an empty deep level identifies the leather pulse.\n\nOption A: Incorrect. A choppy pulse is distinguished by its rough, uneven wave.\n\nOption B: Incorrect. A hollow pulse has a gap at the middle level and is felt again at depth.\n\nOption C: Correct. A leather pulse is taut and broad superficially and empty at depth.\n\nOption D: Incorrect. A wiry pulse has string-like tension. The defining feature here is the change from a drumlike surface to an empty depth.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial es ancho, duro y tenso en el nivel superficial, como la superficie de un tambor. Se siente completamente vacío en el nivel profundo. ¿Qué cualidad se describe?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso entrecortado"
+          },
+          {
+            "label": "B",
+            "text": "Pulso hueco"
+          },
+          {
+            "label": "C",
+            "text": "Pulso de cuero"
+          },
+          {
+            "label": "D",
+            "text": "Pulso en cuerda"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La combinación de una superficie tensa como un tambor y un nivel profundo vacío identifica al pulso de cuero.\n\nOpción A: Incorrecta. El pulso entrecortado se distingue por su onda áspera e irregular.\n\nOpción B: Incorrecta. El pulso hueco tiene un vacío en el nivel medio y vuelve a percibirse en profundidad.\n\nOpción C: Correcta. El pulso de cuero es tenso y ancho superficialmente, y vacío en profundidad.\n\nOpción D: Incorrecta. El pulso en cuerda tiene una tensión similar a la de una cuerda. Aquí destaca el cambio de una superficie tensa a un nivel profundo vacío."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-2182eded252cc77ec61a35e5",
+    "domain": "assessment",
+    "topic": "Pulse assessment: hidden pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "D",
+    "quizFingerprint": "b87bd8c4a9f47c51aed2aea279bba334acb077c05fcb1485d6a7568c06dc5c47",
+    "prompt": "The radial pulse is extraordinarily deep and difficult to detect, even with firm pressure. Which pulse quality is described?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Weak pulse"
+      },
+      {
+        "label": "B",
+        "text": "Scattered pulse"
+      },
+      {
+        "label": "C",
+        "text": "Leather pulse"
+      },
+      {
+        "label": "D",
+        "text": "Hidden pulse"
+      }
+    ],
+    "explanation": "Inference step 1: The decisive clue is the extreme depth required to detect the pulse.\n\nOption A: Incorrect. A weak pulse is soft and deep. The stem emphasizes a pulse that is exceptionally hard to reach.\n\nOption B: Incorrect. A scattered pulse is diffuse and poorly defined, often at a superficial level.\n\nOption C: Incorrect. A leather pulse has a taut superficial layer with an empty depth.\n\nOption D: Correct. A hidden pulse is deeper and harder to detect than an ordinary deep pulse.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial es extraordinariamente profundo y difícil de detectar, incluso con presión firme. ¿Qué cualidad se describe?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso débil"
+          },
+          {
+            "label": "B",
+            "text": "Pulso disperso"
+          },
+          {
+            "label": "C",
+            "text": "Pulso de cuero"
+          },
+          {
+            "label": "D",
+            "text": "Pulso oculto"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La pista decisiva es la profundidad extrema a la que se detecta el pulso.\n\nOpción A: Incorrecta. El pulso débil es blando y profundo. El enunciado destaca un pulso excepcionalmente difícil de alcanzar.\n\nOpción B: Incorrecta. El pulso disperso es difuso y poco definido, a menudo en un nivel superficial.\n\nOpción C: Incorrecta. El pulso de cuero tiene una capa superficial tensa y un nivel profundo vacío.\n\nOpción D: Correcta. El pulso oculto es más profundo y difícil de detectar que un pulso profundo habitual."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-21497a18dd50de97f3c5badf",
+    "domain": "differentiation",
+    "topic": "Eight Principles: Full Heat",
+    "chapter": "ch30",
+    "category": "eightprinciples",
+    "source": "Foundations Quiz · Patterns according to the eight principles",
+    "correctLabel": "A",
+    "quizFingerprint": "366724ba8d1ab4a62de9f828cd8d1f8138320d10fff5cb8df7471339355d064a",
+    "prompt": "A patient has fever, thirst, a flushed face, red eyes, constipation, and scant dark urine. The tongue is red with a yellow coating, and the pulse is rapid and full. Which Eight Principles pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Full Heat"
+      },
+      {
+        "label": "B",
+        "text": "Empty Heat"
+      },
+      {
+        "label": "C",
+        "text": "Exterior Heat with Interior Cold"
+      },
+      {
+        "label": "D",
+        "text": "Heat above and Cold below"
+      }
+    ],
+    "explanation": "Inference step 1: The Heat signs establish the thermal nature. A full pulse and yellow coating support an Excess pattern.\n\nOption A: Correct. The generalized Heat signs, yellow coating, and full pulse support Full Heat.\n\nOption B: Incorrect. Empty Heat more often presents with a peeled or scant coating and an empty or fine pulse.\n\nOption C: Incorrect. The dark urine and constipation support Interior Heat.\n\nOption D: Incorrect. The presentation lacks a distinct set of lower-body Cold findings.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre, sed, rubor facial, ojos rojos, estreñimiento y orina escasa y oscura. La lengua es roja con saburra amarilla y el pulso es rápido y lleno. ¿Qué patrón de los Ocho Principios concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Calor por Plenitud"
+          },
+          {
+            "label": "B",
+            "text": "Calor por Insuficiencia"
+          },
+          {
+            "label": "C",
+            "text": "Calor Exterior con Frío Interior"
+          },
+          {
+            "label": "D",
+            "text": "Calor arriba y Frío abajo"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los signos de Calor establecen la naturaleza térmica. El pulso lleno y la saburra amarilla apoyan un patrón de Plenitud.\n\nOpción A: Correcta. Los signos generalizados de Calor, la saburra amarilla y el pulso lleno apoyan el Calor por Plenitud.\n\nOpción B: Incorrecta. El Calor por Insuficiencia suele presentar una saburra ausente o escasa y un pulso vacío o fino.\n\nOpción C: Incorrecta. La orina oscura y el estreñimiento apoyan la presencia de Calor Interior.\n\nOpción D: Incorrecta. El cuadro carece de un conjunto diferenciado de hallazgos de Frío en la parte inferior del cuerpo."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-9cbfeed988951ae2adf34585",
+    "domain": "differentiation",
+    "topic": "Eight Principles: Full Cold",
+    "chapter": "ch30",
+    "category": "eightprinciples",
+    "source": "Foundations Quiz · Patterns according to the eight principles",
+    "correctLabel": "D",
+    "quizFingerprint": "a0a216029b801de3dacd375a173113c27cd34cf2071fb6b10f2dff25163fa196",
+    "prompt": "A patient reports chilliness, cold limbs, a pale face, loose stools, copious clear urine, and abdominal pain that worsens with pressure. There is no thirst, and the patient prefers warm drinks. The tongue is pale with a thick white coating, and the pulse is deep, full, and tight. Which pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Exterior Cold with Interior Heat"
+      },
+      {
+        "label": "B",
+        "text": "Interior Cold with Exterior Heat"
+      },
+      {
+        "label": "C",
+        "text": "Empty Cold"
+      },
+      {
+        "label": "D",
+        "text": "Full Cold"
+      }
+    ],
+    "explanation": "Inference step 1: The pale tongue and clear urine support Cold. Pain aggravated by pressure and a full, tight pulse indicate an Excess component.\n\nOption A: Incorrect. The copious clear urine and loose stools support Interior Cold.\n\nOption B: Incorrect. Interior Cold fits part of the presentation, but the findings provide little support for Exterior Heat.\n\nOption C: Incorrect. Empty Cold more often produces a weak pulse and pain relieved by pressure.\n\nOption D: Correct. A full, tight pulse and pain aggravated by pressure distinguish Full Cold.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere sensación de frío, extremidades frías, cara pálida, heces blandas, orina clara y abundante y dolor abdominal que empeora con la presión. No tiene sed y prefiere bebidas calientes. La lengua es pálida con saburra blanca gruesa y el pulso es profundo, lleno y tenso. ¿Qué patrón concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Frío Exterior con Calor Interior"
+          },
+          {
+            "label": "B",
+            "text": "Frío Interior con Calor Exterior"
+          },
+          {
+            "label": "C",
+            "text": "Frío por Insuficiencia"
+          },
+          {
+            "label": "D",
+            "text": "Frío por Plenitud"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La lengua pálida y la orina clara apoyan la presencia de Frío. El dolor agravado por la presión y el pulso lleno y tenso indican Plenitud.\n\nOpción A: Incorrecta. La orina clara y abundante y las heces blandas apoyan Frío Interior.\n\nOpción B: Incorrecta. El Frío Interior explica parte del cuadro, pero los hallazgos ofrecen poco respaldo para Calor Exterior.\n\nOpción C: Incorrecta. El Frío por Insuficiencia suele presentar pulso débil y dolor que mejora con la presión.\n\nOpción D: Correcta. El pulso lleno y tenso y el dolor agravado por la presión distinguen al Frío por Plenitud."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-ce3afe77c05e45a870410c4c",
+    "domain": "differentiation",
+    "topic": "Eight Principles: Empty Cold",
+    "chapter": "ch30",
+    "category": "eightprinciples",
+    "source": "Foundations Quiz · Patterns according to the eight principles",
+    "correctLabel": "C",
+    "quizFingerprint": "b54360d9d29dfc5916062440b2883667a6386f6079d72eb1865f744134f5015c",
+    "prompt": "A patient has chilliness, cold limbs, a dull pale complexion, listlessness, sweating, loose stools, and copious clear urine. The patient is not thirsty. The tongue is pale with a thin white coating, and the pulse is deep and either slow or weak. Which pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Exterior Cold with Interior Heat"
+      },
+      {
+        "label": "B",
+        "text": "Interior Cold with Exterior Heat"
+      },
+      {
+        "label": "C",
+        "text": "Empty Cold"
+      },
+      {
+        "label": "D",
+        "text": "Heat above and Cold below"
+      }
+    ],
+    "explanation": "Inference step 1: Cold signs occur together with listlessness and a deep, slow or weak pulse. This combination supports deficient warming.\n\nOption A: Incorrect. The clear urine and loose stools are signs of Interior Cold.\n\nOption B: Incorrect. The Interior Cold signs fit, but there are no characteristic signs of Exterior Heat.\n\nOption C: Correct. Empty Cold accounts for the Cold signs together with fatigue and diminished pulse force.\n\nOption D: Incorrect. The stem provides Cold findings without a distinct upper Heat presentation.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta sensación de frío, extremidades frías, tez pálida y apagada, apatía, sudoración, heces blandas y orina clara y abundante. No tiene sed. La lengua es pálida con saburra blanca fina y el pulso es profundo, lento o débil. ¿Qué patrón concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Frío Exterior con Calor Interior"
+          },
+          {
+            "label": "B",
+            "text": "Frío Interior con Calor Exterior"
+          },
+          {
+            "label": "C",
+            "text": "Frío por Insuficiencia"
+          },
+          {
+            "label": "D",
+            "text": "Calor arriba y Frío abajo"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los signos de Frío se acompañan de apatía y de un pulso profundo, lento o débil. Esta combinación indica insuficiencia de la función de calentar.\n\nOpción A: Incorrecta. La orina clara y las heces blandas son signos de Frío Interior.\n\nOpción B: Incorrecta. Los signos de Frío Interior encajan, pero faltan manifestaciones características de Calor Exterior.\n\nOpción C: Correcta. El Frío por Insuficiencia explica los signos de Frío junto con la apatía y la menor fuerza del pulso.\n\nOpción D: Incorrecta. El cuadro presenta signos de Frío sin un conjunto diferenciado de signos de Calor arriba."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-a2c47e11f8bf13def52f4780",
+    "domain": "differentiation",
+    "topic": "Eight Principles: Empty Heat",
+    "chapter": "ch30",
+    "category": "eightprinciples",
+    "source": "Foundations Quiz · Patterns according to the eight principles",
+    "correctLabel": "B",
+    "quizFingerprint": "89c34a4d70f99c3f427a131e55bb20d9a932a8623f5904fafe1b5193b3195f20",
+    "prompt": "A patient has afternoon heat or fever, a dry mouth, a dry throat at night, night sweats, heat in the chest, palms, and soles, dry stools, and scant dark urine. The tongue is red and peeled, and the pulse is floating, empty, and rapid. Which pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Full Heat"
+      },
+      {
+        "label": "B",
+        "text": "Empty Heat"
+      },
+      {
+        "label": "C",
+        "text": "Exterior Heat with Interior Cold"
+      },
+      {
+        "label": "D",
+        "text": "Heat above and Cold below"
+      }
+    ],
+    "explanation": "Inference step 1: A peeled red tongue and an empty rapid pulse suggest Heat arising from deficiency. Night sweats and five-center heat reinforce this interpretation.\n\nOption A: Incorrect. Full Heat more often has a forceful pulse and a yellow tongue coating.\n\nOption B: Correct. The peeled red tongue, empty pulse, night sweats, and five-center heat together support Empty Heat.\n\nOption C: Incorrect. Interior Cold would be supported by findings such as clear urine, loose stools, and a pale tongue.\n\nOption D: Incorrect. The dry stools and dark urine provide no distinct cluster of Cold signs below.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta calor o fiebre por la tarde, boca seca, sequedad de garganta por la noche, sudoración nocturna, calor en el pecho, las palmas y las plantas, heces secas y orina escasa y oscura. La lengua es roja y pelada y el pulso es flotante, vacío y rápido. ¿Qué patrón concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Calor por Plenitud"
+          },
+          {
+            "label": "B",
+            "text": "Calor por Insuficiencia"
+          },
+          {
+            "label": "C",
+            "text": "Calor Exterior con Frío Interior"
+          },
+          {
+            "label": "D",
+            "text": "Calor arriba y Frío abajo"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La lengua roja y pelada y el pulso vacío y rápido orientan a Calor por Insuficiencia. El sudor nocturno y el calor de los cinco centros refuerzan esa interpretación.\n\nOpción A: Incorrecta. El Calor por Plenitud suele presentar pulso fuerte y saburra amarilla.\n\nOpción B: Correcta. La lengua roja y pelada, el pulso vacío, el sudor nocturno y el calor de los cinco centros apoyan el Calor por Insuficiencia.\n\nOpción C: Incorrecta. El Frío Interior se apoyaría en hallazgos como orina clara, heces blandas y lengua pálida.\n\nOpción D: Incorrecta. Las heces secas y la orina oscura no constituyen un conjunto de signos de Frío en la parte inferior."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-f6bc3eeec28373a3697fc657",
+    "domain": "planning",
+    "topic": "Treatment strategies: retained food",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "D",
+    "quizFingerprint": "d14aa36ae957cd2f621d1a0e5675d4b21cb85b06d353dc02e991eaf821cea8a8",
+    "prompt": "A patient has distending epigastric and abdominal pain that worsens with pressure, poor appetite, foul belching, and sour regurgitation. During episodes of diarrhea, the pain improves after a bowel movement. The tongue coating is sticky and the pulse is slippery. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Warm the Stomach, reduce food retention, dispel Cold, and relieve pain"
+      },
+      {
+        "label": "B",
+        "text": "Reduce food retention and warm and activate Spleen and Stomach Yang"
+      },
+      {
+        "label": "C",
+        "text": "Reduce food retention, dispel Cold, and relieve pain"
+      },
+      {
+        "label": "D",
+        "text": "Reduce food retention"
+      }
+    ],
+    "explanation": "Inference step 1: Foul belching and sour regurgitation, together with fullness aggravated by pressure, identify retained food as the main pattern.\n\nOption A: Incorrect. This includes reducing food retention but adds a warming strategy without supporting Cold findings.\n\nOption B: Incorrect. This adds Yang support. The pressure-aggravated distension and slippery pulse indicate a prominent Excess pattern.\n\nOption C: Incorrect. This adds dispelling Cold. The distinguishing signs are those of retained food.\n\nOption D: Correct. Reducing food retention directly addresses the pattern supported by the digestive findings.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta dolor distensivo en epigastrio y abdomen que empeora con la presión, poco apetito, eructos fétidos y regurgitación ácida. Durante los episodios de diarrea, el dolor mejora tras evacuar. La saburra es pegajosa y el pulso resbaladizo. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Calentar el Estómago, reducir la retención de alimentos, dispersar el Frío y aliviar el dolor"
+          },
+          {
+            "label": "B",
+            "text": "Reducir la retención de alimentos y calentar y activar el Yang de Bazo y Estómago"
+          },
+          {
+            "label": "C",
+            "text": "Reducir la retención de alimentos, dispersar el Frío y aliviar el dolor"
+          },
+          {
+            "label": "D",
+            "text": "Reducir la retención de alimentos"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los eructos fétidos y la regurgitación ácida, junto con la distensión que empeora con la presión, identifican la retención de alimentos como patrón principal.\n\nOpción A: Incorrecta. Incluye reducir la retención, pero añade una estrategia de calentamiento sin hallazgos que apoyen Frío.\n\nOpción B: Incorrecta. Añade apoyo al Yang. La distensión agravada por presión y el pulso resbaladizo indican un componente importante de Plenitud.\n\nOpción C: Incorrecta. Añade dispersar el Frío. Los signos distintivos corresponden a retención de alimentos.\n\nOpción D: Correcta. Reducir la retención de alimentos aborda directamente el patrón respaldado por los hallazgos digestivos."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-b5db0676e8829e2bc1fd412d",
+    "domain": "planning",
+    "topic": "Treatment strategies: Liver Fire",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "B",
+    "quizFingerprint": "7a805c0527c6ded80318e0155d35122ef35e90d49b221f2e0de20e398e250002",
+    "prompt": "A patient has a distending or throbbing headache, irritability, tinnitus, dizziness, thirst, a bitter taste, scant dark urine, dry stools, and red eyes. The tongue is red with a yellow coating and the pulse is wiry and rapid. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Pacify the Liver, nourish Yin, and relieve pain"
+      },
+      {
+        "label": "B",
+        "text": "Pacify the Liver and clear Fire"
+      },
+      {
+        "label": "C",
+        "text": "Pacify the Liver, nourish Kidney Yin and Kidney Yang, then relieve pain"
+      },
+      {
+        "label": "D",
+        "text": "Pacify the Liver, tonify Kidney and Liver Yin, then relieve pain"
+      }
+    ],
+    "explanation": "Inference step 1: Red eyes, bitter taste, a yellow coating, and a wiry rapid pulse support Liver Fire as the priority in this presentation.\n\nOption A: Incorrect. Nourishing Yin fits a deficiency pattern, often with a scant coating or night sweats.\n\nOption B: Correct. Pacifying the Liver and clearing Fire directly addresses the signs of Liver Fire.\n\nOption C: Incorrect. Supporting Kidney Yin and Yang adds strategies for deficiency. The findings point to a Full Heat pattern.\n\nOption D: Incorrect. Tonifying Kidney and Liver Yin addresses a deficiency pattern. The bitter taste and yellow coating favor clearing Fire.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta cefalea distensiva o pulsátil, irritabilidad, tinnitus, mareo, sed, sabor amargo, orina escasa y oscura, heces secas y ojos rojos. La lengua es roja con saburra amarilla y el pulso es en cuerda y rápido. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Apaciguar el Hígado, nutrir el Yin y aliviar el dolor"
+          },
+          {
+            "label": "B",
+            "text": "Apaciguar el Hígado y aclarar el Fuego"
+          },
+          {
+            "label": "C",
+            "text": "Apaciguar el Hígado, nutrir el Yin y el Yang de Riñón y luego aliviar el dolor"
+          },
+          {
+            "label": "D",
+            "text": "Apaciguar el Hígado, tonificar el Yin de Riñón e Hígado y luego aliviar el dolor"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los ojos rojos, el sabor amargo, la saburra amarilla y el pulso en cuerda y rápido apoyan priorizar el Fuego de Hígado.\n\nOpción A: Incorrecta. Nutrir el Yin encaja con un patrón de insuficiencia, que suele presentar saburra escasa o sudor nocturno.\n\nOpción B: Correcta. Apaciguar el Hígado y aclarar el Fuego aborda directamente los signos de Fuego de Hígado.\n\nOpción C: Incorrecta. Apoyar el Yin y el Yang de Riñón añade estrategias para insuficiencia. Los hallazgos indican Calor por Plenitud.\n\nOpción D: Incorrecta. Tonificar el Yin de Riñón e Hígado aborda un patrón de insuficiencia. El sabor amargo y la saburra amarilla favorecen aclarar el Fuego."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-577298330e5382f3748545d0",
+    "domain": "planning",
+    "topic": "Treatment strategies: early menses and Spleen Qi deficiency",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "A",
+    "quizFingerprint": "551e25938252e7d4f03d7f906b3392315122d7d54fd6c36c694acec544648e98",
+    "prompt": "Menstruation arrives early, and the menstrual blood is pale and dilute. The patient reports poor appetite, loose stools, epigastric distension, fatigue, and a hollow feeling in the abdomen. The tongue is pale and the pulse is thin. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Strengthen the Spleen, tonify Qi, stabilize the Chong Mai, and contain Blood"
+      },
+      {
+        "label": "B",
+        "text": "Strengthen the Kidney, tonify Qi, warm Yang, and stabilize the Chong Mai"
+      },
+      {
+        "label": "C",
+        "text": "Clear Heat, cool Blood, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Clear Heat, pacify the Liver, cool Blood, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: The pale, dilute bleeding suggests a failure to contain Blood. Poor appetite and loose stools localize the underlying Qi deficiency to the Spleen.\n\nOption A: Correct. Supporting Spleen Qi addresses impaired containment of Blood and the digestive signs.\n\nOption B: Incorrect. Kidney Yang support fits signs such as lumbar weakness, frequent urination, or marked cold.\n\nOption C: Incorrect. Cooling Blood fits a pattern with Heat signs such as red bleeding, thirst, or a rapid pulse.\n\nOption D: Incorrect. Pacifying the Liver and cooling Blood fits a Heat presentation with Liver signs such as irritability or flank distension.",
+    "translations": {
+      "es": {
+        "prompt": "La menstruación se adelanta y la sangre menstrual es pálida y diluida. La paciente refiere poco apetito, heces blandas, distensión epigástrica, fatiga y sensación de vacío abdominal. La lengua es pálida y el pulso fino. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Fortalecer el Bazo, tonificar el Qi, estabilizar el Chong Mai y contener la Sangre"
+          },
+          {
+            "label": "B",
+            "text": "Fortalecer el Riñón, tonificar el Qi, calentar el Yang y estabilizar el Chong Mai"
+          },
+          {
+            "label": "C",
+            "text": "Aclarar el Calor, enfriar la Sangre y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Aclarar el Calor, apaciguar el Hígado, enfriar la Sangre y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El sangrado pálido y diluido sugiere dificultad para contener la Sangre. El poco apetito y las heces blandas localizan la insuficiencia de Qi en el Bazo.\n\nOpción A: Correcta. Apoyar el Qi de Bazo aborda la dificultad para contener la Sangre y los signos digestivos.\n\nOpción B: Incorrecta. Apoyar el Yang de Riñón encaja con signos como debilidad lumbar, orina frecuente o frío marcado.\n\nOpción C: Incorrecta. Enfriar la Sangre encaja con un patrón que presenta signos de Calor, como sangrado rojo, sed o pulso rápido.\n\nOpción D: Incorrecta. Apaciguar el Hígado y enfriar la Sangre encaja con un cuadro de Calor y signos de Hígado, como irritabilidad o distensión de los flancos."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-ab90382bb0a304b92c2995ef",
+    "domain": "planning",
+    "topic": "Treatment strategies: early menses and Empty Heat",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "A",
+    "quizFingerprint": "f85926bc0f699bc88a98b330d9f380b615092b30945cf91661d5b6823db493aa",
+    "prompt": "Menstruation arrives early, with a normal or small volume of red, viscous blood. The patient has flushed cheeks, evening heat, dizziness, tinnitus, five-center heat, and night sweats. The tongue is red without a coating and the pulse is thin and rapid. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nourish Yin, clear Empty Heat, and regulate menstruation"
+      },
+      {
+        "label": "B",
+        "text": "Strengthen the Kidney, nourish Blood, and regulate menstruation"
+      },
+      {
+        "label": "C",
+        "text": "Clear Heat, cool Blood, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Clear Heat, pacify the Liver, cool Blood, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Evening heat, night sweats, and a red tongue without coating indicate Yin deficiency with Empty Heat. The strategy must address both.\n\nOption A: Correct. Nourishing Yin addresses the deficiency and clearing Empty Heat addresses its manifestation.\n\nOption B: Incorrect. This choice addresses Kidney and Blood support. It omits the specific priority of clearing Empty Heat.\n\nOption C: Incorrect. Cooling Blood alone focuses on Heat without addressing the underlying Yin deficiency.\n\nOption D: Incorrect. This adds a Liver strategy without the characteristic signs of a Liver Heat pattern.",
+    "translations": {
+      "es": {
+        "prompt": "La menstruación se adelanta, con un volumen normal o escaso de sangre roja y viscosa. La paciente tiene rubor malar, calor vespertino, mareo, tinnitus, calor en los cinco centros y sudoración nocturna. La lengua es roja sin saburra y el pulso fino y rápido. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nutrir el Yin, aclarar el Calor por Insuficiencia y regular la menstruación"
+          },
+          {
+            "label": "B",
+            "text": "Fortalecer el Riñón, nutrir la Sangre y regular la menstruación"
+          },
+          {
+            "label": "C",
+            "text": "Aclarar el Calor, enfriar la Sangre y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Aclarar el Calor, apaciguar el Hígado, enfriar la Sangre y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El calor vespertino, el sudor nocturno y la lengua roja sin saburra indican insuficiencia de Yin con Calor por Insuficiencia. La estrategia debe abordar ambos componentes.\n\nOpción A: Correcta. Nutrir el Yin aborda la insuficiencia y aclarar el Calor por Insuficiencia aborda su manifestación.\n\nOpción B: Incorrecta. Esta opción apoya el Riñón y la Sangre. Omite la prioridad de aclarar el Calor por Insuficiencia.\n\nOpción C: Incorrecta. Enfriar la Sangre se centra en el Calor y deja sin tratar la insuficiencia de Yin subyacente.\n\nOpción D: Incorrecta. Añade una estrategia para el Hígado sin los signos característicos de Calor de Hígado."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;

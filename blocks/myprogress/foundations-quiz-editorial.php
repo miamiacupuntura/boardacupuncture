@@ -51,9 +51,18 @@ function block_myprogress_format_foundations_question(array $question): array {
         $case = $parts[1];
         $prompt = 'In traditional Chinese embryology, which channel is associated with nourishing the fetus at this stage?';
     }
-    if ($topic === 'Identification of patterns according to the six stages') {
-        $topic = 'Six-stage pattern differentiation';
-    }
+    $topic = match ($topic) {
+        'Identification of patterns according to the six stages' => 'Six-stage pattern differentiation',
+        'Identification of the pulse according to the clinical manifestations' => 'Pulse findings by clinical presentation',
+        'Identification of the pulse according to the semiology' => 'Pulse assessment',
+        'Identification of the tongue according to the clinical manifestations' => 'Tongue findings by clinical presentation',
+        'Identification of the treatment strategies according to the clinical manifestations' => 'Treatment strategies',
+        'Identification of treatment strategies according to the gynecology patterns' => 'Gynecology treatment strategies',
+        default => ucfirst(preg_replace(
+            ['/\AIdentification of (?:the )?(.+?) according to (?:the )?/', '/\AIdentification according to (?:the )?/'],
+            ['$1 by ', ''], $topic
+        )),
+    };
 
     $exactprompts = [
         'About the pale nails. What is your diagnosis?' => 'Which pattern is most commonly associated with pale nails?',
