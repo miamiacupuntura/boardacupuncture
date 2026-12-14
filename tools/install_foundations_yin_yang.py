@@ -720,6 +720,7 @@ def stage_foundations_library_view(args, changes):
         files = [(FOUNDATIONS_FORMATS, b'foundations-exams--simulation')]
         if args.lesson == EXAMS:
             files.append((FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'))
+            files.append(('blocks/myprogress/foundations-exam-one.php', b'foundations_exam_one'))
         insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
 
     library = args.moodle / LIBRARY

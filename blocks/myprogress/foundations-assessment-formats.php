@@ -32,9 +32,13 @@ if ($simulation) {
 }
 $blueprint = $simulation && $mode === 'blueprint';
 $publishedexams = [];
+$examplayer = '/blocks/myprogress/foundations-exam-one.php';
 if (!$simulation && (!$selected || $mode === 'linear') && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
     require_once(__DIR__ . '/foundations-question-drafts.php');
     $publishedexams = block_myprogress_foundations_exam_numbers($CFG->dataroot . '/foundations-question-drafts', true);
+    if ($mode === 'linear' && $publishedexams === [1]) {
+        redirect(new moodle_url($examplayer, ['lang' => $language, 'exam' => 1]));
+    }
 }
 $clinicalcases = [];
 $clinicalavailable = !$simulation && $mode === 'clinical'
@@ -131,12 +135,16 @@ echo $OUTPUT->header();
                 </ul>
             <?php endif; ?>
         <?php elseif ($publishedexams): ?>
-            <?php foreach ($publishedexams as $number): ?>
-                <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
-                    '/blocks/myprogress/foundations-exam-one.php',
-                    ['lang' => $language] + ($number === 1 ? [] : ['exam' => $number])
-                ))->out(); ?>"><?php echo $spanish ? "Abrir Examen $number" : "Open Exam $number"; ?></a></p>
-            <?php endforeach; ?>
+            <ul class="foundations-exams__formats mt-3" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
+                <?php foreach ($publishedexams as $number): ?>
+                    <li><a class="foundations-exams__card" href="<?php echo (new moodle_url(
+                        $examplayer, ['lang' => $language, 'exam' => $number]
+                    ))->out(); ?>">
+                        <h3><?php echo $spanish ? "Abrir Examen $number" : "Open Exam $number"; ?> <span aria-hidden="true">›</span></h3>
+                        <p><?php echo $spanish ? 'Secuencia fija · feedback inmediato' : 'Fixed sequence · immediate feedback'; ?></p>
+                    </a></li>
+                <?php endforeach; ?>
+            </ul>
         <?php else: ?>
             <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
         <?php endif; ?>

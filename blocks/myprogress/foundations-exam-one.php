@@ -27,9 +27,7 @@ $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => 
 });
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
     'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
-] : [
-    'area' => 'foundations', 'view' => 'exams', 'mode' => $clinical ? 'clinical' : 'linear', 'lang' => $lang,
-]);
+] : ['area' => 'foundations', 'view' => 'exams', 'lang' => $lang] + ($clinical ? ['mode' => 'clinical'] : []));
 if ($mock) {
     $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
 } else {
