@@ -1940,6 +1940,654 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: El calor vespertino, el sudor nocturno y la lengua roja sin saburra indican insuficiencia de Yin con Calor por Insuficiencia. La estrategia debe abordar ambos componentes.\n\nOpción A: Correcta. Nutrir el Yin aborda la insuficiencia y aclarar el Calor por Insuficiencia aborda su manifestación.\n\nOpción B: Incorrecta. Esta opción apoya el Riñón y la Sangre. Omite la prioridad de aclarar el Calor por Insuficiencia.\n\nOpción C: Incorrecta. Enfriar la Sangre se centra en el Calor y deja sin tratar la insuficiencia de Yin subyacente.\n\nOpción D: Incorrecta. Añade una estrategia para el Hígado sin los signos característicos de Calor de Hígado."
       }
     }
+  },
+  {
+    "questionId": "FOM-938f6006ec896c0a576c0cb9",
+    "domain": "assessment",
+    "topic": "Pulse assessment: firm pulse",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "D",
+    "quizFingerprint": "6f1f3219cc1a07c134d4d7aa45ea00cd316b937787e96af95026f76098bc024e",
+    "prompt": "The radial pulse is palpable only at the deep level, where it feels hard and taut. Which pulse quality combines these findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Choppy pulse"
+      },
+      {
+        "label": "B",
+        "text": "Hollow pulse"
+      },
+      {
+        "label": "C",
+        "text": "Leather pulse"
+      },
+      {
+        "label": "D",
+        "text": "Firm pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Depth and tension are the decisive features. A hard, taut pulse felt only at depth is classified as firm.\n\nOption A: Incorrect. A choppy pulse is rough and uneven.\n\nOption B: Incorrect. A hollow pulse is felt at the surface and at depth, with a gap in the middle.\n\nOption C: Incorrect. A leather pulse is taut at the surface and empty at depth.\n\nOption D: Correct. The firm pulse is deep, hard, and taut.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial solo se palpa en el nivel profundo, donde se siente duro y tenso. ¿Qué cualidad reúne estos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso entrecortado"
+          },
+          {
+            "label": "B",
+            "text": "Pulso hueco"
+          },
+          {
+            "label": "C",
+            "text": "Pulso de cuero"
+          },
+          {
+            "label": "D",
+            "text": "Pulso firme"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La profundidad y la tensión son los rasgos decisivos. Un pulso duro y tenso que solo se percibe en profundidad se clasifica como firme.\n\nOpción A: Incorrecta. El pulso entrecortado es áspero e irregular.\n\nOpción B: Incorrecta. El pulso hueco se percibe en la superficie y en profundidad, con un vacío en el nivel medio.\n\nOpción C: Incorrecta. El pulso de cuero es tenso en la superficie y vacío en profundidad.\n\nOpción D: Correcta. El pulso firme es profundo, duro y tenso."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-07ce3c0cf364e7f3bca0193a",
+    "domain": "assessment",
+    "topic": "Pulse assessment: rapid pulse with irregular pauses",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "C",
+    "quizFingerprint": "a41e2bc1beac6052741897b4a4d13734c3065eae43ccae4382d521e864695f5f",
+    "prompt": "The radial pulse is rapid and pauses at irregular intervals. Which pulse quality combines these findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Moving pulse"
+      },
+      {
+        "label": "B",
+        "text": "Scattered pulse"
+      },
+      {
+        "label": "C",
+        "text": "Hasty pulse"
+      },
+      {
+        "label": "D",
+        "text": "Knotted pulse"
+      }
+    ],
+    "explanation": "Inference step 1: Assess rate and rhythm separately. A rapid rate with irregular pauses identifies the hasty pulse.\n\nOption A: Incorrect. A moving pulse is short, rounded, and trembles under the finger.\n\nOption B: Incorrect. A scattered pulse feels diffuse and lacks a coherent wave.\n\nOption C: Correct. A hasty pulse combines a rapid rate with irregular pauses.\n\nOption D: Incorrect. A knotted pulse has irregular pauses with a slow rate.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial es rápido y presenta pausas a intervalos irregulares. ¿Qué cualidad reúne estos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso móvil"
+          },
+          {
+            "label": "B",
+            "text": "Pulso disperso"
+          },
+          {
+            "label": "C",
+            "text": "Pulso apresurado"
+          },
+          {
+            "label": "D",
+            "text": "Pulso anudado"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Evalúa por separado la frecuencia y el ritmo. La frecuencia rápida con pausas irregulares identifica al pulso apresurado.\n\nOpción A: Incorrecta. El pulso móvil es corto, redondeado y tiembla bajo el dedo.\n\nOpción B: Incorrecta. El pulso disperso se siente difuso y carece de una onda definida.\n\nOpción C: Correcta. El pulso apresurado combina una frecuencia rápida con pausas irregulares.\n\nOpción D: Incorrecta. El pulso anudado presenta pausas irregulares con una frecuencia lenta."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-32a9a20d69f5f6a0467fd8e8",
+    "domain": "assessment",
+    "topic": "Pulse assessment: regular pauses",
+    "chapter": "ch25",
+    "category": "pulsesemiology",
+    "source": "Foundations Quiz · Pulse and Tongue",
+    "correctLabel": "B",
+    "quizFingerprint": "f94f1d70fec843f27245fdc9ae0608e2afdde75e1438d32f452e3a6b4260214d",
+    "prompt": "The radial pulse pauses at regular intervals. Which pulse quality describes this rhythm?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Moving pulse"
+      },
+      {
+        "label": "B",
+        "text": "Intermittent pulse"
+      },
+      {
+        "label": "C",
+        "text": "Hasty pulse"
+      },
+      {
+        "label": "D",
+        "text": "Knotted pulse"
+      }
+    ],
+    "explanation": "Inference step 1: The defining feature is the regular timing of the pauses.\n\nOption A: Incorrect. A moving pulse is short and trembles under the finger.\n\nOption B: Correct. An intermittent pulse has pauses at regular intervals.\n\nOption C: Incorrect. A hasty pulse is rapid with irregular pauses.\n\nOption D: Incorrect. A knotted pulse is slow with irregular pauses.",
+    "translations": {
+      "es": {
+        "prompt": "El pulso radial presenta pausas a intervalos regulares. ¿Qué cualidad describe este ritmo?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Pulso móvil"
+          },
+          {
+            "label": "B",
+            "text": "Pulso intermitente"
+          },
+          {
+            "label": "C",
+            "text": "Pulso apresurado"
+          },
+          {
+            "label": "D",
+            "text": "Pulso anudado"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El rasgo decisivo es la regularidad de los intervalos entre pausas.\n\nOpción A: Incorrecta. El pulso móvil es corto y tiembla bajo el dedo.\n\nOpción B: Correcta. El pulso intermitente presenta pausas a intervalos regulares.\n\nOpción C: Incorrecta. El pulso apresurado es rápido con pausas irregulares.\n\nOpción D: Incorrecta. El pulso anudado es lento con pausas irregulares."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-43f4ceaf9eb551fa29e11896",
+    "domain": "differentiation",
+    "topic": "Four Levels: Wind-Heat at Wei",
+    "chapter": "ch45",
+    "category": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao",
+    "correctLabel": "A",
+    "quizFingerprint": "1ef8ad16f385011ccdde1a70d6c2d75006535d7ff4fbfbf8ca8dcf378b42a9ad",
+    "prompt": "A patient has fever with aversion to cold, headache, slight sweating, yellow nasal discharge, mild thirst, a sore throat, and red, swollen tonsils. The tip or sides of the tongue are red, and the pulse is floating and rapid. Which Wei-level pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Wind-Heat at the Wei level"
+      },
+      {
+        "label": "B",
+        "text": "Summer-Heat at the Wei level"
+      },
+      {
+        "label": "C",
+        "text": "Damp-Heat at the Wei level"
+      },
+      {
+        "label": "D",
+        "text": "Dry-Heat at the Wei level"
+      }
+    ],
+    "explanation": "Inference step 1: The floating pulse and aversion to cold support an exterior presentation. The inflamed throat and yellow discharge identify Wind-Heat in this framework.\n\nOption A: Correct. Wind-Heat at Wei accounts for the exterior signs, sore throat, and yellow discharge.\n\nOption B: Incorrect. Summer-Heat would be supported by heat exposure and prominent sweating or heaviness.\n\nOption C: Incorrect. Damp-Heat would be supported by heaviness, epigastric oppression, or sticky coating.\n\nOption D: Incorrect. Dry-Heat emphasizes dryness of the nose and throat, often with a dry cough.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre con aversión al frío, cefalea, sudoración leve, secreción nasal amarilla, sed leve, dolor de garganta y amígdalas rojas e hinchadas. La punta o los bordes de la lengua están rojos y el pulso es flotante y rápido. ¿Qué patrón del nivel Wei concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Viento-Calor en el nivel Wei"
+          },
+          {
+            "label": "B",
+            "text": "Calor de Verano en el nivel Wei"
+          },
+          {
+            "label": "C",
+            "text": "Humedad-Calor en el nivel Wei"
+          },
+          {
+            "label": "D",
+            "text": "Sequedad-Calor en el nivel Wei"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El pulso flotante y la aversión al frío apoyan un cuadro exterior. La garganta inflamada y la secreción amarilla identifican el Viento-Calor en este marco.\n\nOpción A: Correcta. El Viento-Calor en Wei explica los signos exteriores, el dolor de garganta y la secreción amarilla.\n\nOpción B: Incorrecta. El Calor de Verano se apoyaría en exposición al calor y sudoración marcada o pesadez.\n\nOpción C: Incorrecta. La Humedad-Calor se apoyaría en pesadez, opresión epigástrica o saburra pegajosa.\n\nOpción D: Incorrecta. La Sequedad-Calor presenta sequedad de nariz y garganta, a menudo con tos seca."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-5469504eda5cc70a22055854",
+    "domain": "differentiation",
+    "topic": "Four Levels: Damp-Heat at Wei",
+    "chapter": "ch45",
+    "category": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao",
+    "correctLabel": "C",
+    "quizFingerprint": "bade4d9867c21b809f975c952d1633ac9c230751e65e19706fdedf65d60e51b5",
+    "prompt": "A patient has fever that worsens in the afternoon, feels hot to the touch, and reports aversion to cold, headache, swollen glands, heaviness, epigastric oppression, and a sticky taste. The patient is thirsty but has little desire to drink. The tongue coating is white and sticky, and the pulse is soggy. Which Wei-level pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Wind-Heat at the Wei level"
+      },
+      {
+        "label": "B",
+        "text": "Summer-Heat at the Wei level"
+      },
+      {
+        "label": "C",
+        "text": "Damp-Heat at the Wei level"
+      },
+      {
+        "label": "D",
+        "text": "Dry-Heat at the Wei level"
+      }
+    ],
+    "explanation": "Inference step 1: Heaviness, a sticky coating, and a soggy pulse point to Dampness. The fever supplies the Heat component.\n\nOption A: Incorrect. Wind-Heat often produces throat pain and a floating rapid pulse. The sticky coating and heaviness are stronger clues here.\n\nOption B: Incorrect. Summer-Heat can coexist with Dampness. This history emphasizes Dampness signs without a clear summer-heat trigger.\n\nOption C: Correct. Damp-Heat at Wei explains the fever, heaviness, sticky coating, and reluctance to drink.\n\nOption D: Incorrect. Dry-Heat would be supported by dry skin or mucosa and a dry cough.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre que empeora por la tarde, calor al tacto, aversión al frío, cefalea, ganglios inflamados, pesadez, opresión epigástrica y sabor pegajoso. Tiene sed, con pocas ganas de beber. La saburra es blanca y pegajosa, y el pulso es blando superficial. ¿Qué patrón del nivel Wei concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Viento-Calor en el nivel Wei"
+          },
+          {
+            "label": "B",
+            "text": "Calor de Verano en el nivel Wei"
+          },
+          {
+            "label": "C",
+            "text": "Humedad-Calor en el nivel Wei"
+          },
+          {
+            "label": "D",
+            "text": "Sequedad-Calor en el nivel Wei"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La pesadez, la saburra pegajosa y el pulso blando superficial orientan a Humedad. La fiebre aporta el componente de Calor.\n\nOpción A: Incorrecta. El Viento-Calor suele producir dolor de garganta y pulso flotante y rápido. Aquí pesan más la saburra pegajosa y la pesadez.\n\nOpción B: Incorrecta. El Calor de Verano puede coexistir con Humedad. La historia destaca signos de Humedad sin un desencadenante claro de calor estival.\n\nOpción C: Correcta. La Humedad-Calor en Wei explica la fiebre, la pesadez, la saburra pegajosa y las pocas ganas de beber.\n\nOpción D: Incorrecta. La Sequedad-Calor se apoyaría en piel o mucosas secas y tos seca."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-4cd609309cf43278bfd5492b",
+    "domain": "differentiation",
+    "topic": "Four Levels: Lung Heat at Qi",
+    "chapter": "ch45",
+    "category": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao",
+    "correctLabel": "A",
+    "quizFingerprint": "c9eed0c3077cd5fd0256bb4578c2ec390f28dada2357cc843285dd4e1aac3f2e",
+    "prompt": "A patient has high fever, feels hot without aversion to cold, and reports cough with thin yellow sputum, shortness of breath, thirst, and sweating. The tongue is red with a yellow coating and the pulse is rapid. Which Qi-level pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Lung Heat at the Qi level (Heat in the chest and diaphragm)"
+      },
+      {
+        "label": "B",
+        "text": "Stomach Heat at the Qi level"
+      },
+      {
+        "label": "C",
+        "text": "Intestinal Dry Heat at the Qi level"
+      },
+      {
+        "label": "D",
+        "text": "Gallbladder Heat at the Qi level"
+      }
+    ],
+    "explanation": "Inference step 1: High fever, thirst, and sweating support Qi-level Heat. Cough and yellow sputum localize it to the Lung.\n\nOption A: Correct. Lung Heat explains the cough, yellow sputum, and breathlessness alongside the systemic Heat signs.\n\nOption B: Incorrect. Stomach Heat is more strongly indicated by intense thirst and profuse sweating without a predominant respiratory presentation.\n\nOption C: Incorrect. Intestinal Dry Heat would usually add constipation, dry stool, or abdominal fullness and pain.\n\nOption D: Incorrect. Gallbladder Heat would be supported by a bitter taste or discomfort in the hypochondrium.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre alta y sensación de calor sin aversión al frío, tos con expectoración amarilla y fluida, disnea, sed y sudoración. La lengua es roja con saburra amarilla y el pulso es rápido. ¿Qué patrón del nivel Qi concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Calor de Pulmón en el nivel Qi (Calor en pecho y diafragma)"
+          },
+          {
+            "label": "B",
+            "text": "Calor de Estómago en el nivel Qi"
+          },
+          {
+            "label": "C",
+            "text": "Calor Seco de Intestinos en el nivel Qi"
+          },
+          {
+            "label": "D",
+            "text": "Calor de Vesícula Biliar en el nivel Qi"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La fiebre alta, la sed y la sudoración apoyan Calor en el nivel Qi. La tos y la expectoración amarilla lo localizan en Pulmón.\n\nOpción A: Correcta. El Calor de Pulmón explica la tos, la expectoración amarilla y la disnea junto con los signos generales de Calor.\n\nOpción B: Incorrecta. El Calor de Estómago se reconoce sobre todo por sed intensa y sudoración profusa sin predominio de síntomas respiratorios.\n\nOpción C: Incorrecta. El Calor Seco de Intestinos suele añadir estreñimiento, heces secas o plenitud y dolor abdominal.\n\nOpción D: Incorrecta. El Calor de Vesícula Biliar se apoyaría en sabor amargo o molestias en el hipocondrio."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-f8ed84dc30cd23ab65c66b9b",
+    "domain": "differentiation",
+    "topic": "Four Levels: Stomach Heat at Qi",
+    "chapter": "ch45",
+    "category": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao",
+    "correctLabel": "B",
+    "quizFingerprint": "48e72fe63a6aa2a37f04abe290bcb9d02379730dc0cf7619447b2289961d6b89",
+    "prompt": "A patient has high fever that worsens in the afternoon, a sensation of heat without aversion to cold, intense thirst, and profuse sweating. The tongue is red with a yellow coating and the pulse is overflowing and rapid. Which Qi-level pattern best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Lung Heat at the Qi level (Heat in the chest and diaphragm)"
+      },
+      {
+        "label": "B",
+        "text": "Stomach Heat at the Qi level"
+      },
+      {
+        "label": "C",
+        "text": "Intestinal Dry Heat at the Qi level"
+      },
+      {
+        "label": "D",
+        "text": "Gallbladder Heat at the Qi level"
+      }
+    ],
+    "explanation": "Inference step 1: Fever, intense thirst, profuse sweating, and an overflowing rapid pulse form the classic cluster for Stomach Heat at the Qi level.\n\nOption A: Incorrect. Lung Heat is more strongly supported by cough, yellow sputum, and breathlessness.\n\nOption B: Correct. The four prominent Heat signs together are characteristic of Stomach Heat at the Qi level.\n\nOption C: Incorrect. Intestinal Dry Heat would be supported by dry stools, constipation, or pronounced abdominal fullness.\n\nOption D: Incorrect. Gallbladder Heat would be supported by a bitter taste, nausea, or hypochondriac discomfort.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre alta que empeora por la tarde, sensación de calor sin aversión al frío, sed intensa y sudoración profusa. La lengua es roja con saburra amarilla y el pulso es desbordante y rápido. ¿Qué patrón del nivel Qi concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Calor de Pulmón en el nivel Qi (Calor en pecho y diafragma)"
+          },
+          {
+            "label": "B",
+            "text": "Calor de Estómago en el nivel Qi"
+          },
+          {
+            "label": "C",
+            "text": "Calor Seco de Intestinos en el nivel Qi"
+          },
+          {
+            "label": "D",
+            "text": "Calor de Vesícula Biliar en el nivel Qi"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La fiebre, la sed intensa, la sudoración profusa y el pulso desbordante y rápido forman el conjunto clásico de Calor de Estómago en el nivel Qi.\n\nOpción A: Incorrecta. El Calor de Pulmón se apoya sobre todo en tos, expectoración amarilla y disnea.\n\nOpción B: Correcta. Los cuatro signos marcados de Calor en conjunto caracterizan al Calor de Estómago en el nivel Qi.\n\nOpción C: Incorrecta. El Calor Seco de Intestinos se apoyaría en heces secas, estreñimiento o plenitud abdominal marcada.\n\nOpción D: Incorrecta. El Calor de Vesícula Biliar se apoyaría en sabor amargo, náusea o molestias en el hipocondrio."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-0c2c545cf7f28cf1ab9b64b1",
+    "domain": "planning",
+    "topic": "Treatment strategies: heaviness and impaired ascent of Clear Yang",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "C",
+    "quizFingerprint": "f7c4b1f60d65a76a5ee39485f295fbc9c4b2277076bf280f23b0296f887b4101",
+    "prompt": "A patient describes a dull headache that feels as though the head is wrapped in cloth. There is heaviness, difficulty concentrating, and dizziness, worse in the morning. The patient also has nausea, poor appetite, chest and epigastric fullness, and loose stools. The tongue coating is thick and sticky, and the pulse is slippery. Which traditional treatment principle fits best?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Resolve Dampness, raise Clear Yang, pacify the Liver, nourish Yin, and relieve pain"
+      },
+      {
+        "label": "B",
+        "text": "Resolve Dampness, raise Clear Yang, pacify the Liver, and clear Fire"
+      },
+      {
+        "label": "C",
+        "text": "Resolve Dampness and raise Clear Yang"
+      },
+      {
+        "label": "D",
+        "text": "Pacify the Liver, resolve Dampness, and raise Clear Yang"
+      }
+    ],
+    "explanation": "Inference step 1: A heavy head with a sticky coating and slippery pulse supports Dampness obstructing the ascent of Clear Yang.\n\nOption A: Incorrect. This includes the appropriate core principle but adds Liver pacification and Yin nourishment without supporting signs.\n\nOption B: Incorrect. Clearing Fire would need findings such as irritability with a bitter taste, red eyes, or a rapid pulse.\n\nOption C: Correct. Resolving Dampness and raising Clear Yang addresses the heavy head and the digestive findings.\n\nOption D: Incorrect. This adds Liver pacification. The key clues point to Dampness interfering with the ascent of Clear Yang.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente describe una cefalea sorda como si tuviera la cabeza envuelta en un paño. Presenta pesadez, dificultad para concentrarse y mareo, peores al despertar. También tiene náusea, poco apetito, plenitud en pecho y epigastrio y heces blandas. La saburra es gruesa y pegajosa y el pulso es resbaladizo. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Resolver la Humedad, elevar el Yang Claro, apaciguar el Hígado, nutrir el Yin y aliviar el dolor"
+          },
+          {
+            "label": "B",
+            "text": "Resolver la Humedad, elevar el Yang Claro, apaciguar el Hígado y aclarar el Fuego"
+          },
+          {
+            "label": "C",
+            "text": "Resolver la Humedad y elevar el Yang Claro"
+          },
+          {
+            "label": "D",
+            "text": "Apaciguar el Hígado, resolver la Humedad y elevar el Yang Claro"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La pesadez de cabeza junto con la saburra pegajosa y el pulso resbaladizo indica Humedad que dificulta el ascenso del Yang Claro.\n\nOpción A: Incorrecta. Incluye el principio central, pero añade apaciguar el Hígado y nutrir el Yin sin signos que lo respalden.\n\nOpción B: Incorrecta. Aclarar el Fuego requeriría signos como irritabilidad con sabor amargo, ojos rojos o pulso rápido.\n\nOpción C: Correcta. Resolver la Humedad y elevar el Yang Claro aborda la pesadez de cabeza y los hallazgos digestivos.\n\nOpción D: Incorrecta. Añade apaciguar el Hígado. Las pistas orientan a Humedad que dificulta el ascenso del Yang Claro."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-88c00d77201320f6db615929",
+    "domain": "planning",
+    "topic": "Treatment strategies: early menses and Kidney Yang deficiency",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "B",
+    "quizFingerprint": "4579dff3a41d2309503d1d416b71c73ac78f85cb3db33e9b2575c9ef3c755086",
+    "prompt": "Menstruation comes early, with pale, dilute blood. The patient reports lower backache, weakness, frequent urination, and feeling cold. The tongue is pale and swollen and the pulse is deep and weak. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Strengthen the Spleen, tonify Qi, stabilize the Chong Mai, and contain Blood"
+      },
+      {
+        "label": "B",
+        "text": "Strengthen the Kidney, tonify Qi, warm Yang, and stabilize the Chong Mai"
+      },
+      {
+        "label": "C",
+        "text": "Clear Heat, cool Blood, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Clear Heat, pacify the Liver, cool Blood, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Lower backache, frequent urination, and cold sensations identify the Kidney Yang component behind the pale bleeding.\n\nOption A: Incorrect. Spleen Qi support would fit poor appetite and loose stools as dominant findings.\n\nOption B: Correct. Warming and supporting Kidney Yang addresses the cold signs, and stabilizing the Chong Mai addresses the early bleeding.\n\nOption C: Incorrect. Cooling Blood fits Heat signs. This case shows a pale tongue, cold sensation, and a weak pulse.\n\nOption D: Incorrect. Pacifying the Liver and cooling Blood would require specific signs of Liver Heat.",
+    "translations": {
+      "es": {
+        "prompt": "La menstruación se adelanta, con sangre pálida y diluida. La paciente refiere dolor lumbar, debilidad, micción frecuente y sensación de frío. La lengua es pálida e hinchada y el pulso profundo y débil. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Fortalecer el Bazo, tonificar el Qi, estabilizar el Chong Mai y contener la Sangre"
+          },
+          {
+            "label": "B",
+            "text": "Fortalecer el Riñón, tonificar el Qi, calentar el Yang y estabilizar el Chong Mai"
+          },
+          {
+            "label": "C",
+            "text": "Aclarar el Calor, enfriar la Sangre y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Aclarar el Calor, apaciguar el Hígado, enfriar la Sangre y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El dolor lumbar, la micción frecuente y la sensación de frío identifican la insuficiencia de Yang de Riñón detrás del sangrado pálido.\n\nOpción A: Incorrecta. Apoyar el Qi de Bazo encajaría si predominaran el poco apetito y las heces blandas.\n\nOpción B: Correcta. Calentar y apoyar el Yang de Riñón aborda los signos de frío. Estabilizar el Chong Mai aborda el adelanto del sangrado.\n\nOpción C: Incorrecta. Enfriar la Sangre encaja con signos de Calor. Este caso presenta lengua pálida, sensación de frío y pulso débil.\n\nOpción D: Incorrecta. Apaciguar el Hígado y enfriar la Sangre requeriría signos específicos de Calor de Hígado."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-2839066224b47efb3c08e296",
+    "domain": "planning",
+    "topic": "Treatment strategies: early heavy menses and Blood Heat",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "C",
+    "quizFingerprint": "0a54832de3a896f9f801f146ea6e2e323449a7d2232a592ea015498816fc7ce1",
+    "prompt": "Menstruation arrives early and is heavy, with bright red or dark red blood. The patient also has restlessness, a flushed face, thirst, dark urine, and dry stools. The tongue is red with a yellow coating, and the pulse is rapid and slippery. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Strengthen the Spleen, tonify Qi, stabilize the Chong Mai, and contain Blood"
+      },
+      {
+        "label": "B",
+        "text": "Strengthen the Kidney, tonify Qi, warm Yang, and stabilize the Chong Mai"
+      },
+      {
+        "label": "C",
+        "text": "Clear Heat, cool Blood, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Clear Heat, pacify the Liver, cool Blood, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Early heavy bleeding occurs alongside generalized signs of Heat. The presentation points to Blood Heat as the principal pattern.\n\nOption A: Incorrect. Spleen Qi deficiency more often produces pale, dilute bleeding with fatigue and digestive signs.\n\nOption B: Incorrect. Kidney Yang deficiency would be supported by cold sensations, frequent clear urination, or a pale tongue.\n\nOption C: Correct. Clearing Heat and cooling Blood addresses the Heat signs associated with early heavy bleeding.\n\nOption D: Incorrect. Adding Liver pacification would need specific findings such as premenstrual flank or breast distension and a wiry pulse.",
+    "translations": {
+      "es": {
+        "prompt": "La menstruación se adelanta y es abundante, con sangre roja brillante u oscura. La paciente presenta inquietud, rubor facial, sed, orina oscura y heces secas. La lengua es roja con saburra amarilla y el pulso rápido y resbaladizo. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Fortalecer el Bazo, tonificar el Qi, estabilizar el Chong Mai y contener la Sangre"
+          },
+          {
+            "label": "B",
+            "text": "Fortalecer el Riñón, tonificar el Qi, calentar el Yang y estabilizar el Chong Mai"
+          },
+          {
+            "label": "C",
+            "text": "Aclarar el Calor, enfriar la Sangre y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Aclarar el Calor, apaciguar el Hígado, enfriar la Sangre y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El sangrado temprano y abundante aparece junto con signos generalizados de Calor. El patrón principal es Calor en la Sangre.\n\nOpción A: Incorrecta. La insuficiencia de Qi de Bazo suele producir sangrado pálido y diluido con fatiga y signos digestivos.\n\nOpción B: Incorrecta. La insuficiencia de Yang de Riñón se apoyaría en sensación de frío, micción clara y frecuente o lengua pálida.\n\nOpción C: Correcta. Aclarar el Calor y enfriar la Sangre aborda los signos de Calor asociados con el sangrado adelantado y abundante.\n\nOpción D: Incorrecta. Añadir apaciguar el Hígado requeriría hallazgos específicos, como distensión premenstrual de flancos o mamas y pulso en cuerda."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-01f0bfd05ceda5f3942a6e4c",
+    "domain": "planning",
+    "topic": "Treatment strategies: irregular menses and Liver Qi stagnation",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "A",
+    "quizFingerprint": "3cd8b2a1ab3139ab8d7acf725bc8fb46c1c10cd1fb428dd9a0d11e5cbac26c78",
+    "prompt": "Menstrual timing is irregular and flow varies in volume. The blood is purplish and contains some clots. The patient reports abdominal and breast distension, premenstrual tension, low mood, sighing, and irritability. The tongue is normal in color or has red sides when symptoms are longstanding, and the pulse is wiry. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Pacify the Liver, move Qi, resolve stagnation, and regulate menstruation"
+      },
+      {
+        "label": "B",
+        "text": "Tonify and warm the Kidneys, stabilize the Chong and Ren Mai, and regulate menstruation"
+      },
+      {
+        "label": "C",
+        "text": "Nourish Yin, tonify the Kidneys, and stabilize the Chong and Ren Mai"
+      },
+      {
+        "label": "D",
+        "text": "Tonify Yang, dispel Cold, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Premenstrual distension, sighing, mood changes, and a wiry pulse support Liver Qi stagnation as the primary pattern.\n\nOption A: Correct. Moving Liver Qi addresses the prominent distension and stagnation signs and supports cycle regulation.\n\nOption B: Incorrect. Warming the Kidneys fits findings such as lumbar weakness, frequent urination, and cold intolerance.\n\nOption C: Incorrect. Nourishing Kidney Yin fits signs such as night sweats, evening heat, and a peeled tongue.\n\nOption D: Incorrect. Tonifying Yang and dispersing Cold fits a cold-deficiency presentation with weakness and relief from warmth.",
+    "translations": {
+      "es": {
+        "prompt": "Los ciclos son irregulares, con flujo de volumen variable. La sangre es violácea y contiene algunos coágulos. La paciente refiere distensión abdominal y mamaria, tensión premenstrual, ánimo bajo, suspiros e irritabilidad. La lengua es de color normal o tiene bordes rojos cuando el cuadro es prolongado, y el pulso es en cuerda. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Apaciguar el Hígado, movilizar el Qi, resolver el estancamiento y regular la menstruación"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar y calentar el Riñón, estabilizar el Chong Mai y el Ren Mai y regular la menstruación"
+          },
+          {
+            "label": "C",
+            "text": "Nutrir el Yin, tonificar el Riñón y estabilizar el Chong Mai y el Ren Mai"
+          },
+          {
+            "label": "D",
+            "text": "Tonificar el Yang, dispersar el Frío y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La distensión premenstrual, los suspiros, los cambios de ánimo y el pulso en cuerda apuntan a estancamiento de Qi de Hígado como patrón principal.\n\nOpción A: Correcta. Movilizar el Qi de Hígado aborda la distensión y los signos de estancamiento, y favorece la regulación del ciclo.\n\nOpción B: Incorrecta. Calentar el Riñón encaja con debilidad lumbar, micción frecuente e intolerancia al frío.\n\nOpción C: Incorrecta. Nutrir el Yin de Riñón encaja con sudor nocturno, calor vespertino y lengua pelada.\n\nOpción D: Incorrecta. Tonificar el Yang y dispersar el Frío encaja con insuficiencia con Frío, debilidad y alivio con el calor."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-61fc9bfe71417e1e19e6545a",
+    "domain": "planning",
+    "topic": "Treatment strategies: scanty irregular menses and Kidney Yin deficiency",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "C",
+    "quizFingerprint": "066a8febb44d3c7c910e2cc15c083f3a03f713d1ad9c5dfef861eba681c7a88f",
+    "prompt": "Menstrual cycles are irregular and the flow is scanty. The patient reports lower back pain, dizziness, blurred vision, night sweats, and a sensation of heat in the evening. The tongue is red without a coating and the pulse is deep and rapid. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Pacify the Liver, move Qi, resolve stagnation, and regulate menstruation"
+      },
+      {
+        "label": "B",
+        "text": "Tonify and warm the Kidneys, stabilize the Chong and Ren Mai, and regulate menstruation"
+      },
+      {
+        "label": "C",
+        "text": "Nourish Yin, tonify the Kidneys, and stabilize the Chong and Ren Mai"
+      },
+      {
+        "label": "D",
+        "text": "Nourish Blood and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Lower back pain points toward Kidney involvement. Evening heat, night sweats, and a red uncoated tongue distinguish a Yin-deficiency presentation.\n\nOption A: Incorrect. Liver Qi stagnation is more strongly supported by premenstrual distension, sighing, and a wiry pulse.\n\nOption B: Incorrect. Warming Kidney Yang fits cold sensations, clear frequent urination, and a pale swollen tongue.\n\nOption C: Correct. Nourishing Kidney Yin addresses the deficiency signs, while stabilizing the Chong and Ren Mai addresses the cycle disturbance.\n\nOption D: Incorrect. Blood deficiency can present with scant flow and dizziness. The evening heat and red uncoated tongue point more specifically to Yin deficiency.",
+    "translations": {
+      "es": {
+        "prompt": "Los ciclos son irregulares y el flujo es escaso. La paciente refiere dolor lumbar, mareo, visión borrosa, sudoración nocturna y sensación de calor vespertino. La lengua es roja sin saburra y el pulso profundo y rápido. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Apaciguar el Hígado, movilizar el Qi, resolver el estancamiento y regular la menstruación"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar y calentar el Riñón, estabilizar el Chong Mai y el Ren Mai y regular la menstruación"
+          },
+          {
+            "label": "C",
+            "text": "Nutrir el Yin, tonificar el Riñón y estabilizar el Chong Mai y el Ren Mai"
+          },
+          {
+            "label": "D",
+            "text": "Nutrir la Sangre y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El dolor lumbar orienta a Riñón. El calor vespertino, el sudor nocturno y la lengua roja sin saburra precisan el patrón de insuficiencia de Yin.\n\nOpción A: Incorrecta. El estancamiento de Qi de Hígado se apoya sobre todo en distensión premenstrual, suspiros y pulso en cuerda.\n\nOpción B: Incorrecta. Calentar el Yang de Riñón encaja con sensación de frío, micción clara y frecuente y lengua pálida e hinchada.\n\nOpción C: Correcta. Nutrir el Yin de Riñón aborda los signos de insuficiencia, y estabilizar el Chong Mai y el Ren Mai aborda la alteración del ciclo.\n\nOpción D: Incorrecta. La insuficiencia de Sangre puede presentar flujo escaso y mareo. El calor vespertino y la lengua roja sin saburra apuntan con más precisión a insuficiencia de Yin."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;
