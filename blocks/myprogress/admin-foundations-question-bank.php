@@ -24,8 +24,10 @@ $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
 $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
+$quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizreserve' => $quizreserveonly ? 1 : 0,
+    'quizpublished' => $quizpublishedonly ? 1 : 0,
     'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
     'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
     'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
@@ -1254,6 +1256,7 @@ $returnfields = [
     'autoreview' => PARAM_BOOL,
     'quiztype' => PARAM_ALPHANUMEXT,
     'quizreserve' => PARAM_BOOL,
+    'quizpublished' => PARAM_BOOL,
     'quiztopic' => PARAM_RAW_TRIMMED,
     'quizquery' => PARAM_RAW_TRIMMED,
     'quizpage' => PARAM_INT,
@@ -1433,7 +1436,7 @@ echo $OUTPUT->header();
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank']))->out(); ?>"<?php
-                echo $showquizbrowser && !$quizreserveonly ? ' aria-current="page"' : ''; ?>><?php
+                echo $showquizbrowser && !$quizreserveonly && !$quizpublishedonly ? ' aria-current="page"' : ''; ?>><?php
                 echo s($copy('Browse Quiz / SCORM', 'Ver preguntas del Quiz / SCORM')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank', 'quizreserve' => 1]))->out(); ?>"<?php
                 echo $showquizbrowser && $quizreserveonly ? ' aria-current="page"' : ''; ?>><?php

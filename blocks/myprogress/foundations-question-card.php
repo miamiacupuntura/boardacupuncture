@@ -68,18 +68,20 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             ?>
             <a href="<?php echo (new moodle_url($pageurl, [
                 'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
-            ], 'foundations-quiz-results'))->out(); ?>"><?php
+            ] + ($cardstatus === 'published' ? ['quizpublished' => 1] : []), 'foundations-quiz-results'))->out(); ?>"><?php
                 echo s($copy('← View Quiz source', '← Ver pregunta fuente')); ?></a>
-            <form method="post" action="<?php echo (new moodle_url($pageurl, [
-                'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
-            ]))->out(); ?>">
-                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                <input type="hidden" name="quizsource" value="<?php echo s($card['quizSourceId']); ?>">
-                <button type="submit" name="action" value="<?php echo $cardinquizreserve ? 'releasequizsource' : 'reservequizsource'; ?>">
-                    <?php echo s($cardinquizreserve ? $copy('Remove from reserve', 'Quitar de reserva')
-                        : $copy('Send to reserve', 'Enviar a reserva')); ?>
-                </button>
-            </form>
+            <?php if ($cardstatus !== 'published'): ?>
+                <form method="post" action="<?php echo (new moodle_url($pageurl, [
+                    'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
+                ]))->out(); ?>">
+                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                    <input type="hidden" name="quizsource" value="<?php echo s($card['quizSourceId']); ?>">
+                    <button type="submit" name="action" value="<?php echo $cardinquizreserve ? 'releasequizsource' : 'reservequizsource'; ?>">
+                        <?php echo s($cardinquizreserve ? $copy('Remove from reserve', 'Quitar de reserva')
+                            : $copy('Send to reserve', 'Enviar a reserva')); ?>
+                    </button>
+                </form>
+            <?php endif; ?>
         <?php endif; ?>
         <a class="fom-bank__language" href="<?php echo $cardlanguageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
             <?php echo $spanish ? 'English' : 'Español'; ?></a>
