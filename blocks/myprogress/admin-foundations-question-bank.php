@@ -972,9 +972,10 @@ $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
 $showclinical = $id === '' && ($panel === 'clinical' || in_array($action, ['createcase', 'publishcase'], true));
 $showguideline = $id === '' && $panel === 'guideline';
-$showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
+$showquizbrowser = $id === '' && $panel === 'quizbank';
+$showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showquizbrowser
     && ($manual || $panel === 'generate' || $action === 'generate');
-$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate;
+$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser;
 $examsummaries = [];
 $comparisonquestions = [];
 if ($showexam || $showlist) {
@@ -1103,6 +1104,12 @@ $activeparams = match (true) {
     $showguideline => ['panel' => 'guideline'],
     $showexam => ['panel' => 'exam'],
     $showclinical => ['panel' => 'clinical'],
+    $showquizbrowser => ['panel' => 'quizbank'] + array_filter([
+        'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
+        'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
+        'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
+        'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
+    ]),
     $manual => ['manual' => 1],
     $showcreate => ['panel' => 'generate'],
     default => [],
@@ -1121,12 +1128,16 @@ $returnfields = [
     'manual' => PARAM_BOOL,
     'edit' => PARAM_BOOL,
     'autoreview' => PARAM_BOOL,
+    'quiztype' => PARAM_ALPHANUMEXT,
+    'quiztopic' => PARAM_RAW_TRIMMED,
+    'quizquery' => PARAM_RAW_TRIMMED,
+    'quizpage' => PARAM_INT,
 ];
 $returnstate = [];
 if ($showguideline) {
     foreach ($returnfields as $key => $type) {
         $value = optional_param('from' . $key, '', $type);
-        if ($value && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate'], true))
+        if ($value && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank'], true))
                 && ($key !== 'draft' || preg_match('/\AFOM-[a-f0-9]{24}\z/', $value))) {
             $returnstate[$key] = $value;
         }
@@ -1296,6 +1307,9 @@ echo $OUTPUT->header();
                 )); ?>"><?php
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
+            <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank']))->out(); ?>"<?php
+                echo $showquizbrowser ? ' aria-current="page"' : ''; ?>><?php
+                echo s($copy('Browse Quiz / SCORM', 'Ver preguntas del Quiz / SCORM')); ?></a>
             <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'downloadquiz' => 1]))->out(); ?>"><?php
                 echo s($copy('Download Quiz bank', 'Descargar banco de Quiz')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1]))->out(); ?>"><?php
@@ -1325,6 +1339,9 @@ echo $OUTPUT->header();
     </script>
     <?php if ($error !== ''): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
+    <?php endif; ?>
+    <?php if ($showquizbrowser): ?>
+        <?php require(__DIR__ . '/foundations-quiz-browser.php'); ?>
     <?php endif; ?>
     <?php if ($showguideline): ?>
         <section class="fom-bank__panel" aria-labelledby="foundations-guideline-title">

@@ -1,0 +1,225 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/foundations-quiz-export.php');
+
+$quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank']);
+$quiztype = $activeparams['quiztype'] ?? '';
+$quiztopic = $activeparams['quiztopic'] ?? '';
+$quizquery = $activeparams['quizquery'] ?? '';
+$quiztypes = [
+    'single_choice' => $copy('Multiple choice', 'Opción múltiple'),
+    'matching' => $copy('Matching', 'Emparejamiento'),
+    'multiple_response' => $copy('Multiple response', 'Respuesta múltiple'),
+];
+try {
+    $quizbank = block_myprogress_foundations_quiz_export($CFG->dataroot);
+} catch (RuntimeException | JsonException $failure) {
+    $quizbank = null;
+}
+?>
+<section id="foundations-quiz-browser" class="fom-bank__panel" aria-labelledby="foundations-quiz-browser-title">
+    <div class="fom-bank__section-heading">
+        <h3 id="foundations-quiz-browser-title"><?php echo s($copy('Quiz / SCORM source bank', 'Banco fuente de Quiz / SCORM')); ?></h3>
+        <div class="fom-bank__links">
+            <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
+                echo s($copy("← $examlabel inventory", "← Inventario del $examlabel")); ?></a>
+        </div>
+    </div>
+    <?php if ($quizbank === null): ?>
+        <p class="alert alert-danger" role="alert"><?php echo s($copy(
+            'The Quiz bank could not be read. Check that all three Quiz formats are available in the Study Guide.',
+            'No se pudo leer el banco de Quiz. Comprueba que las tres modalidades estén disponibles en la Guía de estudio.'
+        )); ?></p>
+    <?php else: ?>
+        <?php
+        $quiztopics = array_unique(array_column($quizbank['questions'], 'sourceTopic'));
+        natcasesort($quiztopics);
+        $quiztotal = $quizbank['counts']['total'];
+        $quizneedle = core_text::strtolower($quizquery);
+        $quizmatches = array_filter($quizbank['questions'], static function (array $question) use ($quiztype, $quiztopic, $quizneedle): bool {
+            if (($quiztype !== '' && $question['type'] !== $quiztype)
+                    || ($quiztopic !== '' && $question['sourceTopic'] !== $quiztopic)) {
+                return false;
+            }
+            if ($quizneedle === '') {
+                return true;
+            }
+            $content = $question['formattedEnglish'];
+            $reviewed = $question['reviewedVersion'] ?? [];
+            $search = [
+                $question['sourceId'], $question['sourceTopic'], $content['topic'], $content['prompt'], $content['context'] ?? '',
+                $reviewed['prompt'] ?? '', $reviewed['translations']['es']['prompt'] ?? '',
+            ];
+            foreach ($content['pairs'] ?? [] as [$left, $right]) {
+                array_push($search, $left, $right);
+            }
+            array_push($search, ...($content['options'] ?? []));
+            array_push($search, ...array_column($reviewed['options'] ?? [], 'text'));
+            array_push($search, ...array_column($reviewed['translations']['es']['options'] ?? [], 'text'));
+            return str_contains(core_text::strtolower(implode(' ', $search)), $quizneedle);
+        });
+        $quizlimit = 20;
+        $quizmatchedcount = count($quizmatches);
+        $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
+        $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
+        $quizoffset = $quizpage * $quizlimit;
+        $quizrows = array_slice($quizmatches, $quizoffset, $quizlimit, true);
+        $quizsavedbyorigin = array_column($savedquestions, null, 'source');
+        $quizfilters = array_filter(
+            ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery],
+            static fn(string $value): bool => $value !== ''
+        );
+        $quizpagination = static fn(int $number): moodle_url =>
+            new moodle_url($quizviewurl, ['quizpage' => $number] + $quizfilters, 'foundations-quiz-results');
+        ?>
+        <ul class="fom-bank__question-meta list-unstyled">
+            <li class="fom-bank__badge"><?php echo s($copy("$quiztotal source questions", "$quiztotal preguntas fuente")); ?></li>
+            <?php foreach ($quiztypes as $type => $label): ?>
+                <li class="fom-bank__badge"><?php echo s($label); ?> · <?php echo (int)$quizbank['counts'][$type]; ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <form method="get" class="fom-bank__form mb-3" action="<?php echo $pageurl->out_omit_querystring(); ?>">
+            <input type="hidden" name="panel" value="quizbank">
+            <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
+            <input type="hidden" name="exam" value="<?php echo $examnumber; ?>">
+            <label class="fom-bank__field"><?php echo s($copy('Search questions and answers', 'Buscar en preguntas y respuestas')); ?>
+                <input type="search" name="quizquery" value="<?php echo s($quizquery); ?>">
+            </label>
+            <div class="fom-bank__columns">
+                <label class="fom-bank__field"><?php echo s($copy('Format', 'Formato')); ?>
+                    <select name="quiztype">
+                        <option value=""><?php echo s($copy('All formats', 'Todos los formatos')); ?></option>
+                        <?php foreach ($quiztypes as $type => $label): ?>
+                            <option value="<?php echo s($type); ?>"<?php echo $quiztype === $type ? ' selected' : ''; ?>>
+                                <?php echo s($label); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="fom-bank__field"><?php echo s($copy('Quiz topic', 'Tema del Quiz')); ?>
+                    <select name="quiztopic">
+                        <option value=""><?php echo s($copy('All topics', 'Todos los temas')); ?></option>
+                        <?php foreach ($quiztopics as $topic): ?>
+                            <option value="<?php echo s($topic); ?>"<?php echo $quiztopic === $topic ? ' selected' : ''; ?>>
+                                <?php echo s($topic); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            </div>
+            <div class="fom-bank__links">
+                <button type="submit"><?php echo s($copy('Search', 'Buscar')); ?></button>
+                <?php if ($quizfilters): ?>
+                    <a href="<?php echo $quizviewurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
+                <?php endif; ?>
+            </div>
+        </form>
+        <h4 id="foundations-quiz-results" class="fom-bank__question"><?php
+            if ($quizmatchedcount === 0) {
+                echo s($copy('No questions match these filters.', 'Ninguna pregunta coincide con estos filtros.'));
+            } else {
+                $quizfirst = $quizoffset + 1;
+                $quizlast = $quizoffset + count($quizrows);
+                echo s($copy(
+                    "Questions {$quizfirst}–{$quizlast} of $quizmatchedcount",
+                    "Preguntas {$quizfirst}–{$quizlast} de $quizmatchedcount"
+                ));
+            }
+        ?></h4>
+        <?php foreach ($quizrows as $position => $quizitem): ?>
+            <?php
+            $quizformatted = $quizitem['formattedEnglish'];
+            $quizreviewed = $quizitem['reviewedVersion'] ?? null;
+            $quizorigin = 'Foundations Quiz · ' . $quizitem['sourceTopic'] . ' · #' . $quizitem['sourceNumber'];
+            $quizsaved = $quizsavedbyorigin[$quizorigin] ?? $savedquestions[$quizreviewed['questionId'] ?? ''] ?? null;
+            if ($quizsaved === null && isset($quizitem['quizFingerprint'])) {
+                $quizdraftid = 'FOM-' . substr(hash('sha256', 'Foundations Quiz:' . $quizitem['quizFingerprint']), 0, 24);
+                $quizsaved = $savedquestions[$quizdraftid] ?? null;
+            }
+            ?>
+            <article class="fom-bank__question" id="<?php echo s($quizitem['sourceId']); ?>">
+                <div class="fom-bank__question-meta">
+                    <span class="fom-bank__badge fom-bank__question-number">#<?php echo $position + 1; ?></span>
+                    <span class="fom-bank__badge"><?php echo s($quiztypes[$quizitem['type']]); ?></span>
+                    <span class="fom-bank__badge"><?php echo s($quizitem['sourceTopic']); ?></span>
+                    <span class="fom-bank__badge fom-bank__question-id"><?php echo s($quizitem['sourceId']); ?></span>
+                    <?php if ($quizsaved !== null): ?>
+                        <?php
+                        $quizpublished = $quizsaved['status'] === 'published';
+                        $quizassignedexam = $quizpublished ? ($quizsaved['examNumber'] ?? 1) : ($quizsaved['reservedExam'] ?? null);
+                        $quizsavedlabel = $quizpublished ? $copy('Published', 'Publicada') : $copy('Draft', 'Borrador');
+                        if ($quizassignedexam !== null) {
+                            $quizsavedlabel .= $copy(" · Exam $quizassignedexam", " · Examen $quizassignedexam");
+                        }
+                        ?>
+                        <a class="fom-bank__badge<?php echo $quizpublished ? ' fom-bank__badge--published' : ''; ?>" href="<?php
+                            echo (new moodle_url($pageurl, ['draft' => $quizsaved['questionId']]))->out(); ?>"><?php
+                                echo s($quizsavedlabel); ?></a>
+                    <?php endif; ?>
+                </div>
+                <?php if (!empty($quizformatted['context'])): ?>
+                    <p class="fom-bank__case" lang="en"><?php echo s($quizformatted['context']); ?></p>
+                <?php endif; ?>
+                <p class="fom-bank__stem" lang="en"><?php echo s($quizformatted['prompt']); ?></p>
+                <?php if ($quizitem['type'] === 'matching'): ?>
+                    <div class="fom-bank__inventory">
+                        <table lang="en">
+                            <caption lang="<?php echo s($lang); ?>"><?php echo s($copy('Correct matches', 'Correspondencias correctas')); ?></caption>
+                            <tbody>
+                                <?php foreach ($quizformatted['pairs'] as [$item, $match]): ?>
+                                    <tr><th scope="row"><?php echo s($item); ?></th><td><?php echo s($match); ?></td></tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <ul class="fom-bank__answers" lang="en">
+                        <?php foreach ($quizformatted['options'] as $index => $option): ?>
+                            <li<?php echo in_array($index, $quizformatted['correctOptionIndices'], true) ? ' class="fom-bank__correct"' : ''; ?>>
+                                <strong><?php echo s(chr(65 + $index)); ?>.</strong> <?php echo s($option); ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p class="fom-bank__key"><strong><?php echo s($copy('Answer', 'Respuesta')); ?>:</strong> <?php
+                        echo s(implode(', ', array_map(static fn(int $index): string => chr(65 + $index),
+                            $quizformatted['correctOptionIndices']))); ?></p>
+                <?php endif; ?>
+                <?php if (!empty($quizformatted['feedback'])): ?>
+                    <div class="fom-bank__feedback" lang="en"><p><?php echo s($quizformatted['feedback']); ?></p></div>
+                <?php endif; ?>
+                <?php if ($quizreviewed !== null): ?>
+                    <details class="fom-bank__filters">
+                        <summary><?php echo s($copy('Reviewed bilingual version', 'Versión bilingüe revisada')); ?></summary>
+                        <?php foreach (['en' => $quizreviewed, 'es' => $quizreviewed['translations']['es']] as $locale => $version): ?>
+                            <div lang="<?php echo s($locale); ?>" class="mb-2">
+                                <p class="fom-bank__stem"><?php echo s($version['prompt']); ?></p>
+                                <ul class="fom-bank__answers">
+                                    <?php foreach ($version['options'] as $option): ?>
+                                        <li<?php echo $option['label'] === $quizreviewed['correctLabel'] ? ' class="fom-bank__correct"' : ''; ?>>
+                                            <strong><?php echo s($option['label']); ?>.</strong> <?php echo s($option['text']); ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <div class="fom-bank__feedback"><p><?php echo s($version['explanation']); ?></p></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </details>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+        <?php if ($quizlastpage > 0): ?>
+            <nav class="fom-bank__links" aria-label="<?php echo s($copy('Quiz pages', 'Páginas del Quiz')); ?>">
+                <?php if ($quizpage > 0): ?>
+                    <a rel="prev" href="<?php echo $quizpagination($quizpage - 1)->out(); ?>"><?php
+                        echo s($copy('← Previous questions', '← Preguntas anteriores')); ?></a>
+                <?php endif; ?>
+                <?php if ($quizpage < $quizlastpage): ?>
+                    <a rel="next" href="<?php echo $quizpagination($quizpage + 1)->out(); ?>"><?php
+                        echo s($copy('Next questions →', 'Preguntas siguientes →')); ?></a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+    <?php endif; ?>
+</section>
