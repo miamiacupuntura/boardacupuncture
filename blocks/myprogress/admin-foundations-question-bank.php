@@ -145,15 +145,14 @@ if ($id !== '' && optional_param('download', false, PARAM_BOOL)) {
     exit;
 }
 
-$aiaction = \core_ai\aiactions\generate_text::class;
-$providers = \core_ai\manager::get_providers_for_actions([$aiaction], true);
-$aienabled = !empty($providers[$aiaction]);
-
 $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
 }
+$aiaction = \core_ai\aiactions\generate_text::class;
+$providers = $action === 'adaptquiz' ? [] : \core_ai\manager::get_providers_for_actions([$aiaction], true);
+$aienabled = !empty($providers[$aiaction]);
 if ($action === 'createexam') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     try {
@@ -436,7 +435,8 @@ if ($action === 'createexam') {
             \core\output\notification::NOTIFY_SUCCESS
         );
     }
-} elseif ($action === 'adaptquiz') {
+} elseif ($action === 'adaptquiz' || $action === 'adaptquizai') {
+    $adaptwithai = $action === 'adaptquizai';
     $generationexam = optional_param('generationexam', $examnumber, PARAM_INT);
     if (!in_array($generationexam, $examnumbers, true)) {
         throw new invalid_parameter_exception('Unknown Foundations exam.');
@@ -448,31 +448,27 @@ if ($action === 'createexam') {
             throw new DomainException('released');
         }
         require_once(__DIR__ . '/foundations-quiz-source.php');
-        $savedforgeneration = block_myprogress_foundations_read_drafts($directory);
-        $generationquestions = block_myprogress_foundations_exam_questions($savedforgeneration, $generationexam)
-            + array_filter($savedforgeneration, static fn(array $question): bool =>
-                $question['status'] === 'draft' && ($question['reservedExam'] ?? 0) === $generationexam);
-        $excluded = array_column($seed, 'quizFingerprint');
         $content = null;
         $adaptationfailed = false;
-        for ($attempt = 0; $aienabled && $attempt < 2; $attempt++) {
+        if ($adaptwithai && $aienabled) {
+            $savedforgeneration = block_myprogress_foundations_read_drafts($directory);
+            $generationquestions = block_myprogress_foundations_exam_questions($savedforgeneration, $generationexam)
+                + array_filter($savedforgeneration, static fn(array $question): bool =>
+                    $question['status'] === 'draft' && ($question['reservedExam'] ?? 0) === $generationexam);
             $sourcequestion = block_myprogress_foundations_pick_quiz_source(
-                $CFG->dataroot, $savedforgeneration, $candidates, $excluded, $generationexam
+                $CFG->dataroot, $savedforgeneration, $candidates, array_column($seed, 'quizFingerprint'), $generationexam
             );
-            if (!$sourcequestion) {
-                break;
-            }
-            $related = array_filter($generationquestions, static fn(array $question): bool =>
-                ($question['category'] ?? '') === $sourcequestion['category']);
-            $existing = array_slice(array_column($related, 'en'), -8);
-            try {
-                $content = block_myprogress_foundations_quiz_application(
-                    $sourcequestion, $domainsforai[$sourcequestion['domain']], array_column($existing, 'prompt'), $context->id, $USER->id
-                );
-                break;
-            } catch (InvalidArgumentException | UnexpectedValueException $failure) {
-                $adaptationfailed = true;
-                $excluded[] = $sourcequestion['quizFingerprint'];
+            if ($sourcequestion) {
+                $related = array_filter($generationquestions, static fn(array $question): bool =>
+                    ($question['category'] ?? '') === $sourcequestion['category']);
+                $existing = array_slice(array_column($related, 'en'), -8);
+                try {
+                    $content = block_myprogress_foundations_quiz_application(
+                        $sourcequestion, $domainsforai[$sourcequestion['domain']], array_column($existing, 'prompt'), $context->id, $USER->id
+                    );
+                } catch (InvalidArgumentException | UnexpectedValueException $failure) {
+                    $adaptationfailed = true;
+                }
             }
         }
         if ($content === null) {
@@ -534,14 +530,14 @@ if ($action === 'createexam') {
         $error = $failure->getMessage() === 'released'
             ? $copy("Exam $generationexam has already been published. Choose another exam for the new draft.",
                 "El Examen $generationexam ya se publicó. Elige otro examen para el nuevo borrador.")
-            : ($aienabled
-            ? $copy('No unused question is available for the current slots. Check the exam inventory and draft list.',
-                'No hay preguntas disponibles para los cupos actuales. Revisa el inventario y la lista de borradores.')
-            : $copy('No reviewed draft fits an open slot, and the Moodle text provider is unavailable.',
-                'No hay borradores revisados que encajen en un cupo y el proveedor de texto de Moodle no está disponible.'));
+            : $copy("No prepared draft fits the remaining slots in Exam $generationexam. Check the exam inventory.",
+                "Ningún borrador preparado encaja en los cupos restantes del Examen $generationexam. Revisa el inventario.");
     } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
-        $error = $copy('Moodle could not prepare a complete application draft. Check the text provider and try again.',
-            'Moodle no pudo preparar un borrador de aplicación completo. Revisa el proveedor de texto y vuelve a intentarlo.');
+        $error = $adaptwithai
+            ? $copy('Moodle could not adapt the selected Quiz question. Try a prepared draft from the bank.',
+                'Moodle no pudo adaptar la pregunta del Quiz. Prueba con un borrador preparado del banco.')
+            : $copy('The bank could not save the draft. Try again.',
+                'El banco no pudo guardar el borrador. Vuelve a intentarlo.');
     }
 } elseif ($action === 'import') {
     $body = required_param('batch', PARAM_RAW_TRIMMED);
@@ -1521,6 +1517,14 @@ echo $OUTPUT->header();
         <?php if (!$manual && !$aienabled): ?>
             <p role="status"><?php echo s($copy('Moodle has no active Generate text provider. You can still write questions manually.',
                 'Moodle no tiene un proveedor activo para generar texto. Puedes redactar preguntas manualmente.')); ?></p>
+        <?php endif; ?>
+        <?php if ($showcreate && !$manual && !$caseinference && $aienabled): ?>
+            <form class="fom-bank__links mb-3" method="post" action="<?php echo $activeurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="generationexam" value="<?php echo $defaultgenerationexam; ?>">
+                <button type="submit" name="action" value="adaptquizai"><?php
+                    echo s($copy('Adapt a new Quiz / SCORM item with AI', 'Adaptar una nueva pregunta de Quiz / SCORM con IA')); ?></button>
+            </form>
         <?php endif; ?>
         <form id="foundations-editor-form" class="fom-bank__form" method="post" action="<?php echo $activeurl->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">

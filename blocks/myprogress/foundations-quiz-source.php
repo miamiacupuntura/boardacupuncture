@@ -163,7 +163,8 @@ function block_myprogress_foundations_pick_editorial_application(array $availabl
                 || !block_myprogress_foundations_has_exam_slot($available, $domain, $method, $candidates)) {
             continue;
         }
-        $rank = [($counts[$domain] ?? 0) / $quota[$domain], $topics[$category] ?? 0];
+        $fromquiz = str_starts_with($candidate['source'] ?? '', 'Foundations Quiz');
+        $rank = [($counts[$domain] ?? 0) / $quota[$domain], $topics[$category] ?? 0, !$fromquiz];
         if ($best === null || $rank < $bestrank) {
             $best = $candidate;
             $bestrank = $rank;

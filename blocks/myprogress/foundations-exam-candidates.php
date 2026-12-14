@@ -4520,6 +4520,168 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: Los hallazgos que sustentaban el plan previo desaparecieron y surgió un conjunto distinto de síntomas.\n\nPaso de inferencia 2: Los síntomas nuevos justifican reevaluar si conviene seguir calentando y si existe algún tipo de Calor.\n\nOpción A: Correcta. Basa la siguiente decisión en los hallazgos actuales y en la respuesta del paciente.\n\nOpción B: Incorrecta. La mejoría anterior por sí sola no justifica intensificar el calentamiento ante el nuevo cuadro.\n\nOpción C: Incorrecta. Mantener el plan inicial pasa por alto el cambio en los hallazgos.\n\nOpción D: Incorrecta. Una sensación de calor aislada no establece un patrón de Calor de Exceso."
       }
     }
+  },
+  {
+    "questionId": "FOM-7448ffec7f1f6906a98359b7",
+    "domain": "differentiation",
+    "category": "sixstages",
+    "topic": "Four Levels: dryness at the Wei level",
+    "chapter": "ch45",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao · #5",
+    "correctLabel": "D",
+    "outlineArea": "fourlevels",
+    "prompt": "A patient develops fever, slight aversion to cold, and mild sweating. The throat and nose feel dry, and the cough is dry. The pulse is floating and rapid. Which Wei-level pattern best explains the combination?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Wind-Heat at the Wei level"
+      },
+      {
+        "label": "B",
+        "text": "Summerheat at the Wei level"
+      },
+      {
+        "label": "C",
+        "text": "Damp-Heat at the Wei level"
+      },
+      {
+        "label": "D",
+        "text": "Dry-Heat at the Wei level"
+      }
+    ],
+    "explanation": "Inference step 1: Fever with slight aversion to cold and a floating pulse supports an exterior presentation at the Wei level.\n\nInference step 2: Dryness in several sites and a dry cough distinguish Dry-Heat from presentations marked chiefly by Heat or Dampness.\n\nOption A: Incorrect. Wind-Heat can cause a sore throat and fever. Widespread dryness and dry cough are more discriminating here.\n\nOption B: Incorrect. Summerheat would be better supported by marked thirst and a compatible exposure.\n\nOption C: Incorrect. Damp-Heat commonly produces heaviness or a sticky sensation, which does not explain the predominance of dryness.\n\nOption D: Correct. Dry nose and throat and a dry cough explain the Dry-Heat identification within the exterior presentation.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta fiebre, ligera aversión al frío y sudoración leve. Refiere sequedad en la nariz y la garganta y tiene tos seca. El pulso es flotante y rápido. ¿Qué patrón del nivel Wei explica mejor el conjunto?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Viento-Calor en el nivel Wei"
+          },
+          {
+            "label": "B",
+            "text": "Calor de verano en el nivel Wei"
+          },
+          {
+            "label": "C",
+            "text": "Humedad-Calor en el nivel Wei"
+          },
+          {
+            "label": "D",
+            "text": "Sequedad-Calor en el nivel Wei"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La fiebre con ligera aversión al frío y pulso flotante orienta a un cuadro exterior en el nivel Wei.\n\nPaso de inferencia 2: La sequedad en varios sitios y la tos seca permiten distinguir la Sequedad-Calor de cuadros en los que predominan el Calor o la Humedad.\n\nOpción A: Incorrecta. El Viento-Calor puede causar dolor de garganta y fiebre. La sequedad en varios sitios y la tos seca son más discriminantes en este caso.\n\nOpción B: Incorrecta. La sed marcada y una exposición compatible apoyarían más el Calor de verano.\n\nOpción C: Incorrecta. La Humedad-Calor suele causar pesadez o sensación pegajosa y explica mal el predominio de la sequedad.\n\nOpción D: Correcta. La sequedad nasal y faríngea y la tos seca orientan a Sequedad-Calor dentro del cuadro exterior."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-d902d6f32b5216093f1c6360",
+    "domain": "differentiation",
+    "category": "eightprinciples",
+    "topic": "Eight Principles: distinguishing true Cold from apparent Heat",
+    "chapter": "ch30",
+    "source": "Foundations Quiz · Patterns according to the eight principles · #26",
+    "correctLabel": "A",
+    "outlineArea": "eightprinciples",
+    "prompt": "A patient has scattered redness over both cheeks but is otherwise pale. The patient alternates between irritability and listlessness, prefers to lie curled up, and has a pale, wet tongue. Which interpretation best reconciles these findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "True Cold with false Heat"
+      },
+      {
+        "label": "B",
+        "text": "Full Cold"
+      },
+      {
+        "label": "C",
+        "text": "True Heat with false Cold"
+      },
+      {
+        "label": "D",
+        "text": "Full Heat"
+      }
+    ],
+    "explanation": "Inference step 1: The pale, wet tongue, the pale face outside the cheeks, and the preference to curl up support Cold despite the localized redness.\n\nInference step 2: The localized blush and intermittent irritability are apparent Heat signs. The broader presentation indicates true Cold.\n\nOption A: Correct. This interpretation accounts for the dominant Cold signs and the misleading signs of Heat.\n\nOption B: Incorrect. Full Cold could explain some Cold signs, but does not best capture the coexistence of superficial Heat signs and listlessness.\n\nOption C: Incorrect. True Heat would be supported by stronger interior Heat signs, such as a red, dry tongue.\n\nOption D: Incorrect. Full Heat does not explain the pale, wet tongue and the desire to curl up.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta enrojecimiento disperso en ambas mejillas, pero el resto de la cara está pálido. Alterna entre irritabilidad y apatía, prefiere permanecer recostado y encogido, y tiene la lengua pálida y húmeda. ¿Qué interpretación explica mejor estos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Frío verdadero con Calor falso"
+          },
+          {
+            "label": "B",
+            "text": "Frío de Plenitud"
+          },
+          {
+            "label": "C",
+            "text": "Calor verdadero con Frío falso"
+          },
+          {
+            "label": "D",
+            "text": "Calor de Plenitud"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La lengua pálida y húmeda, la palidez fuera de las mejillas y la postura encogida orientan a Frío a pesar del enrojecimiento localizado.\n\nPaso de inferencia 2: El rubor localizado y la irritabilidad intermitente son signos aparentes de Calor. El conjunto orienta a Frío verdadero.\n\nOpción A: Correcta. Explica tanto el predominio de los signos de Frío como los signos engañosos de Calor.\n\nOpción B: Incorrecta. El Frío de Plenitud explica parte del cuadro, pero integra peor los signos superficiales de Calor y la apatía.\n\nOpción C: Incorrecta. El Calor verdadero se apoyaría en signos interiores más claros, como una lengua roja y seca.\n\nOpción D: Incorrecta. El Calor de Plenitud no explica la lengua pálida y húmeda ni la preferencia por permanecer encogido."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-0629c6becfc34fe669cb35b9",
+    "domain": "planning",
+    "category": "strategies",
+    "topic": "Treatment principle: weak voice with impaired urinary control",
+    "chapter": "ch69",
+    "source": "Foundations Quiz · Treatment Strategies · #13",
+    "correctLabel": "B",
+    "outlineArea": "principles",
+    "prompt": "A patient reports recurrent urinary leakage and frequent clear urination at night, together with lower back soreness. The voice is weak, and the patient tires easily and becomes short of breath on exertion. Which Chinese medicine treatment principle best addresses both clusters of findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tonify Kidney Qi to improve urinary control"
+      },
+      {
+        "label": "B",
+        "text": "Tonify Kidney and Lung Qi to improve urinary control"
+      },
+      {
+        "label": "C",
+        "text": "Tonify Kidney Yang, drain Damp-Heat, and invigorate Blood"
+      },
+      {
+        "label": "D",
+        "text": "Dispel Damp-Cold and tonify Qi"
+      }
+    ],
+    "explanation": "Inference step 1: Frequent clear urination and lower back soreness support Kidney Qi deficiency. A weak voice and exertional breathlessness also support Lung Qi deficiency.\n\nInference step 2: A principle addressing both systems accounts for the urinary and respiratory findings together.\n\nOption A: Incorrect. This addresses the urinary cluster but leaves the Lung Qi findings unaddressed.\n\nOption B: Correct. Supporting Kidney and Lung Qi matches both clusters and the stated objective of improving urinary control.\n\nOption C: Incorrect. The case lacks the urinary burning and other findings needed to support Damp-Heat or clear evidence of Blood stasis.\n\nOption D: Incorrect. This does not adequately account for the simultaneous signs of Kidney and Lung Qi deficiency.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere escapes urinarios recurrentes y micción frecuente y clara durante la noche, junto con molestias lumbares. Habla con voz débil, se cansa con facilidad y le falta el aire con el esfuerzo. ¿Qué principio de tratamiento de medicina china aborda mejor ambos grupos de hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Tonificar el Qi de Riñón para mejorar el control urinario"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar el Qi de Riñón y de Pulmón para mejorar el control urinario"
+          },
+          {
+            "label": "C",
+            "text": "Tonificar el Yang de Riñón, drenar la Humedad-Calor y activar la Sangre"
+          },
+          {
+            "label": "D",
+            "text": "Dispersar la Humedad-Frío y tonificar el Qi"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La micción frecuente y clara y las molestias lumbares orientan a deficiencia de Qi de Riñón. La voz débil y la falta de aire con el esfuerzo también apoyan una deficiencia de Qi de Pulmón.\n\nPaso de inferencia 2: Un principio que aborda ambos sistemas integra los hallazgos urinarios y respiratorios.\n\nOpción A: Incorrecta. Aborda los síntomas urinarios y deja sin atender los hallazgos de deficiencia de Qi de Pulmón.\n\nOpción B: Correcta. Apoyar el Qi de Riñón y de Pulmón corresponde a ambos grupos y al objetivo de mejorar el control urinario.\n\nOpción C: Incorrecta. El caso carece de ardor urinario y otros signos que apoyen Humedad-Calor o de evidencia clara de estasis de Sangre.\n\nOpción D: Incorrecta. No explica adecuadamente la coexistencia de signos de deficiencia de Qi de Riñón y Pulmón."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;
