@@ -150,6 +150,25 @@ if ($id !== '' && optional_param('download', false, PARAM_BOOL)) {
     echo json_encode($export($metadata + $draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
+if (optional_param('downloadquiz', false, PARAM_BOOL)) {
+    require_once(__DIR__ . '/foundations-quiz-export.php');
+    try {
+        $quizexport = json_encode(
+            block_myprogress_foundations_quiz_export($CFG->dataroot),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT
+        );
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="foundations-quiz-preguntas.json"');
+        header('Cache-Control: private, no-store');
+        echo $quizexport, PHP_EOL;
+        exit;
+    } catch (RuntimeException | JsonException $failure) {
+        $error = $copy(
+            'The full Quiz could not be downloaded. Check that the three Quiz banks are available in the Study Guide.',
+            'No se pudo descargar el cuestionario completo. Comprueba que los tres bancos de Quiz estén disponibles en la Guía de estudio.'
+        );
+    }
+}
 
 $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -1226,6 +1245,8 @@ echo $OUTPUT->header();
                 <button type="submit" name="action" value="adaptquiz"><?php
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
+            <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'downloadquiz' => 1]))->out(); ?>"><?php
+                echo s($copy('Download Quiz bank', 'Descargar banco de Quiz')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1]))->out(); ?>"><?php
                 echo s($copy('Write manually', 'Redactar manualmente')); ?></a>
             <?php if ($id === ''): ?>
