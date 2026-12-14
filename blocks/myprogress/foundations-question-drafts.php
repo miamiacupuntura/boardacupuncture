@@ -118,6 +118,36 @@ function block_myprogress_foundations_exam_quotas(): array {
     return ['assessment' => 28, 'differentiation' => 38, 'planning' => 34];
 }
 
+/** NCBAHM 2026 assessment method targets in a 100-question exam. */
+function block_myprogress_foundations_assessment_targets(): array {
+    return ['observation' => 6, 'listening' => 3, 'inquiry' => 10, 'palpation' => 9];
+}
+
+/** Identify the assessment method using editorial metadata or the verified starter catalogue. */
+function block_myprogress_foundations_assessment_method(array $question, array $candidates): string {
+    if ($question['domain'] !== 'assessment') {
+        return '';
+    }
+    if (isset($question['assessmentMethod']) && $question['assessmentMethod'] !== '') {
+        return $question['assessmentMethod'];
+    }
+    $starter = $candidates[$question['questionId']] ?? [];
+    if (($starter['domain'] ?? '') === 'assessment' && ($starter['category'] ?? '') === ($question['category'] ?? '')) {
+        return match ($starter['chapter'] ?? '') {
+            'ch23' => 'observation',
+            'ch24' => 'inquiry',
+            'ch25' => 'palpation',
+            'ch26' => 'listening',
+            default => 'unclassified',
+        };
+    }
+    return match ($question['category'] ?? '') {
+        'pulsesemiology', 'pulsefindings' => 'palpation',
+        'tonguefindings' => 'observation',
+        default => 'unclassified',
+    };
+}
+
 /** Read the editable and individually published questions from private storage. */
 function block_myprogress_foundations_read_drafts(string $directory, ?array &$revisions = null): array {
     $drafts = [];
@@ -141,12 +171,15 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     $id = $question['questionId'] ?? '';
     $domain = $question['domain'] ?? '';
     $chapter = $question['chapter'] ?? null;
+    $method = $question['assessmentMethod'] ?? null;
     $topic = $question['topic'] ?? null;
     $category = $question['category'] ?? '';
     $source = $question['source'] ?? '';
     $caseid = $question['caseId'] ?? '';
     if (!is_string($id) || !preg_match('/\AFOM-[a-f0-9]{24}\z/', $id)
             || !is_string($domain) || !isset(block_myprogress_foundations_exam_quotas()[$domain])
+            || ($method !== null && (!is_string($method) || ($method !== 'unclassified'
+                && !isset(block_myprogress_foundations_assessment_targets()[$method]))))
             || ($chapter !== null && (!is_string($chapter) || ($chapter !== 'unclassified'
                 && !isset(block_myprogress_foundations_exam_chapters('en')[$chapter]))))
             || !is_string($category) || ($category !== '' && !isset(block_myprogress_foundations_exam_topics()[$category]))
@@ -186,7 +219,8 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     }
     return block_myprogress_foundations_validate_draft($draft) + [
         'questionId' => $id, 'domain' => $domain, 'category' => $category, 'caseId' => $caseid, 'topic' => trim($topic), 'source' => trim($source), 'status' => 'draft',
-    ] + ($chapter === null ? [] : ['chapter' => $chapter]);
+    ] + ($chapter === null ? [] : ['chapter' => $chapter])
+        + ($domain === 'assessment' && $method !== null ? ['assessmentMethod' => $method] : []);
 }
 
 /** Find numbered exam projects or released exams in private storage. */
@@ -320,9 +354,10 @@ function block_myprogress_foundations_next_review(array $pool, array $current, i
             $topicorder[$category] ?? PHP_INT_MAX,
         ];
     };
-    $pending = array_filter($pool, static function (array $question) use ($current, $quotas, $counts): bool {
+    $pending = array_filter($pool, static function (array $question) use ($current, $quotas, $counts, $examnumber): bool {
         $domain = $question['domain'];
         return $question['questionId'] !== $current['questionId'] && $question['status'] !== 'published'
+            && ($question['reservedExam'] ?? $examnumber) === $examnumber
             && isset($quotas[$domain]) && $counts[$domain] < $quotas[$domain];
     });
     uasort($pending, static fn(array $a, array $b): int => $priority($a) <=> $priority($b));

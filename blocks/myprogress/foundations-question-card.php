@@ -16,8 +16,10 @@ $cardstatus = $showexam || ($showlist ? $cardstored : $stored !== '') ? $card['s
 $cardrevision = $cardstatus === 'candidate' ? hash('sha256', serialize($card))
     : ($cardincollection ? ($draftrevisions[$cardid] ?? '') : $revision);
 $cardcategory = $card['category'] ?? '';
+$cardmethod = block_myprogress_foundations_assessment_method($card, $candidates);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
-$canpublishcard = !$exampublished && isset($topics[$cardcategory], $quotas[$card['domain']])
+$reservedexam = $card['reservedExam'] ?? null;
+$canpublishcard = !$exampublished && ($reservedexam ?? $examnumber) === $examnumber && isset($topics[$cardcategory], $quotas[$card['domain']])
     && $counts[$card['domain']] < $quotas[$card['domain']];
 $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
@@ -35,6 +37,13 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <span class="fom-bank__badge"><?php echo s($domains[$card['domain']] ?? $card['domain']); ?></span>
         <?php if (isset($topics[$cardcategory])): ?>
             <span class="fom-bank__badge"><?php echo s($topics[$cardcategory]); ?></span>
+        <?php endif; ?>
+        <?php if ($reservedexam !== null): ?>
+            <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $reservedexam]))->out(); ?>"><?php
+                echo s($copy("Reserved for Exam $reservedexam", "Reservada para el Examen $reservedexam")); ?></a>
+        <?php endif; ?>
+        <?php if ($showexam && isset($methods[$cardmethod])): ?>
+            <span class="fom-bank__badge"><?php echo s($methods[$cardmethod]); ?></span>
         <?php endif; ?>
         <?php if ($showexam || $cardchapter !== 'unclassified'): ?>
             <span class="fom-bank__badge"><?php echo s($chapters[$cardchapter]); ?></span>
@@ -69,6 +78,15 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                     <button name="action" value="publishnext" type="submit"><?php
                         echo s($copy('Publish and review next', 'Publicar y revisar siguiente')); ?></button>
                 <?php endif; ?>
+            </form>
+        <?php endif; ?>
+        <?php if (($showexam && $cardstored && !$exampublished)
+                || ($cardstatus !== 'published' && ($reservedexam ?? $examnumber) === $examnumber)): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <button type="submit" name="action" value="reservetonext"><?php
+                    echo s($copy('Reserve for next exam', 'Reservar para el siguiente examen')); ?></button>
             </form>
         <?php endif; ?>
         <?php if (!$cardincollection): ?>
@@ -111,7 +129,8 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <?php endif; ?>
     <?php if ($showexam && $cardstored): ?>
         <details>
-            <summary><?php echo s($copy('Classify by Maciocia chapter', 'Clasificar por capítulo de Maciocia')); ?></summary>
+            <summary><?php echo s($cardmethod === '' ? $copy('Classify by Maciocia chapter', 'Clasificar por capítulo de Maciocia')
+                : $copy('Edit assessment method and chapter', 'Editar método de evaluación y capítulo')); ?></summary>
             <form class="fom-bank__card-actions" method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
@@ -123,7 +142,17 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <button type="submit" name="action" value="classifychapter"><?php echo s($copy('Save chapter', 'Guardar capítulo')); ?></button>
+                <?php if ($cardmethod !== ''): ?>
+                    <label class="fom-bank__field"><?php echo s($copy('Assessment method', 'Método de evaluación')); ?>
+                        <select name="assessmentmethod">
+                            <?php foreach ($methods as $code => $label): ?>
+                                <option value="<?php echo s($code); ?>"<?php echo $code === $cardmethod ? ' selected' : ''; ?>><?php
+                                    echo s($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endif; ?>
+                <button type="submit" name="action" value="classifychapter"><?php echo s($copy('Save classification', 'Guardar clasificación')); ?></button>
             </form>
         </details>
     <?php endif; ?>

@@ -2588,6 +2588,222 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: El dolor lumbar orienta a Riñón. El calor vespertino, el sudor nocturno y la lengua roja sin saburra precisan el patrón de insuficiencia de Yin.\n\nOpción A: Incorrecta. El estancamiento de Qi de Hígado se apoya sobre todo en distensión premenstrual, suspiros y pulso en cuerda.\n\nOpción B: Incorrecta. Calentar el Yang de Riñón encaja con sensación de frío, micción clara y frecuente y lengua pálida e hinchada.\n\nOpción C: Correcta. Nutrir el Yin de Riñón aborda los signos de insuficiencia, y estabilizar el Chong Mai y el Ren Mai aborda la alteración del ciclo.\n\nOpción D: Incorrecta. La insuficiencia de Sangre puede presentar flujo escaso y mareo. El calor vespertino y la lengua roja sin saburra apuntan con más precisión a insuficiencia de Yin."
       }
     }
+  },
+  {
+    "questionId": "FOM-9a9c5154554fe94e8b52a495",
+    "domain": "assessment",
+    "topic": "Observation: documenting nasal flaring",
+    "chapter": "ch23",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #377",
+    "correctLabel": "A",
+    "prompt": "During an assessment, the examiner sees the nostrils widen repeatedly as the patient breathes in. Which entry accurately documents the observed finding?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nasal flaring on inspiration"
+      },
+      {
+        "label": "B",
+        "text": "Audible wheezing on expiration"
+      },
+      {
+        "label": "C",
+        "text": "Watery nasal discharge"
+      },
+      {
+        "label": "D",
+        "text": "Patient-reported nasal blockage"
+      }
+    ],
+    "explanation": "Inference step 1: The examiner directly sees widening of the nostrils and can associate it with the phase of breathing.\n\nOption A: Correct. Nasal flaring is visible widening of the nostrils. The examiner sees it during inspiration.\n\nOption B: Incorrect. Wheezing is an audible finding. The stem describes a visible movement.\n\nOption C: Incorrect. Discharge describes secretions. The stem describes how the nostrils move.\n\nOption D: Incorrect. Nasal blockage is a sensation the patient can report. The examiner observed flaring.",
+    "translations": {
+      "es": {
+        "prompt": "Durante la evaluación, el examinador ve que las aletas de la nariz se abren repetidamente al inspirar. ¿Qué anotación registra con precisión lo que observó?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Aleteo nasal durante la inspiración"
+          },
+          {
+            "label": "B",
+            "text": "Sibilancias audibles durante la espiración"
+          },
+          {
+            "label": "C",
+            "text": "Secreción nasal acuosa"
+          },
+          {
+            "label": "D",
+            "text": "Obstrucción nasal referida por el paciente"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El examinador ve directamente la apertura de las aletas nasales y puede asociarla con la fase de la respiración.\n\nOpción A: Correcta. El aleteo nasal es la apertura visible de las aletas de la nariz. Aquí se observa al inspirar.\n\nOpción B: Incorrecta. Las sibilancias son un hallazgo audible. El enunciado describe un movimiento visible.\n\nOpción C: Incorrecta. La secreción describe la presencia de líquido. El enunciado indica cómo se mueven las aletas nasales.\n\nOpción D: Incorrecta. La obstrucción nasal es una sensación que puede referir el paciente. El examinador observó aleteo."
+      }
+    },
+    "assessmentMethod": "observation"
+  },
+  {
+    "questionId": "FOM-d46b2c98b7a952679751642a",
+    "domain": "assessment",
+    "topic": "Listening: documenting voice strength",
+    "chapter": "ch26",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #216",
+    "correctLabel": "C",
+    "prompt": "While a patient answers in complete sentences, the examiner hears a consistently faint voice. Which description should be entered under listening assessment?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Speech stops repeatedly in mid-sentence"
+      },
+      {
+        "label": "B",
+        "text": "The voice has a forceful, shouting quality"
+      },
+      {
+        "label": "C",
+        "text": "Speaking volume is consistently low"
+      },
+      {
+        "label": "D",
+        "text": "The patient reports a dry throat"
+      }
+    ],
+    "explanation": "Inference step 1: Listening assessment records the sound itself. Here the audible feature is low volume during otherwise continuous speech.\n\nOption A: Incorrect. This describes disrupted speech. The patient answers in full sentences.\n\nOption B: Incorrect. A forceful, shouting quality implies high volume.\n\nOption C: Correct. Consistently low speaking volume accurately captures the faint voice.\n\nOption D: Incorrect. A dry throat is a symptom obtained by asking the patient.",
+    "translations": {
+      "es": {
+        "prompt": "Mientras un paciente responde con frases completas, el examinador oye una voz tenue de forma constante. ¿Qué descripción corresponde al registro de auscultación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "El habla se interrumpe repetidamente a mitad de las frases"
+          },
+          {
+            "label": "B",
+            "text": "La voz es enérgica y parece un grito"
+          },
+          {
+            "label": "C",
+            "text": "El volumen de la voz es bajo de forma constante"
+          },
+          {
+            "label": "D",
+            "text": "El paciente refiere sequedad de garganta"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La auscultación registra el sonido. El hallazgo audible aquí es el volumen bajo durante un habla continua.\n\nOpción A: Incorrecta. Describe interrupciones del habla. El paciente responde con frases completas.\n\nOpción B: Incorrecta. Una voz enérgica y parecida a un grito implica volumen alto.\n\nOpción C: Correcta. El volumen constantemente bajo describe con precisión la voz tenue.\n\nOpción D: Incorrecta. La sequedad de garganta es un síntoma que se obtiene mediante el interrogatorio."
+      }
+    },
+    "assessmentMethod": "listening"
+  },
+  {
+    "questionId": "FOM-521a35f07bf04dd9589acfbd",
+    "domain": "assessment",
+    "topic": "Inquiry: onset of tinnitus",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #462",
+    "correctLabel": "A",
+    "prompt": "A patient reports tinnitus. Which follow-up question clarifies its onset?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“Did the sound begin suddenly or gradually?”"
+      },
+      {
+        "label": "B",
+        "text": "“Is it mainly in one ear or both?”"
+      },
+      {
+        "label": "C",
+        "text": "“Does it sound high-pitched or low-pitched?”"
+      },
+      {
+        "label": "D",
+        "text": "“Does pressure over the ear change the sound?”"
+      }
+    ],
+    "explanation": "Inference step 1: Onset refers to how the symptom began. Ask directly whether it began suddenly or developed gradually.\n\nOption A: Correct. This establishes the manner of onset.\n\nOption B: Incorrect. This establishes laterality.\n\nOption C: Incorrect. This characterizes the perceived sound.\n\nOption D: Incorrect. This establishes whether pressure modifies the symptom.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere tinnitus. ¿Qué pregunta de seguimiento aclara cómo comenzó?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿El ruido empezó de repente o de manera gradual?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿Lo oye principalmente en un oído o en ambos?»"
+          },
+          {
+            "label": "C",
+            "text": "«¿El sonido es agudo o grave?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿Cambia el sonido al presionar el oído?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El inicio se refiere a cómo comenzó el síntoma. Pregunta directamente si apareció de repente o se desarrolló de forma gradual.\n\nOpción A: Correcta. Esta pregunta establece la forma de inicio.\n\nOpción B: Incorrecta. Esta pregunta establece la lateralidad.\n\nOpción C: Incorrecta. Esta pregunta caracteriza el sonido percibido.\n\nOpción D: Incorrecta. Esta pregunta establece si la presión modifica el síntoma."
+      }
+    },
+    "assessmentMethod": "inquiry"
+  },
+  {
+    "questionId": "FOM-28433ebac0c20e77fe26d4c5",
+    "domain": "assessment",
+    "topic": "Inquiry: effect of position on pain",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #484",
+    "correctLabel": "A",
+    "prompt": "A patient describes recurring pain. The examiner wants to know whether lying down relieves it. Which follow-up question is least leading and collects the relevant detail?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“What happens to the pain when you lie down?”"
+      },
+      {
+        "label": "B",
+        "text": "“Where do you first feel the pain?”"
+      },
+      {
+        "label": "C",
+        "text": "“At what time of day does the pain usually start?”"
+      },
+      {
+        "label": "D",
+        "text": "“Does the pain feel dull, sharp, or burning?”"
+      }
+    ],
+    "explanation": "Inference step 1: Ask about the change with a specific position, leaving the patient free to report relief, worsening, or no change.\n\nOption A: Correct. This asks directly about the effect of lying down without suggesting the response.\n\nOption B: Incorrect. This establishes location.\n\nOption C: Incorrect. This establishes the timing of onset.\n\nOption D: Incorrect. This describes pain quality.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente describe dolor recurrente. El examinador quiere saber si acostarse lo alivia. ¿Qué pregunta recoge ese dato sin sugerir la respuesta?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿Qué ocurre con el dolor cuando se acuesta?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿Dónde siente primero el dolor?»"
+          },
+          {
+            "label": "C",
+            "text": "«¿A qué hora del día suele empezar el dolor?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿El dolor es sordo, agudo o quemante?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Pregunta cómo cambia el dolor en esa posición y deja que el paciente indique si mejora, empeora o sigue igual.\n\nOpción A: Correcta. Pregunta directamente por el efecto de acostarse sin sugerir la respuesta.\n\nOpción B: Incorrecta. Establece la localización.\n\nOpción C: Incorrecta. Establece la hora de inicio.\n\nOpción D: Incorrecta. Describe la cualidad del dolor."
+      }
+    },
+    "assessmentMethod": "inquiry"
   }
 ]
 FOUNDATIONS_CANDIDATES;

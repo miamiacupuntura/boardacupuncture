@@ -25,13 +25,14 @@ $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
+$filtermethod = optional_param('methodfilter', '', PARAM_ALPHA);
 $filterchapter = optional_param('chapterfilter', '', PARAM_ALPHANUM);
 $filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
 $filtercase = optional_param('casefilter', '', PARAM_ALPHANUMEXT);
 $listpage = max(0, optional_param('page', 0, PARAM_INT));
 $listparams = array_filter([
     'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus,
-    'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'page' => $listpage,
+    'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'page' => $listpage,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
 $domains = [
@@ -69,6 +70,14 @@ $title = $copy('NCBAHM Foundations Question Bank', 'Banco de preguntas NCBAHM ·
 $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
+$methodtargets = block_myprogress_foundations_assessment_targets();
+$methods = [
+    'observation' => $copy('Observation', 'Observación'),
+    'listening' => $copy('Listening and smelling', 'Auscultación y olfacción'),
+    'inquiry' => $copy('Inquiry', 'Interrogatorio'),
+    'palpation' => $copy('Palpation', 'Palpación'),
+    'unclassified' => $copy('Unclassified assessment method', 'Método de evaluación sin clasificar'),
+];
 $examfile = "$directory/exam-$examnumber.json";
 $examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + $examparams);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
@@ -79,13 +88,14 @@ $domain = $draft['domain'] ?? '';
 $topic = $draft['topic'] ?? '';
 $category = $draft['category'] ?? '';
 $chapter = $draft ? block_myprogress_foundations_question_chapter($draft, $candidates) : 'unclassified';
+$assessmentmethod = $draft ? block_myprogress_foundations_assessment_method($draft, $candidates) : '';
 $source = $draft['source'] ?? '';
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
 
 $export = static function (array $question): array {
     $key = $question['correctLabel'];
     return array_merge(
-        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber'])),
+        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber', 'assessmentMethod'])),
         block_myprogress_foundations_export_locale($question['en'], $key, false),
         [
             'correctLabel' => $key,
@@ -96,7 +106,8 @@ $export = static function (array $question): array {
 if ($id !== '' && optional_param('download', false, PARAM_BOOL)) {
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $id . '.json"');
-    echo json_encode($export(['chapter' => $chapter] + $draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    $metadata = ['chapter' => $chapter] + ($assessmentmethod === '' ? [] : ['assessmentMethod' => $assessmentmethod]);
+    echo json_encode($export($metadata + $draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
 
@@ -130,18 +141,67 @@ if ($action === 'createexam') {
 } elseif ($action === 'classifychapter') {
     $panel = 'exam';
     $selectedchapter = required_param('chapter', PARAM_ALPHANUM);
+    $selectedmethod = optional_param('assessmentmethod', $assessmentmethod, PARAM_ALPHA);
     try {
+        if ($domain === 'assessment' && !isset($methods[$selectedmethod])) {
+            throw new InvalidArgumentException('assessment method');
+        }
         if (!$isquestionpublished || ($draft['examNumber'] ?? 1) !== $examnumber || !isset($chapters[$selectedchapter])) {
             throw new InvalidArgumentException('chapter');
         }
         $draft['chapter'] = $selectedchapter;
+        if ($domain === 'assessment') {
+            $draft['assessmentMethod'] = $selectedmethod;
+        }
         block_myprogress_foundations_write_draft($directory, $id, $draft, required_param('revision', PARAM_ALPHANUM));
         redirect(new moodle_url($pageurl, ['panel' => 'exam'] + $listparams, 'foundations-exam-questions'),
-            $copy('Chapter classification saved.', 'Clasificación por capítulo guardada.'),
+            $copy('Question classification saved.', 'Clasificación de la pregunta guardada.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (InvalidArgumentException | DomainException | RuntimeException $failure) {
         $error = $copy('The chapter could not be saved. Reload the builder and try again.',
             'No se pudo guardar el capítulo. Recarga el constructor y vuelve a intentarlo.');
+        $id = '';
+    }
+} elseif ($action === 'reservetonext') {
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    try {
+        $submitted = required_param('revision', PARAM_ALPHANUM);
+        $expected = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
+        $currentexam = $isquestionpublished ? ($draft['examNumber'] ?? 1) : ($draft['reservedExam'] ?? $examnumber);
+        if (!$lock || $id === '' || $submitted !== $expected || $currentexam !== $examnumber
+                || ($isquestionpublished && is_file($examfile))) {
+            throw new DomainException('exam assignment');
+        }
+        $nextexam = $examnumber + 1;
+        while (is_file("$directory/exam-$nextexam.json")) {
+            $nextexam++;
+        }
+        if (!is_file("$directory/project-$nextexam.json")) {
+            block_myprogress_foundations_write_draft($directory, "project-$nextexam", ['created' => time()], '');
+        }
+        $draft['status'] = 'draft';
+        $draft['reservedExam'] = $nextexam;
+        $draft['updated'] = time();
+        $draft['updatedBy'] = (int)$USER->id;
+        unset($draft['examNumber'], $draft['published'], $draft['publishedBy']);
+        block_myprogress_foundations_write_draft($directory, $id, $draft, $revision);
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('The question could not be reserved. Reload the exam to check its status.',
+            'No se pudo reservar la pregunta. Recarga el examen para comprobar su estado.');
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($error === '') {
+        $destination = $isquestionpublished ? ['panel' => 'exam'] : [];
+        $anchor = $isquestionpublished ? 'foundations-exam-questions' : 'foundations-saved-drafts';
+        redirect(new moodle_url($pageurl, $destination + $listparams, $anchor),
+            $copy("Question reserved for Exam $nextexam.", "Pregunta reservada para el Examen $nextexam."),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+    if ($isquestionpublished) {
+        $panel = 'exam';
         $id = '';
     }
 } elseif ($action === 'publishcase') {
@@ -191,7 +251,8 @@ if ($action === 'createexam') {
             $submitted = required_param('revision', PARAM_ALPHANUM);
             $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
             $counts = block_myprogress_foundations_exam_counts($savedquestions, $examnumber);
-            if ($id === '' || $isquestionpublished || $submitted !== $publicationrevision
+            if ($id === '' || $isquestionpublished || ($draft['reservedExam'] ?? $examnumber) !== $examnumber
+                    || $submitted !== $publicationrevision
                     || !isset($topics[$category], $quotas[$domain]) || $counts[$domain] >= $quotas[$domain]) {
                 throw new DomainException('review');
             }
@@ -202,8 +263,12 @@ if ($action === 'createexam') {
                 }
                 $approved['caseContext'] = block_myprogress_foundations_case_context($clinicalcases[$caseid]);
             }
+            unset($approved['reservedExam']);
             $approved['status'] = 'published';
             $approved['chapter'] = $chapter;
+            if ($assessmentmethod !== '') {
+                $approved['assessmentMethod'] = $assessmentmethod;
+            }
             $approved['examNumber'] = $examnumber;
             $approved['published'] = time();
             $approved['publishedBy'] = (int)$USER->id;
@@ -356,6 +421,12 @@ PROMPT;
     $topic = required_param('topic', PARAM_RAW_TRIMMED);
     $category = optional_param('category', '', PARAM_ALPHA);
     $chapter = optional_param('chapter', $chapter, PARAM_ALPHANUM);
+    $assessmentmethod = $domain === 'assessment'
+        ? optional_param('assessmentmethod', $assessmentmethod ?: 'unclassified', PARAM_ALPHA)
+        : '';
+    if ($domain === 'assessment' && $assessmentmethod === '') {
+        $assessmentmethod = 'unclassified';
+    }
     $caseid = $draft['caseId'] ?? '';
     if ($caseid === '') {
         $caseid = optional_param('case', '', PARAM_ALPHANUMEXT);
@@ -380,7 +451,7 @@ PROMPT;
     }
 
     try {
-        if (!isset($domains[$domain], $chapters[$chapter]) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
+        if (!isset($domains[$domain], $chapters[$chapter]) || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod])) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
             throw new InvalidArgumentException('metadata');
         }
         if ($action === 'generate') {
@@ -425,6 +496,12 @@ PROMPT;
             'updated' => time(),
             'updatedBy' => (int)$USER->id,
         ];
+        if ($assessmentmethod !== '') {
+            $content['assessmentMethod'] = $assessmentmethod;
+        }
+        if (isset($draft['reservedExam'])) {
+            $content['reservedExam'] = $draft['reservedExam'];
+        }
         block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
         redirect(
             new moodle_url($pageurl, ['draft' => $saveid] + $listparams),
@@ -454,9 +531,12 @@ if ($exampublished) {
     $snapshot = json_decode((string)file_get_contents($examfile), true, 32, JSON_THROW_ON_ERROR);
     $examquestions = array_column($snapshot['questions'], null, 'questionId');
     foreach ($examquestions as $questionid => &$question) {
-        // The chapter is editorial metadata. Keep the student snapshot unchanged.
+        // Apply current editorial classification without modifying the student snapshot.
         $question['chapter'] = $savedquestions[$questionid]['chapter']
             ?? block_myprogress_foundations_question_chapter($question, $candidates);
+        if (isset($savedquestions[$questionid]['assessmentMethod'])) {
+            $question['assessmentMethod'] = $savedquestions[$questionid]['assessmentMethod'];
+        }
     }
     unset($question);
 } else {
@@ -468,23 +548,44 @@ $allquestions = $savedquestions + $candidates;
 $showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
 $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
 $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
 $chaptercounts = array_fill_keys(array_keys($chapters), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$methodcounts = array_fill_keys(array_keys($methods), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$methodcounts['pulse'] = ['candidate' => 0, 'draft' => 0, 'published' => 0];
+$assessmentbucket = static function (array $question) use ($candidates): string {
+    $method = block_myprogress_foundations_assessment_method($question, $candidates);
+    return $method === 'palpation' && in_array($question['category'] ?? '', ['pulsesemiology', 'pulsefindings'], true)
+        ? 'pulse' : $method;
+};
 foreach ($allquestions as $questionid => $question) {
     $status = isset($savedquestions[$questionid]) ? $question['status'] : 'candidate';
-    if ($status === 'published') {
+    if ($status === 'published' || ($question['reservedExam'] ?? $examnumber) !== $examnumber) {
         continue;
     }
     $inventory[$question['domain']][$status]++;
     if (isset($topics[$question['category'] ?? ''])) {
         $topiccounts[$question['category']][$status]++;
     }
+    $method = $assessmentbucket($question);
+    if ($method !== '') {
+        $methodcounts[$method][$status]++;
+    }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)][$status]++;
 }
 foreach ($examquestions as $question) {
     if (isset($topics[$question['category'] ?? ''])) {
         $topiccounts[$question['category']]['published']++;
+        $topicdomains[$question['category']][$question['domain']]++;
+    }
+    $method = $assessmentbucket($question);
+    if ($method !== '') {
+        $methodcounts[$method]['published']++;
     }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)]['published']++;
+}
+// Pulse questions count towards palpation and also have a separate row for review.
+foreach ($methodcounts['pulse'] as $status => $count) {
+    $methodcounts['palpation'][$status] += $count;
 }
 $topicorder = array_flip(array_keys($topics));
 uasort($allquestions, static fn(array $a, array $b): int => [
@@ -493,13 +594,16 @@ uasort($allquestions, static fn(array $a, array $b): int => [
 $numberedquestions = $showexam ? $examquestions : $allquestions;
 $questionpositions = array_flip(array_keys($numberedquestions));
 $drafts = array_filter($numberedquestions, static function (array $item) use (
-    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $savedquestions, $candidates, $showexam
+    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $filtermethod, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
 ): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
         && ($filtertopic === '' || ($item['category'] ?? '') === $filtertopic)
         && ($showexam || $filterstatus === '' || $status === $filterstatus)
+        && ($filterstatus !== 'draft' || ($item['reservedExam'] ?? $examnumber) === $examnumber)
         && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
+        && ($filtermethod === '' || $assessmentbucket($item) === $filtermethod
+            || ($filtermethod === 'palpation' && $assessmentbucket($item) === 'pulse'))
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
 });
 $statuses = [
@@ -705,6 +809,49 @@ echo $OUTPUT->header();
                 </tbody>
             </table>
         </div>
+        <div class="fom-bank__inventory" role="region" tabindex="0" aria-labelledby="foundations-assessment-inventory">
+            <table>
+                <caption id="foundations-assessment-inventory"><?php
+                    echo s($copy('Domain I · Breakdown by assessment method', 'Dominio I · Distribución por método de evaluación')); ?></caption>
+                <thead><tr>
+                    <th scope="col"><?php echo s($copy('Assessment method', 'Método de evaluación')); ?></th>
+                    <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
+                    <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
+                    <th scope="col"><?php echo s($examlabel); ?></th>
+                    <th scope="col"><?php echo s($copy('Gap to target', 'Diferencia frente a la meta')); ?></th>
+                </tr></thead>
+                <tbody>
+                    <?php foreach ($methods + ['pulse' => $copy('Of palpation · Pulse', 'De palpación · Pulso')] as $code => $label): ?>
+                        <?php if ($code === 'unclassified' && !array_sum($methodcounts[$code])) {
+                            continue;
+                        } ?>
+                        <?php $inexam = $methodcounts[$code]['published']; ?>
+                        <tr>
+                            <th scope="row"><a href="<?php echo $examfilterurl(['methodfilter' => $code])->out(); ?>"><?php
+                                echo s($label); ?></a></th>
+                            <?php foreach (['candidate', 'draft'] as $status): ?>
+                                <td><?php if ($methodcounts[$code][$status]): ?>
+                                    <a href="<?php echo (new moodle_url($pageurl, ['methodfilter' => $code, 'statusfilter' => $status]))->out(); ?>"><?php
+                                        echo $methodcounts[$code][$status]; ?></a>
+                                <?php else: ?>0<?php endif; ?></td>
+                            <?php endforeach; ?>
+                            <td class="fom-bank__quota"><?php echo $inexam; ?><?php if (isset($methodtargets[$code])) {
+                                echo ' / ' . $methodtargets[$code];
+                            } ?></td>
+                            <td><?php if (isset($methodtargets[$code])) {
+                                $gap = $methodtargets[$code] - $inexam;
+                                echo s($gap > 0 ? $copy("$gap missing", "Faltan $gap")
+                                    : ($gap < 0 ? $copy(abs($gap) . ' over target', 'Sobran ' . abs($gap)) : $copy('Met', 'Completa')));
+                            } ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p class="px-2 pt-2"><?php echo s($copy(
+                'The 9 palpation slots include pulse assessment and palpation of other body areas.',
+                'Las 9 plazas de palpación incluyen la evaluación del pulso y la palpación de otras zonas del cuerpo.'
+            )); ?></p>
+        </div>
         <?php foreach ([
             [$copy('Coverage by exam topic', 'Cobertura por tópico'), 'topicfilter', $topics, $topiccounts],
             [$copy('Coverage by Maciocia chapter', 'Cobertura por capítulo de Maciocia'), 'chapterfilter', $chapters, $chaptercounts],
@@ -720,8 +867,8 @@ echo $OUTPUT->header();
                             <?php echo s($copy('unclassified', 'sin clasificar')); ?></span>
                     <?php endif; ?>
                 </summary>
-                <p><?php echo s($copy('Zero marks a gap in coverage. Only domains have question targets.',
-                    'El cero indica un área sin cobertura. Las cuotas se aplican por dominio.')); ?></p>
+                <p><?php echo s($copy('Zero marks a gap in coverage. These topics and chapters show coverage rather than quotas.',
+                    'El cero indica un área sin cobertura. Los tópicos y capítulos muestran cobertura.')); ?></p>
                 <?php if ($filtername === 'topicfilter'): ?>
                     <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
                         'Exams List · Curso de Foundations')); ?></a></p>
@@ -735,6 +882,11 @@ echo $OUTPUT->header();
                             <th scope="col"><?php echo s($filtername === 'topicfilter' ? $copy('Topic', 'Tópico') : $copy('Chapter', 'Capítulo')); ?></th>
                             <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
                             <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
+                            <?php if ($filtername === 'topicfilter'): ?>
+                                <th scope="col" title="<?php echo s($domains['assessment']); ?>">I</th>
+                                <th scope="col" title="<?php echo s($domains['differentiation']); ?>">II</th>
+                                <th scope="col" title="<?php echo s($domains['planning']); ?>">III</th>
+                            <?php endif; ?>
                             <th scope="col"><?php echo s($examlabel); ?></th>
                         </tr></thead>
                         <tbody>
@@ -752,6 +904,14 @@ echo $OUTPUT->header();
                                             <?php endif; ?>
                                         </td>
                                     <?php endforeach; ?>
+                                    <?php if ($filtername === 'topicfilter'): ?>
+                                        <?php foreach ($topicdomains[$code] as $domaincode => $quantity): ?>
+                                            <td><?php if ($quantity): ?>
+                                                <a href="<?php echo $examfilterurl(['topicfilter' => $code, 'domainfilter' => $domaincode])->out(); ?>"><?php
+                                                    echo $quantity; ?></a>
+                                            <?php else: ?>0<?php endif; ?></td>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
                                     <td class="fom-bank__quota<?php echo $coveragecounts[$code]['published'] === 0 ? ' fom-bank__zero' : ''; ?>"><?php
                                         echo $coveragecounts[$code]['published']; ?></td>
                                 </tr>
@@ -846,6 +1006,15 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </select>
             </label>
+            <label class="fom-bank__field"><?php echo s($copy('Assessment method (Domain I)', 'Método de evaluación (Dominio I)')); ?>
+                <select name="assessmentmethod">
+                    <option value=""><?php echo s($copy('Choose a method', 'Selecciona un método')); ?></option>
+                    <?php foreach ($methods as $code => $label): ?>
+                        <option value="<?php echo s($code); ?>"<?php echo $assessmentmethod === $code ? ' selected' : ''; ?>><?php
+                            echo s($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <?php if ($id === '' || ($draft['caseId'] ?? '') === ''): ?>
                 <label class="fom-bank__field"><?php echo s($copy('Clinical case (optional)', 'Caso clínico (opcional)')); ?>
                     <select name="case">
@@ -926,7 +1095,7 @@ echo $OUTPUT->header();
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
-        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' ? ' open' : ''; ?>>
+        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
@@ -938,6 +1107,8 @@ echo $OUTPUT->header();
                 $filters = [
                     ['domainfilter', $copy('Domain', 'Dominio'), $domains, $filterdomain],
                     ['topicfilter', $copy('Exam topic', 'Tópico del examen'), $topics, $filtertopic],
+                    ['methodfilter', $copy('Assessment method', 'Método de evaluación'),
+                        $methods + ['pulse' => $copy('Pulse assessment', 'Evaluación del pulso')], $filtermethod],
                     ['chapterfilter', $copy('Maciocia chapter', 'Capítulo de Maciocia'), $chapters, $filterchapter],
                     ['casefilter', $copy('Clinical case', 'Caso clínico'),
                         array_map(static fn(array $case): string => $case['title'][$lang], $clinicalcases), $filtercase],
