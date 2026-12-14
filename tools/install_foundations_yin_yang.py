@@ -1064,6 +1064,11 @@ def install(args):
     )
     if args.lesson in (CASE_HISTORIES_LESSON, CASE_HISTORIES_LINK, SUBJECT_STUDY_GUIDES, MOCK_EXAM, EXAMS, SIMULATION, AUDIO_REVIEW, QUESTION_BANK, *SECONDARY_SUMMARY_SCOPES):
         pages = []
+    if args.lesson == QUESTION_BANK:
+        pages.extend([
+            ('guidelines/foundations.html', 'exam-domains'),
+            ('guidelines/foundations-es.html', 'exam-domains'),
+        ])
     if args.lesson in (
         FOUNDATION_THEORY_LABEL, FOUNDATION_PRACTICE_LABEL, ZANG_FU_THEORY_LINK,
         ETIOLOGY_LINK, DIAGNOSTIC_METHODS_LINK, PATHOLOGY_LINK, PATTERN_IDENTIFICATION_LINK, THEORY_SECTION_PAGES, FLASHCARD_SECTION_PAGES,

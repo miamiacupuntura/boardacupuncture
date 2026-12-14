@@ -653,13 +653,16 @@ $statuses = [
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
 $showclinical = $id === '' && ($panel === 'clinical' || $action === 'publishcase');
-$showcreate = $id === '' && !$showexam && !$showclinical && ($manual || $panel === 'generate' || $action === 'generate');
-$showlist = $id === '' && !$showexam && !$showclinical && !$showcreate;
+$showguideline = $id === '' && $panel === 'guideline';
+$showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
+    && ($manual || $panel === 'generate' || $action === 'generate');
+$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate;
 $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
 $reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
 $nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft, $examnumber) : null;
 $activeparams = match (true) {
     $id !== '' => ['draft' => $id],
+    $showguideline => ['panel' => 'guideline'],
     $showexam => ['panel' => 'exam'],
     $showclinical => ['panel' => 'clinical'],
     $manual => ['manual' => 1],
@@ -669,6 +672,35 @@ $activeparams = match (true) {
 if ($id === '' && $showcreate && isset($clinicalcases[$caseid])) {
     $activeparams['case'] = $caseid;
 }
+$returnfields = [
+    'panel' => PARAM_ALPHA,
+    'draft' => PARAM_ALPHANUMEXT,
+    'case' => PARAM_ALPHANUMEXT,
+    'manual' => PARAM_BOOL,
+    'edit' => PARAM_BOOL,
+    'autoreview' => PARAM_BOOL,
+];
+$returnstate = [];
+if ($showguideline) {
+    foreach ($returnfields as $key => $type) {
+        $value = optional_param('from' . $key, '', $type);
+        if ($value && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate'], true))
+                && ($key !== 'draft' || preg_match('/\AFOM-[a-f0-9]{24}\z/', $value))) {
+            $returnstate[$key] = $value;
+        }
+    }
+} else {
+    $returnstate = $activeparams + array_filter(['edit' => $editoropen, 'autoreview' => $reviewopen]);
+}
+$returnquery = [];
+foreach ($returnstate as $key => $value) {
+    $returnquery['from' . $key] = $value;
+}
+if ($showguideline) {
+    $activeparams += $returnquery;
+}
+$guidelinepanelurl = new moodle_url($pageurl, ['panel' => 'guideline'] + $returnquery + $listparams);
+$guidelinebackurl = new moodle_url($pageurl, $returnstate + $listparams);
 $activeurl = new moodle_url($pageurl, $activeparams + $listparams);
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
 $limit = 4;
@@ -694,6 +726,10 @@ echo $OUTPUT->header();
 .fom-bank__hero{display:grid;gap:8px 18px;align-items:start;border-inline-start:4px solid #078481;background:linear-gradient(105deg,#edf8f4,#fbf6ed)}
 .fom-bank__hero h2{font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.18}
 .fom-bank__guideline{display:inline-block;margin-top:.5rem;font-size:.9rem;font-weight:600;text-decoration:underline}
+.fom-bank__guide-frame{display:block;width:100%;height:clamp(28rem,75vh,54rem);border:0;background:#f1f5f8;border-radius:8px}
+.fom-bank__guide-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fom-bank__guide-actions h3{margin:0}
+.fom-bank__guide-return{margin-top:12px}
 @media(min-width:900px){.fom-bank__hero{grid-template-columns:minmax(11rem,15rem) 1fr}.fom-bank__hero h2{margin:0}}
 .fom-bank__hero h2,.fom-bank__panel h3{margin:0 0 10px}
 .fom-bank__links{display:flex;flex-wrap:wrap;gap:8px}
@@ -765,8 +801,10 @@ echo $OUTPUT->header();
     <header class="fom-bank__hero">
         <div>
             <h2><?php echo s($title); ?></h2>
-            <a class="fom-bank__guideline" href="<?php echo $guidelineurl->out(); ?>"><?php
-                echo s($copy('2026 Board Guideline', 'Guía del Board 2026')); ?></a>
+            <?php if (!$showguideline): ?>
+                <a class="fom-bank__guideline" href="<?php echo $guidelinepanelurl->out(); ?>"><?php
+                    echo s($copy('2026 Board Guideline', 'Guía del Board 2026')); ?></a>
+            <?php endif; ?>
         </div>
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
             <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Foundation Question Bank', 'Banco de preguntas de Foundations')); ?></a>
@@ -789,6 +827,41 @@ echo $OUTPUT->header();
     </header>
     <?php if ($error !== ''): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
+    <?php endif; ?>
+    <?php if ($showguideline): ?>
+        <section class="fom-bank__panel" aria-labelledby="foundations-guideline-title">
+            <div class="fom-bank__guide-actions">
+                <h3 id="foundations-guideline-title"><?php echo s($copy('2026 Board Guideline', 'Guía del Board 2026')); ?></h3>
+                <div class="fom-bank__links">
+                    <a href="<?php echo $guidelinebackurl->out(); ?>"><?php echo s($copy('← Back', '← Volver')); ?></a>
+                </div>
+            </div>
+            <iframe class="fom-bank__guide-frame" src="<?php echo $guidelineurl->out(); ?>"
+                title="<?php echo s($copy('Foundations Board Guideline', 'Guía del Board de Foundations')); ?>"></iframe>
+            <div class="fom-bank__links fom-bank__guide-return">
+                <a href="<?php echo $guidelinebackurl->out(); ?>"><?php echo s($copy('← Back', '← Volver')); ?></a>
+            </div>
+        </section>
+        <script>
+        (() => {
+            const frame = document.querySelector('.fom-bank__guide-frame');
+            frame.addEventListener('load', () => {
+                const guide = frame.contentDocument;
+                const reading = guide?.querySelector('main.guide-shell');
+                if (!reading) {
+                    return;
+                }
+                const navigation = guide.querySelector('.guide-topbar');
+                if (navigation) {
+                    navigation.style.display = 'none';
+                }
+                for (const link of reading.querySelectorAll('a[href]:not([href^="#"])')) {
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                }
+            });
+        })();
+        </script>
     <?php endif; ?>
     <?php if ($showclinical): ?>
         <?php require(__DIR__ . '/foundations-clinical-admin.php'); ?>
