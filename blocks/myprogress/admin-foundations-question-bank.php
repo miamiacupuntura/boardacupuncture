@@ -434,15 +434,58 @@ if ($action === 'createexam') {
     }
 } elseif ($action === 'adaptquiz') {
     try {
-        if (!$aienabled) {
-            throw new RuntimeException('provider');
+        if (is_file($examfile)) {
+            throw new DomainException('source');
         }
         require_once(__DIR__ . '/foundations-quiz-source.php');
-        $sourcequestion = block_myprogress_foundations_pick_quiz_source(
+        $sourcequestion = $aienabled ? block_myprogress_foundations_pick_quiz_source(
             $CFG->dataroot, block_myprogress_foundations_read_drafts($directory), $candidates,
             array_column($seed, 'quizFingerprint'), $examnumber
-        );
+        ) : null;
         if (!$sourcequestion) {
+            $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+            if (!$lock) {
+                throw new RuntimeException('lock');
+            }
+            try {
+                $saved = block_myprogress_foundations_read_drafts($directory);
+                $approved = block_myprogress_foundations_exam_questions($saved, $examnumber);
+                if (is_file($examfile)
+                        || !block_myprogress_foundations_has_exam_slot($approved, 'assessment', 'inquiry', $candidates)) {
+                    throw new DomainException('source');
+                }
+                $pendinginquiry = array_filter($saved, static fn(array $question): bool =>
+                    $question['status'] === 'draft' && ($question['reservedExam'] ?? $examnumber) === $examnumber
+                    && $question['domain'] === 'assessment'
+                    && block_myprogress_foundations_assessment_method($question, $candidates) === 'inquiry');
+                $inquirydraftid = null;
+                if (block_myprogress_foundations_has_exam_slot($approved + $pendinginquiry, 'assessment', 'inquiry', $candidates)) {
+                    foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidateid => $candidate) {
+                        if ($candidate['domain'] === 'assessment'
+                                && block_myprogress_foundations_assessment_method($candidate, $candidates) === 'inquiry') {
+                            $inquirydraftid = $candidateid;
+                            $candidate['reservedExam'] = $examnumber;
+                            $candidate['updated'] = time();
+                            $candidate['updatedBy'] = (int)$USER->id;
+                            block_myprogress_foundations_write_draft($directory, $candidateid, $candidate, '');
+                            break;
+                        }
+                    }
+                }
+            } finally {
+                $lock->release();
+            }
+            if ($inquirydraftid !== null) {
+                redirect(new moodle_url($pageurl, ['draft' => $inquirydraftid]),
+                    $copy('Inquiry question saved for review from the curated bank.',
+                        'Pregunta de interrogatorio del banco editorial guardada para revisión.'),
+                    null, \core\output\notification::NOTIFY_SUCCESS);
+            }
+            if ($pendinginquiry) {
+                redirect(new moodle_url($pageurl, ['methodfilter' => 'inquiry', 'statusfilter' => 'draft'], 'foundations-saved-drafts'),
+                    $copy('Inquiry drafts are already available for review.', 'Ya hay borradores de interrogatorio para revisar.'),
+                    null, \core\output\notification::NOTIFY_INFO);
+            }
             throw new DomainException('source');
         }
         $prompt = <<<'PROMPT'
@@ -478,8 +521,11 @@ PROMPT;
             $copy('Quiz question saved for review.', 'Pregunta del Quiz guardada para revisión.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (DomainException $failure) {
-        $error = $copy('No unused Quiz question is available for the current slots. Check the exam inventory and draft list.',
-            'No hay preguntas del Quiz sin adaptar para los cupos actuales. Revisa el inventario y la lista de borradores.');
+        $error = $aienabled
+            ? $copy('No unused question is available for the current slots. Check the exam inventory and draft list.',
+                'No hay preguntas disponibles para los cupos actuales. Revisa el inventario y la lista de borradores.')
+            : $copy('There is no available Inquiry draft and Moodle has no active AI text provider.',
+                'No hay borradores de interrogatorio disponibles y Moodle no tiene un proveedor de texto activo.');
     } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
         $error = $copy('The Quiz draft could not be prepared. Check the Moodle text provider and try again.',
             'No se pudo preparar el borrador del Quiz. Revisa el proveedor de texto de Moodle y vuelve a intentarlo.');
@@ -1094,7 +1140,7 @@ echo $OUTPUT->header();
                 echo s($copy('Create with AI', 'Crear con IA')); ?></a>
             <form method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                <button type="submit" name="action" value="adaptquiz"<?php echo $aienabled ? '' : ' disabled'; ?>><?php
+                <button type="submit" name="action" value="adaptquiz"><?php
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
             <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1]))->out(); ?>"><?php

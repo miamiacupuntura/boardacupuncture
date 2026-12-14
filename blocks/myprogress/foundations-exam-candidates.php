@@ -4034,6 +4034,276 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: El alivio con el calor, la saburra blanca gruesa y el pulso lento y tenso apoyan la presencia de Frío. Los coágulos y el dolor que empeora con la presión indican obstrucción.\n\nPaso de inferencia 2: En conjunto, los hallazgos indican Frío que obstruye el Útero. El tratamiento debe dispersar el Frío y restablecer el flujo menstrual.\n\nOpción A: Incorrecta. La deficiencia de Sangre puede explicar el flujo escaso. El pulso tenso, los coágulos y el dolor que empeora con la presión apuntan a obstrucción.\n\nOpción B: Correcta. Calentar el Útero y dispersar el Frío aborda la obstrucción que causa el dolor y retrasa el flujo menstrual.\n\nOpción C: Incorrecta. Tonificar el Yang es apropiado cuando su deficiencia origina el Frío. El abdomen tenso y el pulso tenso de este caso apoyan una obstrucción por Frío.\n\nOpción D: Incorrecta. Movilizar el Qi y la Sangre aborda el estancamiento. Este principio deja sin tratar los signos marcados de Frío."
       }
     }
+  },
+  {
+    "questionId": "FOM-cd46f36446a977d92ec205cc",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Inquiry: timing of cramping and bowel movements",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "source": "Foundations Board Guideline · I.C.2 and I.C.3",
+    "correctLabel": "B",
+    "prompt": "A patient reports recurrent lower abdominal cramping and urgent bowel movements. The two symptoms often occur around the same time. Which follow-up question would best clarify how the cramping relates to defecation?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Do the cramps tend to occur on days when you skip breakfast?"
+      },
+      {
+        "label": "B",
+        "text": "When do the cramps start relative to a bowel movement, and what happens to them afterward?"
+      },
+      {
+        "label": "C",
+        "text": "Has your stool become harder or softer since the symptoms started?"
+      },
+      {
+        "label": "D",
+        "text": "Does the sensation of urgency wake you during the night?"
+      }
+    ],
+    "explanation": "Inference step 1: The patient has reported two symptoms and their approximate timing, but their sequence and the effect of defecation remain unclear.\n\nInference step 2: Asking when the cramping begins and whether it changes afterward establishes whether it precedes defecation and whether defecation affects it.\n\nOption A: Incorrect. This explores a possible dietary trigger while leaving the relation to defecation unclear.\n\nOption B: Correct. This clarifies the sequence and any relief or worsening after defecation.\n\nOption C: Incorrect. Stool consistency adds useful information but leaves the sequence unresolved.\n\nOption D: Incorrect. Nighttime urgency describes a time pattern without showing how defecation affects cramping.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere cólicos recurrentes en la parte baja del abdomen y urgencia para defecar. Ambos síntomas suelen ocurrir casi al mismo tiempo. ¿Qué pregunta de seguimiento aclararía mejor la relación entre el cólico y la defecación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿Los cólicos suelen aparecer los días en que no desayuna?"
+          },
+          {
+            "label": "B",
+            "text": "¿Cuándo empieza el cólico con respecto a la evacuación y qué ocurre con el dolor después?"
+          },
+          {
+            "label": "C",
+            "text": "¿Las heces se han vuelto más duras o más blandas desde que comenzaron los síntomas?"
+          },
+          {
+            "label": "D",
+            "text": "¿La urgencia para defecar lo despierta por la noche?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El paciente ha descrito dos síntomas y su proximidad en el tiempo, pero aún falta precisar la secuencia y el efecto de la evacuación.\n\nPaso de inferencia 2: Preguntar cuándo comienza el cólico y cómo cambia después permite establecer si precede a la evacuación y si esta modifica el dolor.\n\nOpción A: Incorrecta. Explora un posible desencadenante alimentario y deja sin aclarar la relación con la defecación.\n\nOpción B: Correcta. Aclara la secuencia y si el dolor mejora o empeora después de evacuar.\n\nOpción C: Incorrecta. La consistencia de las heces aporta información útil y deja sin resolver la secuencia.\n\nOpción D: Incorrecta. La urgencia nocturna describe un horario sin aclarar cómo la defecación modifica el dolor."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-eea5f13570b50e838f5d9315",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Inquiry: occupational exposure and symptom timing",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "source": "Foundations Board Guideline · I.C.4",
+    "correctLabel": "D",
+    "prompt": "After starting a new job, a patient notices throat irritation and hoarseness near the end of work shifts. Both improve on days off. Which question best investigates a possible occupational contributor?",
+    "options": [
+      {
+        "label": "A",
+        "text": "How long does your voice take to recover after you wake up on a day off?"
+      },
+      {
+        "label": "B",
+        "text": "Have you had similar throat symptoms at another time of year?"
+      },
+      {
+        "label": "C",
+        "text": "Which drinks, if any, soothe your throat after work?"
+      },
+      {
+        "label": "D",
+        "text": "What tasks are you doing when symptoms start, and are you around dust, fumes, or prolonged voice use?"
+      }
+    ],
+    "explanation": "Inference step 1: The onset after a job change and improvement away from work make shift-related exposures or vocal demands worth exploring.\n\nInference step 2: Linking symptom onset to specific tasks can distinguish possible irritant exposure from sustained voice use and clarify what deserves further assessment.\n\nOption A: Incorrect. Recovery time describes the course without identifying a workplace task or exposure.\n\nOption B: Incorrect. Seasonal recurrence may suggest a separate contributor but does not characterize the work setting.\n\nOption C: Incorrect. A soothing drink identifies what relieves symptoms rather than what happens when they start.\n\nOption D: Correct. This connects symptom onset to work activities and checks two plausible workplace contributors.",
+    "translations": {
+      "es": {
+        "prompt": "Después de empezar un trabajo nuevo, un paciente nota irritación de garganta y ronquera hacia el final de los turnos. Ambos síntomas mejoran en sus días libres. ¿Qué pregunta ayuda más a investigar un posible factor laboral?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿Cuánto tarda en recuperarse su voz después de despertar en un día libre?"
+          },
+          {
+            "label": "B",
+            "text": "¿Ha tenido síntomas de garganta parecidos en otra época del año?"
+          },
+          {
+            "label": "C",
+            "text": "¿Qué bebidas, si alguna, le alivian la garganta después del trabajo?"
+          },
+          {
+            "label": "D",
+            "text": "¿Qué tareas realiza cuando empiezan los síntomas y está expuesto a polvo, vapores o al uso prolongado de la voz?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El inicio tras un cambio de trabajo y la mejoría en días libres justifican explorar las exposiciones y las exigencias de la voz durante el turno.\n\nPaso de inferencia 2: Relacionar el comienzo de los síntomas con tareas concretas ayuda a diferenciar una posible exposición a irritantes del uso sostenido de la voz.\n\nOpción A: Incorrecta. El tiempo de recuperación describe la evolución sin identificar una tarea o exposición laboral.\n\nOpción B: Incorrecta. La recurrencia estacional puede orientar hacia otro factor, pero aporta poco sobre las condiciones del trabajo.\n\nOpción C: Incorrecta. Una bebida que alivia señala qué mejora los síntomas y deja sin explorar su inicio.\n\nOpción D: Correcta. Relaciona el inicio con las tareas del turno y explora dos posibles factores laborales."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-2ba2d96d4a90f375d361a62b",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Inquiry: verifying a family history of headaches",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "source": "Foundations Board Guideline · I.C.5",
+    "correctLabel": "A",
+    "prompt": "A patient with recurrent headaches says, “My mother and sister get headaches too, so I think we all have migraines.” The patient’s own headache history has already been documented. Which follow-up would best clarify the family health history?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Did either relative receive a diagnosis for her headaches, and about how old was she when they began?"
+      },
+      {
+        "label": "B",
+        "text": "Do your headaches interfere with the same daily activities as theirs?"
+      },
+      {
+        "label": "C",
+        "text": "Do you and your relatives notice headaches after eating similar foods?"
+      },
+      {
+        "label": "D",
+        "text": "Do you tend to use the same over-the-counter medicine for your headaches?"
+      }
+    ],
+    "explanation": "Inference step 1: Headaches in two first-degree relatives are relevant, but the patient is inferring a shared diagnosis.\n\nInference step 2: Asking about diagnoses and age at onset distinguishes documented history from the patient’s assumption and describes when the condition appeared in each relative.\n\nOption A: Correct. This clarifies what was diagnosed in each relative and the timing of onset.\n\nOption B: Incorrect. Comparing daily limitations clarifies impact but cannot establish what was diagnosed.\n\nOption C: Incorrect. Shared triggers may be worth exploring without resolving whether the relatives had the same condition.\n\nOption D: Incorrect. Use of the same medicine describes symptom management and offers little information about diagnosis or onset.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente con cefaleas recurrentes dice: «Mi madre y mi hermana también tienen dolores de cabeza, así que creo que los tres tenemos migraña». La historia de las cefaleas del propio paciente ya está documentada. ¿Qué pregunta de seguimiento aclararía mejor sus antecedentes familiares?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿Alguna de ellas recibió un diagnóstico por sus cefaleas y qué edad tenía aproximadamente cuando comenzaron?"
+          },
+          {
+            "label": "B",
+            "text": "¿Sus dolores de cabeza interfieren con las mismas actividades diarias que los de ellas?"
+          },
+          {
+            "label": "C",
+            "text": "¿Usted y sus familiares notan dolor de cabeza después de consumir alimentos similares?"
+          },
+          {
+            "label": "D",
+            "text": "¿Suelen utilizar el mismo medicamento de venta libre para el dolor de cabeza?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Las cefaleas en dos familiares de primer grado son relevantes, pero el diagnóstico compartido es una suposición del paciente.\n\nPaso de inferencia 2: Preguntar por los diagnósticos y la edad de inicio permite distinguir los antecedentes documentados de esa suposición y situar la aparición de los síntomas en cada familiar.\n\nOpción A: Correcta. Aclara qué se diagnosticó en cada familiar y cuándo comenzaron los síntomas.\n\nOpción B: Incorrecta. Comparar las limitaciones diarias aclara el impacto, pero no establece qué se diagnosticó.\n\nOpción C: Incorrecta. Los desencadenantes compartidos pueden explorarse sin que eso aclare si las familiares tenían la misma afección.\n\nOpción D: Incorrecta. Usar el mismo medicamento describe el manejo de los síntomas y aporta poca información sobre su diagnóstico o inicio."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-c0202fb9719564e848eeaab9",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Inquiry: what wakes the patient at night",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "source": "Foundations Board Guideline · I.C.2 and I.C.3",
+    "correctLabel": "D",
+    "prompt": "A patient says, “I get up twice at night to use the bathroom.” Which follow-up question best clarifies whether urinary urgency is interrupting sleep?",
+    "options": [
+      {
+        "label": "A",
+        "text": "How many times do you urinate during a typical day?"
+      },
+      {
+        "label": "B",
+        "text": "About how much do you urinate during each nighttime trip?"
+      },
+      {
+        "label": "C",
+        "text": "How much do you usually drink in the two hours before bedtime?"
+      },
+      {
+        "label": "D",
+        "text": "Does the need to urinate wake you, or do you notice it only after waking for another reason?"
+      }
+    ],
+    "explanation": "Inference step 1: The number of nighttime trips does not establish what first interrupted sleep.\n\nInference step 2: Clarifying which event came first distinguishes waking because of urinary urgency from deciding to urinate after waking.\n\nOption A: Incorrect. Daytime frequency provides a useful comparison while leaving the order of nighttime events unclear.\n\nOption B: Incorrect. Urine volume describes the voids and leaves the reason for waking unresolved.\n\nOption C: Incorrect. Fluid intake may contribute to nighttime urination, but it does not establish what woke the patient.\n\nOption D: Correct. This question directly identifies whether the urge to urinate preceded waking or was noticed afterward.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente dice: «Me levanto dos veces por la noche para ir al baño». ¿Qué pregunta de seguimiento aclara mejor si la urgencia urinaria está interrumpiendo el sueño?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿Cuántas veces orina durante un día habitual?"
+          },
+          {
+            "label": "B",
+            "text": "¿Cuánta orina elimina aproximadamente en cada visita nocturna al baño?"
+          },
+          {
+            "label": "C",
+            "text": "¿Cuánto líquido suele tomar durante las dos horas previas a acostarse?"
+          },
+          {
+            "label": "D",
+            "text": "¿Las ganas de orinar lo despiertan o las nota después de haberse despertado por otro motivo?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El número de visitas nocturnas al baño no permite saber qué interrumpió primero el sueño.\n\nPaso de inferencia 2: Aclarar el orden de los hechos distingue entre despertarse por la urgencia urinaria y decidir orinar después de haberse despertado.\n\nOpción A: Incorrecta. La frecuencia diurna aporta una comparación útil y deja sin aclarar la secuencia nocturna.\n\nOpción B: Incorrecta. El volumen describe las micciones y deja sin aclarar qué despertó al paciente.\n\nOpción C: Incorrecta. La ingesta de líquido puede contribuir a las micciones nocturnas, pero no establece qué despertó al paciente.\n\nOpción D: Correcta. La pregunta aclara directamente si las ganas de orinar precedieron al despertar o se percibieron después."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-0dc8bc351f59ba7938bfa075",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "topic": "Inquiry: clarifying what the patient means by dizziness",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "source": "Foundations Board Guideline · I.C.1 and I.C.2",
+    "correctLabel": "A",
+    "prompt": "A patient reports brief episodes of “dizziness.” You have recorded their duration and frequency, but the word “dizziness” is the only description of the sensation. Which follow-up question would best clarify the presenting complaint?",
+    "options": [
+      {
+        "label": "A",
+        "text": "During an episode, what do you feel? For example, does the room seem to spin, do you feel faint, or do you feel unsteady?"
+      },
+      {
+        "label": "B",
+        "text": "What were you doing immediately before the most recent episode?"
+      },
+      {
+        "label": "C",
+        "text": "What symptoms, if any, usually occur along with the dizziness?"
+      },
+      {
+        "label": "D",
+        "text": "What do you usually do to make the episode stop?"
+      }
+    ],
+    "explanation": "Inference step 1: The duration and frequency describe the episodes, while the word “dizziness” can refer to several distinct sensations.\n\nInference step 2: Asking the patient to describe the sensation clarifies the complaint before investigating triggers, associated symptoms, or relief.\n\nOption A: Correct. This distinguishes a spinning sensation, feeling faint, and unsteadiness while inviting the patient to describe the experience.\n\nOption B: Incorrect. The preceding activity can identify a trigger and leaves the sensation itself undefined.\n\nOption C: Incorrect. Associated symptoms help with later differentiation once the primary sensation is clear.\n\nOption D: Incorrect. Relieving factors describe what changes the episode without identifying the sensation.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere episodios breves de «mareo». Ya registraste su duración y frecuencia, pero «mareo» es la única descripción de lo que siente. ¿Qué pregunta de seguimiento aclara mejor el motivo de consulta?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿Qué siente durante el episodio? Por ejemplo, ¿le parece que todo gira, siente que se va a desmayar o pierde la estabilidad?"
+          },
+          {
+            "label": "B",
+            "text": "¿Qué estaba haciendo justo antes del episodio más reciente?"
+          },
+          {
+            "label": "C",
+            "text": "¿Qué otros síntomas, si los hay, suelen acompañar el mareo?"
+          },
+          {
+            "label": "D",
+            "text": "¿Qué suele hacer para que el episodio termine?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La duración y la frecuencia describen los episodios, mientras que «mareo» puede referirse a varias sensaciones distintas.\n\nPaso de inferencia 2: Pedir al paciente que describa lo que siente aclara el motivo de consulta antes de explorar desencadenantes, síntomas acompañantes o factores de alivio.\n\nOpción A: Correcta. Distingue entre sensación de giro, sensación de desmayo e inestabilidad, y permite al paciente describir su experiencia.\n\nOpción B: Incorrecta. La actividad previa puede revelar un desencadenante y deja sin precisar la sensación.\n\nOpción C: Incorrecta. Los síntomas acompañantes ayudan a diferenciar el cuadro una vez aclarada la sensación principal.\n\nOpción D: Incorrecta. Los factores de alivio indican qué modifica el episodio y dejan sin identificar la sensación."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;
