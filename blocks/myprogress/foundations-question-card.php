@@ -106,7 +106,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 echo s($verdict . '. ' . $reason); ?></p>
         <?php endforeach; ?>
     </section>
-    <?php if (($card['source'] ?? '') !== ''): ?>
+    <?php if ($cardstatus !== 'published' && ($card['source'] ?? '') !== ''): ?>
         <p class="fom-bank__source"><?php echo s($copy('Source', 'Fuente')); ?>: <?php echo s($card['source']); ?></p>
     <?php endif; ?>
     <?php if ($showexam && $cardstored): ?>
