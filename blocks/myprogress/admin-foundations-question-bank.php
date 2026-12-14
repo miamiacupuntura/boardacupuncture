@@ -776,22 +776,11 @@ $exampublished = is_file($examfile);
 $examquestions = block_myprogress_foundations_exam_questions($savedquestions, $examnumber);
 if ($exampublished) {
     $snapshot = json_decode((string)file_get_contents($examfile), true, 32, JSON_THROW_ON_ERROR);
-    $examquestions = array_column($snapshot['questions'], null, 'questionId');
-    foreach ($examquestions as $questionid => &$question) {
-        // Apply current editorial classification without modifying the student snapshot.
-        $question['chapter'] = $savedquestions[$questionid]['chapter']
-            ?? block_myprogress_foundations_question_chapter($question, $candidates);
-        foreach (['assessmentMethod', 'outlineArea'] as $field) {
-            if (isset($savedquestions[$questionid][$field])) {
-                $question[$field] = $savedquestions[$questionid][$field];
-            }
-        }
-    }
-    unset($question);
+    $examquestions = block_myprogress_foundations_admin_snapshot_questions($snapshot, $savedquestions, $candidates);
 } else {
     $examquestions = block_myprogress_foundations_order_exam_questions($examquestions);
 }
-$counts = block_myprogress_foundations_exam_counts($examquestions, $examnumber);
+$counts = array_count_values(array_column($examquestions, 'domain')) + array_fill_keys(array_keys($quotas), 0);
 $surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_surplus($examquestions, $candidates));
 $canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
 $allquestions = $savedquestions + $candidates;
@@ -804,6 +793,7 @@ $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
     && ($manual || $panel === 'generate' || $action === 'generate');
 $showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate;
 $examsummaries = [];
+$comparisonquestions = [];
 if ($showexam || $showlist) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'released' => false]);
@@ -812,6 +802,9 @@ if ($showexam || $showlist) {
             $number = $question['examNumber'] ?? 1;
             if (isset($examsummaries[$number])) {
                 $examsummaries[$number]['approved']++;
+                if ($showexam) {
+                    $comparisonquestions[$number][$question['questionId']] = $question;
+                }
             }
         } elseif (isset($examsummaries[$question['reservedExam'] ?? 0])) {
             $examsummaries[$question['reservedExam']]['reserved']++;
@@ -823,6 +816,10 @@ if ($showexam || $showlist) {
         if (isset($released['questions']) && is_array($released['questions'])) {
             $examsummaries[$number]['approved'] = count($released['questions']);
             $examsummaries[$number]['released'] = true;
+            if ($showexam) {
+                $comparisonquestions[$number] = $number === $examnumber ? $examquestions
+                    : block_myprogress_foundations_admin_snapshot_questions($released, $savedquestions, $candidates);
+            }
         }
     }
 }
@@ -1018,7 +1015,7 @@ echo $OUTPUT->header();
 .fom-bank__inventory tbody th{font-weight:600}
 .fom-bank__inventory .fom-bank__quota{font-weight:700;color:#5323a0;background:#f7f1ff}
 .fom-bank__inventory .fom-bank__zero{background:#fff0ee;color:#882b22}
-#foundations-exam-builder,#foundations-exam-title,#foundations-exam-questions,#foundations-saved-drafts{scroll-margin-top:5rem}
+#foundations-exam-builder,#foundations-exam-questions,#foundations-saved-drafts{scroll-margin-top:5rem}
 .fom-bank__question{padding:14px 16px;margin:0 0 10px;border:1px solid #b9cedb;border-radius:9px;background:#fff;scroll-margin-top:5rem}
 .fom-bank__question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:.84rem}
 .fom-bank__badge{padding:2px 7px;border-radius:999px;background:#edf3f5;color:#294a5a}
@@ -1057,7 +1054,11 @@ echo $OUTPUT->header();
 .fom-bank__section-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .fom-bank__section-heading>p{margin:0}
 @media(min-width:620px){.fom-bank__answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#foundations-exam-builder,#foundations-saved-drafts{scroll-margin-top:5rem}
+#foundations-exam-title,#foundations-inventory-comparison{scroll-margin-top:8rem}
+.fom-bank__inventory .fom-bank__comparison{table-layout:auto}
+.fom-bank__comparison td,.fom-bank__comparison thead th{text-align:center;white-space:nowrap}
+.fom-bank__comparison tbody th{min-width:11rem}
+.fom-bank__comparison thead th:first-child{text-align:start}
 .fom-bank__columns{display:grid;gap:14px}
 .fom-bank__field{display:grid;gap:4px;margin:0;font-weight:600}
 .fom-bank__field input,.fom-bank__field textarea,.fom-bank__field select{display:block;box-sizing:border-box;width:100%;padding:7px 9px;border:1px solid #9db6c5;border-radius:6px;color:#17364a;background:#fff}
@@ -1193,6 +1194,7 @@ echo $OUTPUT->header();
     </section>
     <?php endif; ?>
     <?php if ($showexam): ?>
+    <?php require(__DIR__ . '/foundations-exam-inventory.php'); ?>
     <section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-exam-title">
         <div class="fom-bank__builder-summary">
             <h3 id="foundations-exam-title"><?php echo s($examlabel); ?></h3>

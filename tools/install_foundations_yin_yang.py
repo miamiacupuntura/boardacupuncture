@@ -30,6 +30,7 @@ PRIMARY_MENU_OUTPUT = 'lib/classes/navigation/output/primary.php'
 HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
 FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
+    ('blocks/myprogress/foundations-exam-inventory.php', b'foundations-inventory-comparison'),
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
     ('blocks/myprogress/foundations-quiz-source.php', b'block_myprogress_foundations_pick_quiz_source'),
     ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),

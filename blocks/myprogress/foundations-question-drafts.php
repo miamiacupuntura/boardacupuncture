@@ -311,6 +311,21 @@ function block_myprogress_foundations_exam_questions(array $drafts, int $examnum
         && ($draft['examNumber'] ?? 1) === $examnumber);
 }
 
+/** Apply the current editorial classification to a released exam for admin inventory. */
+function block_myprogress_foundations_admin_snapshot_questions(array $snapshot, array $saved, array $candidates): array {
+    $questions = array_column($snapshot['questions'], null, 'questionId');
+    foreach ($questions as $id => &$question) {
+        $question['chapter'] = $saved[$id]['chapter'] ?? block_myprogress_foundations_question_chapter($question, $candidates);
+        foreach (['assessmentMethod', 'outlineArea'] as $field) {
+            if (isset($saved[$id][$field])) {
+                $question[$field] = $saved[$id][$field];
+            }
+        }
+    }
+    unset($question);
+    return $questions;
+}
+
 /** Count the selected exam's approved questions by domain. */
 function block_myprogress_foundations_exam_counts(array $drafts, int $examnumber = 1): array {
     $counts = array_fill_keys(array_keys(block_myprogress_foundations_exam_quotas()), 0);
