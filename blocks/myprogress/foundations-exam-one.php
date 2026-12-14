@@ -8,26 +8,44 @@ require_once(__DIR__ . '/foundations-question-drafts.php');
 $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', current_language(), PARAM_ALPHANUMEXT)) === 1;
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $lang = $spanish ? 'es' : 'en';
+$mockid = optional_param('mock', '', PARAM_ALPHANUM);
+if ($mockid !== '' && !preg_match('/\A[a-f0-9]{24}\z/', $mockid)) {
+    throw new invalid_parameter_exception('Invalid Mock attempt.');
+}
+$mock = $mockid !== '';
 $caseid = optional_param('case', '', PARAM_ALPHANUMEXT);
 if ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid)) {
     throw new invalid_parameter_exception('Invalid clinical case.');
 }
-$clinical = $caseid !== '';
+$clinical = !$mock && $caseid !== '';
 $examnumber = max(1, optional_param('exam', 1, PARAM_INT));
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
-$url = new moodle_url('/blocks/myprogress/foundations-exam-one.php',
-    $clinical ? ['lang' => $lang, 'case' => $caseid] : ['lang' => $lang] + $examparams);
-$backurl = new moodle_url('/blocks/myprogress/study-guide.php', [
+$url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + match (true) {
+    $mock => ['mock' => $mockid],
+    $clinical => ['case' => $caseid],
+    default => $examparams,
+});
+$backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
+    'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
+] : [
     'area' => 'foundations', 'view' => 'exams', 'mode' => $clinical ? 'clinical' : 'linear', 'lang' => $lang,
 ]);
-$filename = $clinical ? "case-$caseid.json" : "exam-$examnumber.json";
-$path = $CFG->dataroot . '/foundations-question-drafts/' . $filename;
-$snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
+if ($mock) {
+    $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
+} else {
+    $filename = $clinical ? "case-$caseid.json" : "exam-$examnumber.json";
+    $path = $CFG->dataroot . '/foundations-question-drafts/' . $filename;
+    $snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
+}
 $questions = $snapshot['questions'] ?? [];
 $total = count($questions);
-$title = $clinical ? ($snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'))
-    : $copy("Foundations Exam $examnumber", "Examen $examnumber de Foundations");
+$title = match (true) {
+    $mock => $copy('Foundations Mock Exam', 'Examen de práctica de Foundations'),
+    $clinical => $snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'),
+    default => $copy("Foundations Exam $examnumber", "Examen $examnumber de Foundations"),
+};
 $attempt = match (true) {
+    $mock => $snapshot['attempt'] ?? null,
     $clinical => $SESSION->foundations_clinical_attempts[$caseid] ?? null,
     $examnumber === 1 => $SESSION->foundations_exam_one ?? null,
     default => $SESSION->foundations_exam_attempts[$examnumber] ?? null,
@@ -51,7 +69,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
             $attempt['index']++;
         }
     }
-    if ($clinical) {
+    if ($mock) {
+        $SESSION->foundations_mock_runs[$mockid]['attempt'] = $attempt;
+    } elseif ($clinical) {
         $SESSION->foundations_clinical_attempts[$caseid] = $attempt;
     } elseif ($examnumber === 1) {
         $SESSION->foundations_exam_one = $attempt;
@@ -74,13 +94,19 @@ echo $OUTPUT->header();
 ?>
 <main class="container py-4" lang="<?php echo s($lang); ?>" style="max-width:820px">
     <nav class="d-flex justify-content-between mb-3">
-        <a href="<?php echo $backurl->out(); ?>"><?php echo s($copy('← Back to Exams', '← Volver a Exámenes')); ?></a>
+        <a href="<?php echo $backurl->out(); ?>"><?php echo s($mock
+            ? $copy('← Back to Mock categories', '← Volver a las categorías de práctica')
+            : $copy('← Back to Exams', '← Volver a Exámenes')); ?></a>
         <a href="<?php echo (new moodle_url($url, ['lang' => $spanish ? 'en' : 'es']))->out(); ?>"><?php
             echo $spanish ? 'English' : 'Español'; ?></a>
     </nav>
     <?php if (!$total): ?>
-        <p><?php echo s($clinical ? $copy('This clinical case has not been published yet.', 'Este caso clínico aún no se ha publicado.')
-            : $copy("Exam $examnumber has not been published yet.", "El Examen $examnumber aún no se ha publicado.")); ?></p>
+        <p><?php echo s(match (true) {
+            $mock => $copy('This practice session is no longer available. Choose a category to start another.',
+                'Esta sesión de práctica ya no está disponible. Elige una categoría para iniciar otra.'),
+            $clinical => $copy('This clinical case has not been published yet.', 'Este caso clínico aún no se ha publicado.'),
+            default => $copy("Exam $examnumber has not been published yet.", "El Examen $examnumber aún no se ha publicado."),
+        }); ?></p>
     <?php else: ?>
         <section class="card card-body">
             <form method="post" action="<?php echo $url->out(); ?>">

@@ -707,7 +707,13 @@ def stage_foundations_library_view(args, changes):
         insert_before = re.compile(r"(?m)^\$theorylinks = \$groups\[0\]\['links'\];$")
     elif args.lesson == MOCK_EXAM:
         view, label = 'mock', 'Exámenes de práctica'
-        files = [(FOUNDATIONS_MOCK, b'foundations-mock-title')]
+        files = [
+            (FOUNDATIONS_MOCK, b'foundations-mock-title'),
+            ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
+            ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_mock_pool'),
+            ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
+            ('blocks/myprogress/foundations-exam-one.php', b'foundations_mock_runs'),
+        ]
         insert_before = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
     else:
         view, label = ('simulation', 'Simulaciones') if args.lesson == SIMULATION else ('exams', 'Exámenes')
@@ -1474,7 +1480,7 @@ if __name__ == '__main__':
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument('--library', action='store_true')
     scope.add_argument('--foundations-mock', dest='lesson', action='store_const', const=MOCK_EXAM,
-                       help='Publica la estructura bilingüe de Mock Exam en Foundations.')
+                       help='Publica el módulo bilingüe de práctica Mock Exam en Foundations.')
     scope.add_argument('--foundations-exams', dest='lesson', action='store_const', const=EXAMS,
                        help='Publica la estructura bilingüe de Exams en Foundations.')
     scope.add_argument('--foundations-simulation', dest='lesson', action='store_const', const=SIMULATION,

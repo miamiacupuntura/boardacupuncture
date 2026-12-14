@@ -218,6 +218,56 @@ function block_myprogress_foundations_read_drafts(string $directory, ?array &$re
     return $drafts;
 }
 
+/** Group the approved bilingual questions available for student Mock practice. */
+function block_myprogress_foundations_mock_pool(string $directory): array {
+    $pool = array_fill_keys([
+        'observation', 'listening-and-smelling', 'inquiry', 'palpation', 'pattern-differentiation', 'treatment-planning',
+    ], []);
+    $candidates = array_column(
+        json_decode(require(__DIR__ . '/foundations-exam-candidates.php'), true, 32, JSON_THROW_ON_ERROR), null, 'questionId'
+    );
+    $approved = array_filter(block_myprogress_foundations_read_drafts($directory),
+        static fn(array $question): bool => ($question['status'] ?? '') === 'published');
+    foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
+        $snapshot = json_decode((string)file_get_contents("$directory/exam-$number.json"), true);
+        $approved += array_column($snapshot['questions'] ?? [], null, 'questionId');
+    }
+    $casequestions = [];
+    foreach ($approved as $id => $question) {
+        $caseid = $question['caseId'] ?? '';
+        if ($caseid !== '') {
+            if (!isset($casequestions[$caseid])) {
+                $path = "$directory/case-$caseid.json";
+                $snapshot = preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid) && is_file($path)
+                    ? json_decode((string)file_get_contents($path), true) : [];
+                $casequestions[$caseid] = array_fill_keys(array_column($snapshot['questions'] ?? [], 'questionId'), true);
+            }
+            if (!isset($casequestions[$caseid][$id])) {
+                continue;
+            }
+        }
+        $category = match ($question['domain'] ?? '') {
+            'assessment' => block_myprogress_foundations_assessment_method($question, $candidates),
+            'differentiation' => 'pattern-differentiation',
+            'planning' => 'treatment-planning',
+            default => '',
+        };
+        if ($category === 'listening') {
+            $category = 'listening-and-smelling';
+        }
+        if (isset($pool[$category])) {
+            try {
+                $pool[$category][] = block_myprogress_foundations_validate_draft($question)
+                    + array_intersect_key($question, ['caseContext' => true]);
+            } catch (InvalidArgumentException $failure) {
+                // Old records without full bilingual feedback are unavailable for student practice.
+                continue;
+            }
+        }
+    }
+    return $pool;
+}
+
 /** Convert a question exported in the bilingual Herbology Mock format into an editable Foundations draft. */
 function block_myprogress_foundations_import_draft(mixed $question): array {
     $letters = ['A', 'B', 'C', 'D'];

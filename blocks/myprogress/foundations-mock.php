@@ -2,6 +2,7 @@
 // This file is part of Moodle - http://moodle.org/.
 
 defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/foundations-question-drafts.php');
 
 // NCBAHM Foundations of Oriental Medicine Content Outline, effective September 1, 2026.
 $domains = [
@@ -67,13 +68,30 @@ $domains = [
 $title = $spanish ? 'Exámenes de práctica' : 'Mock Exam';
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => 'mock', 'lang' => $language];
+$mockurl = new moodle_url($route, $params);
 $libraryurl = new moodle_url($route, array_replace($params, ['view' => 'library']));
 $libraryurl->set_anchor('foundations-mock');
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$suffix}.html");
 $sizes = [5, 10, 15, 25, 50, 75, 100];
+$pool = block_myprogress_foundations_mock_pool($CFG->dataroot . '/foundations-question-drafts');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_sesskey();
+    $category = required_param('category', PARAM_ALPHANUMEXT);
+    $size = required_param('size', PARAM_INT);
+    if (!isset($pool[$category]) || $size < 1 || $size > 100 || $size > count($pool[$category])) {
+        redirect($mockurl, $spanish ? 'La cantidad seleccionada ya no está disponible.' : 'The selected size is no longer available.',
+            null, \core\output\notification::NOTIFY_INFO);
+    }
+    $questions = $pool[$category];
+    shuffle($questions);
+    $mockid = bin2hex(random_bytes(12));
+    $SESSION->foundations_mock_runs = array_slice($SESSION->foundations_mock_runs ?? [], -2, null, true);
+    $SESSION->foundations_mock_runs[$mockid] = ['questions' => array_slice($questions, 0, $size)];
+    redirect(new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $language, 'mock' => $mockid]));
+}
 
-$PAGE->set_url(new moodle_url($route, $params));
+$PAGE->set_url($mockurl);
 $PAGE->set_context(context_system::instance());
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title($title);
@@ -102,6 +120,7 @@ echo $OUTPUT->header();
 .foundations-mock__count{font-size:.83rem;color:#516078;margin:auto 0 0}
 .foundations-mock__sizes{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid #ddd4ed}
 .foundations-mock__sizes button{min-width:29px;min-height:29px;padding:2px 5px;color:#615776;background:#f1edf8;border:1px solid #d5cae7;border-radius:5px;font-size:.82rem}
+.foundations-mock__sizes button:not(:disabled){color:#fff;background:#6940bc;border-color:#6940bc;cursor:pointer}
 .foundations-mock a:focus-visible,.foundations-mock summary:focus-visible{outline:2px solid #7147cf;outline-offset:3px}
 @media(min-width:700px){
     .foundations-mock__domains,.foundations-mock__grid--two-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -142,7 +161,15 @@ echo $OUTPUT->header();
                     </h3>
                     <div class="foundations-mock__grid<?php echo $index === 0 ? ' foundations-mock__grid--two-columns' : ''; ?>">
                         <?php foreach ($domain['categories'] as $category): ?>
-                            <?php $categoryid = 'foundations-mock-' . $category['id']; ?>
+                            <?php
+                            $categoryid = 'foundations-mock-' . $category['id'];
+                            $available = count($pool[$category['id']]);
+                            $categorysizes = $sizes;
+                            if ($available > 0 && $available < max($sizes) && !in_array($available, $sizes, true)) {
+                                $categorysizes[] = $available;
+                                sort($categorysizes, SORT_NUMERIC);
+                            }
+                            ?>
                             <article class="foundations-mock__card" aria-labelledby="<?php echo s($categoryid); ?>">
                                 <h4 id="<?php echo s($categoryid); ?>">
                                     <?php echo s($category['title']); ?>
@@ -152,13 +179,17 @@ echo $OUTPUT->header();
                                 </h4>
                                 <p class="foundations-mock__scope"><?php echo s($category['scope']); ?></p>
                                 <p class="foundations-mock__count"><?php
-                                    echo $spanish ? '0 preguntas publicadas' : '0 published questions'; ?></p>
-                                <div class="foundations-mock__sizes" role="group" aria-label="<?php
+                                    echo s($available === 1 ? ($spanish ? '1 pregunta publicada' : '1 published question')
+                                        : ($spanish ? "$available preguntas publicadas" : "$available published questions")); ?></p>
+                                <form class="foundations-mock__sizes" method="post" action="<?php echo $mockurl->out(); ?>" aria-label="<?php
                                     echo $spanish ? 'Cantidad de preguntas' : 'Number of questions'; ?>">
-                                    <?php foreach ($sizes as $size): ?>
-                                        <button type="button" disabled><?php echo $size; ?></button>
+                                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                                    <input type="hidden" name="category" value="<?php echo s($category['id']); ?>">
+                                    <?php foreach ($categorysizes as $size): ?>
+                                        <button type="submit" name="size" value="<?php echo $size; ?>"<?php
+                                            echo $size > $available ? ' disabled' : ''; ?>><?php echo $size; ?></button>
                                     <?php endforeach; ?>
-                                </div>
+                                </form>
                             </article>
                         <?php endforeach; ?>
                     </div>
