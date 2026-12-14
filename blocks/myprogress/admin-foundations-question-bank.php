@@ -74,6 +74,17 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
+$earlierexam = static function (array $question, string $method, array $saved) use ($directory, $examnumbers, $candidates): ?int {
+    foreach ($examnumbers as $number) {
+        if ($number < ($question['reservedExam'] ?? 1) && !is_file("$directory/exam-$number.json")
+                && block_myprogress_foundations_has_exam_slot(
+                    block_myprogress_foundations_exam_questions($saved, $number), $question['domain'], $method, $candidates
+                )) {
+            return $number;
+        }
+    }
+    return null;
+};
 $outlineareas = block_myprogress_foundations_outline_areas($lang);
 $alloutlineareas = $outlineareas['differentiation'] + $outlineareas['planning'];
 $outlinearea = static fn(array $question): string =>
@@ -263,7 +274,7 @@ if ($action === 'createexam') {
         $error = $copy('The case could not be published. Check that its required questions are approved and the case is still pending.',
             'No se pudo publicar el caso. Comprueba que sus preguntas requeridas estén aprobadas y que el caso siga pendiente.');
     }
-} elseif (in_array($action, ['publish', 'publishnext', 'publishexam', 'moveoverflow'], true)) {
+} elseif (in_array($action, ['publish', 'publishnext', 'publishearlier', 'publishexam', 'moveoverflow'], true)) {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $targetexam = $examnumber;
     $moved = 0;
@@ -286,11 +297,18 @@ if ($action === 'createexam') {
             if ($action !== 'moveoverflow') {
                 $submitted = required_param('revision', PARAM_ALPHANUM);
                 $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
-                if ($id === '' || $isquestionpublished || ($draft['reservedExam'] ?? $examnumber) !== $examnumber
+                if ($id === '' || $isquestionpublished
+                        || ($action !== 'publishearlier' && ($draft['reservedExam'] ?? $examnumber) !== $examnumber)
                         || $submitted !== $publicationrevision || ($revisions[$id] ?? '') !== $revision
                         || !isset($topics[$category], $quotas[$domain])
                         || ($domain === 'assessment' && !isset($methodtargets[$assessmentmethod]))) {
                     throw new DomainException('review');
+                }
+                if ($action === 'publishearlier') {
+                    $targetexam = required_param('targetexam', PARAM_INT);
+                    if ($targetexam !== $earlierexam($draft, $assessmentmethod, $savedquestions)) {
+                        throw new DomainException('earlier exam slot');
+                    }
                 }
                 $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
                 if ($caseid !== '') {
@@ -309,7 +327,7 @@ if ($action === 'createexam') {
                     $approved['assessmentMethod'] = $assessmentmethod;
                 }
             }
-            if (!is_file($examfile)) {
+            if ($action !== 'publishearlier' && !is_file($examfile)) {
                 $surplus = block_myprogress_foundations_exam_surplus(
                     block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates
                 );
@@ -324,9 +342,11 @@ if ($action === 'createexam') {
                 }
             }
             if ($action !== 'moveoverflow') {
-                $targetexam = block_myprogress_foundations_open_exam_slot(
-                    $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
-                );
+                if ($action !== 'publishearlier') {
+                    $targetexam = block_myprogress_foundations_open_exam_slot(
+                        $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
+                    );
+                }
                 $approved['examNumber'] = $targetexam;
                 $approved['published'] = time();
                 $approved['publishedBy'] = (int)$USER->id;
@@ -335,8 +355,11 @@ if ($action === 'createexam') {
             }
         }
     } catch (DomainException $failure) {
-        $error = $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
-            'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.');
+        $error = $failure->getMessage() === 'earlier exam slot'
+            ? $copy('That exam no longer has a slot for this question. Check the exam inventory.',
+                'Ese examen ya no tiene cupo para esta pregunta. Revisa el inventario del examen.')
+            : $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
+                'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.');
     } catch (InvalidArgumentException | RuntimeException $failure) {
         $error = $copy('Moodle could not publish this item. Review it and try again.',
             'Moodle no pudo publicar este elemento. Revísalo y vuelve a intentarlo.');
@@ -351,7 +374,7 @@ if ($action === 'createexam') {
     }
     if ($error === '') {
         $destination = in_array($action, ['publishexam', 'moveoverflow'], true) ? ['panel' => 'exam'] : [];
-        $anchor = $action === 'publish' ? 'foundations-saved-drafts' : null;
+        $anchor = in_array($action, ['publish', 'publishearlier'], true) ? 'foundations-saved-drafts' : null;
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
             $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved, $examnumber);

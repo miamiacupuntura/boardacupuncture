@@ -20,8 +20,10 @@ $cardmethod = block_myprogress_foundations_assessment_method($card, $candidates)
 $cardarea = $outlinearea($card);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $reservedexam = $card['reservedExam'] ?? null;
-$canpublishcard = ($reservedexam ?? $examnumber) === $examnumber
-    && isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
+$classifiedcard = isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
+$canpublishcard = ($reservedexam ?? $examnumber) === $examnumber && $classifiedcard;
+$earliercardexam = $cardstatus === 'draft' && $reservedexam !== null && $classifiedcard
+    ? $earlierexam($card, $cardmethod, $savedquestions) : null;
 $fitscurrentexam = $canpublishcard && !$exampublished
     && block_myprogress_foundations_has_exam_slot($examquestions, $card['domain'], $cardmethod, $candidates);
 $cardheading = 'foundation-question-' . $cardid;
@@ -74,6 +76,15 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <button name="action" value="savecandidate" type="submit"><?php echo s($copy('Save as draft', 'Guardar como borrador')); ?></button>
             </form>
         <?php endif; ?>
+        <?php if ($earliercardexam !== null): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <input type="hidden" name="targetexam" value="<?php echo $earliercardexam; ?>">
+                <button name="action" value="publishearlier" type="submit"><?php
+                    echo s($copy("Publish to Exam $earliercardexam", "Publicar en el Examen $earliercardexam")); ?></button>
+            </form>
+        <?php endif; ?>
         <?php if ($cardstatus !== 'published' && $reservedexam !== null && $reservedexam !== $examnumber): ?>
             <a href="<?php echo (new moodle_url($cardurl, ['exam' => $reservedexam]))->out(); ?>"><?php
                 echo s($copy("Review for Exam $reservedexam", "Revisar para el Examen $reservedexam")); ?></a>
@@ -109,6 +120,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 echo s($copy('Download JSON', 'Descargar JSON')); ?></a>
         <?php endif; ?>
     </div>
+    <?php if (!$cardincollection && $cardstatus === 'draft' && $classifiedcard && $reservedexam > 1 && $earliercardexam === null): ?>
+        <p class="fom-bank__question-note"><?php echo s($copy('Earlier exams have no available slot for this question.',
+            'Los exámenes anteriores no tienen cupo para esta pregunta.')); ?></p>
+    <?php endif; ?>
     <?php if ($cardstatus === 'draft' && !isset($topics[$cardcategory])): ?>
         <p class="fom-bank__question-note"><?php echo s($copy('Choose an exam topic and save before publishing.',
             'Selecciona un tópico del examen y guarda antes de publicar.')); ?></p>
