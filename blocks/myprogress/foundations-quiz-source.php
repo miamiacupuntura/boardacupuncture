@@ -77,6 +77,7 @@ function block_myprogress_foundations_pick_quiz_source(
     }
     $priorities = block_myprogress_foundations_exam_quotas();
     $seen = array_fill_keys($reviewed, true);
+    $usedsources = array_flip(array_column($saved + $candidates, 'source'));
     $best = null;
     $bestrank = null;
     foreach ($groups as $group) {
@@ -110,7 +111,8 @@ function block_myprogress_foundations_pick_quiz_source(
             }
             $fingerprint = block_myprogress_foundations_quiz_fingerprint([$stem, $options, $key]);
             $id = 'FOM-' . substr(hash('sha256', "Foundations Quiz:$fingerprint"), 0, 24);
-            if (isset($seen[$fingerprint]) || isset($saved[$id]) || isset($candidates[$id])) {
+            $source = 'Foundations Quiz · ' . $group['name'] . ' · #' . ($index + 1);
+            if (isset($seen[$fingerprint]) || isset($saved[$id]) || isset($candidates[$id]) || isset($usedsources[$source])) {
                 continue;
             }
             $bucket = $method ?: $meta['outlineArea'];
@@ -128,7 +130,7 @@ function block_myprogress_foundations_pick_quiz_source(
             $bestrank = $rank;
             $best = $meta + [
                 'questionId' => $id, 'quizFingerprint' => $fingerprint,
-                'source' => 'Foundations Quiz · ' . $group['name'] . ' · #' . ($index + 1),
+                'source' => $source,
                 'topic' => $group['name'], 'stem' => $stem,
                 'options' => array_combine(['A', 'B', 'C', 'D'], $options),
                 'correctLabel' => 'ABCD'[$key],
@@ -154,6 +156,7 @@ function block_myprogress_foundations_pick_editorial_application(array $availabl
     }
     $best = null;
     $bestrank = null;
+    $usedsources = array_flip(array_column($saved, 'source'));
     foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidate) {
         $domain = $candidate['domain'];
         $category = $candidate['category'] ?? '';
@@ -164,6 +167,9 @@ function block_myprogress_foundations_pick_editorial_application(array $availabl
             continue;
         }
         $fromquiz = str_starts_with($candidate['source'] ?? '', 'Foundations Quiz');
+        if ($fromquiz && isset($usedsources[$candidate['source']])) {
+            continue;
+        }
         $rank = [($counts[$domain] ?? 0) / $quota[$domain], $topics[$category] ?? 0, !$fromquiz];
         if ($best === null || $rank < $bestrank) {
             $best = $candidate;

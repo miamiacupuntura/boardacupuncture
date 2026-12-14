@@ -4682,6 +4682,438 @@ return <<<'FOUNDATIONS_CANDIDATES'
         "explanation": "Paso de inferencia 1: La micción frecuente y clara y las molestias lumbares orientan a deficiencia de Qi de Riñón. La voz débil y la falta de aire con el esfuerzo también apoyan una deficiencia de Qi de Pulmón.\n\nPaso de inferencia 2: Un principio que aborda ambos sistemas integra los hallazgos urinarios y respiratorios.\n\nOpción A: Incorrecta. Aborda los síntomas urinarios y deja sin atender los hallazgos de deficiencia de Qi de Pulmón.\n\nOpción B: Correcta. Apoyar el Qi de Riñón y de Pulmón corresponde a ambos grupos y al objetivo de mejorar el control urinario.\n\nOpción C: Incorrecta. El caso carece de ardor urinario y otros signos que apoyen Humedad-Calor o de evidencia clara de estasis de Sangre.\n\nOpción D: Incorrecta. No explica adecuadamente la coexistencia de signos de deficiencia de Qi de Riñón y Pulmón."
       }
     }
+  },
+  {
+    "questionId": "FOM-890b981e57e497988b0149a4",
+    "topic": "Palpation: documenting an indentation in swollen tissue",
+    "source": "Foundations Quiz · Semiology · #121",
+    "correctLabel": "C",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "assessmentMethod": "palpation",
+    "chapter": "ch25",
+    "prompt": "An examiner presses briefly over a swollen ankle. The skin is intact, and a shallow indentation persists after the finger is lifted. Which entry best documents the finding?",
+    "options": [
+      {
+        "label": "A",
+        "text": "The swelling rebounds immediately after pressure."
+      },
+      {
+        "label": "B",
+        "text": "The ankle is tender to light touch."
+      },
+      {
+        "label": "C",
+        "text": "Pressure leaves a temporary indentation in the swollen tissue."
+      },
+      {
+        "label": "D",
+        "text": "The skin breaks down after light pressure."
+      }
+    ],
+    "explanation": "Inference step 1: The relevant observation is the behavior of the tissue after release of pressure.\n\nInference step 2: A persistent indentation documents pitting and can be recorded without inferring its cause.\n\nOption A: Incorrect. Rebound would mean the indentation disappears immediately.\n\nOption B: Incorrect. The case gives no report of pain or tenderness.\n\nOption C: Correct. It describes the response to pressure directly.\n\nOption D: Incorrect. The skin remains intact.",
+    "translations": {
+      "es": {
+        "prompt": "Un examinador presiona brevemente un tobillo hinchado. La piel está intacta y queda una depresión superficial al retirar el dedo. ¿Qué anotación documenta mejor el hallazgo?",
+        "options": [
+          {
+            "label": "A",
+            "text": "La hinchazón recupera su forma inmediatamente tras la presión."
+          },
+          {
+            "label": "B",
+            "text": "El tobillo duele al tacto ligero."
+          },
+          {
+            "label": "C",
+            "text": "La presión deja una depresión temporal en el tejido hinchado."
+          },
+          {
+            "label": "D",
+            "text": "La piel se lesiona tras una presión ligera."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La observación pertinente es la respuesta del tejido después de retirar el dedo.\n\nPaso de inferencia 2: La depresión que persiste documenta la fóvea sin atribuirle una causa.\n\nOpción A: Incorrecta. Una recuperación inmediata implicaría que la depresión desaparece en el momento.\n\nOpción B: Incorrecta. El caso no describe dolor ni sensibilidad.\n\nOpción C: Correcta. Describe directamente la respuesta a la presión.\n\nOpción D: Incorrecta. La piel permanece intacta."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-429f5325eb1eac015e889192",
+    "topic": "Inquiry: clarifying the distribution and timing of sweating",
+    "source": "Foundations Quiz · Semiology · #133",
+    "correctLabel": "B",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "assessmentMethod": "inquiry",
+    "chapter": "ch24",
+    "prompt": "A patient says, “I’ve been sweating more lately.” The episodes occur at rest, and the patient has not described where or when the sweating starts. Which follow-up best characterizes this symptom?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Has the sweat changed your choice of clothing?"
+      },
+      {
+        "label": "B",
+        "text": "Which areas become sweaty, and does it happen while you are awake or asleep?"
+      },
+      {
+        "label": "C",
+        "text": "Has your appetite changed since the sweating started?"
+      },
+      {
+        "label": "D",
+        "text": "Does the sweat have a stronger odor after exercise?"
+      }
+    ],
+    "explanation": "Inference step 1: The patient has described the amount and the absence of exertion. Distribution and timing remain unknown.\n\nInference step 2: Asking where sweating occurs and whether it happens during sleep supplies both missing details.\n\nOption A: Incorrect. Clothing choice describes the impact of the symptom and may leave the pattern unclear.\n\nOption B: Correct. Appetite may be useful later, but it does not characterize the sweating.\n\nOption C: Incorrect. It clarifies the location and timing in one follow-up.\n\nOption D: Incorrect. It shifts the history to odor during exertion, which the patient did not describe.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente dice: «Últimamente sudo más». Los episodios aparecen en reposo y el paciente no ha descrito dónde ni cuándo comienza el sudor. ¿Qué pregunta de seguimiento caracteriza mejor el síntoma?",
+        "options": [
+          {
+            "label": "A",
+            "text": "¿El sudor le ha hecho cambiar el tipo de ropa que usa?"
+          },
+          {
+            "label": "B",
+            "text": "¿Qué zonas le sudan y le ocurre mientras está despierto o mientras duerme?"
+          },
+          {
+            "label": "C",
+            "text": "¿Ha cambiado su apetito desde que comenzó a sudar?"
+          },
+          {
+            "label": "D",
+            "text": "¿El sudor tiene un olor más fuerte después de hacer ejercicio?"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El paciente ha referido un aumento del sudor en reposo. Todavía faltan la distribución y el momento de aparición.\n\nPaso de inferencia 2: Preguntar qué zonas sudan y si sucede durante el sueño aclara ambos aspectos.\n\nOpción A: Incorrecta. El tipo de ropa puede describir el impacto del síntoma y dejar su patrón sin aclarar.\n\nOpción B: Correcta. El apetito puede explorarse después, pero no caracteriza el sudor.\n\nOpción C: Incorrecta. Aclara la localización y el momento con una sola pregunta.\n\nOpción D: Incorrecta. Desvía la entrevista al olor durante el esfuerzo, que el paciente no describió."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-7cb74cd57d8814f5de85ad45",
+    "topic": "Listening: characterizing recurrent hiccups",
+    "source": "Foundations Quiz · Semiology · #85",
+    "correctLabel": "D",
+    "domain": "assessment",
+    "category": "diagnostics",
+    "assessmentMethod": "listening",
+    "chapter": "ch26",
+    "prompt": "During an interview, a patient has repeated brief, soft hiccups. Speech is clear, and breathing is quiet and regular between episodes. Which entry describes the sound associated with the complaint?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Speech is interrupted by hoarseness."
+      },
+      {
+        "label": "B",
+        "text": "Breathing is noisy throughout the interview."
+      },
+      {
+        "label": "C",
+        "text": "A cough with a rattling sound follows each breath."
+      },
+      {
+        "label": "D",
+        "text": "The hiccups recur and are brief and soft."
+      }
+    ],
+    "explanation": "Inference step 1: The soft sounds occur in discrete episodes. Speech and breathing between episodes provide separate observations.\n\nInference step 2: The listening entry should capture the recurrence, duration, and volume of the hiccups.\n\nOption A: Incorrect. The voice is described as clear.\n\nOption B: Incorrect. Breathing is quiet between episodes.\n\nOption C: Incorrect. No cough or rattling sound was observed.\n\nOption D: Correct. This records the sound that the examiner actually heard.",
+    "translations": {
+      "es": {
+        "prompt": "Durante la entrevista, un paciente presenta episodios repetidos de hipo breve y suave. Habla con claridad y respira de forma silenciosa y regular entre episodios. ¿Qué anotación describe el sonido asociado con el motivo de consulta?",
+        "options": [
+          {
+            "label": "A",
+            "text": "El habla se interrumpe por ronquera."
+          },
+          {
+            "label": "B",
+            "text": "La respiración es ruidosa durante toda la entrevista."
+          },
+          {
+            "label": "C",
+            "text": "Cada respiración va seguida de tos con un sonido de gorgoteo."
+          },
+          {
+            "label": "D",
+            "text": "El hipo es recurrente, breve y suave."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Los sonidos suaves aparecen en episodios separados. El habla y la respiración entre episodios son observaciones distintas.\n\nPaso de inferencia 2: El registro de la auscultación debe reflejar la recurrencia, duración e intensidad del hipo.\n\nOpción A: Incorrecta. La voz se describe como clara.\n\nOpción B: Incorrecta. La respiración es silenciosa entre los episodios.\n\nOpción C: Incorrecta. No se observó tos ni gorgoteo.\n\nOpción D: Correcta. Registra el sonido que se escuchó durante la entrevista."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-fde93b0def436fb9cc1f39e3",
+    "topic": "Observation: separating tongue color from coating",
+    "source": "Foundations Quiz · Tongue according to the clinical manifestations · #81",
+    "correctLabel": "A",
+    "domain": "assessment",
+    "category": "tonguefindings",
+    "assessmentMethod": "observation",
+    "chapter": "ch23",
+    "prompt": "A patient reports recurring fixed epigastric pain. On inspection, the tongue body is dusky purple and the coating is thin and white. Which finding belongs in the tongue body color field?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Dusky purple"
+      },
+      {
+        "label": "B",
+        "text": "Thin and white"
+      },
+      {
+        "label": "C",
+        "text": "Fixed epigastric pain"
+      },
+      {
+        "label": "D",
+        "text": "Thin and purple"
+      }
+    ],
+    "explanation": "Inference step 1: Inspection records the tongue body and the coating as separate findings.\n\nInference step 2: Purple describes the body. Thinness and white color describe the coating.\n\nOption A: Correct. It records the observed color of the tongue body.\n\nOption B: Incorrect. These are characteristics of the coating.\n\nOption C: Incorrect. This is a symptom from the history.\n\nOption D: Incorrect. It combines a coating characteristic with the body color.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere dolor epigástrico fijo y recurrente. Al examinar la lengua, el cuerpo tiene un color violáceo oscuro y la saburra es fina y blanca. ¿Qué hallazgo corresponde al campo de color del cuerpo lingual?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Violáceo oscuro"
+          },
+          {
+            "label": "B",
+            "text": "Fina y blanca"
+          },
+          {
+            "label": "C",
+            "text": "Dolor epigástrico fijo"
+          },
+          {
+            "label": "D",
+            "text": "Fina y violácea"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Durante la observación se registran por separado el cuerpo de la lengua y la saburra.\n\nPaso de inferencia 2: El tono violáceo describe el cuerpo. La finura y el color blanco corresponden a la saburra.\n\nOpción A: Correcta. Registra el color observado en el cuerpo lingual.\n\nOpción B: Incorrecta. Son características de la saburra.\n\nOpción C: Incorrecta. Es un síntoma de la historia clínica.\n\nOpción D: Incorrecta. Mezcla una característica de la saburra con el color del cuerpo."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-6e4b4dee365c4a4c5a988205",
+    "topic": "Pattern differentiation: fluctuating distension",
+    "source": "Foundations Quiz · Pathogenic Factors · #8",
+    "correctLabel": "D",
+    "domain": "differentiation",
+    "category": "vitalpatterns",
+    "outlineArea": "vitals",
+    "chapter": "ch31",
+    "prompt": "A patient has fullness beneath both ribs that shifts in location, worsens during tense conversations, and eases after sighing. Which pathomechanism best accounts for this course?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Blood stasis"
+      },
+      {
+        "label": "B",
+        "text": "Qi sinking"
+      },
+      {
+        "label": "C",
+        "text": "Blood deficiency"
+      },
+      {
+        "label": "D",
+        "text": "Qi stagnation"
+      }
+    ],
+    "explanation": "Inference step 1: Distension that shifts and varies with emotional tension suggests a disturbance in the movement of Qi.\n\nInference step 2: Relief after sighing reinforces impaired movement as the principal mechanism.\n\nOption A: Incorrect. Blood stasis more often gives localized, fixed discomfort, often with a stabbing quality.\n\nOption B: Incorrect. Qi sinking is supported by bearing-down sensations or prolapse, which are absent here.\n\nOption C: Incorrect. Blood deficiency would need evidence such as pallor and dizziness.\n\nOption D: Correct. The fluctuating distension and relief after sighing fit constrained Qi movement.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere plenitud bajo las costillas que cambia de lugar, empeora durante conversaciones tensas y mejora al suspirar. ¿Qué mecanismo explica mejor esta evolución?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Estasis de Sangre"
+          },
+          {
+            "label": "B",
+            "text": "Hundimiento de Qi"
+          },
+          {
+            "label": "C",
+            "text": "Deficiencia de Sangre"
+          },
+          {
+            "label": "D",
+            "text": "Estancamiento de Qi"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La distensión que cambia de lugar y varía con la tensión emocional sugiere una alteración del movimiento del Qi.\n\nPaso de inferencia 2: El alivio al suspirar refuerza la idea de una restricción del movimiento del Qi.\n\nOpción A: Incorrecta. La estasis suele producir un dolor fijo y localizado, a menudo punzante.\n\nOpción B: Incorrecta. El hundimiento de Qi se apoya en una sensación de descenso o prolapso, ausentes en este caso.\n\nOpción C: Incorrecta. La deficiencia de Sangre requeriría datos como palidez y mareo.\n\nOpción D: Correcta. La distensión fluctuante y el alivio al suspirar encajan con una restricción del movimiento del Qi."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-83d28a14ec4ce7909bbabe16",
+    "topic": "Treatment principles: Liver constraint with Blood stasis",
+    "source": "Foundations Quiz · Treatment Strategies · #74",
+    "correctLabel": "B",
+    "domain": "planning",
+    "category": "strategies",
+    "outlineArea": "principles",
+    "chapter": "ch69",
+    "prompt": "A patient has cyclic breast distension and irritability before menstruation, followed by fixed lower abdominal pain and dark clots during flow. Which treatment principle addresses both groups of findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nourish Blood and secure the Chong Mai."
+      },
+      {
+        "label": "B",
+        "text": "Soothe Liver Qi and invigorate Blood."
+      },
+      {
+        "label": "C",
+        "text": "Warm the Kidney and consolidate the Ren Mai."
+      },
+      {
+        "label": "D",
+        "text": "Clear Damp-Heat and resolve Phlegm."
+      }
+    ],
+    "explanation": "Inference step 1: Premenstrual distension and irritability point to constrained Liver Qi.\n\nInference step 2: Fixed pain and dark clots suggest associated Blood stasis, so the treatment principle must also address impaired Blood movement.\n\nOption A: Incorrect. This would suit signs of Blood deficiency or an insecure Chong Mai, which do not explain fixed pain and clots.\n\nOption B: Correct. It addresses both Liver Qi constraint and the evidence of Blood stasis.\n\nOption C: Incorrect. There are no prominent Cold or Kidney Yang deficiency findings.\n\nOption D: Incorrect. The history supplies no clear signs of Damp-Heat or Phlegm.",
+    "translations": {
+      "es": {
+        "prompt": "Una paciente presenta distensión mamaria e irritabilidad antes de la menstruación, seguidas de dolor fijo en el bajo vientre y coágulos oscuros durante el sangrado. ¿Qué principio terapéutico aborda ambos grupos de hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nutrir la Sangre y consolidar el Chong Mai."
+          },
+          {
+            "label": "B",
+            "text": "Regular el Qi de Hígado y activar la Sangre."
+          },
+          {
+            "label": "C",
+            "text": "Calentar el Riñón y consolidar el Ren Mai."
+          },
+          {
+            "label": "D",
+            "text": "Eliminar la Humedad-Calor y transformar la Flema."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La distensión y la irritabilidad premenstruales orientan a una restricción del Qi de Hígado.\n\nPaso de inferencia 2: El dolor fijo y los coágulos oscuros sugieren estasis de Sangre. El principio debe favorecer también el movimiento de la Sangre.\n\nOpción A: Incorrecta. Podría corresponder a deficiencia de Sangre o falta de firmeza del Chong Mai, que no explican el dolor fijo y los coágulos.\n\nOpción B: Correcta. Aborda la restricción del Qi de Hígado y los hallazgos de estasis de Sangre.\n\nOpción C: Incorrecta. No predominan el Frío ni los signos de deficiencia de Yang de Riñón.\n\nOpción D: Incorrecta. La historia no aporta signos claros de Humedad-Calor ni de Flema."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-785885b0808490686d3a04fc",
+    "topic": "Treatment principles: addressing hot flashes with Kidney Yin deficiency",
+    "source": "Foundations Quiz · Treatment Strategies · #68",
+    "correctLabel": "C",
+    "domain": "planning",
+    "category": "strategies",
+    "outlineArea": "principles",
+    "chapter": "ch69",
+    "prompt": "A patient in the menopausal transition reports brief hot flashes with sweating, followed by warmth in the palms at night. Persistent tinnitus and aching in the lower back accompany these symptoms. Which principle fits this Chinese medicine presentation?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Release Wind-Heat from the exterior."
+      },
+      {
+        "label": "B",
+        "text": "Warm Kidney Yang and dispel Cold."
+      },
+      {
+        "label": "C",
+        "text": "Nourish Kidney Yin and clear Empty Heat."
+      },
+      {
+        "label": "D",
+        "text": "Clear Full Heat from the Stomach."
+      }
+    ],
+    "explanation": "Inference step 1: Episodic flushing and warmth at night point toward Heat arising with Yin deficiency.\n\nInference step 2: Persistent tinnitus and low back aching help locate the deficiency in the Kidney system.\n\nOption A: Incorrect. The presentation is recurrent and lacks acute exterior signs.\n\nOption B: Incorrect. Warming Yang does not match the predominance of Heat signs.\n\nOption C: Correct. It addresses both the Kidney findings and the Empty Heat manifestations.\n\nOption D: Incorrect. There are no prominent signs of Stomach Full Heat, such as marked hunger or foul breath.",
+    "translations": {
+      "es": {
+        "prompt": "Durante la transición menopáusica, una paciente refiere sofocos breves con sudor y sensación nocturna de calor en las palmas. También presenta tinnitus persistente y molestias lumbares. ¿Qué principio corresponde a este cuadro en medicina china?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Liberar el exterior y dispersar el Viento-Calor."
+          },
+          {
+            "label": "B",
+            "text": "Calentar el Yang de Riñón y dispersar el Frío."
+          },
+          {
+            "label": "C",
+            "text": "Nutrir el Yin de Riñón y eliminar el Calor por deficiencia."
+          },
+          {
+            "label": "D",
+            "text": "Eliminar el Calor de Plenitud de Estómago."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El rubor episódico y el calor nocturno orientan a Calor por deficiencia de Yin.\n\nPaso de inferencia 2: El tinnitus persistente y las molestias lumbares ayudan a localizar la deficiencia en el sistema de Riñón.\n\nOpción A: Incorrecta. El cuadro es recurrente y carece de signos agudos de Exterior.\n\nOpción B: Incorrecta. Calentar el Yang no corresponde al predominio de signos de Calor.\n\nOpción C: Correcta. Aborda los hallazgos de Riñón y las manifestaciones de Calor por deficiencia.\n\nOpción D: Incorrecta. No predominan signos de Calor de Plenitud de Estómago, como hambre intensa o mal aliento."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-b3e010c854a94cb48845a4a3",
+    "topic": "Treatment principles: supporting Spleen function and Heart Blood",
+    "source": "Foundations Quiz · Treatment Strategies · #71",
+    "correctLabel": "A",
+    "domain": "planning",
+    "category": "strategies",
+    "outlineArea": "principles",
+    "chapter": "ch69",
+    "prompt": "A patient has fatigue and loose stools after meals, with a pale complexion, palpitations, and difficulty staying asleep. Which treatment principle addresses the digestive and sleep-related findings together?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Strengthen Spleen Qi and nourish Heart Blood."
+      },
+      {
+        "label": "B",
+        "text": "Clear Heart Heat and harmonize the Stomach."
+      },
+      {
+        "label": "C",
+        "text": "Soothe Liver Qi and invigorate Blood."
+      },
+      {
+        "label": "D",
+        "text": "Nourish Kidney Yin and clear Empty Heat."
+      }
+    ],
+    "explanation": "Inference step 1: Post-meal fatigue and loose stools suggest weak Spleen function.\n\nInference step 2: Pallor, palpitations, and disrupted sleep point to insufficient Heart Blood and broaden the treatment principle.\n\nOption A: Correct. Strengthening the Spleen addresses digestion, and nourishing Heart Blood addresses the palpitations and sleep findings.\n\nOption B: Incorrect. The palpitations occur with pallor, and the vignette lacks strong Heat signs.\n\nOption C: Incorrect. No fixed pain or dark signs of stasis are described.\n\nOption D: Incorrect. Night sweats and other characteristic signs of Empty Heat are absent.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente se cansa y presenta heces blandas después de comer. Tiene tez pálida, palpitaciones y dificultad para mantener el sueño. ¿Qué principio terapéutico aborda tanto los síntomas digestivos como los relacionados con el sueño?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Fortalecer el Qi de Bazo y nutrir la Sangre de Corazón."
+          },
+          {
+            "label": "B",
+            "text": "Eliminar el Calor de Corazón y armonizar el Estómago."
+          },
+          {
+            "label": "C",
+            "text": "Regular el Qi de Hígado y activar la Sangre."
+          },
+          {
+            "label": "D",
+            "text": "Nutrir el Yin de Riñón y eliminar el Calor por deficiencia."
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El cansancio después de comer y las heces blandas sugieren debilidad de la función del Bazo.\n\nPaso de inferencia 2: La palidez, las palpitaciones y el sueño entrecortado orientan a insuficiencia de Sangre de Corazón y amplían el principio de tratamiento.\n\nOpción A: Correcta. Fortalecer el Bazo aborda la digestión y nutrir la Sangre de Corazón aborda las palpitaciones y el sueño.\n\nOpción B: Incorrecta. Las palpitaciones se acompañan de palidez y el caso carece de signos marcados de Calor.\n\nOpción C: Incorrecta. No se describen dolor fijo ni signos oscuros de estasis.\n\nOpción D: Incorrecta. No hay sudor nocturno ni otros signos característicos de Calor por deficiencia."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;
