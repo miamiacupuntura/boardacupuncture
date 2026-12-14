@@ -74,16 +74,15 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
-$earlierexam = static function (array $question, string $method, array $saved) use ($directory, $examnumbers, $candidates): ?int {
-    foreach ($examnumbers as $number) {
-        if ($number < ($question['reservedExam'] ?? 1) && !is_file("$directory/exam-$number.json")
-                && block_myprogress_foundations_has_exam_slot(
-                    block_myprogress_foundations_exam_questions($saved, $number), $question['domain'], $method, $candidates
-                )) {
-            return $number;
-        }
+$publicationexams = range(max(1, $examnumber - 1), $examnumber + 2);
+$publicationavailability = static function (int $number, string $domain, string $method, array $saved)
+        use ($directory, $candidates): string {
+    if (is_file("$directory/exam-$number.json")) {
+        return 'released';
     }
-    return null;
+    return block_myprogress_foundations_has_exam_slot(
+        block_myprogress_foundations_exam_questions($saved, $number), $domain, $method, $candidates
+    ) ? '' : 'full';
 };
 $outlineareas = block_myprogress_foundations_outline_areas($lang);
 $alloutlineareas = $outlineareas['differentiation'] + $outlineareas['planning'];
@@ -307,7 +306,7 @@ if ($action === 'createexam') {
         $error = $copy('The case could not be published. Check that its required questions are approved and the case is still pending.',
             'No se pudo publicar el caso. Comprueba que sus preguntas requeridas estén aprobadas y que el caso siga pendiente.');
     }
-} elseif (in_array($action, ['publish', 'publishnext', 'publishearlier', 'publishexam', 'moveoverflow'], true)) {
+} elseif (in_array($action, ['publish', 'publishnext', 'publishtarget', 'publishexam', 'moveoverflow'], true)) {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $targetexam = $examnumber;
     $moved = 0;
@@ -331,16 +330,17 @@ if ($action === 'createexam') {
                 $submitted = required_param('revision', PARAM_ALPHANUM);
                 $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
                 if ($id === '' || $isquestionpublished
-                        || ($action !== 'publishearlier' && ($draft['reservedExam'] ?? $examnumber) !== $examnumber)
+                        || ($action !== 'publishtarget' && ($draft['reservedExam'] ?? $examnumber) !== $examnumber)
                         || $submitted !== $publicationrevision || ($revisions[$id] ?? '') !== $revision
                         || !isset($topics[$category], $quotas[$domain])
                         || ($domain === 'assessment' && !isset($methodtargets[$assessmentmethod]))) {
                     throw new DomainException('review');
                 }
-                if ($action === 'publishearlier') {
+                if ($action === 'publishtarget') {
                     $targetexam = required_param('targetexam', PARAM_INT);
-                    if ($targetexam !== $earlierexam($draft, $assessmentmethod, $savedquestions)) {
-                        throw new DomainException('earlier exam slot');
+                    if (!in_array($targetexam, $publicationexams, true)
+                            || $publicationavailability($targetexam, $domain, $assessmentmethod, $savedquestions) !== '') {
+                        throw new DomainException('exam slot');
                     }
                 }
                 $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
@@ -360,7 +360,7 @@ if ($action === 'createexam') {
                     $approved['assessmentMethod'] = $assessmentmethod;
                 }
             }
-            if ($action !== 'publishearlier' && !is_file($examfile)) {
+            if ($action !== 'publishtarget' && !is_file($examfile)) {
                 $surplus = block_myprogress_foundations_exam_surplus(
                     block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates
                 );
@@ -375,7 +375,13 @@ if ($action === 'createexam') {
                 }
             }
             if ($action !== 'moveoverflow') {
-                if ($action !== 'publishearlier') {
+                if ($action === 'publishtarget') {
+                    for ($number = max(2, min($targetexam, max($examnumbers) + 1)); $number <= $targetexam; $number++) {
+                        if (!is_file("$directory/project-$number.json") && !is_file("$directory/exam-$number.json")) {
+                            block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');
+                        }
+                    }
+                } else {
                     $targetexam = block_myprogress_foundations_open_exam_slot(
                         $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
                     );
@@ -388,7 +394,7 @@ if ($action === 'createexam') {
             }
         }
     } catch (DomainException $failure) {
-        $error = $failure->getMessage() === 'earlier exam slot'
+        $error = $failure->getMessage() === 'exam slot'
             ? $copy('That exam no longer has a slot for this question. Check the exam inventory.',
                 'Ese examen ya no tiene cupo para esta pregunta. Revisa el inventario del examen.')
             : $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
@@ -407,7 +413,7 @@ if ($action === 'createexam') {
     }
     if ($error === '') {
         $destination = in_array($action, ['publishexam', 'moveoverflow'], true) ? ['panel' => 'exam'] : [];
-        $anchor = in_array($action, ['publish', 'publishearlier'], true) ? 'foundations-saved-drafts' : null;
+        $anchor = in_array($action, ['publish', 'publishtarget'], true) ? 'foundations-saved-drafts' : null;
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
             $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved, $examnumber);
@@ -1028,6 +1034,9 @@ echo $OUTPUT->header();
 .fom-bank__card-actions .fom-bank__language{border-color:#8754d8;color:#5424a8;background:#fbf7ff}
 .fom-bank__card-actions button{background:#087d75;border-color:#087d75;border-radius:5px}
 .fom-bank__card-actions button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
+.fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
+.fom-bank__publication .fom-bank__card-actions{margin:5px 0 0}
+.fom-bank__publication button small{display:block;font-weight:400}
 .fom-bank__case{padding:8px 11px;margin:0 0 10px;border-inline-start:3px solid #087d75;background:#eff8f6;white-space:pre-wrap}
 .fom-bank__stem{font-weight:700;white-space:pre-wrap;margin:0 0 8px;line-height:1.45}
 .fom-bank__answers{display:grid;gap:5px 8px;list-style:none;padding:0;margin:0 0 8px}
@@ -1074,6 +1083,8 @@ echo $OUTPUT->header();
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
                 echo s($copy('Exam builder', 'Constructor de examen') . ' · ' . $examlabel); ?> · <?php echo array_sum($counts); ?>/100</a>
+            <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'panel' => 'exam'], 'foundations-exam-questions'))->out(); ?>"><?php
+                echo s($copy('Review Exam 1', 'Revisar Examen 1')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'clinical']))->out(); ?>"><?php
                 echo s($copy('Clinical Cases', 'Casos clínicos')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'generate']))->out(); ?>"><?php
@@ -1368,7 +1379,7 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory'], true))): ?>
+    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget'], true))): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
     <?php endif; ?>
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>
