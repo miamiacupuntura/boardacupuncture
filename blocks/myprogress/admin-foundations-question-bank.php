@@ -62,6 +62,10 @@ foreach ($seed as $candidate) {
     $candidate = block_myprogress_foundations_import_draft($candidate);
     $candidates[$candidate['questionId']] = $candidate;
 }
+$exam2batch = [
+    'FOM-8f419d7e69d0a55a3bf5f476', 'FOM-d902d6f32b5216093f1c6360',
+    'FOM-59481f1d104cccd66593d67b', 'FOM-0629c6becfc34fe669cb35b9',
+];
 $path = "$directory/$id.json";
 $stored = $id !== '' && is_file($path) ? file_get_contents($path) : '';
 if ($id !== '' && $stored === '' && !isset($candidates[$id])) {
@@ -538,6 +542,51 @@ if ($action === 'createexam') {
                 'Moodle no pudo adaptar la pregunta del Quiz. Prueba con un borrador preparado del banco.')
             : $copy('The bank could not save the draft. Try again.',
                 'El banco no pudo guardar el borrador. Vuelve a intentarlo.');
+    }
+} elseif ($action === 'loadexamgroup') {
+    if ($examnumber !== 2) {
+        throw new invalid_parameter_exception('This batch belongs to Exam 2.');
+    }
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    $loaded = 0;
+    $reserved = 0;
+    $kept = 0;
+    try {
+        if (!$lock || is_file($examfile)) {
+            throw new RuntimeException('Exam or lock unavailable.');
+        }
+        $revisions = [];
+        $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
+        foreach ($exam2batch as $questionid) {
+            $current = $saved[$questionid] ?? null;
+            if ($current !== null && ($current['status'] !== 'draft' || ($current['reservedExam'] ?? 2) !== 2)) {
+                $kept++;
+                continue;
+            }
+            if (isset($current['reservedExam'])) {
+                $reserved++;
+                continue;
+            }
+            $question = $current ?? $candidates[$questionid];
+            $question['reservedExam'] = 2;
+            $question['updated'] = time();
+            $question['updatedBy'] = (int)$USER->id;
+            block_myprogress_foundations_write_draft($directory, $questionid, $question, $revisions[$questionid] ?? '');
+            $loaded++;
+        }
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy("The batch stopped after saving $loaded drafts. Existing work is preserved.",
+            "El lote se detuvo después de guardar $loaded borradores. Los cambios guardados se conservan.");
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($error === '') {
+        redirect(new moodle_url($pageurl, ['statusfilter' => 'draft'], 'foundations-saved-drafts'),
+            $copy("$loaded drafts loaded, $reserved already reserved for Exam 2, $kept kept as published or assigned elsewhere.",
+                "$loaded borradores cargados, $reserved ya reservados para Exam 2 y $kept conservados como publicados o asignados a otro examen."),
+            null, \core\output\notification::NOTIFY_SUCCESS);
     }
 } elseif ($action === 'import') {
     $body = required_param('batch', PARAM_RAW_TRIMMED);
@@ -1267,6 +1316,13 @@ echo $OUTPUT->header();
                             <a href="<?php echo $detailurl->out(); ?>"><?php echo s($copy('Inventory', 'Inventario')); ?></a>
                             <a href="<?php echo $questionsurl->out(); ?>"><?php
                                 echo s($copy("Questions ($approvedcount)", "Preguntas ($approvedcount)")); ?></a>
+                            <?php if ($number === 2 && !$summary['released']): ?>
+                                <form method="post" action="<?php echo (new moodle_url($route, ['lang' => $lang, 'exam' => 2]))->out(); ?>">
+                                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                                    <button type="submit" name="action" value="loadexamgroup"><?php
+                                        echo s($copy('Load 4 review drafts', 'Cargar 4 borradores para revisión')); ?></button>
+                                </form>
+                            <?php endif; ?>
                             <?php if ($showrelease): ?>
                                 <form method="post" action="<?php echo $detailurl->out(); ?>">
                                     <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
