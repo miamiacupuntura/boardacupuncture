@@ -614,6 +614,30 @@ $surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_sur
 $canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
 $allquestions = $savedquestions + $candidates;
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
+$examsummaries = [];
+if ($showexam) {
+    $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
+    $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'released' => false]);
+    foreach ($savedquestions as $question) {
+        if ($question['status'] === 'published') {
+            $number = $question['examNumber'] ?? 1;
+            if (isset($examsummaries[$number])) {
+                $examsummaries[$number]['approved']++;
+            }
+        } elseif (isset($examsummaries[$question['reservedExam'] ?? 0])) {
+            $examsummaries[$question['reservedExam']]['reserved']++;
+        }
+    }
+    foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
+        $released = $number === $examnumber && $exampublished
+            ? $snapshot : json_decode((string)file_get_contents("$directory/exam-$number.json"), true);
+        if (isset($released['questions']) && is_array($released['questions'])) {
+            $examsummaries[$number]['approved'] = count($released['questions']);
+            $examsummaries[$number]['released'] = true;
+        }
+    }
+}
+$examtotal = array_sum($quotas);
 $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
 $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
@@ -777,6 +801,12 @@ echo $OUTPUT->header();
 .fom-bank button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
 .fom-bank__form{display:grid;gap:12px}
 .fom-bank__builder{background:#faf7ff;border-color:#d9c7fc}
+.fom-bank__exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:16px}
+.fom-bank__exam-card{min-width:0;padding:12px;border:1px solid #ded4ef;border-radius:8px;background:#fff}
+.fom-bank__exam-card[aria-current="true"]{border-color:#8962ce;box-shadow:inset 0 3px #8962ce}
+.fom-bank__exam-card h4,.fom-bank__exam-card p{margin:0 0 7px}
+.fom-bank__exam-card progress{display:block;width:100%;height:10px;margin:4px 0 9px;accent-color:#6728ca}
+.fom-bank__exam-card .fom-bank__card-actions{margin:8px 0 0}
 .fom-bank__builder-summary{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:9px 12px;margin:0 0 12px;border:1px solid #ded4ef;border-radius:7px;background:#fff}
 .fom-bank__builder-summary h3,.fom-bank__builder-summary p{margin:0}
 .fom-bank__builder-summary progress{flex:1;min-width:85px;margin:0;height:9px;accent-color:#6728ca}
@@ -790,7 +820,7 @@ echo $OUTPUT->header();
 .fom-bank__inventory tbody th{font-weight:600}
 .fom-bank__inventory .fom-bank__quota{font-weight:700;color:#5323a0;background:#f7f1ff}
 .fom-bank__inventory .fom-bank__zero{background:#fff0ee;color:#882b22}
-#foundations-exam-builder,#foundations-saved-drafts{scroll-margin-top:5rem}
+#foundations-exam-builder,#foundations-exam-title,#foundations-exam-questions,#foundations-saved-drafts{scroll-margin-top:5rem}
 .fom-bank__question{padding:14px 16px;margin:0 0 10px;border:1px solid #b9cedb;border-radius:9px;background:#fff;scroll-margin-top:5rem}
 .fom-bank__question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:.84rem}
 .fom-bank__badge{padding:2px 7px;border-radius:999px;background:#edf3f5;color:#294a5a}
@@ -906,25 +936,49 @@ echo $OUTPUT->header();
         <?php require(__DIR__ . '/foundations-clinical-admin.php'); ?>
     <?php endif; ?>
     <?php if ($showexam): ?>
-    <section class="fom-bank__panel fom-bank__builder" id="foundations-exam-builder" aria-labelledby="foundations-exam-title">
-        <div class="fom-bank__card-actions">
-            <form method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
-                <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
-                <input type="hidden" name="panel" value="exam">
-                <label class="mb-0"><?php echo s($copy('Select exam', 'Seleccionar examen')); ?>
-                    <select name="exam">
-                        <?php foreach ($examnumbers as $number): ?>
-                            <option value="<?php echo $number; ?>"<?php echo $number === $examnumber ? ' selected' : ''; ?>><?php
-                                echo s($copy("Exam $number", "Examen $number")); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
-                <button type="submit"><?php echo s($copy('Open', 'Abrir')); ?></button>
-            </form>
-            <form method="post" action="<?php echo $activeurl->out(); ?>">
-                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
-            </form>
+    <section class="fom-bank__panel fom-bank__builder" id="foundations-exam-builder" aria-labelledby="foundations-overview-title">
+        <div class="fom-bank__section-heading">
+            <h3 id="foundations-overview-title"><?php echo s($copy('Exam builder', 'Constructor de exámenes')); ?></h3>
+            <div class="fom-bank__card-actions">
+                <form method="post" action="<?php echo $activeurl->out(); ?>">
+                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                    <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
+                </form>
+            </div>
+        </div>
+        <div class="fom-bank__exam-grid">
+            <?php foreach ($examsummaries as $number => $summary): ?>
+                <?php
+                $exists = in_array($number, $examnumbers, true);
+                $approvedcount = $summary['approved'];
+                $label = $copy("Exam $number", "Examen $number");
+                $detailparams = ['lang' => $lang, 'panel' => 'exam', 'exam' => $number];
+                $detailurl = new moodle_url($route, $detailparams, 'foundations-exam-title');
+                $questionsurl = new moodle_url($route, $detailparams, 'foundations-exam-questions');
+                ?>
+                <article class="fom-bank__exam-card" aria-labelledby="foundations-overview-exam-<?php echo $number; ?>"
+                         <?php echo $number === $examnumber ? 'aria-current="true"' : ''; ?>>
+                    <h4 id="foundations-overview-exam-<?php echo $number; ?>"><?php echo s($label); ?></h4>
+                    <p><?php echo s($copy('Questions', 'Preguntas')); ?> <strong><?php echo "$approvedcount / $examtotal"; ?></strong>
+                        · <?php echo s($copy('Pending', 'Pendientes')); ?> <strong><?php echo max(0, $examtotal - $approvedcount); ?></strong></p>
+                    <progress aria-label="<?php echo s($copy("$label progress", "Avance del $label")); ?>"
+                        value="<?php echo min($examtotal, $approvedcount); ?>" max="<?php echo $examtotal; ?>"></progress>
+                    <span class="fom-bank__badge<?php echo $summary['released'] ? ' fom-bank__badge--published' : ''; ?>"><?php
+                        echo s($summary['released'] ? $copy('Published', 'Publicado') : ($exists
+                            ? $copy('In preparation', 'En preparación') : $copy('Not created', 'Sin crear'))); ?></span>
+                    <?php if ($summary['reserved']): ?>
+                        <span class="fom-bank__badge"><?php echo $summary['reserved']; ?>
+                            <?php echo s($copy('reserved', 'reservadas')); ?></span>
+                    <?php endif; ?>
+                    <?php if ($exists): ?>
+                        <div class="fom-bank__card-actions">
+                            <a href="<?php echo $detailurl->out(); ?>"><?php echo s($copy('Inventory', 'Inventario')); ?></a>
+                            <a href="<?php echo $questionsurl->out(); ?>"><?php
+                                echo s($copy("Questions ($approvedcount)", "Preguntas ($approvedcount)")); ?></a>
+                        </div>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
         </div>
         <div class="fom-bank__builder-summary">
             <h3 id="foundations-exam-title"><?php echo s($examlabel); ?></h3>
