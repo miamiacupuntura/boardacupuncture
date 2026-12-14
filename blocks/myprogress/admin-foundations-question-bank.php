@@ -30,10 +30,12 @@ $filtermethod = optional_param('methodfilter', '', PARAM_ALPHA);
 $filterchapter = optional_param('chapterfilter', '', PARAM_ALPHANUM);
 $filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
 $filtercase = optional_param('casefilter', '', PARAM_ALPHANUMEXT);
+$reviewbatch = $examnumber === 2 && optional_param('reviewbatch', false, PARAM_BOOL);
 $listpage = max(0, optional_param('page', 0, PARAM_INT));
 $listparams = array_filter([
     'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus,
     'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'outlinefilter' => $filteroutline, 'page' => $listpage,
+    'reviewbatch' => $reviewbatch ? 1 : 0,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
 $guidelinesuffix = $spanish ? '-es' : '';
@@ -583,7 +585,7 @@ if ($action === 'createexam') {
         }
     }
     if ($error === '') {
-        redirect(new moodle_url($pageurl, ['statusfilter' => 'draft'], 'foundations-saved-drafts'),
+        redirect(new moodle_url($pageurl, ['reviewbatch' => 1], 'foundations-saved-drafts'),
             $copy("$loaded drafts loaded, $reserved already reserved for Exam 2, $kept kept as published or assigned elsewhere.",
                 "$loaded borradores cargados, $reserved ya reservados para Exam 2 y $kept conservados como publicados o asignados a otro examen."),
             null, \core\output\notification::NOTIFY_SUCCESS);
@@ -995,9 +997,10 @@ uasort($allquestions, static fn(array $a, array $b): int => [
 $numberedquestions = $showexam ? $examquestions : $allquestions;
 $questionpositions = array_flip(array_keys($numberedquestions));
 $reviewstatus = $filterstatus === '' ? 'pending' : $filterstatus;
+$showreviewbatch = $showlist && $reviewbatch;
 $publishedcount = count(array_filter($savedquestions, static fn(array $question): bool => $question['status'] === 'published'));
 $bankcount = count($allquestions);
-$drafts = array_filter($numberedquestions, static function (array $item) use (
+$matchesfilters = static function (array $item) use (
     $filterdomain, $filtertopic, $reviewstatus, $filtercase, $filterchapter, $filtermethod, $filteroutline, $outlinearea, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
 ): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
@@ -1015,7 +1018,9 @@ $drafts = array_filter($numberedquestions, static function (array $item) use (
         && ($filtermethod === '' || $assessmentbucket($item) === $filtermethod
             || ($filtermethod === 'palpation' && $assessmentbucket($item) === 'pulse'))
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
-});
+};
+$drafts = $showreviewbatch ? array_intersect_key($numberedquestions, array_flip($exam2batch))
+    : array_filter($numberedquestions, $matchesfilters);
 $statuses = [
     'pending' => $copy('For review', 'Para revisar'),
     'all' => $copy('All questions', 'Todas las preguntas'),
@@ -1322,6 +1327,12 @@ echo $OUTPUT->header();
                                     <button type="submit" name="action" value="loadexamgroup"><?php
                                         echo s($copy('Load 4 review drafts', 'Cargar 4 borradores para revisión')); ?></button>
                                 </form>
+                            <?php endif; ?>
+                            <?php if ($number === 2): ?>
+                                <a href="<?php echo (new moodle_url($route, [
+                                    'lang' => $lang, 'exam' => 2, 'reviewbatch' => 1,
+                                ], 'foundations-saved-drafts'))->out(); ?>"><?php
+                                    echo s($copy('View the 4 questions', 'Ver las 4 preguntas')); ?></a>
                             <?php endif; ?>
                             <?php if ($showrelease): ?>
                                 <form method="post" action="<?php echo $detailurl->out(); ?>">
@@ -1722,16 +1733,21 @@ echo $OUTPUT->header();
     <?php if ($showlist || $showexam): ?>
     <section id="<?php echo s($collectionanchor); ?>" class="fom-bank__panel" aria-labelledby="foundations-draft-list">
         <div class="fom-bank__section-heading">
-            <h3 id="foundations-draft-list"><?php echo s($showexam
-                ? $copy("Published questions · $examlabel", "Preguntas publicadas · $examlabel")
-                : ($reviewstatus === 'pending' ? $copy('Questions to review', 'Preguntas para revisar')
-                    : ($statuses[$reviewstatus] ?? $copy('Questions', 'Preguntas')))); ?></h3>
+            <h3 id="foundations-draft-list"><?php echo s(match (true) {
+                $showexam => $copy("Published questions · $examlabel", "Preguntas publicadas · $examlabel"),
+                $showreviewbatch => $copy('Exam 2 · Four review questions', 'Examen 2 · Cuatro preguntas para revisar'),
+                $reviewstatus === 'pending' => $copy('Questions to review', 'Preguntas para revisar'),
+                default => $statuses[$reviewstatus] ?? $copy('Questions', 'Preguntas'),
+            }); ?></h3>
             <?php if ($questioncount): ?>
                 <p><?php echo ($listpage * $limit + 1) . '–' . min($questioncount, ($listpage + 1) * $limit)
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
-        <?php if ($showlist): ?>
+        <?php if ($showreviewbatch): ?>
+            <p><a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'pending'], $collectionanchor))->out(); ?>"><?php
+                echo s($copy('View all questions for review', 'Ver todas las preguntas para revisar')); ?></a></p>
+        <?php elseif ($showlist): ?>
             <nav class="fom-bank__links fom-bank__review-tabs" aria-label="<?php echo s($copy('Question status', 'Estado de las preguntas')); ?>">
                 <?php foreach (['pending' => $bankcount - $publishedcount, 'published' => $publishedcount, 'all' => $bankcount] as $code => $total): ?>
                     <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => $code], $collectionanchor))->out(); ?>"
@@ -1740,6 +1756,7 @@ echo $OUTPUT->header();
                 <?php endforeach; ?>
             </nav>
         <?php endif; ?>
+        <?php if (!$showreviewbatch): ?>
         <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' || $filteroutline !== '' ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
@@ -1779,6 +1796,7 @@ echo $OUTPUT->header();
             <div><button type="submit"><?php echo s($copy('Filter', 'Filtrar')); ?></button></div>
         </form>
         </details>
+        <?php endif; ?>
         <?php if (!$questionsonpage): ?>
             <p><?php echo s($showexam && !$examquestions
                 ? $copy('There are no published questions in this exam yet.', 'Todavía no hay preguntas publicadas en este examen.')

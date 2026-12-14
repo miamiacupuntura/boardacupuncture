@@ -42,6 +42,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php if ($reservedexam !== null): ?>
             <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $reservedexam]))->out(); ?>"><?php
                 echo s($copy("Reserved for Exam $reservedexam", "Reservada para el Examen $reservedexam")); ?></a>
+        <?php elseif ($reviewbatch && $cardstatus === 'published'): ?>
+            <?php $publishedin = $card['examNumber'] ?? 1; ?>
+            <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $publishedin]))->out(); ?>"><?php
+                echo s($copy("Exam $publishedin", "Examen $publishedin")); ?></a>
         <?php endif; ?>
         <?php if ($showexam && isset($methods[$cardmethod])): ?>
             <span class="fom-bank__badge"><?php echo s($methods[$cardmethod]); ?></span>
