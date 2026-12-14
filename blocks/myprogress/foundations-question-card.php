@@ -17,6 +17,7 @@ $cardrevision = $cardstatus === 'candidate' ? hash('sha256', serialize($card))
     : ($cardincollection ? ($draftrevisions[$cardid] ?? '') : $revision);
 $cardcategory = $card['category'] ?? '';
 $cardmethod = block_myprogress_foundations_assessment_method($card, $candidates);
+$cardarea = $outlinearea($card);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $reservedexam = $card['reservedExam'] ?? null;
 $canpublishcard = ($reservedexam ?? $examnumber) === $examnumber
@@ -46,6 +47,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php endif; ?>
         <?php if ($showexam && isset($methods[$cardmethod])): ?>
             <span class="fom-bank__badge"><?php echo s($methods[$cardmethod]); ?></span>
+        <?php endif; ?>
+        <?php if ($cardarea !== '' && ($showexam || !str_starts_with($cardarea, 'unknown'))): ?>
+            <span class="fom-bank__badge"><?php echo s($alloutlineareas[$cardarea]); ?></span>
         <?php endif; ?>
         <?php if ($showexam || $cardchapter !== 'unclassified'): ?>
             <span class="fom-bank__badge"><?php echo s($chapters[$cardchapter]); ?></span>
@@ -137,8 +141,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <?php endif; ?>
     <?php if ($showexam && $cardstored): ?>
         <details>
-            <summary><?php echo s($cardmethod === '' ? $copy('Classify by Maciocia chapter', 'Clasificar por capítulo de Maciocia')
-                : $copy('Edit assessment method and chapter', 'Editar método de evaluación y capítulo')); ?></summary>
+            <summary><?php echo s($copy('Edit NCBAHM classification and chapter', 'Editar clasificación NCBAHM y capítulo')); ?></summary>
             <form class="fom-bank__card-actions" method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
@@ -155,6 +158,16 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                         <select name="assessmentmethod">
                             <?php foreach ($methods as $code => $label): ?>
                                 <option value="<?php echo s($code); ?>"<?php echo $code === $cardmethod ? ' selected' : ''; ?>><?php
+                                    echo s($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endif; ?>
+                <?php if ($cardarea !== ''): ?>
+                    <label class="fom-bank__field"><?php echo s($copy('NCBAHM outline area', 'Área del temario NCBAHM')); ?>
+                        <select name="outlinearea">
+                            <?php foreach ($outlineareas[$card['domain']] as $code => $label): ?>
+                                <option value="<?php echo s($code); ?>"<?php echo $code === $cardarea ? ' selected' : ''; ?>><?php
                                     echo s($label); ?></option>
                             <?php endforeach; ?>
                         </select>

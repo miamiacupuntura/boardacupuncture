@@ -25,6 +25,7 @@ $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
+$filteroutline = optional_param('outlinefilter', '', PARAM_ALPHA);
 $filtermethod = optional_param('methodfilter', '', PARAM_ALPHA);
 $filterchapter = optional_param('chapterfilter', '', PARAM_ALPHANUM);
 $filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
@@ -32,7 +33,7 @@ $filtercase = optional_param('casefilter', '', PARAM_ALPHANUMEXT);
 $listpage = max(0, optional_param('page', 0, PARAM_INT));
 $listparams = array_filter([
     'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus,
-    'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'page' => $listpage,
+    'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'outlinefilter' => $filteroutline, 'page' => $listpage,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
 $guidelinesuffix = $spanish ? '-es' : '';
@@ -73,6 +74,10 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
+$outlineareas = block_myprogress_foundations_outline_areas($lang);
+$alloutlineareas = $outlineareas['differentiation'] + $outlineareas['planning'];
+$outlinearea = static fn(array $question): string =>
+    block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
 $methods = [
     'observation' => $copy('Observation', 'Observación'),
     'listening' => $copy('Listening and smelling', 'Auscultación y olfacción'),
@@ -91,13 +96,14 @@ $topic = $draft['topic'] ?? '';
 $category = $draft['category'] ?? '';
 $chapter = $draft ? block_myprogress_foundations_question_chapter($draft, $candidates) : 'unclassified';
 $assessmentmethod = $draft ? block_myprogress_foundations_assessment_method($draft, $candidates) : '';
+$questionarea = $outlinearea($draft);
 $source = $draft['source'] ?? '';
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
 
 $export = static function (array $question): array {
     $key = $question['correctLabel'];
     return array_merge(
-        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber', 'assessmentMethod'])),
+        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber', 'assessmentMethod', 'outlineArea'])),
         block_myprogress_foundations_export_locale($question['en'], $key, false),
         [
             'correctLabel' => $key,
@@ -109,6 +115,9 @@ if ($id !== '' && optional_param('download', false, PARAM_BOOL)) {
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $id . '.json"');
     $metadata = ['chapter' => $chapter] + ($assessmentmethod === '' ? [] : ['assessmentMethod' => $assessmentmethod]);
+    if ($questionarea !== '') {
+        $metadata['outlineArea'] = $questionarea;
+    }
     echo json_encode($export($metadata + $draft), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
@@ -144,6 +153,7 @@ if ($action === 'createexam') {
     $panel = 'exam';
     $selectedchapter = required_param('chapter', PARAM_ALPHANUM);
     $selectedmethod = optional_param('assessmentmethod', $assessmentmethod, PARAM_ALPHA);
+    $selectedarea = optional_param('outlinearea', $questionarea, PARAM_ALPHA);
     try {
         if ($domain === 'assessment' && !isset($methods[$selectedmethod])) {
             throw new InvalidArgumentException('assessment method');
@@ -151,7 +161,13 @@ if ($action === 'createexam') {
         if (!$isquestionpublished || ($draft['examNumber'] ?? 1) !== $examnumber || !isset($chapters[$selectedchapter])) {
             throw new InvalidArgumentException('chapter');
         }
+        if (isset($outlineareas[$domain]) && !isset($outlineareas[$domain][$selectedarea])) {
+            throw new InvalidArgumentException('outline area');
+        }
         $draft['chapter'] = $selectedchapter;
+        if (isset($outlineareas[$domain])) {
+            $draft['outlineArea'] = $selectedarea;
+        }
         if ($domain === 'assessment') {
             $draft['assessmentMethod'] = $selectedmethod;
         }
@@ -160,8 +176,8 @@ if ($action === 'createexam') {
             $copy('Question classification saved.', 'Clasificación de la pregunta guardada.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (InvalidArgumentException | DomainException | RuntimeException $failure) {
-        $error = $copy('The chapter could not be saved. Reload the builder and try again.',
-            'No se pudo guardar el capítulo. Recarga el constructor y vuelve a intentarlo.');
+        $error = $copy('The classification could not be saved. Reload the builder and try again.',
+            'No se pudo guardar la clasificación. Recarga el constructor y vuelve a intentarlo.');
         $id = '';
     }
 } elseif ($action === 'reservetonext') {
@@ -275,6 +291,9 @@ if ($action === 'createexam') {
                 unset($approved['reservedExam']);
                 $approved['status'] = 'published';
                 $approved['chapter'] = $chapter;
+                if ($questionarea !== '') {
+                    $approved['outlineArea'] = $questionarea;
+                }
                 if ($assessmentmethod !== '') {
                     $approved['assessmentMethod'] = $assessmentmethod;
                 }
@@ -465,6 +484,10 @@ PROMPT;
     if ($domain === 'assessment' && $assessmentmethod === '') {
         $assessmentmethod = 'unclassified';
     }
+    $questionarea = isset($outlineareas[$domain]) ? optional_param('outlinearea', '', PARAM_ALPHA) : '';
+    if ($questionarea === '' && isset($outlineareas[$domain])) {
+        $questionarea = $outlinearea(['domain' => $domain, 'questionId' => $id, 'category' => $category] + $draft);
+    }
     $caseid = $draft['caseId'] ?? '';
     if ($caseid === '') {
         $caseid = optional_param('case', '', PARAM_ALPHANUMEXT);
@@ -489,7 +512,8 @@ PROMPT;
     }
 
     try {
-        if (!isset($domains[$domain], $chapters[$chapter]) || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod])) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
+        if (!isset($domains[$domain], $chapters[$chapter]) || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod]))
+                || ($questionarea !== '' && !isset($outlineareas[$domain][$questionarea])) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
             throw new InvalidArgumentException('metadata');
         }
         if ($action === 'generate') {
@@ -537,6 +561,9 @@ PROMPT;
         if ($assessmentmethod !== '') {
             $content['assessmentMethod'] = $assessmentmethod;
         }
+        if ($questionarea !== '') {
+            $content['outlineArea'] = $questionarea;
+        }
         if (isset($draft['reservedExam'])) {
             $content['reservedExam'] = $draft['reservedExam'];
         }
@@ -572,8 +599,10 @@ if ($exampublished) {
         // Apply current editorial classification without modifying the student snapshot.
         $question['chapter'] = $savedquestions[$questionid]['chapter']
             ?? block_myprogress_foundations_question_chapter($question, $candidates);
-        if (isset($savedquestions[$questionid]['assessmentMethod'])) {
-            $question['assessmentMethod'] = $savedquestions[$questionid]['assessmentMethod'];
+        foreach (['assessmentMethod', 'outlineArea'] as $field) {
+            if (isset($savedquestions[$questionid][$field])) {
+                $question[$field] = $savedquestions[$questionid][$field];
+            }
         }
     }
     unset($question);
@@ -589,6 +618,7 @@ $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 
 $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
 $chaptercounts = array_fill_keys(array_keys($chapters), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$outlinecounts = array_fill_keys(array_keys($alloutlineareas), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $methodcounts = array_fill_keys(array_keys($methods), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $methodcounts['pulse'] = ['candidate' => 0, 'draft' => 0, 'published' => 0];
 $assessmentbucket = static function (array $question) use ($candidates): string {
@@ -609,6 +639,10 @@ foreach ($allquestions as $questionid => $question) {
     if ($method !== '') {
         $methodcounts[$method][$status]++;
     }
+    $area = $outlinearea($question);
+    if ($area !== '') {
+        $outlinecounts[$area][$status]++;
+    }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)][$status]++;
 }
 foreach ($examquestions as $question) {
@@ -619,6 +653,10 @@ foreach ($examquestions as $question) {
     $method = $assessmentbucket($question);
     if ($method !== '') {
         $methodcounts[$method]['published']++;
+    }
+    $area = $outlinearea($question);
+    if ($area !== '') {
+        $outlinecounts[$area]['published']++;
     }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)]['published']++;
 }
@@ -633,7 +671,7 @@ uasort($allquestions, static fn(array $a, array $b): int => [
 $numberedquestions = $showexam ? $examquestions : $allquestions;
 $questionpositions = array_flip(array_keys($numberedquestions));
 $drafts = array_filter($numberedquestions, static function (array $item) use (
-    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $filtermethod, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
+    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $filtermethod, $filteroutline, $outlinearea, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
 ): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
@@ -641,6 +679,7 @@ $drafts = array_filter($numberedquestions, static function (array $item) use (
         && ($showexam || $filterstatus === '' || $status === $filterstatus)
         && ($filterstatus !== 'draft' || ($item['reservedExam'] ?? $examnumber) === $examnumber)
         && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
+        && ($filteroutline === '' || $outlinearea($item) === $filteroutline)
         && ($filtermethod === '' || $assessmentbucket($item) === $filtermethod
             || ($filtermethod === 'palpation' && $assessmentbucket($item) === 'pulse'))
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
@@ -970,33 +1009,43 @@ echo $OUTPUT->header();
             )); ?></p>
         </div>
         <?php foreach ([
-            [$copy('Coverage by exam topic', 'Cobertura por tópico'), 'topicfilter', $topics, $topiccounts],
-            [$copy('Coverage by Maciocia chapter', 'Cobertura por capítulo de Maciocia'), 'chapterfilter', $chapters, $chaptercounts],
-        ] as [$coverageheading, $filtername, $groups, $coveragecounts]): ?>
-            <?php $covered = count(array_filter($coveragecounts, static fn(array $row): bool => $row['published'] > 0)); ?>
+            [$copy('Domain II · NCBAHM topics', 'Dominio II · Temas NCBAHM'), 'outlinefilter',
+                $outlineareas['differentiation'], $outlinecounts, 'unknownpattern'],
+            [$copy('Domain III · NCBAHM skills', 'Dominio III · Destrezas NCBAHM'), 'outlinefilter',
+                $outlineareas['planning'], $outlinecounts, 'unknownplan'],
+            [$copy('Coverage by exam topic', 'Cobertura por tópico'), 'topicfilter', $topics, $topiccounts, 'unclassified'],
+            [$copy('Coverage by Maciocia chapter', 'Cobertura por capítulo de Maciocia'), 'chapterfilter', $chapters, $chaptercounts, 'unclassified'],
+        ] as [$coverageheading, $filtername, $groups, $coveragecounts, $unknown]): ?>
+            <?php $covered = count(array_filter(
+                array_intersect_key($coveragecounts, $groups), static fn(array $row): bool => $row['published'] > 0
+            )); ?>
             <details>
                 <summary><?php echo s($coverageheading); ?>
                     <span class="fom-bank__badge"><?php
-                        echo $covered - (int)(($coveragecounts['unclassified']['published'] ?? 0) > 0);
-                    ?> / <?php echo count($groups) - (int)isset($groups['unclassified']); ?></span>
-                    <?php if (!empty($coveragecounts['unclassified']['published'])): ?>
-                        <span class="fom-bank__badge"><?php echo $coveragecounts['unclassified']['published']; ?>
+                        echo $covered - (int)(($coveragecounts[$unknown]['published'] ?? 0) > 0);
+                    ?> / <?php echo count($groups) - (int)isset($groups[$unknown]); ?></span>
+                    <?php if (!empty($coveragecounts[$unknown]['published'])): ?>
+                        <span class="fom-bank__badge"><?php echo $coveragecounts[$unknown]['published']; ?>
                             <?php echo s($copy('unclassified', 'sin clasificar')); ?></span>
                     <?php endif; ?>
                 </summary>
-                <p><?php echo s($copy('Zero marks a gap in coverage. These topics and chapters show coverage rather than quotas.',
-                    'El cero indica un área sin cobertura. Los tópicos y capítulos muestran cobertura.')); ?></p>
+                <p><?php echo s($copy('Zero marks a gap in coverage.',
+                    'El cero indica un área sin cobertura.')); ?></p>
                 <?php if ($filtername === 'topicfilter'): ?>
                     <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
                         'Exams List · Curso de Foundations')); ?></a></p>
-                <?php else: ?>
+                <?php elseif ($filtername === 'chapterfilter'): ?>
                     <p><?php echo s($copy('The Foundations of Chinese Medicine, 3rd edition · chapters used in the Study Guide',
                         'The Foundations of Chinese Medicine, 3.ª edición · capítulos utilizados en la guía de estudio')); ?></p>
+                <?php else: ?>
+                    <p><?php echo s($copy('NCBAHM sets the weight for the whole domain.',
+                        'NCBAHM establece el peso del dominio completo.')); ?></p>
                 <?php endif; ?>
                 <div class="fom-bank__inventory" role="region" tabindex="0" aria-label="<?php echo s($coverageheading); ?>">
                     <table>
                         <thead><tr>
-                            <th scope="col"><?php echo s($filtername === 'topicfilter' ? $copy('Topic', 'Tópico') : $copy('Chapter', 'Capítulo')); ?></th>
+                            <th scope="col"><?php echo s($filtername === 'chapterfilter' ? $copy('Chapter', 'Capítulo')
+                                : ($unknown === 'unknownplan' ? $copy('Skill', 'Destreza') : $copy('Topic', 'Tema'))); ?></th>
                             <th scope="col"><?php echo s($copy('Candidates', 'Candidatas')); ?></th>
                             <th scope="col"><?php echo s($copy('Drafts', 'Borradores')); ?></th>
                             <?php if ($filtername === 'topicfilter'): ?>
@@ -1143,6 +1192,19 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </select>
             </label>
+            <label class="fom-bank__field"><?php echo s($copy('NCBAHM outline area (Domains II–III)', 'Área del temario NCBAHM (dominios II–III)')); ?>
+                <select name="outlinearea">
+                    <option value=""><?php echo s($copy('Choose an area', 'Selecciona un área')); ?></option>
+                    <?php foreach ($outlineareas as $code => $areas): ?>
+                        <optgroup label="<?php echo s($domains[$code]); ?>">
+                            <?php foreach ($areas as $value => $label): ?>
+                                <option value="<?php echo s($value); ?>"<?php echo $questionarea === $value ? ' selected' : ''; ?>><?php
+                                    echo s($label); ?></option>
+                            <?php endforeach; ?>
+                        </optgroup>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <?php if ($id === '' || ($draft['caseId'] ?? '') === ''): ?>
                 <label class="fom-bank__field"><?php echo s($copy('Clinical case (optional)', 'Caso clínico (opcional)')); ?>
                     <select name="case">
@@ -1223,7 +1285,7 @@ echo $OUTPUT->header();
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
-        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' ? ' open' : ''; ?>>
+        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' || $filteroutline !== '' ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
@@ -1237,6 +1299,7 @@ echo $OUTPUT->header();
                     ['topicfilter', $copy('Exam topic', 'Tópico del examen'), $topics, $filtertopic],
                     ['methodfilter', $copy('Assessment method', 'Método de evaluación'),
                         $methods + ['pulse' => $copy('Pulse assessment', 'Evaluación del pulso')], $filtermethod],
+                    ['outlinefilter', $copy('NCBAHM outline area', 'Área del temario NCBAHM'), $alloutlineareas, $filteroutline],
                     ['chapterfilter', $copy('Maciocia chapter', 'Capítulo de Maciocia'), $chapters, $filterchapter],
                     ['casefilter', $copy('Clinical case', 'Caso clínico'),
                         array_map(static fn(array $case): string => $case['title'][$lang], $clinicalcases), $filtercase],

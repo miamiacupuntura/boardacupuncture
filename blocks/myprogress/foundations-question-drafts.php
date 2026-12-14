@@ -148,6 +148,53 @@ function block_myprogress_foundations_assessment_method(array $question, array $
     };
 }
 
+/** Return the listed NCBAHM topics and skills for Domains II and III, in outline order. */
+function block_myprogress_foundations_outline_areas(string $lang): array {
+    $areas = [
+        'differentiation' => [
+            'yinyang' => ['Yin and Yang', 'Yin y Yang'],
+            'fiveelements' => ['Five Elements', 'Cinco Elementos'],
+            'eightprinciples' => ['Eight Principles', 'Ocho Principios'],
+            'vitals' => ['Qi, Blood and Body Fluids', 'Qi, Sangre y Líquidos Corporales'],
+            'channels' => ['Channels and Collaterals', 'Canales y colaterales'],
+            'zangfu' => ['Zang Fu', 'Zang Fu'],
+            'sixstages' => ['Six Stages', 'Seis Etapas'],
+            'fourlevels' => ['Four Levels', 'Cuatro Niveles'],
+            'tripleburner' => ['Triple Burner', 'Triple Calentador'],
+            'internaletiology' => ['Internal etiology', 'Etiología interna'],
+            'externaletiology' => ['External etiology', 'Etiología externa'],
+            'otheretiology' => ['Miscellaneous etiology', 'Otras causas'],
+            'organclock' => ['Chinese organ clock', 'Reloj de órganos de la medicina china'],
+            'unknownpattern' => ['Unclassified topic', 'Tema sin clasificar'],
+        ],
+        'planning' => [
+            'principles' => ['Formulate treatment principles', 'Formular principios de tratamiento'],
+            'priorities' => ['Set priorities and develop a plan', 'Fijar prioridades y elaborar un plan'],
+            'modifyplan' => ['Modify the plan based on the patient’s response', 'Ajustar el plan según la respuesta del paciente'],
+            'explainplan' => ['Explain the findings and plan to the patient', 'Explicar al paciente los hallazgos y el plan'],
+            'selfcare' => ['Counsel on self-care', 'Orientar sobre autocuidado'],
+            'diet' => ['Provide dietary guidance', 'Dar orientación alimentaria'],
+            'unknownplan' => ['Unclassified skill', 'Destreza sin clasificar'],
+        ],
+    ];
+    return array_map(static fn(array $group): array => array_map(
+        static fn(array $labels): string => $labels[$lang === 'es' ? 1 : 0], $group
+    ), $areas);
+}
+
+/** Use explicit editorial classification or the reviewed catalogue for existing questions. */
+function block_myprogress_foundations_outline_area(array $question, array $candidates, array $areas): string {
+    $domain = $question['domain'] ?? '';
+    if (!isset($areas[$domain])) {
+        return '';
+    }
+    $seed = $candidates[$question['questionId']] ?? [];
+    $seedarea = ($seed['domain'] ?? '') === $domain && ($seed['category'] ?? '') === ($question['category'] ?? '')
+        ? ($seed['outlineArea'] ?? '') : '';
+    $area = $question['outlineArea'] ?? $seedarea;
+    return isset($areas[$domain][$area]) ? $area : array_key_last($areas[$domain]);
+}
+
 /** Read the editable and individually published questions from private storage. */
 function block_myprogress_foundations_read_drafts(string $directory, ?array &$revisions = null): array {
     $drafts = [];
@@ -171,6 +218,7 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     $id = $question['questionId'] ?? '';
     $domain = $question['domain'] ?? '';
     $chapter = $question['chapter'] ?? null;
+    $area = $question['outlineArea'] ?? null;
     $method = $question['assessmentMethod'] ?? null;
     $topic = $question['topic'] ?? null;
     $category = $question['category'] ?? '';
@@ -178,6 +226,7 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     $caseid = $question['caseId'] ?? '';
     if (!is_string($id) || !preg_match('/\AFOM-[a-f0-9]{24}\z/', $id)
             || !is_string($domain) || !isset(block_myprogress_foundations_exam_quotas()[$domain])
+            || ($area !== null && (!is_string($area) || !isset(block_myprogress_foundations_outline_areas('en')[$domain][$area])))
             || ($method !== null && (!is_string($method) || ($method !== 'unclassified'
                 && !isset(block_myprogress_foundations_assessment_targets()[$method]))))
             || ($chapter !== null && (!is_string($chapter) || ($chapter !== 'unclassified'
@@ -220,7 +269,8 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
     return block_myprogress_foundations_validate_draft($draft) + [
         'questionId' => $id, 'domain' => $domain, 'category' => $category, 'caseId' => $caseid, 'topic' => trim($topic), 'source' => trim($source), 'status' => 'draft',
     ] + ($chapter === null ? [] : ['chapter' => $chapter])
-        + ($domain === 'assessment' && $method !== null ? ['assessmentMethod' => $method] : []);
+        + ($domain === 'assessment' && $method !== null ? ['assessmentMethod' => $method] : [])
+        + ($area === null ? [] : ['outlineArea' => $area]);
 }
 
 /** Find numbered exam projects or released exams in private storage. */
