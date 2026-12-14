@@ -614,8 +614,15 @@ $surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_sur
 $canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
 $allquestions = $savedquestions + $candidates;
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
+$manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
+    || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
+$showclinical = $id === '' && ($panel === 'clinical' || $action === 'publishcase');
+$showguideline = $id === '' && $panel === 'guideline';
+$showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
+    && ($manual || $panel === 'generate' || $action === 'generate');
+$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate;
 $examsummaries = [];
-if ($showexam) {
+if ($showexam || $showlist) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
@@ -694,14 +701,22 @@ uasort($allquestions, static fn(array $a, array $b): int => [
 ] <=> [$topicorder[$b['category'] ?? ''] ?? PHP_INT_MAX, -($b['updated'] ?? 0)]);
 $numberedquestions = $showexam ? $examquestions : $allquestions;
 $questionpositions = array_flip(array_keys($numberedquestions));
+$reviewstatus = $filterstatus === '' ? 'pending' : $filterstatus;
+$publishedcount = count(array_filter($savedquestions, static fn(array $question): bool => $question['status'] === 'published'));
+$bankcount = count($allquestions);
 $drafts = array_filter($numberedquestions, static function (array $item) use (
-    $filterdomain, $filtertopic, $filterstatus, $filtercase, $filterchapter, $filtermethod, $filteroutline, $outlinearea, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
+    $filterdomain, $filtertopic, $reviewstatus, $filtercase, $filterchapter, $filtermethod, $filteroutline, $outlinearea, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
 ): bool {
     $status = isset($savedquestions[$item['questionId']]) ? $item['status'] : 'candidate';
+    $matchesstatus = match ($reviewstatus) {
+        'all' => true,
+        'pending' => $status !== 'published',
+        default => $status === $reviewstatus,
+    };
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
         && ($filtertopic === '' || ($item['category'] ?? '') === $filtertopic)
-        && ($showexam || $filterstatus === '' || $status === $filterstatus)
-        && ($filterstatus !== 'draft' || ($item['reservedExam'] ?? $examnumber) === $examnumber)
+        && ($showexam || $matchesstatus)
+        && ($reviewstatus !== 'draft' || ($item['reservedExam'] ?? $examnumber) === $examnumber)
         && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
         && ($filteroutline === '' || $outlinearea($item) === $filteroutline)
         && ($filtermethod === '' || $assessmentbucket($item) === $filtermethod
@@ -709,17 +724,12 @@ $drafts = array_filter($numberedquestions, static function (array $item) use (
         && ($filtercase === '' || ($item['caseId'] ?? '') === $filtercase);
 });
 $statuses = [
+    'pending' => $copy('For review', 'Para revisar'),
+    'all' => $copy('All questions', 'Todas las preguntas'),
     'candidate' => $copy('Candidate', 'Candidata'),
     'draft' => $copy('Draft', 'Borrador'),
     'published' => $copy('Published', 'Publicada'),
 ];
-$manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
-    || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
-$showclinical = $id === '' && ($panel === 'clinical' || $action === 'publishcase');
-$showguideline = $id === '' && $panel === 'guideline';
-$showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical
-    && ($manual || $panel === 'generate' || $action === 'generate');
-$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate;
 $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
 $reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
 $nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft, $examnumber) : null;
@@ -801,6 +811,8 @@ echo $OUTPUT->header();
 .fom-bank button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
 .fom-bank__form{display:grid;gap:12px}
 .fom-bank__builder{background:#faf7ff;border-color:#d9c7fc}
+.fom-bank__review-tabs{margin:8px 0 10px}
+.fom-bank .fom-bank__review-tabs a[aria-current="page"]{border-color:#7748bb;background:#f3eeff;color:#532e91}
 .fom-bank__exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:16px}
 .fom-bank__exam-card{min-width:0;padding:12px;border:1px solid #ded4ef;border-radius:8px;background:#fff}
 .fom-bank__exam-card[aria-current="true"]{border-color:#8962ce;box-shadow:inset 0 3px #8962ce}
@@ -878,7 +890,7 @@ echo $OUTPUT->header();
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
             <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Foundation Question Bank', 'Banco de preguntas de Foundations')); ?></a>
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
-            <a href="<?php echo (new moodle_url($pageurl, $listparams))->out(); ?>"><?php
+            <a href="<?php echo (new moodle_url($pageurl, [], 'foundations-saved-drafts'))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
                 echo s($copy('Exam builder', 'Constructor de examen')); ?> · <?php echo array_sum($counts); ?>/100</a>
@@ -935,7 +947,7 @@ echo $OUTPUT->header();
     <?php if ($showclinical): ?>
         <?php require(__DIR__ . '/foundations-clinical-admin.php'); ?>
     <?php endif; ?>
-    <?php if ($showexam): ?>
+    <?php if ($showlist || $showexam): ?>
     <section class="fom-bank__panel fom-bank__builder" id="foundations-exam-builder" aria-labelledby="foundations-overview-title">
         <div class="fom-bank__section-heading">
             <h3 id="foundations-overview-title"><?php echo s($copy('Exam builder', 'Constructor de exámenes')); ?></h3>
@@ -980,6 +992,10 @@ echo $OUTPUT->header();
                 </article>
             <?php endforeach; ?>
         </div>
+    </section>
+    <?php endif; ?>
+    <?php if ($showexam): ?>
+    <section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-exam-title">
         <div class="fom-bank__builder-summary">
             <h3 id="foundations-exam-title"><?php echo s($examlabel); ?></h3>
             <p><a href="#foundations-exam-questions"><strong><?php echo array_sum($counts); ?> / 100</strong>
@@ -1333,13 +1349,23 @@ echo $OUTPUT->header();
         <div class="fom-bank__section-heading">
             <h3 id="foundations-draft-list"><?php echo s($showexam
                 ? $copy("Published questions · $examlabel", "Preguntas publicadas · $examlabel")
-                : $copy('Questions to review', 'Preguntas para revisar')); ?></h3>
+                : ($reviewstatus === 'pending' ? $copy('Questions to review', 'Preguntas para revisar')
+                    : ($statuses[$reviewstatus] ?? $copy('Questions', 'Preguntas')))); ?></h3>
             <?php if ($questioncount): ?>
                 <p><?php echo ($listpage * $limit + 1) . '–' . min($questioncount, ($listpage + 1) * $limit)
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
-        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filterstatus !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' || $filteroutline !== '' ? ' open' : ''; ?>>
+        <?php if ($showlist): ?>
+            <nav class="fom-bank__links fom-bank__review-tabs" aria-label="<?php echo s($copy('Question status', 'Estado de las preguntas')); ?>">
+                <?php foreach (['pending' => $bankcount - $publishedcount, 'published' => $publishedcount, 'all' => $bankcount] as $code => $total): ?>
+                    <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => $code], $collectionanchor))->out(); ?>"
+                        <?php echo $reviewstatus === $code ? 'aria-current="page"' : ''; ?>><?php
+                        echo s($statuses[$code]); ?> (<?php echo $total; ?>)</a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
+        <details class="fom-bank__filters"<?php echo $filterdomain !== '' || $filtertopic !== '' || $filtercase !== '' || $filterchapter !== '' || $filtermethod !== '' || $filteroutline !== '' ? ' open' : ''; ?>>
             <summary><?php echo s($copy('Filter questions', 'Filtrar preguntas')); ?></summary>
         <form class="fom-bank__form" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
@@ -1359,12 +1385,14 @@ echo $OUTPUT->header();
                         array_map(static fn(array $case): string => $case['title'][$lang], $clinicalcases), $filtercase],
                 ];
                 if ($showlist) {
-                    $filters[] = ['statusfilter', $copy('Status', 'Estado'), $statuses, $filterstatus];
+                    $filters[] = ['statusfilter', $copy('Status', 'Estado'), $statuses, $reviewstatus];
                 }
                 foreach ($filters as [$name, $label, $options, $selected]): ?>
                     <label class="fom-bank__field"><?php echo s($label); ?>
                         <select name="<?php echo s($name); ?>">
-                            <option value=""><?php echo s($copy('All', 'Todos')); ?></option>
+                            <?php if ($name !== 'statusfilter'): ?>
+                                <option value=""><?php echo s($copy('All', 'Todos')); ?></option>
+                            <?php endif; ?>
                             <?php foreach ($options as $value => $text): ?>
                                 <option value="<?php echo s($value); ?>"<?php echo $selected === $value ? ' selected' : ''; ?>><?php
                                     echo s($text); ?></option>
@@ -1379,7 +1407,9 @@ echo $OUTPUT->header();
         <?php if (!$questionsonpage): ?>
             <p><?php echo s($showexam && !$examquestions
                 ? $copy('There are no published questions in this exam yet.', 'Todavía no hay preguntas publicadas en este examen.')
-                : $copy('No questions match these filters.', 'No hay preguntas para estos filtros.')); ?></p>
+                : ($showlist && $reviewstatus === 'pending' && ($bankcount === $publishedcount)
+                    ? $copy('There are no candidates or drafts awaiting review.', 'No hay candidatas ni borradores pendientes de revisión.')
+                    : $copy('No questions match these filters.', 'No hay preguntas para estos filtros.'))); ?></p>
         <?php else: ?>
             <?php foreach ($questionsonpage as $card): ?>
                 <?php require(__DIR__ . '/foundations-question-card.php'); ?>

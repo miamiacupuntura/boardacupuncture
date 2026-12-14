@@ -74,7 +74,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <button name="action" value="savecandidate" type="submit"><?php echo s($copy('Save as draft', 'Guardar como borrador')); ?></button>
             </form>
         <?php endif; ?>
-        <?php if ($cardstatus !== 'published'): ?>
+        <?php if ($cardstatus !== 'published' && $reservedexam !== null && $reservedexam !== $examnumber): ?>
+            <a href="<?php echo (new moodle_url($cardurl, ['exam' => $reservedexam]))->out(); ?>"><?php
+                echo s($copy("Review for Exam $reservedexam", "Revisar para el Examen $reservedexam")); ?></a>
+        <?php elseif ($cardstatus !== 'published'): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
