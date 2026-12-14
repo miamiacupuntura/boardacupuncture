@@ -433,14 +433,20 @@ if ($action === 'createexam') {
         );
     }
 } elseif ($action === 'adaptquiz') {
+    $generationexam = optional_param('generationexam', $examnumber, PARAM_INT);
+    if (!in_array($generationexam, $examnumbers, true)) {
+        throw new invalid_parameter_exception('Unknown Foundations exam.');
+    }
+    $generationurl = new moodle_url($route, ['lang' => $lang, 'exam' => $generationexam]);
+    $generationexamfile = "$directory/exam-$generationexam.json";
     try {
-        if (is_file($examfile)) {
-            throw new DomainException('source');
+        if (is_file($generationexamfile)) {
+            throw new DomainException('released');
         }
         require_once(__DIR__ . '/foundations-quiz-source.php');
         $sourcequestion = $aienabled ? block_myprogress_foundations_pick_quiz_source(
             $CFG->dataroot, block_myprogress_foundations_read_drafts($directory), $candidates,
-            array_column($seed, 'quizFingerprint'), $examnumber
+            array_column($seed, 'quizFingerprint'), $generationexam
         ) : null;
         if (!$sourcequestion) {
             $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
@@ -449,22 +455,25 @@ if ($action === 'createexam') {
             }
             try {
                 $saved = block_myprogress_foundations_read_drafts($directory);
-                $approved = block_myprogress_foundations_exam_questions($saved, $examnumber);
-                if (is_file($examfile)
-                        || !block_myprogress_foundations_has_exam_slot($approved, 'assessment', 'inquiry', $candidates)) {
-                    throw new DomainException('source');
+                $approved = block_myprogress_foundations_exam_questions($saved, $generationexam);
+                if (is_file($generationexamfile)) {
+                    throw new DomainException('released');
                 }
-                $pendinginquiry = array_filter($saved, static fn(array $question): bool =>
-                    $question['status'] === 'draft' && ($question['reservedExam'] ?? $examnumber) === $examnumber
-                    && $question['domain'] === 'assessment'
-                    && block_myprogress_foundations_assessment_method($question, $candidates) === 'inquiry');
+                $pending = array_filter($saved, static function (array $question) use ($approved, $generationexam, $candidates): bool {
+                    if ($question['status'] !== 'draft' || ($question['reservedExam'] ?? $generationexam) !== $generationexam) {
+                        return false;
+                    }
+                    $method = block_myprogress_foundations_assessment_method($question, $candidates);
+                    return $method !== 'unclassified' && isset(block_myprogress_foundations_exam_topics()[$question['category'] ?? ''])
+                        && block_myprogress_foundations_has_exam_slot($approved, $question['domain'], $method, $candidates);
+                });
                 $inquirydraftid = null;
-                if (block_myprogress_foundations_has_exam_slot($approved + $pendinginquiry, 'assessment', 'inquiry', $candidates)) {
+                if (block_myprogress_foundations_has_exam_slot($approved + $pending, 'assessment', 'inquiry', $candidates)) {
                     foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidateid => $candidate) {
                         if ($candidate['domain'] === 'assessment'
                                 && block_myprogress_foundations_assessment_method($candidate, $candidates) === 'inquiry') {
                             $inquirydraftid = $candidateid;
-                            $candidate['reservedExam'] = $examnumber;
+                            $candidate['reservedExam'] = $generationexam;
                             $candidate['updated'] = time();
                             $candidate['updatedBy'] = (int)$USER->id;
                             block_myprogress_foundations_write_draft($directory, $candidateid, $candidate, '');
@@ -476,14 +485,15 @@ if ($action === 'createexam') {
                 $lock->release();
             }
             if ($inquirydraftid !== null) {
-                redirect(new moodle_url($pageurl, ['draft' => $inquirydraftid]),
+                redirect(new moodle_url($generationurl, ['draft' => $inquirydraftid]),
                     $copy('Inquiry question saved for review from the curated bank.',
                         'Pregunta de interrogatorio del banco editorial guardada para revisión.'),
                     null, \core\output\notification::NOTIFY_SUCCESS);
             }
-            if ($pendinginquiry) {
-                redirect(new moodle_url($pageurl, ['methodfilter' => 'inquiry', 'statusfilter' => 'draft'], 'foundations-saved-drafts'),
-                    $copy('Inquiry drafts are already available for review.', 'Ya hay borradores de interrogatorio para revisar.'),
+            if ($pending) {
+                redirect(new moodle_url($generationurl, ['draft' => array_key_first($pending)]),
+                    $copy("Opening an existing draft that fits Exam $generationexam.",
+                        "Se abrió un borrador existente que encaja en el Examen $generationexam."),
                     null, \core\output\notification::NOTIFY_INFO);
             }
             throw new DomainException('source');
@@ -514,18 +524,21 @@ PROMPT;
         $draftid = $sourcequestion['questionId'];
         unset($sourcequestion['stem'], $sourcequestion['options']);
         $content += $sourcequestion + [
-            'status' => 'draft', 'reservedExam' => $examnumber, 'updated' => time(), 'updatedBy' => (int)$USER->id,
+            'status' => 'draft', 'reservedExam' => $generationexam, 'updated' => time(), 'updatedBy' => (int)$USER->id,
         ];
         block_myprogress_foundations_write_draft($directory, $draftid, $content, '');
-        redirect(new moodle_url($pageurl, ['draft' => $draftid]),
+        redirect(new moodle_url($generationurl, ['draft' => $draftid]),
             $copy('Quiz question saved for review.', 'Pregunta del Quiz guardada para revisión.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (DomainException $failure) {
-        $error = $aienabled
+        $error = $failure->getMessage() === 'released'
+            ? $copy("Exam $generationexam has already been published. Choose another exam for the new draft.",
+                "El Examen $generationexam ya se publicó. Elige otro examen para el nuevo borrador.")
+            : ($aienabled
             ? $copy('No unused question is available for the current slots. Check the exam inventory and draft list.',
                 'No hay preguntas disponibles para los cupos actuales. Revisa el inventario y la lista de borradores.')
             : $copy('There is no available Inquiry draft and Moodle has no active AI text provider.',
-                'No hay borradores de interrogatorio disponibles y Moodle no tiene un proveedor de texto activo.');
+                'No hay borradores de interrogatorio disponibles y Moodle no tiene un proveedor de texto activo.'));
     } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
         $error = $copy('The Quiz draft could not be prepared. Check the Moodle text provider and try again.',
             'No se pudo preparar el borrador del Quiz. Revisa el proveedor de texto de Moodle y vuelve a intentarlo.');
@@ -1111,6 +1124,8 @@ echo $OUTPUT->header();
 .fom-bank fieldset{min-width:0;padding:12px;border:1px solid #cadbe4;border-radius:8px;background:#f7fbfa}
 .fom-bank legend{font-size:1rem;font-weight:700}
 .fom-bank fieldset label+label{margin-top:10px}
+.fom-bank__quiz-generation{display:flex;align-items:stretch;gap:5px}
+.fom-bank__quiz-generation select{padding:4px 5px;border:1px solid #9db6c5;border-radius:6px;background:#fff;color:#17364a}
 .fom-bank__list{padding-inline-start:20px;margin-bottom:0}
 .fom-bank__list li{padding-block:4px}
 .fom-bank a:focus-visible,.fom-bank button:focus-visible,.fom-bank summary:focus-visible{outline:2px solid #6828cd;outline-offset:3px}
@@ -1138,8 +1153,15 @@ echo $OUTPUT->header();
                 echo s($copy('Clinical Cases', 'Casos clínicos')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'generate']))->out(); ?>"><?php
                 echo s($copy('Create with AI', 'Crear con IA')); ?></a>
-            <form method="post" action="<?php echo $activeurl->out(); ?>">
+            <form class="fom-bank__quiz-generation" method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <select name="generationexam" aria-label="<?php echo s($copy('Exam for the new draft', 'Examen del nuevo borrador')); ?>">
+                    <?php foreach ($examnumbers as $number): ?>
+                        <option value="<?php echo $number; ?>"<?php echo $number === ($generationexam ?? $examnumber) ? ' selected' : ''; ?>>
+                            <?php echo s($copy("Exam $number", "Examen $number")); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
                 <button type="submit" name="action" value="adaptquiz"><?php
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
