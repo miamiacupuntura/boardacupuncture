@@ -232,6 +232,7 @@ $batch = <<<'FOUNDATIONS_APPLICATION_GROUP'
 FOUNDATIONS_APPLICATION_GROUP;
 
 $examnumber = 2;
+fwrite(STDOUT, "Cargando cuatro borradores bilingües para Exam $examnumber.\n");
 try {
     $drafts = array_map('block_myprogress_foundations_import_draft', json_decode($batch, true, 32, JSON_THROW_ON_ERROR));
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
@@ -247,16 +248,25 @@ try {
         }
         $revisions = [];
         $existing = block_myprogress_foundations_read_drafts($directory, $revisions);
+        $ready = 0;
         foreach ($drafts as $draft) {
             $id = $draft['questionId'];
             $current = $existing[$id] ?? null;
+            $reviewurl = $CFG->wwwroot . "/blocks/myprogress/admin-foundations-question-bank.php?lang=en&exam=$examnumber&draft=$id";
             if ($current !== null) {
+                if ($current['status'] === 'published') {
+                    $publishedexam = (int) ($current['examNumber'] ?? 1);
+                    fwrite(STDOUT, "$id ya está publicada en Exam $publishedexam.\n");
+                    continue;
+                }
                 if ($current['status'] !== 'draft' || ($current['reservedExam'] ?? $examnumber) !== $examnumber) {
-                    fwrite(STDOUT, "$id ya tiene un estado o destino guardado. Se conservó su versión.\n");
+                    $destination = $current['reservedExam'] ?? 'sin examen';
+                    fwrite(STDOUT, "$id conserva su estado {$current['status']} y su destino $destination.\n");
                     continue;
                 }
                 if (isset($current['reservedExam'])) {
-                    fwrite(STDOUT, "$id ya está como borrador de Exam $examnumber.\n");
+                    $ready++;
+                    fwrite(STDOUT, "$id ya está como borrador de Exam $examnumber. $reviewurl\n");
                     continue;
                 }
                 $draft = $current;
@@ -264,8 +274,10 @@ try {
             $draft['reservedExam'] = $examnumber;
             $draft['updated'] = time();
             block_myprogress_foundations_write_draft($directory, $id, $draft, $revisions[$id] ?? '');
-            fwrite(STDOUT, "$id guardada como borrador de Exam $examnumber.\n");
+            $ready++;
+            fwrite(STDOUT, "$id guardada como borrador de Exam $examnumber. $reviewurl\n");
         }
+        fwrite(STDOUT, "$ready de 4 preguntas disponibles como borrador en Exam $examnumber.\n");
     } finally {
         $lock->release();
     }
