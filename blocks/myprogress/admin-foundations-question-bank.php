@@ -74,7 +74,7 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
-$publicationexams = range(max(1, $examnumber - 1), $examnumber + 2);
+$publicationexams = array_unique([...range(1, 8), ...range(max(1, $examnumber - 1), $examnumber + 2)]);
 $publicationavailability = static function (int $number, string $domain, string $method, array $saved)
         use ($directory, $candidates): string {
     if (is_file("$directory/exam-$number.json")) {
@@ -1035,8 +1035,10 @@ echo $OUTPUT->header();
 .fom-bank__card-actions button{background:#087d75;border-color:#087d75;border-radius:5px}
 .fom-bank__card-actions button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
 .fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
-.fom-bank__publication .fom-bank__card-actions{margin:5px 0 0}
+.fom-bank__publication .fom-bank__card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;margin:5px 0 0}
+.fom-bank__publication .fom-bank__card-actions button{margin:0;white-space:normal}
 .fom-bank__publication button small{display:block;font-weight:400}
+@media(max-width:700px){.fom-bank__publication .fom-bank__card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fom-bank__case{padding:8px 11px;margin:0 0 10px;border-inline-start:3px solid #087d75;background:#eff8f6;white-space:pre-wrap}
 .fom-bank__stem{font-weight:700;white-space:pre-wrap;margin:0 0 8px;line-height:1.45}
 .fom-bank__answers{display:grid;gap:5px 8px;list-style:none;padding:0;margin:0 0 8px}
