@@ -200,48 +200,48 @@ return <<<'FOUNDATIONS_CLINICAL_CASES'
         "chapter": "ch23",
         "correctLabel": "C",
         "source": "Foundation Multiple Choice New.docx · #1616 · Linked question",
-        "prompt": "Which tongue finding in this case describes the coating?",
+        "prompt": "Which two features of the tongue examination are described by the midline crack and the scant coating, respectively?",
         "options": [
           {
             "label": "A",
-            "text": "Red color"
+            "text": "Tongue-body color and coating amount"
           },
           {
             "label": "B",
-            "text": "Midline crack in the Heart area"
+            "text": "Tongue-body shape and coating moisture"
           },
           {
             "label": "C",
-            "text": "Scant coating"
+            "text": "Tongue-body shape and coating amount"
           },
           {
             "label": "D",
-            "text": "Rapid movement"
+            "text": "Tongue-body color and coating moisture"
           }
         ],
-        "explanation": "Inference step 1: Tongue observation distinguishes the body color and shape from the appearance and amount of the coating.\n\nOption A: Incorrect. Red describes the tongue body color.\n\nOption B: Incorrect. The crack is a feature of the tongue body.\n\nOption C: Correct. Scant describes the amount of tongue coating.\n\nOption D: Incorrect. Rapid and moving are pulse findings in this history.",
+        "explanation": "Inference step 1: Record the crack as a feature of the tongue body and the scant coating as a finding about how much coating is present.\n\nOption A: Incorrect. This identifies the coating amount correctly, but the crack describes shape. Red is the color finding.\n\nOption B: Incorrect. This identifies the tongue-body shape correctly, but scant describes how much coating is present.\n\nOption C: Correct. The crack describes the shape of the tongue body, and scant describes the amount of coating.\n\nOption D: Incorrect. The crack describes shape, and scant describes amount. Neither finding specifies coating moisture.",
         "translations": {
           "es": {
-            "prompt": "¿Qué hallazgo de la lengua describe la saburra en este caso?",
+            "prompt": "¿Qué dos características de la exploración de la lengua describen, respectivamente, la grieta central y la saburra escasa?",
             "options": [
               {
                 "label": "A",
-                "text": "Color rojo"
+                "text": "Color del cuerpo de la lengua y cantidad de saburra"
               },
               {
                 "label": "B",
-                "text": "Grieta central en la zona de Corazón"
+                "text": "Forma del cuerpo de la lengua y humedad de la saburra"
               },
               {
                 "label": "C",
-                "text": "Saburra escasa"
+                "text": "Forma del cuerpo de la lengua y cantidad de saburra"
               },
               {
                 "label": "D",
-                "text": "Movimiento rápido"
+                "text": "Color del cuerpo de la lengua y humedad de la saburra"
               }
             ],
-            "explanation": "Paso de inferencia 1: Al observar la lengua se distingue el color y la forma del cuerpo del aspecto y la cantidad de la saburra.\n\nOpción A: Incorrecta. El rojo describe el color del cuerpo de la lengua.\n\nOpción B: Incorrecta. La grieta es una característica del cuerpo de la lengua.\n\nOpción C: Correcta. Escasa describe la cantidad de saburra.\n\nOpción D: Incorrecta. Rápido y móvil son hallazgos del pulso en esta historia."
+            "explanation": "Paso de inferencia 1: Registra la grieta como un hallazgo del cuerpo de la lengua y la saburra escasa según la cantidad presente.\n\nOpción A: Incorrecta. Identifica bien la cantidad de saburra, pero la grieta describe la forma. El rojo es el hallazgo de color.\n\nOpción B: Incorrecta. Identifica bien la forma del cuerpo de la lengua, pero escasa indica cuánta saburra hay.\n\nOpción C: Correcta. La grieta describe la forma del cuerpo de la lengua y escasa indica la cantidad de saburra.\n\nOpción D: Incorrecta. La grieta describe la forma y escasa indica la cantidad. Ninguno de los dos hallazgos especifica la humedad de la saburra."
           }
         }
       },
