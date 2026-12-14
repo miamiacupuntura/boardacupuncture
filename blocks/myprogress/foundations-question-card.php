@@ -19,8 +19,10 @@ $cardcategory = $card['category'] ?? '';
 $cardmethod = block_myprogress_foundations_assessment_method($card, $candidates);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $reservedexam = $card['reservedExam'] ?? null;
-$canpublishcard = !$exampublished && ($reservedexam ?? $examnumber) === $examnumber && isset($topics[$cardcategory], $quotas[$card['domain']])
-    && $counts[$card['domain']] < $quotas[$card['domain']];
+$canpublishcard = ($reservedexam ?? $examnumber) === $examnumber
+    && isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
+$fitscurrentexam = $canpublishcard && !$exampublished
+    && block_myprogress_foundations_has_exam_slot($examquestions, $card['domain'], $cardmethod, $candidates);
 $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
 $key = $card['correctLabel'];
@@ -73,7 +75,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publish" type="submit"<?php echo $canpublishcard ? '' : ' disabled'; ?>><?php
-                    echo s($copy("Publish to $examlabel", "Publicar en el $examlabel")); ?></button>
+                    echo s($fitscurrentexam
+                        ? $copy("Publish to $examlabel", "Publicar en el $examlabel")
+                        : $copy('Publish to next available exam', 'Publicar en el siguiente examen con cupo')); ?></button>
                 <?php if ($cardstatus === 'draft' && !$cardincollection && $canpublishcard): ?>
                     <button name="action" value="publishnext" type="submit"><?php
                         echo s($copy('Publish and review next', 'Publicar y revisar siguiente')); ?></button>
@@ -101,6 +105,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <?php if ($cardstatus === 'draft' && !isset($topics[$cardcategory])): ?>
         <p class="fom-bank__question-note"><?php echo s($copy('Choose an exam topic and save before publishing.',
             'Selecciona un tópico del examen y guarda antes de publicar.')); ?></p>
+    <?php endif; ?>
+    <?php if ($cardstatus !== 'published' && $cardmethod === 'unclassified'): ?>
+        <p class="fom-bank__question-note"><?php echo s($copy('Choose an assessment method before publishing.',
+            'Selecciona un método de evaluación antes de publicar.')); ?></p>
     <?php endif; ?>
     <?php if ($vignette): ?>
         <div class="fom-bank__case"><strong><?php echo s($vignette['title'][$lang]); ?></strong><?php

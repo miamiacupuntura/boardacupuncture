@@ -256,6 +256,72 @@ function block_myprogress_foundations_exam_counts(array $drafts, int $examnumber
     return $counts;
 }
 
+/** Count the questions that fill the particular slot needed by a draft. */
+function block_myprogress_foundations_has_exam_slot(array $questions, string $domain, string $method, array $candidates): bool {
+    $domains = block_myprogress_foundations_exam_quotas();
+    $methods = block_myprogress_foundations_assessment_targets();
+    $domaincount = 0;
+    $methodcount = 0;
+    foreach ($questions as $question) {
+        if ($question['domain'] === $domain) {
+            $domaincount++;
+            if (isset($methods[$method]) && block_myprogress_foundations_assessment_method($question, $candidates) === $method) {
+                $methodcount++;
+            }
+        }
+    }
+    return $domaincount < $domains[$domain] && (!isset($methods[$method]) || $methodcount < $methods[$method]);
+}
+
+/** Find or open the first unpublished exam with space for this domain and assessment method. */
+function block_myprogress_foundations_open_exam_slot(
+    string $directory,
+    int $number,
+    array $drafts,
+    string $domain,
+    string $method,
+    array $candidates
+): int {
+    while (is_file("$directory/exam-$number.json") || !block_myprogress_foundations_has_exam_slot(
+        block_myprogress_foundations_exam_questions($drafts, $number), $domain, $method, $candidates
+    )) {
+        $number++;
+    }
+    if ($number > 1 && !is_file("$directory/project-$number.json")) {
+        block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');
+    }
+    return $number;
+}
+
+/** Identify questions above the blueprint targets in an exam, keeping the earliest approvals. */
+function block_myprogress_foundations_exam_surplus(array $questions, array $candidates): array {
+    $kept = [];
+    $surplus = [];
+    foreach (block_myprogress_foundations_order_exam_questions($questions) as $id => $question) {
+        $method = block_myprogress_foundations_assessment_method($question, $candidates);
+        if (block_myprogress_foundations_has_exam_slot($kept, $question['domain'], $method, $candidates)) {
+            $kept[$id] = $question;
+        } else {
+            $surplus[$id] = $question;
+        }
+    }
+    return $surplus;
+}
+
+/** Verify the complete blueprint before making an exam available to students. */
+function block_myprogress_foundations_exam_is_complete(array $questions, int $examnumber, array $candidates): bool {
+    $targets = block_myprogress_foundations_assessment_targets();
+    $methods = array_fill_keys(array_keys($targets), 0);
+    foreach (block_myprogress_foundations_exam_questions($questions, $examnumber) as $question) {
+        $method = block_myprogress_foundations_assessment_method($question, $candidates);
+        if (isset($methods[$method])) {
+            $methods[$method]++;
+        }
+    }
+    return $methods === $targets
+        && block_myprogress_foundations_exam_counts($questions, $examnumber) === block_myprogress_foundations_exam_quotas();
+}
+
 /** Put approved questions in the order used for a complete exam. */
 function block_myprogress_foundations_order_exam_questions(array $questions): array {
     $domains = array_flip(array_keys(block_myprogress_foundations_exam_quotas()));

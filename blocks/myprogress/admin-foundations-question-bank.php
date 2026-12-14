@@ -35,6 +35,8 @@ $listparams = array_filter([
     'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'page' => $listpage,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
+$outlineurl = new moodle_url('https://raw.githubusercontent.com/guot-beep/acuting-os/342040855c8ab4d594dba4407bf102269ebd4259/'
+    . 'curriculum/board/NCBAHM_FOM_Exam_Content_Outline-w-Bibliography_Jan_2026.pdf');
 $domains = [
     'assessment' => $copy('I. Patient Assessment Methods (28%)', 'I. Métodos de evaluación del paciente (28 %)'),
     'differentiation' => $copy('II. Pathomechanisms and Pattern Differentiation (38%)', 'II. Mecanismos patológicos y diferenciación de patrones (38 %)'),
@@ -234,50 +236,77 @@ if ($action === 'createexam') {
         $error = $copy('The case could not be published. Check that its required questions are approved and the case is still pending.',
             'No se pudo publicar el caso. Comprueba que sus preguntas requeridas estén aprobadas y que el caso siga pendiente.');
     }
-} elseif (in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
+} elseif (in_array($action, ['publish', 'publishnext', 'publishexam', 'moveoverflow'], true)) {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    $targetexam = $examnumber;
+    $moved = 0;
     try {
         if (!$lock) {
             throw new RuntimeException('lock');
         }
-        if (is_file($examfile)) {
+        if (in_array($action, ['publishexam', 'moveoverflow'], true) && is_file($examfile)) {
             throw new DomainException('published');
         }
-        $savedquestions = block_myprogress_foundations_read_drafts($directory);
+        $revisions = [];
+        $savedquestions = block_myprogress_foundations_read_drafts($directory, $revisions);
         if ($action === 'publishexam') {
+            if (!block_myprogress_foundations_exam_is_complete($savedquestions, $examnumber, $candidates)) {
+                throw new DomainException('incomplete blueprint');
+            }
             $snapshot = block_myprogress_foundations_exam_snapshot($savedquestions, $examnumber);
             block_myprogress_foundations_write_draft($directory, "exam-$examnumber", $snapshot, '');
         } else {
-            $submitted = required_param('revision', PARAM_ALPHANUM);
-            $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
-            $counts = block_myprogress_foundations_exam_counts($savedquestions, $examnumber);
-            if ($id === '' || $isquestionpublished || ($draft['reservedExam'] ?? $examnumber) !== $examnumber
-                    || $submitted !== $publicationrevision
-                    || !isset($topics[$category], $quotas[$domain]) || $counts[$domain] >= $quotas[$domain]) {
-                throw new DomainException('review');
-            }
-            $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
-            if ($caseid !== '') {
-                if (!isset($clinicalcases[$caseid])) {
-                    throw new InvalidArgumentException('case');
+            if ($action !== 'moveoverflow') {
+                $submitted = required_param('revision', PARAM_ALPHANUM);
+                $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
+                if ($id === '' || $isquestionpublished || ($draft['reservedExam'] ?? $examnumber) !== $examnumber
+                        || $submitted !== $publicationrevision || ($revisions[$id] ?? '') !== $revision
+                        || !isset($topics[$category], $quotas[$domain])
+                        || ($domain === 'assessment' && !isset($methodtargets[$assessmentmethod]))) {
+                    throw new DomainException('review');
                 }
-                $approved['caseContext'] = block_myprogress_foundations_case_context($clinicalcases[$caseid]);
+                $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
+                if ($caseid !== '') {
+                    if (!isset($clinicalcases[$caseid])) {
+                        throw new InvalidArgumentException('case');
+                    }
+                    $approved['caseContext'] = block_myprogress_foundations_case_context($clinicalcases[$caseid]);
+                }
+                unset($approved['reservedExam']);
+                $approved['status'] = 'published';
+                $approved['chapter'] = $chapter;
+                if ($assessmentmethod !== '') {
+                    $approved['assessmentMethod'] = $assessmentmethod;
+                }
             }
-            unset($approved['reservedExam']);
-            $approved['status'] = 'published';
-            $approved['chapter'] = $chapter;
-            if ($assessmentmethod !== '') {
-                $approved['assessmentMethod'] = $assessmentmethod;
+            if (!is_file($examfile)) {
+                $surplus = block_myprogress_foundations_exam_surplus(
+                    block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates
+                );
+                foreach ($surplus as $questionid => $question) {
+                    $method = block_myprogress_foundations_assessment_method($question, $candidates);
+                    $question['examNumber'] = block_myprogress_foundations_open_exam_slot(
+                        $directory, $examnumber + 1, $savedquestions, $question['domain'], $method, $candidates
+                    );
+                    block_myprogress_foundations_write_draft($directory, $questionid, $question, $revisions[$questionid]);
+                    $savedquestions[$questionid] = $question;
+                    $moved++;
+                }
             }
-            $approved['examNumber'] = $examnumber;
-            $approved['published'] = time();
-            $approved['publishedBy'] = (int)$USER->id;
-            $approved['updated'] = time();
-            block_myprogress_foundations_write_draft($directory, $id, $approved, $revision);
+            if ($action !== 'moveoverflow') {
+                $targetexam = block_myprogress_foundations_open_exam_slot(
+                    $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
+                );
+                $approved['examNumber'] = $targetexam;
+                $approved['published'] = time();
+                $approved['publishedBy'] = (int)$USER->id;
+                $approved['updated'] = time();
+                block_myprogress_foundations_write_draft($directory, $id, $approved, $revision);
+            }
         }
     } catch (DomainException $failure) {
-        $error = $copy('The draft changed, the domain is full, or the exam is already published. Reload the builder to check its status.',
-            'El borrador cambió, el dominio está completo o el examen ya está publicado. Recarga el constructor para revisar su estado.');
+        $error = $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
+            'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.');
     } catch (InvalidArgumentException | RuntimeException $failure) {
         $error = $copy('Moodle could not publish this item. Review it and try again.',
             'Moodle no pudo publicar este elemento. Revísalo y vuelve a intentarlo.');
@@ -286,8 +315,12 @@ if ($action === 'createexam') {
             $lock->release();
         }
     }
+    if ($error !== '' && $moved > 0) {
+        $error = $copy("$moved questions moved before the operation stopped. Run it again for the remaining surplus.",
+            "Se trasladaron $moved preguntas antes de que se interrumpiera la operación. Vuelve a ejecutarla para trasladar las restantes.");
+    }
     if ($error === '') {
-        $destination = $action === 'publishexam' ? ['panel' => 'exam'] : [];
+        $destination = in_array($action, ['publishexam', 'moveoverflow'], true) ? ['panel' => 'exam'] : [];
         $anchor = $action === 'publish' ? 'foundations-saved-drafts' : null;
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
@@ -296,8 +329,13 @@ if ($action === 'createexam') {
         }
         redirect(
             new moodle_url($pageurl, $destination + $listparams, $anchor),
-            $id !== '' ? $copy("Question added to $examlabel.", "Pregunta publicada en el $examlabel.")
-                : $copy("$examlabel is available to students.", "El $examlabel está disponible para estudiantes."),
+            match ($action) {
+                'moveoverflow' => $copy("$moved questions moved to later exams.", "Se trasladaron $moved preguntas a exámenes posteriores."),
+                'publishexam' => $copy("$examlabel is available to students.", "El $examlabel está disponible para estudiantes."),
+                default => $copy("Question added to Exam $targetexam.", "Pregunta publicada en el Examen $targetexam.")
+                    . ($moved ? ' ' . $copy("$moved surplus questions moved to later exams.",
+                        "Se trasladaron $moved preguntas excedentes a exámenes posteriores.") : ''),
+            },
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -543,9 +581,10 @@ if ($exampublished) {
     $examquestions = block_myprogress_foundations_order_exam_questions($examquestions);
 }
 $counts = block_myprogress_foundations_exam_counts($examquestions, $examnumber);
-$canpublishexam = !$exampublished && $counts === $quotas;
+$surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_surplus($examquestions, $candidates));
+$canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
 $allquestions = $savedquestions + $candidates;
-$showexam = $id === '' && ($panel === 'exam' || $action === 'publishexam');
+$showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
 $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
 $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
@@ -727,6 +766,7 @@ echo $OUTPUT->header();
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
             <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Foundation Question Bank', 'Banco de preguntas de Foundations')); ?></a>
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
+            <a href="<?php echo $outlineurl->out(); ?>"><?php echo s($copy('NCBAHM Exam Outline (PDF)', 'Guía del examen NCBAHM (PDF)')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, $listparams))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
@@ -921,12 +961,23 @@ echo $OUTPUT->header();
                 </div>
             </details>
         <?php endforeach; ?>
+        <?php if ($surpluscount): ?>
+            <p><?php echo s($copy(
+                "$surpluscount approved questions exceed a blueprint target. Move the most recently approved surplus to exams with space.",
+                "$surpluscount preguntas aprobadas exceden una meta del blueprint. Traslada las aprobadas más recientes que sobran a exámenes con cupo."
+            )); ?></p>
+            <form class="fom-bank__card-actions" method="post" action="<?php echo $activeurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <button type="submit" name="action" value="moveoverflow"><?php
+                    echo s($copy('Move surplus to later exams', 'Trasladar excedentes a los siguientes exámenes')); ?></button>
+            </form>
+        <?php endif; ?>
         <?php if ($exampublished): ?>
             <p><strong><?php echo s($copy('Exam published', 'Examen publicado')); ?></strong> ·
                 <a href="<?php echo $examurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a></p>
         <?php else: ?>
-            <p><?php echo s($copy('Students can open the exam after you publish it in full.',
-                'Los estudiantes podrán abrir el examen cuando lo publiques completo.')); ?></p>
+            <p><?php echo s($copy('Publish the exam once all three domains and all four assessment methods meet their targets.',
+                'Publica el examen cuando los tres dominios y los cuatro métodos de evaluación alcancen sus metas.')); ?></p>
             <form method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="action" value="publishexam">

@@ -2804,6 +2804,438 @@ return <<<'FOUNDATIONS_CANDIDATES'
       }
     },
     "assessmentMethod": "inquiry"
+  },
+  {
+    "questionId": "FOM-8b5369f47c5ee10b4badaaab",
+    "domain": "assessment",
+    "topic": "Olfaction: the scorched odor correspondence",
+    "chapter": "ch26",
+    "category": "fiveelements",
+    "source": "Foundations Quiz · Five Elements",
+    "correctLabel": "C",
+    "quizFingerprint": "54b469cc77fd6a9f451acdfe319cb10f4616c9fc93b7e14844cdf8aba7039de9",
+    "prompt": "In the traditional Five Elements assessment of odors, which phase is associated with a scorched odor?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Wood"
+      },
+      {
+        "label": "B",
+        "text": "Earth"
+      },
+      {
+        "label": "C",
+        "text": "Fire"
+      },
+      {
+        "label": "D",
+        "text": "Water"
+      }
+    ],
+    "explanation": "Inference step 1: The question asks for the classical odor correspondence. A scorched odor is assigned to Fire.\n\nOption A: Incorrect. Wood is associated with a rancid odor.\n\nOption B: Incorrect. Earth is associated with a fragrant odor.\n\nOption C: Correct. Fire is associated with a scorched or burnt odor.\n\nOption D: Incorrect. Water is associated with a putrid odor.",
+    "translations": {
+      "es": {
+        "prompt": "En la evaluación tradicional de olores según los Cinco Elementos, ¿con qué fase se asocia un olor a quemado?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Madera"
+          },
+          {
+            "label": "B",
+            "text": "Tierra"
+          },
+          {
+            "label": "C",
+            "text": "Fuego"
+          },
+          {
+            "label": "D",
+            "text": "Agua"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Se busca la correspondencia clásica del olor. El olor a quemado se asigna a Fuego.\n\nOpción A: Incorrecta. Madera se asocia con olor rancio.\n\nOpción B: Incorrecta. Tierra se asocia con olor fragante.\n\nOpción C: Correcta. Fuego se asocia con olor a quemado.\n\nOpción D: Incorrecta. Agua se asocia con olor pútrido."
+      }
+    },
+    "assessmentMethod": "listening"
+  },
+  {
+    "questionId": "FOM-486201836eb58634b01f5e03",
+    "domain": "assessment",
+    "topic": "Inquiry: response of pain to pressure",
+    "chapter": "ch24",
+    "category": "diagnostics",
+    "source": "Foundation Multiple Choice New.docx · #481",
+    "correctLabel": "D",
+    "prompt": "A patient describes dull, lingering pain. Which question directly clarifies how pressure affects it?",
+    "options": [
+      {
+        "label": "A",
+        "text": "“When did the pain first start?”"
+      },
+      {
+        "label": "B",
+        "text": "“Does the pain spread anywhere?”"
+      },
+      {
+        "label": "C",
+        "text": "“What happens when you apply warmth?”"
+      },
+      {
+        "label": "D",
+        "text": "“What happens to the pain when you press the area?”"
+      }
+    ],
+    "explanation": "Inference step 1: The reported quality is already known. Ask about change with pressure as a separate aggravating or relieving factor.\n\nOption A: Incorrect. This clarifies onset.\n\nOption B: Incorrect. This clarifies radiation.\n\nOption C: Incorrect. This clarifies response to warmth, a separate modifier.\n\nOption D: Correct. This directly clarifies whether pressure relieves, worsens, or leaves the pain unchanged.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente describe dolor sordo y persistente. ¿Qué pregunta aclara directamente cómo afecta la presión al dolor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "«¿Cuándo empezó el dolor?»"
+          },
+          {
+            "label": "B",
+            "text": "«¿Se extiende el dolor a otra zona?»"
+          },
+          {
+            "label": "C",
+            "text": "«¿Qué ocurre cuando aplica calor?»"
+          },
+          {
+            "label": "D",
+            "text": "«¿Qué ocurre con el dolor cuando presiona la zona?»"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Ya se conoce la cualidad del dolor. Pregunta por separado si la presión lo agrava o lo alivia.\n\nOpción A: Incorrecta. Aclara el inicio.\n\nOpción B: Incorrecta. Aclara la irradiación.\n\nOpción C: Incorrecta. Aclara la respuesta al calor, que es otro factor modificador.\n\nOpción D: Correcta. Aclara directamente si la presión alivia, agrava o deja igual el dolor."
+      }
+    },
+    "assessmentMethod": "inquiry"
+  },
+  {
+    "questionId": "FOM-c5abeba3893b477e8c023b53",
+    "domain": "differentiation",
+    "topic": "Extraordinary vessels: Chong Mai pattern",
+    "chapter": "ch48",
+    "category": "extraordinarypatterns",
+    "source": "Foundations Quiz · Patterns according to the eight extraordinary channels",
+    "correctLabel": "C",
+    "quizFingerprint": "0970eac35d981cf421ff8931c0d65aebdf68534d0d28bc572b4c4d72ca9e58a6",
+    "prompt": "A traditional vessel-pattern description includes counterflow Qi, abdominal urgency, shortness of breath, gynecologic symptoms, and leg atrophy. Which extraordinary vessel is associated with this cluster?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Du Mai"
+      },
+      {
+        "label": "B",
+        "text": "Ren Mai"
+      },
+      {
+        "label": "C",
+        "text": "Chong Mai"
+      },
+      {
+        "label": "D",
+        "text": "Dai Mai"
+      }
+    ],
+    "explanation": "Inference step 1: The combination of counterflow Qi and abdominal urgency anchors the Chong Mai pattern. The gynecologic and leg findings support this association.\n\nOption A: Incorrect. Du Mai patterns emphasize the posterior midline or spine.\n\nOption B: Incorrect. Ren Mai patterns commonly involve the anterior midline and reproductive region. Counterflow with abdominal urgency favors Chong Mai here.\n\nOption C: Correct. Chong Mai patterns combine counterflow Qi and abdominal urgency and can involve reproductive and leg symptoms.\n\nOption D: Incorrect. Dai Mai patterns emphasize the waist and may feature abdominal fullness or vaginal discharge.",
+    "translations": {
+      "es": {
+        "prompt": "Una descripción tradicional de diferenciación de vasos incluye Qi a contracorriente, urgencia abdominal, disnea, síntomas ginecológicos y atrofia de las piernas. ¿Con qué vaso extraordinario se asocia este conjunto?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Du Mai"
+          },
+          {
+            "label": "B",
+            "text": "Ren Mai"
+          },
+          {
+            "label": "C",
+            "text": "Chong Mai"
+          },
+          {
+            "label": "D",
+            "text": "Dai Mai"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El Qi a contracorriente y la urgencia abdominal orientan a Chong Mai. Los hallazgos ginecológicos y de las piernas apoyan esa asociación.\n\nOpción A: Incorrecta. Los patrones de Du Mai se centran en la línea media posterior o la columna.\n\nOpción B: Incorrecta. Los patrones de Ren Mai suelen afectar la línea media anterior y la región reproductiva. El Qi a contracorriente con urgencia abdominal favorece Chong Mai.\n\nOpción C: Correcta. Los patrones de Chong Mai reúnen Qi a contracorriente y urgencia abdominal y pueden incluir síntomas reproductivos y de las piernas.\n\nOpción D: Incorrecta. Los patrones de Dai Mai destacan la cintura y pueden incluir plenitud abdominal o flujo vaginal."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-0790445abde4eb4f559d88fd",
+    "domain": "differentiation",
+    "topic": "Extraordinary vessels: Dai Mai pattern",
+    "chapter": "ch48",
+    "category": "extraordinarypatterns",
+    "source": "Foundations Quiz · Patterns according to the eight extraordinary channels",
+    "correctLabel": "D",
+    "quizFingerprint": "553fc10164128c5180c9714b44370b92c6f94e9d71e40e76e5522c271c56716d",
+    "prompt": "A traditional vessel-pattern description includes abdominal fullness, a sensation at the waist as if sitting in water, pain around the umbilicus and lumbar region, red or white vaginal discharge, menstrual irregularity, reproductive difficulties, and shan disorder. Which extraordinary vessel best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Du Mai"
+      },
+      {
+        "label": "B",
+        "text": "Ren Mai"
+      },
+      {
+        "label": "C",
+        "text": "Chong Mai"
+      },
+      {
+        "label": "D",
+        "text": "Dai Mai"
+      }
+    ],
+    "explanation": "Inference step 1: The water-like sensation around the waist and pain wrapping through the abdomen and lumbar region point to the Belt Vessel.\n\nOption A: Incorrect. Du Mai primarily follows the posterior midline and is associated with spinal and head findings.\n\nOption B: Incorrect. Ren Mai follows the anterior midline. Reproductive findings alone could suggest it, but the distinctive waist finding favors Dai Mai.\n\nOption C: Incorrect. Chong Mai is associated with counterflow Qi and abdominal urgency.\n\nOption D: Correct. Dai Mai encircles the waist and is associated with the characteristic waist sensation, fullness, and vaginal discharge.",
+    "translations": {
+      "es": {
+        "prompt": "Una descripción tradicional de diferenciación de vasos incluye plenitud abdominal, sensación en la cintura como si se estuviera sentado en agua, dolor alrededor del ombligo y en la región lumbar, flujo vaginal rojo o blanco, irregularidad menstrual, dificultades reproductivas y trastorno shan. ¿Qué vaso extraordinario concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Du Mai"
+          },
+          {
+            "label": "B",
+            "text": "Ren Mai"
+          },
+          {
+            "label": "C",
+            "text": "Chong Mai"
+          },
+          {
+            "label": "D",
+            "text": "Dai Mai"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La sensación de agua alrededor de la cintura y el dolor que abarca abdomen y zona lumbar orientan al Vaso Cinturón.\n\nOpción A: Incorrecta. Du Mai sigue principalmente la línea media posterior y se asocia con hallazgos de columna y cabeza.\n\nOpción B: Incorrecta. Ren Mai sigue la línea media anterior. Los hallazgos reproductivos podrían sugerirlo, pero la sensación característica en la cintura favorece Dai Mai.\n\nOpción C: Incorrecta. Chong Mai se asocia con Qi a contracorriente y urgencia abdominal.\n\nOpción D: Correcta. Dai Mai rodea la cintura y se asocia con la sensación característica en esa región, la plenitud y el flujo vaginal."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-6288d6f078c6bca2178b141c",
+    "domain": "differentiation",
+    "topic": "Pathomechanisms: Phlegm formation",
+    "chapter": "ch43",
+    "category": "pathogens",
+    "source": "Foundations Quiz · Pathogenic Factors",
+    "correctLabel": "A",
+    "quizFingerprint": "8d8f79efc6cb1288e88ed594482c0c12cf2d883f734ac955864dff025e440801",
+    "prompt": "In traditional Chinese medicine, which organ deficiency is classically identified as the primary contributor to Phlegm formation?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Spleen deficiency"
+      },
+      {
+        "label": "B",
+        "text": "Kidney deficiency"
+      },
+      {
+        "label": "C",
+        "text": "Heart deficiency"
+      },
+      {
+        "label": "D",
+        "text": "Lung deficiency"
+      }
+    ],
+    "explanation": "Inference step 1: The Spleen transforms and transports fluids in this model. Weakness of that function allows fluids to accumulate and form Phlegm.\n\nOption A: Correct. Spleen deficiency is the classic primary mechanism for Phlegm formation.\n\nOption B: Incorrect. Kidney deficiency can impair fluid metabolism, but the primary mechanism asked here is impaired Spleen transformation.\n\nOption C: Incorrect. Heart deficiency is classically associated with findings such as palpitations or disturbed sleep.\n\nOption D: Incorrect. Lung deficiency can affect fluid dispersal. The Spleen is classically identified as the source of Phlegm formation.",
+    "translations": {
+      "es": {
+        "prompt": "En medicina china tradicional, ¿qué insuficiencia orgánica se identifica clásicamente como el principal factor en la formación de Flema?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Insuficiencia de Bazo"
+          },
+          {
+            "label": "B",
+            "text": "Insuficiencia de Riñón"
+          },
+          {
+            "label": "C",
+            "text": "Insuficiencia de Corazón"
+          },
+          {
+            "label": "D",
+            "text": "Insuficiencia de Pulmón"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: En este modelo, el Bazo transforma y transporta los líquidos. Si esa función se debilita, los líquidos se acumulan y pueden formar Flema.\n\nOpción A: Correcta. La insuficiencia de Bazo es el mecanismo principal clásico en la formación de Flema.\n\nOpción B: Incorrecta. La insuficiencia de Riñón puede alterar el metabolismo de líquidos. Aquí se pregunta por el mecanismo principal de transformación del Bazo.\n\nOpción C: Incorrecta. La insuficiencia de Corazón se asocia clásicamente con hallazgos como palpitaciones o alteración del sueño.\n\nOpción D: Incorrecta. La insuficiencia de Pulmón puede afectar la dispersión de líquidos. El Bazo se identifica clásicamente como el origen de la formación de Flema."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-be0f17cc0173f51f12058373",
+    "domain": "planning",
+    "topic": "Treatment strategies: Liver Qi stagnation with Heat",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "A",
+    "quizFingerprint": "feaace4b1770ccc3fbd49d876cf61c4e22fb513931e3a51b7b4c86854cad9144",
+    "prompt": "A patient reports a feverish sensation that varies with mood, low mood or irritability, chest and flank distension, frequent sighing, and a dry, bitter taste. Menstrual irregularity, painful periods, or breast distension may accompany the presentation. The tongue has a yellow coating and the pulse is wiry and rapid. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Soothe the Liver, resolve stagnation, and clear Heat"
+      },
+      {
+        "label": "B",
+        "text": "Move Blood, dispel stasis, resolve stagnation, and clear Heat"
+      },
+      {
+        "label": "C",
+        "text": "Soothe the Liver, support Qi, nourish Blood, and clear Heat"
+      },
+      {
+        "label": "D",
+        "text": "Soothe the Liver, move Blood, resolve stagnation, and clear Heat"
+      }
+    ],
+    "explanation": "Inference step 1: Mood-linked symptoms, sighing, and distension suggest Liver Qi stagnation. A bitter taste, yellow coating, and rapid pulse add a Heat component.\n\nOption A: Correct. Soothing the Liver and resolving stagnation addresses the constrained Qi, and clearing Heat addresses the Heat signs.\n\nOption B: Incorrect. Moving Blood and dispelling stasis would be supported by signs such as fixed stabbing pain or a purple tongue.\n\nOption C: Incorrect. Supporting Qi and nourishing Blood would require evidence of deficiency. The findings emphasize stagnation and Heat.\n\nOption D: Incorrect. This adds moving Blood. The case lacks distinct stasis findings that would justify adding that principle.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente refiere sensación de calor que varía con el ánimo, ánimo bajo o irritabilidad, distensión en pecho y flancos, suspiros frecuentes y sabor seco y amargo. Puede haber irregularidad menstrual, menstruaciones dolorosas o distensión mamaria. La saburra es amarilla y el pulso en cuerda y rápido. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Armonizar el Hígado, resolver el estancamiento y aclarar el Calor"
+          },
+          {
+            "label": "B",
+            "text": "Movilizar la Sangre, dispersar la estasis, resolver el estancamiento y aclarar el Calor"
+          },
+          {
+            "label": "C",
+            "text": "Armonizar el Hígado, apoyar el Qi, nutrir la Sangre y aclarar el Calor"
+          },
+          {
+            "label": "D",
+            "text": "Armonizar el Hígado, movilizar la Sangre, resolver el estancamiento y aclarar el Calor"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La relación con el ánimo, los suspiros y la distensión indican estancamiento de Qi de Hígado. El sabor amargo, la saburra amarilla y el pulso rápido añaden un componente de Calor.\n\nOpción A: Correcta. Armonizar el Hígado y resolver el estancamiento aborda el Qi constreñido. Aclarar el Calor aborda los signos de Calor.\n\nOpción B: Incorrecta. Movilizar la Sangre y dispersar la estasis se apoyaría en signos como dolor fijo y punzante o lengua violácea.\n\nOpción C: Incorrecta. Apoyar el Qi y nutrir la Sangre requeriría signos de insuficiencia. Aquí predominan estancamiento y Calor.\n\nOpción D: Incorrecta. Añade movilizar la Sangre. Faltan hallazgos específicos de estasis que justifiquen ese principio adicional."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-a4f52b88ba6924d35930d9b3",
+    "domain": "planning",
+    "topic": "Treatment strategies: scanty painful menses with Blood stasis",
+    "chapter": "ch69",
+    "category": "strategies",
+    "source": "Foundations Quiz · Treatment Strategies",
+    "correctLabel": "D",
+    "quizFingerprint": "be581ff16783aef80b3290a18d4287c61b5f97e5d824f0c9fc1adde88f996a82",
+    "prompt": "A patient has scant, dark menstrual bleeding with clots and lower abdominal pain that eases after passing clots. The tongue is purple with dark spots and the pulse is wiry. Which traditional treatment principle best fits?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nourish Blood, fill the Chong Mai, and regulate menstruation"
+      },
+      {
+        "label": "B",
+        "text": "Tonify Kidney Yang, nourish Blood, and regulate menstruation"
+      },
+      {
+        "label": "C",
+        "text": "Tonify Kidney Yin, nourish Blood, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Invigorate Blood, resolve stasis, and regulate menstruation"
+      }
+    ],
+    "explanation": "Inference step 1: Pain relieved by passing clots, together with a purple tongue and dark spots, supports Blood stasis.\n\nOption A: Incorrect. Scant flow can occur with Blood deficiency, but clots and purple tongue spots favor stasis.\n\nOption B: Incorrect. Kidney Yang deficiency would be supported by cold signs and pale, dilute bleeding.\n\nOption C: Incorrect. Kidney Yin deficiency would be supported by night sweats, evening heat, or a red peeled tongue.\n\nOption D: Correct. Invigorating Blood and resolving stasis addresses the pattern behind pain, clots, and scant flow.",
+    "translations": {
+      "es": {
+        "prompt": "Una paciente presenta sangrado menstrual escaso y oscuro con coágulos y dolor abdominal bajo que mejora al expulsarlos. La lengua es violácea con manchas oscuras y el pulso es en cuerda. ¿Qué principio de tratamiento tradicional concuerda mejor?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nutrir la Sangre, llenar el Chong Mai y regular la menstruación"
+          },
+          {
+            "label": "B",
+            "text": "Tonificar el Yang de Riñón, nutrir la Sangre y regular la menstruación"
+          },
+          {
+            "label": "C",
+            "text": "Tonificar el Yin de Riñón, nutrir la Sangre y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Movilizar la Sangre, resolver la estasis y regular la menstruación"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El dolor que mejora tras expulsar coágulos, junto con la lengua violácea y las manchas oscuras, apoya la estasis de Sangre.\n\nOpción A: Incorrecta. El flujo escaso puede aparecer en insuficiencia de Sangre, pero los coágulos y las manchas violáceas favorecen estasis.\n\nOpción B: Incorrecta. La insuficiencia de Yang de Riñón se apoyaría en signos de Frío y sangrado pálido y diluido.\n\nOpción C: Incorrecta. La insuficiencia de Yin de Riñón se apoyaría en sudor nocturno, calor vespertino o lengua roja y pelada.\n\nOpción D: Correcta. Movilizar la Sangre y resolver la estasis aborda el patrón que explica el dolor, los coágulos y el flujo escaso."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-7d9fc093d9d0e9be315881e2",
+    "domain": "planning",
+    "topic": "Treatment sequence: severe Manifestation before the Root",
+    "chapter": "ch69",
+    "category": "rootbranch",
+    "source": "Foundation Multiple Choice New.docx · #1712",
+    "correctLabel": "C",
+    "prompt": "In a traditional Chinese medicine case, a deficient Root contributes to Liver Yang rising. Frequent, severe headaches dominate the presentation. Which sequence best fits the Root–Manifestation framework?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Address the Manifestation alone throughout treatment"
+      },
+      {
+        "label": "B",
+        "text": "Address the Root alone at the outset"
+      },
+      {
+        "label": "C",
+        "text": "Address the severe Manifestation first, then treat the Root"
+      },
+      {
+        "label": "D",
+        "text": "Give the Root and Manifestation equal priority from the outset"
+      }
+    ],
+    "explanation": "Inference step 1: The frequency and intensity of the headaches make the Manifestation the immediate priority. The deficient Root still needs attention after the pressing symptoms are addressed.\n\nOption A: Incorrect. This addresses the immediate symptoms but leaves the deficient Root out of the plan.\n\nOption B: Incorrect. Treating the Root alone is more appropriate when the Manifestation is mild.\n\nOption C: Correct. This sequence prioritizes the severe headaches and retains follow-up treatment of the Root.\n\nOption D: Incorrect. An equal priority can fit when both components need equal attention. Here the severe headaches dominate the presentation.",
+    "translations": {
+      "es": {
+        "prompt": "En un caso de medicina china tradicional, una Raíz deficiente contribuye al ascenso del Yang de Hígado. Las cefaleas intensas y frecuentes dominan el cuadro. ¿Qué secuencia encaja mejor con el enfoque de Raíz y Manifestación?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Abordar solo la Manifestación durante todo el tratamiento"
+          },
+          {
+            "label": "B",
+            "text": "Abordar solo la Raíz al comenzar"
+          },
+          {
+            "label": "C",
+            "text": "Abordar primero la Manifestación intensa y luego tratar la Raíz"
+          },
+          {
+            "label": "D",
+            "text": "Dar la misma prioridad a Raíz y Manifestación desde el inicio"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: La frecuencia y la intensidad de las cefaleas hacen que la Manifestación sea la prioridad inmediata. La Raíz deficiente requiere atención cuando se hayan abordado los síntomas que predominan.\n\nOpción A: Incorrecta. Aborda los síntomas inmediatos, pero deja fuera del plan la Raíz deficiente.\n\nOpción B: Incorrecta. Tratar solo la Raíz es más apropiado cuando la Manifestación es leve.\n\nOpción C: Correcta. Esta secuencia prioriza las cefaleas intensas y conserva el tratamiento posterior de la Raíz.\n\nOpción D: Incorrecta. La prioridad simultánea puede encajar si ambos componentes requieren igual atención. Aquí predominan las cefaleas intensas."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;
