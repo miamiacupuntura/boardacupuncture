@@ -133,6 +133,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <section class="fom-bank__feedback" aria-label="<?php echo s($copy('Feedback', 'Feedback')); ?>">
         <h4><?php echo s($copy('Explanation', 'Explicación')); ?></h4>
         <p><strong><?php echo s($copy('Inference step 1', 'Paso de inferencia 1')); ?>:</strong> <?php echo s($locale['inference']); ?></p>
+        <?php if (!empty($locale['inference2'])): ?>
+            <p><strong><?php echo s($copy('Inference step 2', 'Paso de inferencia 2')); ?>:</strong> <?php
+                echo s($locale['inference2']); ?></p>
+        <?php endif; ?>
         <?php foreach ($locale['reasons'] as $letter => $reason): ?>
             <?php $verdict = $letter === $key ? $copy('Correct', 'Correcta') : $copy('Incorrect', 'Incorrecta'); ?>
             <p><strong><?php echo s($copy("Option $letter", "Opción $letter")); ?>:</strong> <?php

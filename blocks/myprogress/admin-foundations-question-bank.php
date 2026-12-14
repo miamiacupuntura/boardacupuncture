@@ -99,6 +99,17 @@ $assessmentmethod = $draft ? block_myprogress_foundations_assessment_method($dra
 $questionarea = $outlinearea($draft);
 $source = $draft['source'] ?? '';
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
+$caseinference = $id === '' && isset($clinicalcases[$caseid]) && optional_param('caseinference', false, PARAM_BOOL);
+if ($caseinference && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $domain = 'differentiation';
+    $category = 'casehistory';
+    $topic = $clinicalcases[$caseid]['title'][$lang] . $copy(' · Clinical inference', ' · Inferencia clínica');
+    $source = $clinicalcases[$caseid]['source'];
+    $idea = $copy(
+        'Ask the learner to combine at least two findings and distinguish the best interpretation from a plausible alternative.',
+        'Pide al estudiante que combine al menos dos hallazgos y distinga la mejor interpretación de una alternativa plausible.'
+    );
+}
 
 $export = static function (array $question): array {
     $key = $question['correctLabel'];
@@ -438,6 +449,7 @@ PROMPT;
             $proposal[$locale] = [
                 'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
                 'inference' => $revisioncontent[$locale]['inference'] ?? null,
+                'inference2' => $draft[$locale]['inference2'] ?? '',
                 'reasons' => $revisioncontent[$locale]['reasons'] ?? null,
                 'options' => $draft[$locale]['options'],
             ];
@@ -499,7 +511,7 @@ PROMPT;
         $editlocales = $id !== '' && in_array($editorlocale, ['en', 'es'], true) ? [$editorlocale] : ['en', 'es'];
         $draft['correctLabel'] = optional_param('key', '', PARAM_ALPHA);
         foreach ($editlocales as $locale) {
-            foreach (['prompt', 'inference'] as $field) {
+            foreach (['prompt', 'inference', 'inference2'] as $field) {
                 $draft[$locale][$field] = optional_param("{$locale}_{$field}", '', PARAM_RAW_TRIMMED);
             }
             foreach ($letters as $letter) {
@@ -531,10 +543,27 @@ Avoid real patient details, invented citations, and facts outside the supplied n
 Return only JSON with this exact shape and no markdown:
 {"correctLabel":"A","en":{"prompt":"...","inference":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
-            $input = json_encode([
+            $referencedata = [
                 'domain' => $domainsforai[$domain], 'topic' => $topic, 'studyNotes' => $idea,
                 'caseHistory' => $clinicalcases[$caseid]['history'] ?? null,
-            ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+            ];
+            if ($caseinference) {
+                $instructions = str_replace('"inference":"..."', '"inference":"...","inference2":"..."', $instructions);
+                $instructions .= "\nRequire the learner to combine at least two distinct findings to answer. "
+                    . "Use a positively worded stem and four independent options with no combined answers. "
+                    . "In inference, connect the decisive findings to an intermediate clinical interpretation. "
+                    . "In inference2, apply that interpretation to the question and distinguish the best answer from a plausible alternative. "
+                    . "Write both steps without headings in both languages. Avoid direct recall, answers stated in the case, "
+                    . "and repeating a question already linked to this case.";
+                $linked = array_filter(
+                    block_myprogress_foundations_read_drafts($directory) + $candidates,
+                    static fn(array $question): bool => ($question['caseId'] ?? '') === $caseid
+                );
+                $referencedata['existingQuestions'] = array_values(array_map(
+                    static fn(array $question): string => $question['en']['prompt'], $linked
+                ));
+            }
+            $input = json_encode($referencedata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             try {
                 $draft = block_myprogress_foundations_validate_draft(block_myprogress_foundations_ai_json(
                     $context->id, $USER->id, $instructions . "\n\nReference material:\n" . $input
@@ -545,6 +574,12 @@ PROMPT;
         }
 
         $content = block_myprogress_foundations_validate_draft($draft);
+        if ($caseinference && (!isset($content['en']['inference2']) || !isset($content['es']['inference2']))) {
+            if ($action === 'generate') {
+                throw new UnexpectedValueException('missing second inference step');
+            }
+            throw new InvalidArgumentException('missing second inference step');
+        }
         $saveid = $id === '' ? 'FOM-' . bin2hex(random_bytes(12)) : $id;
         $content += [
             'questionId' => $saveid,
@@ -744,11 +779,15 @@ $activeparams = match (true) {
 };
 if ($id === '' && $showcreate && isset($clinicalcases[$caseid])) {
     $activeparams['case'] = $caseid;
+    if ($caseinference) {
+        $activeparams['caseinference'] = 1;
+    }
 }
 $returnfields = [
     'panel' => PARAM_ALPHA,
     'draft' => PARAM_ALPHANUMEXT,
     'case' => PARAM_ALPHANUMEXT,
+    'caseinference' => PARAM_BOOL,
     'manual' => PARAM_BOOL,
     'edit' => PARAM_BOOL,
     'autoreview' => PARAM_BOOL,
@@ -1208,8 +1247,17 @@ echo $OUTPUT->header();
                 <summary><?php echo s($copy('Edit manually', 'Editar manualmente')); ?></summary>
         <?php else: ?>
             <section class="fom-bank__panel" aria-labelledby="foundations-draft-editor">
-                <h3 id="foundations-draft-editor"><?php echo s($manual ? $copy('Write a question', 'Redactar pregunta')
-                    : $copy('Generate a draft', 'Generar borrador')); ?></h3>
+                <h3 id="foundations-draft-editor"><?php echo s($caseinference
+                    ? $copy('Create inference question', 'Crear pregunta de inferencia')
+                    : ($manual ? $copy('Write a question', 'Redactar pregunta') : $copy('Generate a draft', 'Generar borrador'))); ?></h3>
+        <?php endif; ?>
+        <?php if ($caseinference): ?>
+            <p><a href="<?php echo (new moodle_url($pageurl, ['panel' => 'clinical']))->out(); ?>"><?php
+                echo s($copy('← Back to Clinical Cases', '← Volver a casos clínicos')); ?></a></p>
+            <details open>
+                <summary><?php echo s($clinicalcases[$caseid]['title'][$lang]); ?></summary>
+                <p class="fom-bank__case"><?php echo s($clinicalcases[$caseid]['history'][$lang]); ?></p>
+            </details>
         <?php endif; ?>
         <?php if (!$manual && !$aienabled): ?>
             <p role="status"><?php echo s($copy('Moodle has no active Generate text provider. You can still write questions manually.',
@@ -1275,7 +1323,9 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </select>
             </label>
-            <?php if ($id === '' || ($draft['caseId'] ?? '') === ''): ?>
+            <?php if ($caseinference): ?>
+                <input type="hidden" name="case" value="<?php echo s($caseid); ?>">
+            <?php elseif ($id === '' || ($draft['caseId'] ?? '') === ''): ?>
                 <label class="fom-bank__field"><?php echo s($copy('Clinical case (optional)', 'Caso clínico (opcional)')); ?>
                     <select name="case">
                         <option value=""><?php echo s($copy('Standalone question', 'Pregunta independiente')); ?></option>
@@ -1314,6 +1364,12 @@ echo $OUTPUT->header();
                             <label class="fom-bank__field"><?php echo s($copy('Inference step 1', 'Paso de inferencia 1')); ?>
                                 <textarea name="<?php echo $locale; ?>_inference" rows="3" maxlength="4000" required><?php
                                     echo s($fields['inference'] ?? ''); ?></textarea>
+                            </label>
+                            <label class="fom-bank__field"><?php echo s($caseinference
+                                ? $copy('Inference step 2', 'Paso de inferencia 2')
+                                : $copy('Inference step 2 (optional)', 'Paso de inferencia 2 (opcional)')); ?>
+                                <textarea name="<?php echo $locale; ?>_inference2" rows="3" maxlength="4000"<?php
+                                    echo $caseinference ? ' required' : ''; ?>><?php echo s($fields['inference2'] ?? ''); ?></textarea>
                             </label>
                             <?php foreach ($letters as $letter): ?>
                                 <label class="fom-bank__field"><?php echo s($copy("Option $letter", "Opción $letter")); ?>

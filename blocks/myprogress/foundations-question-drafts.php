@@ -34,6 +34,9 @@ function block_myprogress_foundations_validate_draft(mixed $draft): array {
             'options' => [],
             'reasons' => [],
         ];
+        if (($locale['inference2'] ?? '') !== '') {
+            $formatted['inference2'] = $field($locale['inference2'], 4000);
+        }
         foreach ($letters as $letter) {
             $formatted['options'][$letter] = $field($locale['options'][$letter] ?? null, 1200);
             $formatted['reasons'][$letter] = $field($locale['reasons'][$letter] ?? null, 2000);
@@ -61,6 +64,10 @@ function block_myprogress_foundations_validate_draft(mixed $draft): array {
 function block_myprogress_foundations_export_locale(array $locale, string $key, bool $spanish): array {
     $inference = $spanish ? 'Paso de inferencia 1' : 'Inference step 1';
     $explanation = ["$inference: " . $locale['inference']];
+    if (!empty($locale['inference2'])) {
+        $second = $spanish ? 'Paso de inferencia 2' : 'Inference step 2';
+        $explanation[] = "$second: " . $locale['inference2'];
+    }
     $options = [];
     foreach ($locale['options'] as $letter => $text) {
         $options[] = ['label' => $letter, 'text' => $text];
@@ -247,6 +254,12 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
         }
         $parts = preg_split('/\R[\t ]*\R/', trim($explanation));
         $inference = $spanish ? 'Paso de inferencia 1: ' : 'Inference step 1: ';
+        $inference2 = $spanish ? 'Paso de inferencia 2: ' : 'Inference step 2: ';
+        $second = '';
+        if (count($parts) === 6 && str_starts_with($parts[1], $inference2)) {
+            $second = substr($parts[1], strlen($inference2));
+            array_splice($parts, 1, 1);
+        }
         if (count($parts) !== 5 || !str_starts_with($parts[0], $inference)) {
             throw new InvalidArgumentException('feedback');
         }
@@ -256,6 +269,9 @@ function block_myprogress_foundations_import_draft(mixed $question): array {
             'options' => array_column($options, 'text', 'label'),
             'reasons' => [],
         ];
+        if ($second !== '') {
+            $draft[$lang]['inference2'] = $second;
+        }
         foreach ($letters as $index => $letter) {
             $label = ($spanish ? 'Opción ' : 'Option ') . $letter . ': ';
             $verdict = $letter === $key ? ($spanish ? 'Correcta. ' : 'Correct. ') : ($spanish ? 'Incorrecta. ' : 'Incorrect. ');

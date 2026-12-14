@@ -14,8 +14,8 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
         <a href="<?php echo $studentcasesurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a>
     </div>
     <p><?php echo s($copy(
-        'Review and approve each required question for Exam 1, then publish the complete case when it is ready for students.',
-        'Revisa y aprueba cada pregunta requerida para el Examen 1. Después publica el caso completo cuando esté listo para los estudiantes.'
+        'Review and approve the required questions, then publish the complete case when it is ready for students.',
+        'Revisa y aprueba las preguntas requeridas. Después publica el caso completo cuando esté listo para los estudiantes.'
     )); ?></p>
     <div class="fom-bank__columns">
         <?php foreach ($clinicalcases as $code => $case): ?>
@@ -26,6 +26,9 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
             $released = isset($publishedcases[$code]);
             $ready = $approvedcount === $requiredcount;
             $reviewurl = new moodle_url($pageurl, ['casefilter' => $code]);
+            $inferenceurl = new moodle_url($pageurl, [
+                'case' => $code, 'caseinference' => 1,
+            ] + ($aienabled ? ['panel' => 'generate'] : ['manual' => 1]), 'foundations-draft-editor');
             ?>
             <article class="fom-bank__question">
                 <h4><?php echo s($case['title'][$lang]); ?></h4>
@@ -38,6 +41,8 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 </details>
                 <div class="fom-bank__links mt-3">
                     <a href="<?php echo $reviewurl->out(); ?>"><?php echo s($copy('Review questions', 'Revisar preguntas')); ?></a>
+                    <a href="<?php echo $inferenceurl->out(); ?>"><?php
+                        echo s($copy('Create inference question', 'Crear pregunta de inferencia')); ?></a>
                     <?php if ($released): ?>
                         <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>
                     <?php else: ?>
