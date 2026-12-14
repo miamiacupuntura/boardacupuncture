@@ -4,7 +4,7 @@
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/foundations-quiz-review.php');
 
-$quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank']);
+$quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank'] + ($quizreserveonly ? ['quizreserve' => 1] : []));
 $quiztype = $activeparams['quiztype'] ?? '';
 $quiztopic = $activeparams['quiztopic'] ?? '';
 $quizquery = $activeparams['quizquery'] ?? '';
@@ -13,16 +13,26 @@ $quiztypes = [
     'matching' => $copy('Matching', 'Emparejamiento'),
     'multiple_response' => $copy('Multiple response', 'Respuesta múltiple'),
 ];
+$quizreserveitems = block_myprogress_foundations_quiz_reserve($directory);
 try {
-    $quizbank = block_myprogress_foundations_quiz_export($CFG->dataroot);
+    $quizbank = $quizreserveonly ? [
+        'questions' => array_values($quizreserveitems),
+        'counts' => array_count_values(array_column($quizreserveitems, 'type')) + ['total' => count($quizreserveitems)],
+    ] : block_myprogress_foundations_quiz_export($CFG->dataroot);
 } catch (RuntimeException | JsonException $failure) {
     $quizbank = null;
 }
 ?>
 <section id="foundations-quiz-browser" class="fom-bank__panel" aria-labelledby="foundations-quiz-browser-title">
     <div class="fom-bank__section-heading">
-        <h3 id="foundations-quiz-browser-title"><?php echo s($copy('Quiz / SCORM source bank', 'Banco fuente de Quiz / SCORM')); ?></h3>
+        <h3 id="foundations-quiz-browser-title"><?php echo s($quizreserveonly
+            ? $copy('Reserve bank', 'Banco de reserva')
+            : $copy('Quiz / SCORM source bank', 'Banco fuente de Quiz / SCORM')); ?></h3>
         <div class="fom-bank__links">
+            <?php if ($quizreserveonly): ?>
+                <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank']))->out(); ?>"><?php
+                    echo s($copy('← Quiz / SCORM source bank', '← Banco fuente de Quiz / SCORM')); ?></a>
+            <?php endif; ?>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
                 echo s($copy("← $examlabel inventory", "← Inventario del $examlabel")); ?></a>
         </div>
@@ -76,14 +86,17 @@ try {
             new moodle_url($quizviewurl, ['quizpage' => $number] + $quizfilters, 'foundations-quiz-results');
         ?>
         <ul class="fom-bank__question-meta list-unstyled">
-            <li class="fom-bank__badge"><?php echo s($copy("$quiztotal source questions", "$quiztotal preguntas fuente")); ?></li>
+            <li class="fom-bank__badge"><?php echo s($quizreserveonly
+                ? $copy("In reserve · $quiztotal", "En reserva · $quiztotal")
+                : $copy("$quiztotal source questions", "$quiztotal preguntas fuente")); ?></li>
             <?php foreach ($quiztypes as $type => $label): ?>
-                <li class="fom-bank__badge"><?php echo s($label); ?> · <?php echo (int)$quizbank['counts'][$type]; ?></li>
+                <li class="fom-bank__badge"><?php echo s($label); ?> · <?php echo (int)($quizbank['counts'][$type] ?? 0); ?></li>
             <?php endforeach; ?>
         </ul>
         <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <form method="get" class="fom-bank__form mb-3" action="<?php echo $pageurl->out_omit_querystring(); ?>">
             <input type="hidden" name="panel" value="quizbank">
+            <?php if ($quizreserveonly): ?><input type="hidden" name="quizreserve" value="1"><?php endif; ?>
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
             <input type="hidden" name="exam" value="<?php echo $examnumber; ?>">
             <label class="fom-bank__field"><?php echo s($copy('Search questions and answers', 'Buscar en preguntas y respuestas')); ?>
@@ -120,7 +133,9 @@ try {
         </form>
         <h4 id="foundations-quiz-results" class="fom-bank__question"><?php
             if ($quizmatchedcount === 0) {
-                echo s($copy('No questions match these filters.', 'Ninguna pregunta coincide con estos filtros.'));
+                echo s($quizreserveonly && !$quizreserveitems
+                    ? $copy('No Quiz questions have been sent to reserve yet.', 'Aún no hay preguntas del Quiz en reserva.')
+                    : $copy('No questions match these filters.', 'Ninguna pregunta coincide con estos filtros.'));
             } else {
                 $quizfirst = $quizoffset + 1;
                 $quizlast = $quizoffset + count($quizrows);
@@ -134,6 +149,7 @@ try {
             <?php
             $quizformatted = $quizitem['formattedEnglish'];
             $quizreviewed = $quizitem['reviewedVersion'] ?? null;
+            $inquizreserve = isset($quizreserveitems[$quizitem['sourceId']]);
             $quizsaved = block_myprogress_foundations_quiz_linked($quizitem, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid);
             ?>
             <article class="fom-bank__question" id="<?php echo s($quizitem['sourceId']); ?>">
@@ -142,6 +158,9 @@ try {
                     <span class="fom-bank__badge"><?php echo s($quiztypes[$quizitem['type']]); ?></span>
                     <span class="fom-bank__badge"><?php echo s($quizitem['sourceTopic']); ?></span>
                     <span class="fom-bank__badge fom-bank__question-id"><?php echo s($quizitem['sourceId']); ?></span>
+                    <?php if ($inquizreserve): ?>
+                        <span class="fom-bank__badge"><?php echo s($copy('In reserve', 'En reserva')); ?></span>
+                    <?php endif; ?>
                     <?php if ($quizsaved !== null): ?>
                         <?php
                         $quizpublished = $quizsaved['status'] === 'published';
@@ -157,6 +176,14 @@ try {
                     <?php endif; ?>
                 </div>
                 <div class="fom-bank__card-actions">
+                    <form method="post" action="<?php echo $activeurl->out(); ?>">
+                        <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                        <input type="hidden" name="quizsource" value="<?php echo s($quizitem['sourceId']); ?>">
+                        <button type="submit" name="action" value="<?php echo $inquizreserve ? 'releasequizsource' : 'reservequizsource'; ?>">
+                            <?php echo s($inquizreserve ? $copy('Remove from reserve', 'Quitar de reserva')
+                                : $copy('Send to reserve', 'Enviar a reserva')); ?>
+                        </button>
+                    </form>
                     <?php if ($quizsaved === null): ?>
                         <?php if ($aienabled): ?>
                             <form method="post" action="<?php echo $activeurl->out(); ?>" class="fom-bank__quiz-review-form">

@@ -23,6 +23,14 @@ $examlabel = $copy("Exam $examnumber", "Examen $examnumber");
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
 $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
+$quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
+$quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
+    'quizreserve' => $quizreserveonly ? 1 : 0,
+    'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
+    'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
+    'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
+    'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
+], static fn($value): bool => $value !== 0 && $value !== '');
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
 $filteroutline = optional_param('outlinefilter', '', PARAM_ALPHA);
@@ -222,7 +230,23 @@ if ($quizmanual || $action === 'reviewquizsource') {
         $source = block_myprogress_foundations_quiz_provenance($quizsourceitem)['source'];
     }
 }
-if ($action === 'reviewquizsource') {
+if ($action === 'reservequizsource' || $action === 'releasequizsource') {
+    $panel = 'quizbank';
+    require_once(__DIR__ . '/foundations-quiz-review.php');
+    try {
+        $reserveitem = $action === 'reservequizsource'
+            ? block_myprogress_foundations_quiz_find($CFG->dataroot, $quizsourceid) : null;
+        block_myprogress_foundations_quiz_set_reserve($directory, $quizsourceid, $reserveitem, (int)$USER->id);
+        $anchor = $quizreserveonly && $reserveitem === null ? 'foundations-quiz-results' : $quizsourceid;
+        redirect(new moodle_url($pageurl, $quizbrowsestate, $anchor), $reserveitem !== null
+            ? $copy('Question saved in the reserve bank.', 'Pregunta guardada en el banco de reserva.')
+            : $copy('Question removed from the reserve bank.', 'Pregunta retirada del banco de reserva.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (InvalidArgumentException | DomainException | RuntimeException | JsonException $failure) {
+        $error = $copy('The reserve bank could not be updated. Reload and try again.',
+            'No se pudo actualizar el banco de reserva. Recarga la página e inténtalo de nuevo.');
+    }
+} elseif ($action === 'reviewquizsource') {
     if ($quizsourceitem !== null) {
         try {
             $saved = block_myprogress_foundations_read_drafts($directory);
@@ -597,18 +621,23 @@ if ($action === 'reviewquizsource') {
             try {
                 $saved = block_myprogress_foundations_read_drafts($directory);
                 $approved = block_myprogress_foundations_exam_questions($saved, $generationexam);
+                $reserved = block_myprogress_foundations_quiz_reserve($directory);
+                $reservedreferences = array_fill_keys(array_map('block_myprogress_foundations_quiz_reference', $reserved), true);
                 if (is_file($generationexamfile)) {
                     throw new DomainException('released');
                 }
-                $pending = array_filter($saved, static function (array $question) use ($approved, $generationexam, $candidates): bool {
-                    if ($question['status'] !== 'draft' || ($question['reservedExam'] ?? $generationexam) !== $generationexam) {
+                $pending = array_filter($saved, static function (array $question) use (
+                    $approved, $generationexam, $candidates, $reserved, $reservedreferences
+                ): bool {
+                    if ($question['status'] !== 'draft' || ($question['reservedExam'] ?? $generationexam) !== $generationexam
+                            || isset($reserved[$question['quizSourceId'] ?? '']) || isset($reservedreferences[$question['source'] ?? ''])) {
                         return false;
                     }
                     $method = block_myprogress_foundations_assessment_method($question, $candidates);
                     return $method !== 'unclassified' && isset(block_myprogress_foundations_exam_topics()[$question['category'] ?? ''])
                         && block_myprogress_foundations_has_exam_slot($approved, $question['domain'], $method, $candidates);
                 });
-                $editorial = block_myprogress_foundations_pick_editorial_application($approved + $pending, $saved, $candidates);
+                $editorial = block_myprogress_foundations_pick_editorial_application($approved + $pending, $saved, $candidates, $reserved);
                 if ($editorial !== null) {
                     $editorial['reservedExam'] = $generationexam;
                     $editorial['updated'] = time();
@@ -1203,12 +1232,7 @@ $activeparams = match (true) {
     $showguideline => ['panel' => 'guideline'],
     $showexam => ['panel' => 'exam'],
     $showclinical => ['panel' => 'clinical'],
-    $showquizbrowser => ['panel' => 'quizbank'] + array_filter([
-        'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
-        'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
-        'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
-        'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
-    ]),
+    $showquizbrowser => $quizbrowsestate,
     $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
@@ -1229,6 +1253,7 @@ $returnfields = [
     'edit' => PARAM_BOOL,
     'autoreview' => PARAM_BOOL,
     'quiztype' => PARAM_ALPHANUMEXT,
+    'quizreserve' => PARAM_BOOL,
     'quiztopic' => PARAM_RAW_TRIMMED,
     'quizquery' => PARAM_RAW_TRIMMED,
     'quizpage' => PARAM_INT,
@@ -1408,8 +1433,11 @@ echo $OUTPUT->header();
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
             </form>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank']))->out(); ?>"<?php
-                echo $showquizbrowser ? ' aria-current="page"' : ''; ?>><?php
+                echo $showquizbrowser && !$quizreserveonly ? ' aria-current="page"' : ''; ?>><?php
                 echo s($copy('Browse Quiz / SCORM', 'Ver preguntas del Quiz / SCORM')); ?></a>
+            <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank', 'quizreserve' => 1]))->out(); ?>"<?php
+                echo $showquizbrowser && $quizreserveonly ? ' aria-current="page"' : ''; ?>><?php
+                echo s($copy('Reserve bank', 'Banco de reserva')); ?></a>
             <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'downloadquiz' => 1]))->out(); ?>"><?php
                 echo s($copy('Download Quiz bank', 'Descargar banco de Quiz')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1]))->out(); ?>"><?php

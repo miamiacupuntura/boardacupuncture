@@ -3,10 +3,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/foundations-quiz-export.php');
+require_once(__DIR__ . '/foundations-quiz-reserve.php');
 
 /** Resolve the exact item selected in the browser. */
 function block_myprogress_foundations_quiz_find(string $dataroot, string $sourceid): array {
     if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $sourceid)) {
+        $reserved = block_myprogress_foundations_quiz_reserved_item("$dataroot/foundations-question-drafts", $sourceid);
+        if ($reserved !== null) {
+            return $reserved;
+        }
         foreach (block_myprogress_foundations_quiz_export($dataroot)['questions'] as $item) {
             if ($item['sourceId'] === $sourceid) {
                 return $item;
@@ -18,15 +23,10 @@ function block_myprogress_foundations_quiz_find(string $dataroot, string $source
 
 /** Return the bank provenance and stable draft ID of a selected item. */
 function block_myprogress_foundations_quiz_provenance(array $item): array {
-    $format = match ($item['type']) {
-        'matching' => 'Matching · ',
-        'multiple_response' => 'Multiple response · ',
-        default => '',
-    };
     $identity = isset($item['quizFingerprint']) ? 'Foundations Quiz:' . $item['quizFingerprint'] : $item['sourceId'];
     return [
         'questionId' => $item['reviewedVersion']['questionId'] ?? 'FOM-' . substr(hash('sha256', $identity), 0, 24),
-        'source' => 'Foundations Quiz · ' . $format . $item['sourceTopic'] . ' · #' . $item['sourceNumber'],
+        'source' => block_myprogress_foundations_quiz_reference($item),
         'quizSourceId' => $item['sourceId'],
     ] + (isset($item['quizFingerprint']) ? ['quizFingerprint' => $item['quizFingerprint']] : []);
 }

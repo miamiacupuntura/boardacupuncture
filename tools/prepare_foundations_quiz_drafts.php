@@ -123,7 +123,9 @@ try {
         $index = $comparisonindex($saved);
         $prepared = array_filter($quizcandidates, static fn(array $item): bool =>
             !array_intersect_key($index, array_fill_keys($comparisonkeys($item), true)));
-        $draft = block_myprogress_foundations_pick_editorial_application($current, $saved, $prepared);
+        $draft = block_myprogress_foundations_pick_editorial_application(
+            $current, $saved, $prepared, block_myprogress_foundations_quiz_reserve($directory)
+        );
         if ($draft === null) {
             if ($hasprovider === null) {
                 $providers = \core_ai\manager::get_providers_for_actions([$action], true);

@@ -2,6 +2,7 @@
 // This file is part of Moodle - http://moodle.org/.
 
 defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/foundations-quiz-reserve.php');
 
 /** Match the fingerprint used by the reviewed Quiz catalogue. */
 function block_myprogress_foundations_quiz_fingerprint(array $question): string {
@@ -76,7 +77,8 @@ function block_myprogress_foundations_pick_quiz_source(
         $answercoverage[$category][$answer] = ($answercoverage[$category][$answer] ?? 0) + 1;
     }
     $priorities = block_myprogress_foundations_exam_quotas();
-    $seen = array_fill_keys($reviewed, true);
+    $reserved = block_myprogress_foundations_quiz_reserve("$dataroot/foundations-question-drafts");
+    $seen = array_fill_keys(array_merge($reviewed, array_column($reserved, 'quizFingerprint')), true);
     $usedsources = array_flip(array_column($saved + $candidates, 'source'));
     $best = null;
     $bestrank = null;
@@ -146,7 +148,9 @@ function block_myprogress_foundations_quiz_answer_key(string $option): string {
 }
 
 /** Choose an unused editorial application question for an unfilled exam slot. */
-function block_myprogress_foundations_pick_editorial_application(array $available, array $saved, array $candidates): ?array {
+function block_myprogress_foundations_pick_editorial_application(
+    array $available, array $saved, array $candidates, array $reserved = []
+): ?array {
     $quota = block_myprogress_foundations_exam_quotas();
     $counts = array_count_values(array_column($available, 'domain'));
     $topics = [];
@@ -157,6 +161,7 @@ function block_myprogress_foundations_pick_editorial_application(array $availabl
     $best = null;
     $bestrank = null;
     $usedsources = array_flip(array_column($saved, 'source'));
+    $reservedsources = array_fill_keys(array_map('block_myprogress_foundations_quiz_reference', $reserved), true);
     foreach (array_reverse(array_diff_key($candidates, $saved), true) as $candidate) {
         $domain = $candidate['domain'];
         $category = $candidate['category'] ?? '';
@@ -167,7 +172,7 @@ function block_myprogress_foundations_pick_editorial_application(array $availabl
             continue;
         }
         $fromquiz = str_starts_with($candidate['source'] ?? '', 'Foundations Quiz');
-        if ($fromquiz && isset($usedsources[$candidate['source']])) {
+        if ($fromquiz && (isset($usedsources[$candidate['source']]) || isset($reservedsources[$candidate['source']]))) {
             continue;
         }
         $rank = [($counts[$domain] ?? 0) / $quota[$domain], $topics[$category] ?? 0, !$fromquiz];

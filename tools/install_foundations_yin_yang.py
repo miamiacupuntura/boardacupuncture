@@ -39,6 +39,7 @@ FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
     ('blocks/myprogress/foundations-exam-inventory.php', b'foundations-inventory-comparison'),
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
+    ('blocks/myprogress/foundations-quiz-reserve.php', b'block_myprogress_foundations_quiz_set_reserve'),
     ('blocks/myprogress/foundations-quiz-source.php', b'block_myprogress_foundations_pick_quiz_source'),
     ('blocks/myprogress/foundations-quiz-export.php', b'block_myprogress_foundations_quiz_export'),
     ('blocks/myprogress/foundations-quiz-browser.php', b'foundations-quiz-browser'),
