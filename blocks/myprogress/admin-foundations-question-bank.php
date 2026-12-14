@@ -413,7 +413,11 @@ if ($action === 'createexam') {
     }
     if ($error === '') {
         $destination = in_array($action, ['publishexam', 'moveoverflow'], true) ? ['panel' => 'exam'] : [];
-        $anchor = in_array($action, ['publish', 'publishtarget'], true) ? 'foundations-saved-drafts' : null;
+        $anchor = match ($action) {
+            'publish', 'publishtarget' => 'foundations-saved-drafts',
+            'publishexam' => 'foundations-exam-title',
+            default => null,
+        };
         if ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
             $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved, $examnumber);
@@ -1245,6 +1249,8 @@ echo $OUTPUT->header();
                 <?php
                 $exists = in_array($number, $examnumbers, true);
                 $approvedcount = $summary['approved'];
+                $showrelease = $exists && !$summary['released'] && $approvedcount >= $examtotal;
+                $canrelease = $showrelease && block_myprogress_foundations_exam_is_complete($savedquestions, $number, $candidates);
                 $label = $copy("Exam $number", "Examen $number");
                 $detailparams = ['lang' => $lang, 'panel' => 'exam', 'exam' => $number];
                 $detailurl = new moodle_url($route, $detailparams, 'foundations-exam-title');
@@ -1258,8 +1264,12 @@ echo $OUTPUT->header();
                     <progress aria-label="<?php echo s($copy("$label progress", "Avance del $label")); ?>"
                         value="<?php echo min($examtotal, $approvedcount); ?>" max="<?php echo $examtotal; ?>"></progress>
                     <span class="fom-bank__badge<?php echo $summary['released'] ? ' fom-bank__badge--published' : ''; ?>"><?php
-                        echo s($summary['released'] ? $copy('Published', 'Publicado') : ($exists
-                            ? $copy('In preparation', 'En preparación') : $copy('Not created', 'Sin crear'))); ?></span>
+                        echo s(match (true) {
+                            $summary['released'] => $copy('Published', 'Publicado'),
+                            $canrelease => $copy('Ready to publish', 'Listo para publicar'),
+                            $exists => $copy('In preparation', 'En preparación'),
+                            default => $copy('Not created', 'Sin crear'),
+                        }); ?></span>
                     <?php if ($summary['reserved']): ?>
                         <span class="fom-bank__badge"><?php echo $summary['reserved']; ?>
                             <?php echo s($copy('reserved', 'reservadas')); ?></span>
@@ -1269,6 +1279,19 @@ echo $OUTPUT->header();
                             <a href="<?php echo $detailurl->out(); ?>"><?php echo s($copy('Inventory', 'Inventario')); ?></a>
                             <a href="<?php echo $questionsurl->out(); ?>"><?php
                                 echo s($copy("Questions ($approvedcount)", "Preguntas ($approvedcount)")); ?></a>
+                            <?php if ($showrelease): ?>
+                                <form method="post" action="<?php echo $detailurl->out(); ?>">
+                                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                                    <button type="submit" name="action" value="publishexam"<?php echo $canrelease ? '' : ' disabled'; ?>><?php
+                                        echo s($copy("Publish Exam $number", "Publicar Examen $number")); ?></button>
+                                </form>
+                                <?php if (!$canrelease): ?>
+                                    <p class="fom-bank__question-note"><?php echo s($copy(
+                                        'Check domain and assessment method targets.',
+                                        'Revisa las metas por dominio y método de evaluación.'
+                                    )); ?></p>
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
                 </article>
