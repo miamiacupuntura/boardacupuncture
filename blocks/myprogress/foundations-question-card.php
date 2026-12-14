@@ -70,6 +70,14 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                     echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
             <?php endif; ?>
         <?php endif; ?>
+        <?php if ($cardstatus === 'draft' && $aienabled && $canapplytheory($card)): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <button type="submit" name="action" value="applytheory"><?php
+                    echo s($copy('Rewrite as application', 'Convertir en pregunta de aplicación')); ?></button>
+            </form>
+        <?php endif; ?>
         <?php if ($cardstatus === 'candidate'): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">

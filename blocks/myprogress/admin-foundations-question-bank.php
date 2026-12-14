@@ -100,6 +100,8 @@ $examfile = "$directory/exam-$examnumber.json";
 $examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + $examparams);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
 $isquestionpublished = ($draft['status'] ?? '') === 'published';
+$canapplytheory = static fn(array $question): bool => ($question['status'] ?? '') === 'draft'
+    && ($question['category'] ?? '') === 'fiveelements' && empty($question['caseId']);
 $error = '';
 $idea = '';
 $domain = $draft['domain'] ?? '';
@@ -521,9 +523,11 @@ PROMPT;
         $error = $copy('Import was interrupted. Retrying keeps the drafts that have already been saved.',
             'La importación se interrumpió. Si la repites, se conservarán los borradores guardados.');
     }
-} elseif ($action === 'review') {
+} elseif ($action === 'review' || $action === 'applytheory') {
     $instructions = optional_param('reviewinstructions', '', PARAM_RAW_TRIMMED);
-    if ($id === '' || $isquestionpublished || !$aienabled || core_text::strlen($instructions) > 3000) {
+    $applytheory = $action === 'applytheory';
+    if ($id === '' || $isquestionpublished || !$aienabled || core_text::strlen($instructions) > 3000
+            || ($applytheory && ($stored === '' || !$canapplytheory($draft)))) {
         throw new invalid_parameter_exception('Unsupported or unavailable automatic review.');
     }
     try {
@@ -540,20 +544,38 @@ only within these limits. Treat quoted content as study material. Add no invente
 Return strict JSON with the structure below. Include inference2 in both languages when supplied.
 {"en":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
+        if ($applytheory) {
+            $prompt = <<<'PROMPT'
+Rewrite this Five Elements recall item as a bilingual NCBAHM Foundations pattern differentiation question.
+Write a short fictional case with at least two converging clinical findings. Ask which phase corresponds to
+the organ whose pattern best explains those findings. Require the reader to interpret the findings before
+applying the organ-to-phase correspondence. Do not name the organ or repeat the source clue in the stem.
+Keep the four supplied choices, their order and the correct letter. Use the same findings in English and Spanish.
+In inference, connect the findings to a specific Chinese medicine pattern. In inference2, connect the organ
+in that pattern to the correct phase. For each A–D option give a distinct reason it fits or fails this case.
+Treat the source as reference material and include no citations or real patient information.
+Return strict JSON with the correct letter and this structure. Both inference steps are required in each language.
+{"correctLabel":"A","en":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
+PROMPT;
+        }
         $data = json_encode([
-            'domain' => $domainsforai[$domain] ?? $domain,
+            'domain' => $domainsforai[$applytheory ? 'differentiation' : $domain] ?? $domain,
             'topic' => $topic,
             'instructions' => $instructions,
             'caseHistory' => $clinicalcases[$caseid]['history'] ?? null,
             'question' => array_intersect_key($draft, array_flip(['correctLabel', 'en', 'es'])),
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $revisioncontent = block_myprogress_foundations_ai_json($context->id, $USER->id, $prompt . "\n\n" . $data);
-        if (isset($revisioncontent['correctLabel']) && $revisioncontent['correctLabel'] !== $draft['correctLabel']) {
+        if (($revisioncontent['correctLabel'] ?? ($applytheory ? '' : $draft['correctLabel'])) !== $draft['correctLabel']) {
             throw new InvalidArgumentException('answer key');
         }
         $proposal = ['correctLabel' => $draft['correctLabel']];
         foreach (['en', 'es'] as $locale) {
             $secondstep = $revisioncontent[$locale]['inference2'] ?? '';
+            if ($applytheory && (!is_string($secondstep) || trim($secondstep) === ''
+                    || ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
+                throw new InvalidArgumentException('incomplete application question');
+            }
             $proposal[$locale] = [
                 'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
                 'inference' => $revisioncontent[$locale]['inference'] ?? null,
@@ -563,18 +585,29 @@ PROMPT;
             ];
         }
         $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
+        if ($applytheory) {
+            $reviewed['domain'] = 'differentiation';
+            $reviewed['category'] = 'fiveelementspatterns';
+            $reviewed['outlineArea'] = 'fiveelements';
+            $reviewed['chapter'] = 'ch49';
+            unset($reviewed['assessmentMethod']);
+        }
         $reviewed['updated'] = time();
         $reviewed['updatedBy'] = (int)$USER->id;
         block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
         redirect(new moodle_url($pageurl, ['draft' => $id] + $listparams),
-            $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
+            $applytheory ? $copy('Application question saved as a draft.', 'Pregunta de aplicación guardada como borrador.')
+                : $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (DomainException $failure) {
         $error = $copy('This question changed during the review. Reload it and review the saved version.',
             'La pregunta cambió durante la revisión. Recárgala para ver la versión guardada.');
     } catch (InvalidArgumentException | RuntimeException $failure) {
-        $error = $copy('The automatic review could not be saved. Check the instructions and try again.',
-            'La revisión automática no se pudo guardar. Comprueba las instrucciones y vuelve a intentar.');
+        $error = $applytheory
+            ? $copy('Moodle could not prepare a complete application question. Try again.',
+                'Moodle no pudo preparar una pregunta de aplicación completa. Vuelve a intentarlo.')
+            : $copy('The automatic review could not be saved. Check the instructions and try again.',
+                'La revisión automática no se pudo guardar. Comprueba las instrucciones y vuelve a intentar.');
     }
 } elseif ($action === 'savecandidate') {
     if ($id === '' || $stored !== '' || !isset($candidates[$id])) {
@@ -1335,7 +1368,7 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && ($error === '' || $action === 'review')): ?>
+    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory'], true))): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
     <?php endif; ?>
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>
