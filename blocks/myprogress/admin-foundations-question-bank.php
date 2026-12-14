@@ -35,8 +35,8 @@ $listparams = array_filter([
     'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'page' => $listpage,
 ]);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
-$outlineurl = new moodle_url('https://raw.githubusercontent.com/guot-beep/acuting-os/342040855c8ab4d594dba4407bf102269ebd4259/'
-    . 'curriculum/board/NCBAHM_FOM_Exam_Content_Outline-w-Bibliography_Jan_2026.pdf');
+$guidelinesuffix = $spanish ? '-es' : '';
+$guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$guidelinesuffix}.html");
 $domains = [
     'assessment' => $copy('I. Patient Assessment Methods (28%)', 'I. Métodos de evaluación del paciente (28 %)'),
     'differentiation' => $copy('II. Pathomechanisms and Pattern Differentiation (38%)', 'II. Mecanismos patológicos y diferenciación de patrones (38 %)'),
@@ -693,6 +693,7 @@ echo $OUTPUT->header();
 .fom-bank__hero,.fom-bank__panel{padding:clamp(14px,2vw,22px);margin-bottom:16px;border:1px solid #cadbe4;border-radius:12px;background:#fff}
 .fom-bank__hero{display:grid;gap:8px 18px;align-items:start;border-inline-start:4px solid #078481;background:linear-gradient(105deg,#edf8f4,#fbf6ed)}
 .fom-bank__hero h2{font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.18}
+.fom-bank__guideline{display:inline-block;margin-top:.5rem;font-size:.9rem;font-weight:600;text-decoration:underline}
 @media(min-width:900px){.fom-bank__hero{grid-template-columns:minmax(11rem,15rem) 1fr}.fom-bank__hero h2{margin:0}}
 .fom-bank__hero h2,.fom-bank__panel h3{margin:0 0 10px}
 .fom-bank__links{display:flex;flex-wrap:wrap;gap:8px}
@@ -762,11 +763,14 @@ echo $OUTPUT->header();
 </style>
 <main class="fom-bank" lang="<?php echo s($lang); ?>">
     <header class="fom-bank__hero">
-        <h2><?php echo s($title); ?></h2>
+        <div>
+            <h2><?php echo s($title); ?></h2>
+            <a class="fom-bank__guideline" href="<?php echo $guidelineurl->out(); ?>"><?php
+                echo s($copy('2026 Board Guideline', 'Guía del Board 2026')); ?></a>
+        </div>
         <nav class="fom-bank__links" aria-label="<?php echo s($copy('Question bank navigation', 'Navegación del banco')); ?>">
             <a href="<?php echo $pageurl->out(); ?>"><?php echo s($copy('Foundation Question Bank', 'Banco de preguntas de Foundations')); ?></a>
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
-            <a href="<?php echo $outlineurl->out(); ?>"><?php echo s($copy('NCBAHM Exam Outline (PDF)', 'Guía del examen NCBAHM (PDF)')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, $listparams))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
