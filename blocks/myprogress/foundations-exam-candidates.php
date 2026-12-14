@@ -3926,6 +3926,114 @@ return <<<'FOUNDATIONS_CANDIDATES'
       }
     },
     "outlineArea": "selfcare"
+  },
+  {
+    "questionId": "FOM-4f942c83af691d83368322a3",
+    "domain": "differentiation",
+    "topic": "Six Stages: Yang Ming organ pattern",
+    "chapter": "ch44",
+    "category": "sixstages",
+    "outlineArea": "sixstages",
+    "source": "Foundations Quiz · Patterns according to the six stages, four level and san jiao · #44",
+    "correctLabel": "B",
+    "prompt": "A patient has constipation with dry stools and a full, hard, painful abdomen. Which Six Stages pattern best explains these findings?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Yang Ming channel pattern"
+      },
+      {
+        "label": "B",
+        "text": "Yang Ming organ pattern"
+      },
+      {
+        "label": "C",
+        "text": "Shao Yang pattern"
+      },
+      {
+        "label": "D",
+        "text": "Tai Yin pattern"
+      }
+    ],
+    "explanation": "Inference step 1: Dry stools with a hard, painful abdomen suggest that Heat has dried the intestinal contents and produced interior accumulation.\n\nInference step 2: The bowel findings distinguish the Yang Ming organ pattern from Yang Ming channel Heat, which typically presents with fever, sweating, and thirst.\n\nOption A: Incorrect. Yang Ming channel Heat can cause intense thirst and sweating. The hard abdomen and dry stools point to bowel accumulation.\n\nOption B: Correct. Heat binds with intestinal contents, producing dry constipation and firm, painful abdominal fullness.\n\nOption C: Incorrect. Shao Yang typically presents with alternating chills and fever or fullness of the chest and hypochondrium.\n\nOption D: Incorrect. Tai Yin commonly presents with Cold from deficiency, which can cause abdominal fullness and loose stools.",
+    "translations": {
+      "es": {
+        "prompt": "Un paciente presenta estreñimiento con heces secas y un abdomen distendido, duro y doloroso. ¿Qué patrón de las Seis Etapas explica mejor estos hallazgos?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Patrón de canal de Yang Ming"
+          },
+          {
+            "label": "B",
+            "text": "Patrón de órgano de Yang Ming"
+          },
+          {
+            "label": "C",
+            "text": "Patrón de Shao Yang"
+          },
+          {
+            "label": "D",
+            "text": "Patrón de Tai Yin"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: Las heces secas junto con un abdomen duro y doloroso sugieren que el Calor ha secado el contenido intestinal y producido acumulación interna.\n\nPaso de inferencia 2: Los hallazgos intestinales distinguen el patrón de órgano de Yang Ming del Calor en el canal de Yang Ming, que suele cursar con fiebre, sudoración y sed.\n\nOpción A: Incorrecta. El Calor en el canal de Yang Ming puede causar sed intensa y sudoración. El abdomen duro y las heces secas indican acumulación intestinal.\n\nOpción B: Correcta. El Calor se combina con el contenido intestinal y causa estreñimiento con heces secas y distensión abdominal firme y dolorosa.\n\nOpción C: Incorrecta. Shao Yang suele cursar con alternancia de escalofríos y fiebre o plenitud en el tórax y los hipocondrios.\n\nOpción D: Incorrecta. Tai Yin suele presentar Frío por deficiencia, que puede causar plenitud abdominal y heces blandas."
+      }
+    }
+  },
+  {
+    "questionId": "FOM-fd95c24b2cc3cd89b99a2952",
+    "domain": "planning",
+    "topic": "Treatment principles: Cold in the Uterus",
+    "chapter": "ch69",
+    "category": "strategies",
+    "outlineArea": "principles",
+    "source": "Foundations Quiz · Treatment Strategies · #28",
+    "correctLabel": "B",
+    "prompt": "A patient reports late, scanty periods with dark blood and clots. Menstrual pain improves with warmth and worsens with pressure. She feels cold, and her abdomen is tense on palpation. Her tongue is dark red with a thick white coating, and her pulse is slow and tight. Which treatment principle best fits this presentation?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nourish Blood and regulate menstruation"
+      },
+      {
+        "label": "B",
+        "text": "Warm the Uterus, disperse Cold, and regulate menstruation"
+      },
+      {
+        "label": "C",
+        "text": "Tonify Yang, expel Cold, and regulate menstruation"
+      },
+      {
+        "label": "D",
+        "text": "Soothe the Liver, move Qi, and invigorate Blood"
+      }
+    ],
+    "explanation": "Inference step 1: Pain relieved by warmth, a thick white coating, and a slow, tight pulse support Cold. Clots and pain that worsens with pressure suggest obstruction.\n\nInference step 2: Taken together, the findings point to Cold obstructing the Uterus. The treatment should address the Cold directly and restore menstrual flow.\n\nOption A: Incorrect. Blood deficiency can explain scanty flow. The tight pulse, clots, and abdominal pain aggravated by pressure favor obstruction.\n\nOption B: Correct. Warming the Uterus and dispersing Cold addresses the obstruction underlying the pain and delayed flow.\n\nOption C: Incorrect. Tonifying Yang is appropriate when Yang deficiency drives the Cold. The tense abdomen and tight pulse here support a Cold obstruction.\n\nOption D: Incorrect. Moving Qi and Blood addresses stagnation. This principle leaves the strong Cold signs untreated.",
+    "translations": {
+      "es": {
+        "prompt": "Una paciente refiere menstruaciones tardías y escasas, con sangre oscura y coágulos. El dolor menstrual mejora con el calor y empeora con la presión. Siente frío y el abdomen está tenso a la palpación. Presenta una lengua rojo oscuro con saburra blanca gruesa y un pulso lento y tenso. ¿Qué principio de tratamiento corresponde mejor a este cuadro?",
+        "options": [
+          {
+            "label": "A",
+            "text": "Nutrir la Sangre y regular la menstruación"
+          },
+          {
+            "label": "B",
+            "text": "Calentar el Útero, dispersar el Frío y regular la menstruación"
+          },
+          {
+            "label": "C",
+            "text": "Tonificar el Yang, expulsar el Frío y regular la menstruación"
+          },
+          {
+            "label": "D",
+            "text": "Armonizar el Hígado, movilizar el Qi y activar la Sangre"
+          }
+        ],
+        "explanation": "Paso de inferencia 1: El alivio con el calor, la saburra blanca gruesa y el pulso lento y tenso apoyan la presencia de Frío. Los coágulos y el dolor que empeora con la presión indican obstrucción.\n\nPaso de inferencia 2: En conjunto, los hallazgos indican Frío que obstruye el Útero. El tratamiento debe dispersar el Frío y restablecer el flujo menstrual.\n\nOpción A: Incorrecta. La deficiencia de Sangre puede explicar el flujo escaso. El pulso tenso, los coágulos y el dolor que empeora con la presión apuntan a obstrucción.\n\nOpción B: Correcta. Calentar el Útero y dispersar el Frío aborda la obstrucción que causa el dolor y retrasa el flujo menstrual.\n\nOpción C: Incorrecta. Tonificar el Yang es apropiado cuando su deficiencia origina el Frío. El abdomen tenso y el pulso tenso de este caso apoyan una obstrucción por Frío.\n\nOpción D: Incorrecta. Movilizar el Qi y la Sangre aborda el estancamiento. Este principio deja sin tratar los signos marcados de Frío."
+      }
+    }
   }
 ]
 FOUNDATIONS_CANDIDATES;

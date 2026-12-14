@@ -31,6 +31,7 @@ HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
 FOUNDATIONS_QUESTION_BANK_FILES = (
     ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
+    ('blocks/myprogress/foundations-quiz-source.php', b'block_myprogress_foundations_pick_quiz_source'),
     ('blocks/myprogress/admin-foundations-question-bank.php', b'foundations-draft-editor'),
     ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
     ('blocks/myprogress/foundations-clinical-cases.php', b'FOUNDATIONS_CLINICAL_CASES'),
