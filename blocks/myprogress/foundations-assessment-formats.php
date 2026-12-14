@@ -2,6 +2,7 @@
 // This file is part of Moodle - http://moodle.org/.
 
 defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/foundations-attempt-history.php');
 
 $simulation = $view === 'simulation';
 $examparams = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
@@ -18,13 +19,15 @@ foreach ($examgroup['links'] as [$label, $description, $url]) {
 }
 $mode = optional_param('mode', '', PARAM_ALPHA);
 $selected = $modes[$mode] ?? null;
-$title = $selected[0] ?? $examgroup['title'];
+$playablemode = in_array($mode, ['linear', 'adaptive'], true);
+$detailmode = $selected && !$playablemode;
+$title = $detailmode ? $selected[0] : $examgroup['title'];
 if ($simulation) {
-    $chooser = $spanish ? 'Elige una modalidad de simulación' : 'Choose a simulation format';
+    $chooser = $spanish ? 'Elige un examen para simular' : 'Choose an exam to simulate';
     $backlabel = $spanish ? '← Todas las simulaciones' : '← All Simulations';
     $emptystatus = $spanish ? 'Aún no hay simulaciones publicadas.' : 'No simulations are published yet.';
 } else {
-    $chooser = $spanish ? 'Elige una modalidad de examen' : 'Choose an exam format';
+    $chooser = $spanish ? 'Elige un examen' : 'Choose an exam';
     $backlabel = $spanish ? '← Todos los exámenes' : '← All Exams';
     $emptystatus = $selected
         ? ($spanish ? 'Aún no hay exámenes publicados en esta modalidad.' : 'No exams are published for this format yet.')
@@ -32,14 +35,27 @@ if ($simulation) {
 }
 $blueprint = $simulation && $mode === 'blueprint';
 $publishedexams = [];
+$selectedexam = 0;
+$selectedsnapshot = [];
 $examplayer = '/blocks/myprogress/foundations-exam-one.php';
-$playablemode = in_array($mode, ['linear', 'adaptive'], true);
 $playerparams = ['lang' => $language] + ($simulation ? ['simulation' => 1] : []) + ($mode === 'adaptive' ? ['mode' => 'adaptive'] : []);
-if ((!$selected || $playablemode) && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
+if (!$detailmode && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
     require_once(__DIR__ . '/foundations-question-drafts.php');
-    $publishedexams = block_myprogress_foundations_exam_numbers($CFG->dataroot . '/foundations-question-drafts', true);
-    if ($playablemode && count($publishedexams) === 1) {
-        redirect(new moodle_url($examplayer, $playerparams + ['exam' => $publishedexams[0]]));
+    $directory = $CFG->dataroot . '/foundations-question-drafts';
+    $publishedexams = block_myprogress_foundations_exam_numbers($directory, true);
+    $requestedexam = optional_param('exam', 0, PARAM_INT);
+    if (in_array($requestedexam, $publishedexams, true)) {
+        if ($playablemode) {
+            redirect(new moodle_url($examplayer, $playerparams + ['exam' => $requestedexam]));
+        }
+        $selectedexam = $requestedexam;
+    } else {
+        $selectedexam = $publishedexams[0] ?? 0;
+    }
+    if ($selectedexam) {
+        $selectedsnapshot = json_decode((string)file_get_contents("$directory/exam-$selectedexam.json"), true) ?? [];
+        $languageurl->param('exam', $selectedexam);
+        $examparams['exam'] = $selectedexam;
     }
 }
 $clinicalcases = [];
@@ -50,7 +66,7 @@ if ($clinicalavailable) {
     $clinicalcases = block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts');
 }
 $guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$suffix}.html");
-if ($selected) {
+if ($detailmode) {
     $examparams['mode'] = $mode;
     $languageurl->param('mode', $mode);
 }
@@ -71,6 +87,16 @@ echo $OUTPUT->header();
 .foundations-exams__panel h2{font-size:1.35rem;margin:0 0 12px}
 .foundations-exams__panel p{margin:0}
 .foundations-exams__panel .foundations-exams__empty{margin-top:10px;color:#48637a;font-size:.9rem}
+.foundations-exams__picker{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.foundations-exams__picker a{border:1px solid #b9ccdd;border-radius:7px;padding:6px 12px;font-weight:700}
+.foundations-exams__picker a[aria-current]{background:#087d75;border-color:#087d75;color:#fff}
+.foundations-exams__panel .foundations-exams__hint{margin-bottom:14px;color:#48637a}
+.foundations-exams__reference{margin-top:12px;padding:10px 12px;border:1px solid #c5d6e6;border-radius:8px}
+.foundations-exams__reference summary{cursor:pointer;font-weight:700}
+.foundations-exams__table{overflow-x:auto;margin-top:10px}
+.foundations-exams__table table{width:100%;border-collapse:collapse}
+.foundations-exams__table th,.foundations-exams__table td{padding:6px 9px;border-bottom:1px solid #d9e3eb;text-align:start}
+.foundations-exams__history{margin-top:20px}
 .foundations-exams__formats{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .foundations-exams__formats li{display:flex;min-width:0}
 .foundations-exams__card{display:block;width:100%;padding:12px 14px;border:1px solid #c5d6e6;border-top:3px solid #2463cf;border-radius:8px;background:#f5f8fa;color:inherit}
@@ -86,7 +112,7 @@ echo $OUTPUT->header();
 <section class="foundations-exams<?php echo $simulation ? ' foundations-exams--simulation' : ''; ?>"
          lang="<?php echo s($language); ?>" aria-labelledby="foundations-exams-title">
     <nav class="foundations-exams__nav" aria-label="<?php echo $spanish ? 'Navegación' : 'Navigation'; ?>">
-        <?php if ($selected): ?>
+        <?php if ($detailmode): ?>
             <a href="<?php echo $examsurl->out(); ?>"><?php echo s($backlabel); ?></a>
         <?php endif; ?>
         <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
@@ -95,16 +121,33 @@ echo $OUTPUT->header();
     </nav>
     <div class="foundations-exams__panel">
         <h2 id="foundations-exams-title"><?php
-            echo s($selected ? $title : $chooser); ?></h2>
-        <?php if ($selected): ?>
+            echo s($detailmode ? $title : $chooser); ?></h2>
+        <?php if ($detailmode): ?>
             <p><?php echo s($selected[1]); ?></p>
             <?php if ($blueprint): ?>
                 <a class="foundations-exams__source" href="<?php echo $guidelineurl->out(); ?>"><?php
                     echo $spanish ? 'Consultar los dominios de Foundations' : 'View the Foundations exam domains'; ?></a>
             <?php endif; ?>
         <?php else: ?>
+            <?php if ($publishedexams): ?>
+                <nav class="foundations-exams__picker" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
+                    <?php foreach ($publishedexams as $number): ?>
+                        <a href="<?php echo (new moodle_url($examsurl, ['exam' => $number]))->out(); ?>"<?php
+                            echo $number === $selectedexam ? ' aria-current="page"' : ''; ?>><?php
+                            echo s($spanish ? "Examen $number" : "Exam $number"); ?></a>
+                    <?php endforeach; ?>
+                </nav>
+                <p class="foundations-exams__hint"><?php echo s($spanish
+                    ? "Elige una modalidad para el Examen $selectedexam." : "Choose a mode for Exam $selectedexam."); ?></p>
+            <?php endif; ?>
             <ul class="foundations-exams__formats">
                 <?php foreach ($modes as $id => [$label, $description, $url]): ?>
+                    <?php if (in_array($id, ['linear', 'adaptive'], true)):
+                        if (!$selectedexam) {
+                            continue;
+                        }
+                        $url = new moodle_url($url, ['exam' => $selectedexam]);
+                    endif; ?>
                     <li>
                         <a class="foundations-exams__card<?php echo $id === 'adaptive' ? ' foundations-exams__card--adaptive' : ''; ?>"
                            href="<?php echo $url->out(); ?>">
@@ -136,19 +179,13 @@ echo $OUTPUT->header();
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-        <?php elseif ($publishedexams && (!$simulation || $selected)): ?>
-            <ul class="foundations-exams__formats mt-3" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
-                <?php foreach ($publishedexams as $number): ?>
-                    <li><a class="foundations-exams__card" href="<?php echo (new moodle_url(
-                        $examplayer, $playerparams + ['exam' => $number]
-                    ))->out(); ?>">
-                        <h3><?php echo $spanish ? "Abrir Examen $number" : "Open Exam $number"; ?> <span aria-hidden="true">›</span></h3>
-                        <p><?php echo s($selected[1] ?? ($spanish ? 'Secuencia fija · feedback inmediato' : 'Fixed sequence · immediate feedback')); ?></p>
-                    </a></li>
-                <?php endforeach; ?>
-            </ul>
+        <?php elseif ($selectedsnapshot): ?>
+            <?php require(__DIR__ . '/foundations-exam-profile.php'); ?>
         <?php elseif (!$publishedexams && !$blueprint): ?>
             <p class="foundations-exams__empty"><?php echo s($emptystatus); ?></p>
+        <?php endif; ?>
+        <?php if (!$detailmode): ?>
+            <?php require(__DIR__ . '/foundations-exam-history.php'); ?>
         <?php endif; ?>
     </div>
 </section>

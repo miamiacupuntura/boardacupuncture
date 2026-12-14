@@ -4,6 +4,7 @@
 require_once(__DIR__ . '/../../config.php');
 require_login();
 require_once(__DIR__ . '/foundations-question-drafts.php');
+require_once(__DIR__ . '/foundations-attempt-history.php');
 
 $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', current_language(), PARAM_ALPHANUMEXT)) === 1;
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
@@ -32,7 +33,7 @@ $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => 
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
     'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
 ] : ['area' => 'foundations', 'view' => $simulation ? 'simulation' : 'exams', 'lang' => $lang]
-    + ($clinical ? ['mode' => 'clinical'] : []));
+    + ($clinical ? ['mode' => 'clinical'] : ['exam' => $examnumber]));
 if ($mock) {
     $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
 } else {
@@ -60,8 +61,10 @@ $attempt = match (true) {
 $initialattempt = ['index' => 0, 'answers' => []] + ($adaptive ? ['order' => [0]] : []);
 $attempt ??= $initialattempt;
 $questionindex = $adaptive ? ($attempt['order'][$attempt['index']] ?? -1) : $attempt['index'];
+$submitted = $_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0;
+$progressed = false;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
+if ($submitted) {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
     $index = required_param('index', PARAM_INT);
@@ -76,17 +79,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
             }
             $attempt['answers'][$index] = $answer;
             $advance = $simulation;
+            $progressed = true;
         } elseif ($action === 'next' && isset($attempt['answers'][$index])) {
             $advance = true;
         }
         if ($advance) {
             $attempt['index']++;
+            $progressed = true;
             if ($adaptive && $attempt['index'] < $total) {
                 $correct = $questions[$questionindex]['correctLabel'] === $attempt['answers'][$index];
                 $attempt['order'][] = block_myprogress_foundations_adaptive_next($questions, $attempt['order'], $correct);
             }
         }
     }
+}
+if ($total > 0 && !$mock && !isset($attempt['historykey']) && ($attempt['index'] < $total || $progressed)) {
+    $attempt['historykey'] = bin2hex(random_bytes(12));
+    $attempt['started'] = time();
+}
+if (!$mock && $progressed) {
+    $now = time();
+    block_myprogress_foundations_record_history((int)$USER->id, [
+        'attemptkey' => $attempt['historykey'],
+        'track' => $simulation ? 'simulation' : 'exams',
+        'mode' => $clinical ? 'clinical' : ($adaptive ? 'adaptive' : 'linear'),
+        'examnumber' => $clinical ? 0 : $examnumber,
+        'casecode' => $clinical ? $caseid : null,
+        'score' => block_myprogress_foundations_attempt_score($attempt, $questions),
+        'answered' => count($attempt['answers']),
+        'total' => $total,
+        'timestarted' => $attempt['started'],
+        'lastactivity' => $now,
+        'timecompleted' => $attempt['index'] >= $total ? $now : 0,
+    ]);
+}
+if ($total > 0 && (!$mock || $submitted)) {
     if ($mock) {
         $SESSION->foundations_mock_runs[$mockid]['attempt'] = $attempt;
     } elseif ($clinical) {
@@ -98,7 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $total > 0) {
     } else {
         $SESSION->foundations_exam_attempts[$examnumber] = $attempt;
     }
-    redirect($url);
+    if ($submitted) {
+        redirect($url);
+    }
 }
 $index = $attempt['index'];
 $question = $questions[$questionindex] ?? null;
@@ -133,13 +162,7 @@ echo $OUTPUT->header();
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="index" value="<?php echo $index; ?>">
                 <?php if (!$question): ?>
-                    <?php
-                    $score = 0;
-                    foreach ($attempt['answers'] as $number => $choice) {
-                        $questionkey = $adaptive ? $attempt['order'][$number] : $number;
-                        $score += ($questions[$questionkey]['correctLabel'] ?? null) === $choice ? 1 : 0;
-                    }
-                    ?>
+                    <?php $score = block_myprogress_foundations_attempt_score($attempt, $questions); ?>
                     <h2><?php echo s($copy('Exam complete', 'Examen terminado')); ?></h2>
                     <p><?php echo s($copy('Score', 'Puntuación')); ?> · <?php echo "$score / $total"; ?></p>
                     <button class="btn btn-primary" type="submit" name="action" value="restart"><?php

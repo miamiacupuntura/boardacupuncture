@@ -28,7 +28,14 @@ QUESTION_BANK_MENU = 'blocks/myprogress/cli/configure_question_bank_menu.php'
 CUSTOM_MENU_OUTPUT = 'lib/classes/output/custom_menu.php'
 PRIMARY_MENU_OUTPUT = 'lib/classes/navigation/output/primary.php'
 HERB_QUESTION_BANK = 'blocks/myprogress/admin-herbology-question-bank.php'
+FOUNDATIONS_HISTORY_FILES = (
+    ('blocks/myprogress/foundations-attempt-history.php', b'block_myprogress_foundations_record_history'),
+    ('blocks/myprogress/foundations-exam-history.php', b'foundations-student-exam-history'),
+    ('blocks/myprogress/foundations-exam-profile.php', b'Exam profile and audit'),
+    ('blocks/myprogress/cli/install_foundations_attempt_history.php', b'block_myprogress_fom_attempt'),
+)
 FOUNDATIONS_QUESTION_BANK_FILES = (
+    *FOUNDATIONS_HISTORY_FILES,
     ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
     ('blocks/myprogress/foundations-exam-inventory.php', b'foundations-inventory-comparison'),
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
@@ -713,6 +720,7 @@ def stage_foundations_library_view(args, changes):
             ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_mock_pool'),
             ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
             ('blocks/myprogress/foundations-exam-one.php', b'foundations_mock_runs'),
+            *FOUNDATIONS_HISTORY_FILES,
         ]
         insert_before = re.compile(r"(?m)^\$chapter = \$view === 'flashcards'.*$")
     else:
@@ -722,6 +730,8 @@ def stage_foundations_library_view(args, changes):
             ('blocks/myprogress/foundations-exam-one.php', b'foundations_format_attempts'),
             ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
             ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_adaptive_next'),
+            ('blocks/myprogress/foundations-exam-candidates.php', b'FOUNDATIONS_CANDIDATES'),
+            *FOUNDATIONS_HISTORY_FILES,
         ]
         if args.lesson == EXAMS:
             files.append((FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'))
