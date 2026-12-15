@@ -290,6 +290,38 @@ function block_myprogress_foundations_mock_pool(string $directory): array {
     return $pool;
 }
 
+/** Read a manually edited mock explanation with the same headings used in the question preview. */
+function block_myprogress_foundations_manual_feedback(string $text, bool $spanish): array {
+    $heading = $spanish ? 'Paso de inferencia' : 'Inference step';
+    $option = $spanish ? 'Opción' : 'Option';
+    $parts = preg_split('/^\h*(' . $heading . ' [12]|' . $option . ' [A-D])\h*:\h*/imu', trim($text),
+        -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (trim(array_shift($parts)) !== '' || count($parts) % 2 !== 0) {
+        throw new InvalidArgumentException('manual feedback');
+    }
+    $fields = ['inference' => '', 'inference2' => '', 'reasons' => []];
+    $seen = [];
+    for ($index = 0; $index < count($parts); $index += 2) {
+        $label = core_text::strtolower($parts[$index]);
+        if (isset($seen[$label])) {
+            throw new InvalidArgumentException('manual feedback');
+        }
+        $seen[$label] = true;
+        $value = trim($parts[$index + 1]);
+        if (str_starts_with($label, core_text::strtolower($option))) {
+            $letter = strtoupper(substr($label, -1));
+            $fields['reasons'][$letter] = preg_replace('/\A(?:Correcta?|Incorrecta?)\.\h*/iu', '', $value);
+        } else {
+            $field = str_ends_with($label, '2') ? 'inference2' : 'inference';
+            $fields[$field] = $value;
+        }
+    }
+    if ($fields['inference'] === '' || count($fields['reasons']) !== 4 || in_array('', $fields['reasons'], true)) {
+        throw new InvalidArgumentException('manual feedback');
+    }
+    return $fields;
+}
+
 /** Convert a question exported in the bilingual Herbology Mock format into an editable Foundations draft. */
 function block_myprogress_foundations_import_draft(mixed $question): array {
     $letters = ['A', 'B', 'C', 'D'];

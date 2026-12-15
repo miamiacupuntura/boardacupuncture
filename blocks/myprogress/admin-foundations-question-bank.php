@@ -130,6 +130,8 @@ $canapplytheory = static fn(array $question): bool => ($question['status'] ?? ''
     && ($question['category'] ?? '') === 'fiveelements' && empty($question['caseId']);
 $error = '';
 $idea = '';
+$manualfeedback = [];
+$feedbackinvalid = false;
 $domain = $draft['domain'] ?? '';
 $topic = $draft['topic'] ?? '';
 $category = $draft['category'] ?? '';
@@ -1076,12 +1078,24 @@ PROMPT;
                 $draft[$locale]['options'][$letter] = optional_param("{$locale}_option_{$letter}", '', PARAM_RAW_TRIMMED);
                 $draft[$locale]['reasons'][$letter] = optional_param("{$locale}_reason_{$letter}", '', PARAM_RAW_TRIMMED);
             }
+            $feedback = optional_param("{$locale}_feedback", null, PARAM_RAW_TRIMMED);
+            if ($feedback !== null) {
+                $manualfeedback[$locale] = $feedback;
+                try {
+                    $draft[$locale] = block_myprogress_foundations_manual_feedback($feedback, $locale === 'es') + $draft[$locale];
+                } catch (InvalidArgumentException $failure) {
+                    $feedbackinvalid = true;
+                }
+            }
         }
     } else {
         $idea = required_param('idea', PARAM_RAW_TRIMMED);
     }
 
     try {
+        if ($feedbackinvalid) {
+            throw new InvalidArgumentException('manual feedback');
+        }
         if (($quizmanual && $quizsourceitem === null) || !isset($domains[$domain], $chapters[$chapter])
                 || ($assessmentmethod !== '' && !isset($methods[$assessmentmethod]))
                 || ($questionarea !== '' && !isset($outlineareas[$domain][$questionarea])) || ($caseid !== '' && !isset($clinicalcases[$caseid])) || ($category !== '' && !isset($topics[$category])) || $topic === '' || core_text::strlen($topic) > 160 || core_text::strlen($source) > 500) {
@@ -1191,11 +1205,15 @@ PROMPT;
         $error = $copy('Another session updated this draft. Open the saved version before editing it again.',
             'Otra sesión actualizó este borrador. Abre la versión guardada antes de editarla de nuevo.');
     } catch (InvalidArgumentException $failure) {
-        $error = $quizmanual
-            ? $copy('Complete both languages with four distinct choices, two inference steps, and feedback for each option.',
-                'Completa ambos idiomas con cuatro opciones distintas, dos pasos de inferencia y feedback para cada opción.')
-            : $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',
-                'Completa el dominio, el tema y los campos requeridos. Cada idioma necesita cuatro opciones distintas.');
+        $error = match (true) {
+            $failure->getMessage() === 'manual feedback' => $copy(
+                'Keep the inference and A–D headings in the feedback and add text after each required heading.',
+                'Conserva los encabezados de inferencia y de las opciones A–D y añade texto después de cada encabezado requerido.'),
+            $quizmanual => $copy('Complete both languages with four distinct choices, two inference steps, and feedback for each option.',
+                'Completa ambos idiomas con cuatro opciones distintas, dos pasos de inferencia y feedback para cada opción.'),
+            default => $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',
+                'Completa el dominio, el tema y los campos requeridos. Cada idioma necesita cuatro opciones distintas.'),
+        };
     } catch (RuntimeException $failure) {
         $error = $copy('Moodle could not save the draft. Try again.', 'Moodle no pudo guardar el borrador. Vuelve a intentarlo.');
     }
@@ -2091,6 +2109,10 @@ echo $OUTPUT->header();
                 <input type="hidden" name="revision" value="<?php echo s($revision); ?>">
                 <input type="hidden" name="editorlocale" value="<?php echo s($lang); ?>">
             <?php endif; ?>
+            <?php if ($manual): ?>
+                <details class="fom-bank__filters"<?php echo $domain === '' || $topic === '' || $error !== '' ? ' open' : ''; ?>>
+                    <summary><?php echo s($copy('Classification and source', 'Clasificación y fuente')); ?></summary>
+            <?php endif; ?>
             <div class="fom-bank__columns">
                 <label class="fom-bank__field"><?php echo s($copy('NCBAHM domain', 'Dominio NCBAHM')); ?>
                     <select name="domain" required>
@@ -2163,6 +2185,7 @@ echo $OUTPUT->header();
                 <input name="source" maxlength="500" value="<?php echo s($source); ?>"<?php echo $quizmanual ? ' readonly' : ''; ?>>
             </label>
             <?php if ($manual): ?>
+                </details>
                 <label class="fom-bank__field"><?php echo s($copy('Correct option in both languages', 'Opción correcta en ambos idiomas')); ?>
                     <select name="key" required>
                         <option value=""><?php echo s($copy('Choose the answer', 'Elige la respuesta')); ?></option>
@@ -2182,26 +2205,27 @@ echo $OUTPUT->header();
                                 <textarea name="<?php echo $locale; ?>_prompt" rows="4" maxlength="6000" required><?php
                                     echo s($fields['prompt'] ?? ''); ?></textarea>
                             </label>
-                            <label class="fom-bank__field"><?php echo s($copy('Inference step 1', 'Paso de inferencia 1')); ?>
-                                <textarea name="<?php echo $locale; ?>_inference" rows="3" maxlength="4000" required><?php
-                                    echo s($fields['inference'] ?? ''); ?></textarea>
-                            </label>
-                            <label class="fom-bank__field"><?php echo s($caseinference
-                                ? $copy('Inference step 2', 'Paso de inferencia 2')
-                                : $copy('Inference step 2 (optional)', 'Paso de inferencia 2 (opcional)')); ?>
-                                <textarea name="<?php echo $locale; ?>_inference2" rows="3" maxlength="4000"<?php
-                                    echo $caseinference ? ' required' : ''; ?>><?php echo s($fields['inference2'] ?? ''); ?></textarea>
-                            </label>
                             <?php foreach ($letters as $letter): ?>
                                 <label class="fom-bank__field"><?php echo s($copy("Option $letter", "Opción $letter")); ?>
                                     <input name="<?php echo $locale . '_option_' . $letter; ?>" maxlength="1200" required
                                            value="<?php echo s($fields['options'][$letter] ?? ''); ?>">
                                 </label>
-                                <label class="fom-bank__field"><?php echo s($copy("Reason for $letter", "Razón para $letter")); ?>
-                                    <textarea name="<?php echo $locale . '_reason_' . $letter; ?>" rows="2" maxlength="2000" required><?php
-                                        echo s($fields['reasons'][$letter] ?? ''); ?></textarea>
-                                </label>
                             <?php endforeach; ?>
+                            <?php
+                            $inferenceheading = $locale === 'es' ? 'Paso de inferencia' : 'Inference step';
+                            $optionheading = $locale === 'es' ? 'Opción' : 'Option';
+                            $feedbacklines = [
+                                "$inferenceheading 1: " . ($fields['inference'] ?? ''),
+                                "$inferenceheading 2: " . ($fields['inference2'] ?? ''),
+                            ];
+                            foreach ($letters as $letter) {
+                                $feedbacklines[] = "$optionheading $letter: " . ($fields['reasons'][$letter] ?? '');
+                            }
+                            ?>
+                            <label class="fom-bank__field"><?php echo s($copy('Answer feedback', 'Feedback de las respuestas')); ?>
+                                <textarea name="<?php echo $locale; ?>_feedback" rows="10" maxlength="17000" required><?php
+                                    echo s($manualfeedback[$locale] ?? implode("\n\n", $feedbacklines)); ?></textarea>
+                            </label>
                         </fieldset>
                     <?php endforeach; ?>
                 </div>
