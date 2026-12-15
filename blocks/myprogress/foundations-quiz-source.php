@@ -42,6 +42,49 @@ function block_myprogress_foundations_quiz_source_metadata(string $group, string
     ] : [];
 }
 
+/** Suggest an inventory classification for a source that has not been reviewed. */
+function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
+    $group = $item['sourceTopic'];
+    $stem = $item['original']['prompt'];
+    $hint = $item['classificationHint'] ?? block_myprogress_foundations_quiz_source_metadata($group, $stem);
+    if ($hint) {
+        return $hint;
+    }
+
+    if (in_array($group, ['Pattern according to the pulse semiology', 'Pulse according to the clinical manifestations'], true)) {
+        return ['domain' => 'assessment', 'category' => 'pulsesemiology', 'assessmentMethod' => 'palpation'];
+    }
+    if ($group === 'Tongue according to the clinical manifestations') {
+        return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation'];
+    }
+    if ($group === 'Treatment Strategies. Matching') {
+        return ['domain' => 'planning'];
+    }
+    if ($group === 'Pathogenic Factors' || str_starts_with($group, 'Patterns according to ')) {
+        return ['domain' => 'differentiation'];
+    }
+
+    // These source headings identify the finding being assessed rather than an incidental symptom in a vignette.
+    if (!in_array($group, ['Diagnostic Methods', 'Pulse and Tongue', 'Semiology'], true)) {
+        return [];
+    }
+    $firstline = strtok($stem, "\r\n");
+    $pattern = static fn(string $cue): bool => preg_match('/^IDENTIFICATION .*?' . $cue . '/i', $firstline ?: '') === 1;
+    $method = match (true) {
+        $group === 'Pulse and Tongue' && $pattern('(?:THE PULSE|PULSE SEMIOLOGY)') => 'pulse',
+        $pattern('PALPATION SEMIOLOGY|HARA DIAGNOSIS') => 'palpation',
+        $pattern('(?:VOICE|BELCHING|BORBORYGMI) SEMIOLOGY') => 'listening',
+        $group === 'Semiology' && $pattern('(?:DIZZINESS|HEADACHE|SLEEP|URINARY|PAIN|ABDOMINAL PAIN|DIGESTION) SEMIOLOGY'
+            . '|FEELING OF COLD (?:AND|OR) HEAT') => 'inquiry',
+        $pattern('(?:EYES|FACE|COMPLEXION|INDEX FINGER IN BABIES) SEMIOLOGY|TONSIL SIGNS SEMIOLOGY') => 'observation',
+        default => '',
+    };
+    if ($method === 'pulse') {
+        return ['domain' => 'assessment', 'category' => 'pulsesemiology', 'assessmentMethod' => 'palpation'];
+    }
+    return $method === '' ? [] : ['domain' => 'assessment', 'assessmentMethod' => $method];
+}
+
 /** Pick a source item that fills an available slot and favors unrepresented material. */
 function block_myprogress_foundations_pick_quiz_source(
     string $dataroot, array $saved, array $candidates, array $reviewed, int $examnumber

@@ -9,6 +9,19 @@ $quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank'] + $quizviewstate
 $quiztype = $activeparams['quiztype'] ?? '';
 $quiztopic = $activeparams['quiztopic'] ?? '';
 $quizquery = $activeparams['quizquery'] ?? '';
+$quizinventorytopics = [
+    $copy('NCBAHM domains', 'Dominios NCBAHM') => array_combine(
+        array_map(static fn(string $domain): string => 'domain:' . $domain, array_keys($domains)),
+        array_values($domains)
+    ),
+    $copy('Domain I · Assessment methods', 'Dominio I · Métodos de evaluación') => [
+        'method:observation' => $methods['observation'],
+        'method:listening' => $methods['listening'],
+        'method:inquiry' => $methods['inquiry'],
+        'method:palpation' => $methods['palpation'],
+        'method:pulse' => $copy('Of palpation · Pulse', 'De palpación · Pulso'),
+    ],
+];
 $quiztypes = [
     'single_choice' => $copy('Multiple choice', 'Opción múltiple'),
     'matching' => $copy('Matching', 'Emparejamiento'),
@@ -66,9 +79,26 @@ try {
         $quiztotal = count($quizitems);
         $quizcounts = array_count_values(array_column($quizitems, 'type'));
         $quizneedle = core_text::strtolower($quizquery);
-        $quizmatches = array_filter($quizitems, static function (array $question) use ($quiztype, $quiztopic, $quizneedle): bool {
-            if (($quiztype !== '' && $question['type'] !== $quiztype)
-                    || ($quiztopic !== '' && $question['sourceTopic'] !== $quiztopic)) {
+        [$quiztopicgroup, $quiztopicvalue] = array_pad(explode(':', $quiztopic, 2), 2, '');
+        $quizmatches = array_filter($quizitems, static function (array $question)
+                use ($quiztype, $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket): bool {
+            if ($quiztype !== '' && $question['type'] !== $quiztype) {
+                return false;
+            }
+            if (in_array($quiztopicgroup, ['domain', 'method'], true)) {
+                $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
+                    ?? block_myprogress_foundations_quiz_browse_metadata($question);
+                $domain = $classification['domain'] ?? '';
+                if ($quiztopicgroup === 'domain' && $domain !== $quiztopicvalue) {
+                    return false;
+                }
+                if ($quiztopicgroup === 'method') {
+                    $method = $domain === 'assessment' ? $assessmentbucket($classification) : '';
+                    if ($method !== $quiztopicvalue && !($quiztopicvalue === 'palpation' && $method === 'pulse')) {
+                        return false;
+                    }
+                }
+            } elseif ($quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
                 return false;
             }
             if ($quizneedle === '') {
@@ -135,11 +165,22 @@ try {
                 <label class="fom-bank__field"><?php echo s($copy('Quiz topic', 'Tema del Quiz')); ?>
                     <select name="quiztopic">
                         <option value=""><?php echo s($copy('All topics', 'Todos los temas')); ?></option>
-                        <?php foreach ($quiztopics as $topic): ?>
-                            <option value="<?php echo s($topic); ?>"<?php echo $quiztopic === $topic ? ' selected' : ''; ?>>
-                                <?php echo s($topic); ?>
-                            </option>
+                        <?php foreach ($quizinventorytopics as $label => $filters): ?>
+                            <optgroup label="<?php echo s($label); ?>">
+                                <?php foreach ($filters as $value => $text): ?>
+                                    <option value="<?php echo s($value); ?>"<?php echo $quiztopic === $value ? ' selected' : ''; ?>>
+                                        <?php echo s($text); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
                         <?php endforeach; ?>
+                        <optgroup label="<?php echo s($copy('Original Quiz topics', 'Temas originales del Quiz')); ?>">
+                            <?php foreach ($quiztopics as $topic): ?>
+                                <option value="<?php echo s($topic); ?>"<?php echo $quiztopic === $topic ? ' selected' : ''; ?>>
+                                    <?php echo s($topic); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </optgroup>
                     </select>
                 </label>
             </div>
