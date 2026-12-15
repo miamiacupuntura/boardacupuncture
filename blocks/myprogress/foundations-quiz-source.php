@@ -20,7 +20,7 @@ function block_myprogress_foundations_quiz_source_metadata(string $group, string
     if ($group === 'Tongue according to the clinical manifestations' && str_contains($stem, 'TONGUE ACCORDING TO')) {
         return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation', 'chapter' => 'ch23'];
     }
-    if ($group === 'Treatment Strategies') {
+    if (in_array($group, ['Treatment Strategies', 'Treatment Strategies. Matching'], true)) {
         return ['domain' => 'planning', 'category' => 'strategies', 'outlineArea' => 'principles', 'chapter' => 'ch69'];
     }
 
@@ -56,9 +56,6 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
     }
     if ($group === 'Tongue according to the clinical manifestations') {
         return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation'];
-    }
-    if ($group === 'Treatment Strategies. Matching') {
-        return ['domain' => 'planning'];
     }
     if ($group === 'Pathogenic Factors' || str_starts_with($group, 'Patterns according to ')) {
         return ['domain' => 'differentiation'];

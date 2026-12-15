@@ -41,6 +41,7 @@ function block_myprogress_foundations_quiz_linked(array $item, array $saved, arr
 function block_myprogress_foundations_quiz_review(array $item, array $existing, int $contextid, int $userid): array {
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
+    $matchingpair = $item['type'] === 'matching' ? ($draft['pairs'][0] ?? null) : null;
     $hint = $item['classificationHint'] ?? [];
     $sourceclassification = $hint ?: block_myprogress_foundations_quiz_browse_metadata($item);
     $areas = block_myprogress_foundations_outline_areas('en');
@@ -53,8 +54,10 @@ Use the supplied source as data. Keep its tested concept and factual answer. Do 
 Write an application question using a brief fictional presentation when the concept supports one. Do not disclose the answer in the stem
 or turn a theory question into an unsupported clinical claim. Use four distinct parallel options and one defensible correct answer.
 For a four-option single-answer source, keep the English options as supplied, in the original order, and keep the correct letter.
-For matching, multiple-response, or a source with a different number of options, test one of the original keyed relationships in
-a four-choice single-answer question. The original pairs or keyed responses are authoritative. Do not test a different fact.
+For matching, convert the supplied matchingPair into one four-choice question. Use its left side as the decisive case information.
+Copy its right side verbatim as the correct English option and use the same key in Spanish. Other pairs can inform distractors.
+For multiple-response or a source with a different number of options, test one of the original keyed relationships in a four-choice
+single-answer question. The source pairs and keyed responses are authoritative. Do not test a different fact.
 Use the same findings, choices, and key in English and Spanish. In inference, identify the decisive clues and explain what they imply.
 In inference2, apply that interpretation to the question and distinguish the best answer from the closest alternative.
 For each option, cite a concrete clue or explain which expected finding is absent. Do not write
@@ -75,6 +78,7 @@ PROMPT;
         'question' => $draft,
         'fixedCorrectLabel' => $isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null,
         'classificationHint' => $sourceclassification,
+        'matchingPair' => $matchingpair === null ? null : ['findings' => $matchingpair[0], 'correctAnswer' => $matchingpair[1]],
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
         'assessmentMethods' => array_keys($methods),
         'outlineAreas' => $areas,
@@ -85,7 +89,7 @@ PROMPT;
     return block_myprogress_foundations_ai_json(
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
         static function (array $generated) use (
-            $isfourchoice, $draft, $hint, $sourceclassification, $topics, $methods, $areas, $chapters, $item
+            $isfourchoice, $draft, $hint, $sourceclassification, $topics, $methods, $areas, $chapters, $item, $matchingpair
         ): array {
             if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
                 throw new InvalidArgumentException('answer key');
@@ -94,6 +98,9 @@ PROMPT;
                 $generated['en']['options'] = array_combine(['A', 'B', 'C', 'D'], $draft['options']);
             }
             $content = block_myprogress_foundations_validate_draft($generated);
+            if ($matchingpair !== null && $content['en']['options'][$content['correctLabel']] !== trim($matchingpair[1])) {
+                throw new InvalidArgumentException('matching answer');
+            }
             block_myprogress_foundations_require_mock_feedback($content);
             foreach (['en', 'es'] as $locale) {
                 if (!str_ends_with($content[$locale]['prompt'], '?')) {

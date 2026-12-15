@@ -90,11 +90,8 @@ try {
             }
         }
         $quizmatches = array_filter($quizitems, static function (array $question) use (
-            $quiztype, $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots
+            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots
         ): bool {
-            if ($quiztype !== '' && $question['type'] !== $quiztype) {
-                return false;
-            }
             if ($quizavailable || in_array($quiztopicgroup, ['domain', 'method'], true)) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
                     ?? block_myprogress_foundations_quiz_browse_metadata($question);
@@ -132,6 +129,10 @@ try {
             array_push($search, ...array_column($reviewed['translations']['es']['options'] ?? [], 'text'));
             return str_contains(core_text::strtolower(implode(' ', $search)), $quizneedle);
         });
+        $quizfitcounts = array_count_values(array_column($quizmatches, 'type'));
+        if ($quiztype !== '') {
+            $quizmatches = array_filter($quizmatches, static fn(array $question): bool => $question['type'] === $quiztype);
+        }
         $quizmatchedcount = count($quizmatches);
         $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
@@ -264,6 +265,18 @@ try {
                 ));
             }
         ?></h4>
+        <?php if ($quizavailable): ?>
+            <nav class="fom-bank__links mb-3" aria-label="<?php
+                echo s($copy('Available questions by format', 'Preguntas disponibles por formato')); ?>">
+                <?php foreach ($quiztypes as $type => $label): ?>
+                    <?php $fiturl = new moodle_url($quizviewurl, ['quiztype' => $type, 'quizlimit' => $quizlimit, 'quizavailable' => 1]
+                        + $quizfilters, 'foundations-quiz-results'); ?>
+                    <a href="<?php echo $fiturl->out(); ?>"<?php echo $quiztype === $type ? ' aria-current="page"' : ''; ?>>
+                        <?php echo s($label); ?> (<?php echo (int)($quizfitcounts[$type] ?? 0); ?>)
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
         <?php if ($action === 'reviewquizsource' && $error !== ''): ?>
             <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
         <?php endif; ?>

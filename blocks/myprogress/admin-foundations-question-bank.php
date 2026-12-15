@@ -307,6 +307,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             $error = match ($cause->getMessage()) {
                 'answer key' => $copy('The AI changed the answer key. The review was discarded.',
                     'La IA cambió la clave. Se descartó la revisión.'),
+                'matching answer' => $copy('The AI did not preserve the correct answer from the matching pair.',
+                    'La IA no conservó la respuesta correcta del par de emparejamiento.'),
                 'quiz classification' => $copy('The AI did not provide a valid classification for this question.',
                     'La IA no devolvió una clasificación válida para esta pregunta.'),
                 'mock feedback' => $copy('The AI did not provide two distinct inference steps and feedback for A–D in both languages.',
