@@ -164,7 +164,9 @@ try {
             <?php if ($quizreserveonly): ?><input type="hidden" name="quizreserve" value="1"><?php endif; ?>
             <?php if ($quizpublishedonly): ?><input type="hidden" name="quizpublished" value="1"><?php endif; ?>
             <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
-            <input type="hidden" name="exam" value="<?php echo $examnumber; ?>">
+            <?php if ($quizpublishedonly): ?>
+                <input type="hidden" name="exam" value="<?php echo $examnumber; ?>">
+            <?php endif; ?>
             <label class="fom-bank__field"><?php echo s($copy('Search questions and answers', 'Buscar en preguntas y respuestas')); ?>
                 <input type="search" name="quizquery" value="<?php echo s($quizquery); ?>">
             </label>
@@ -201,13 +203,26 @@ try {
                     </select>
                 </label>
             </div>
-            <?php if (!$quizpublishedonly): ?>
-                <label>
-                    <input type="checkbox" name="quizavailable" value="1"<?php echo $quizavailable ? ' checked' : ''; ?>>
-                    <?php echo s($copy("Only questions for open slots in $examlabel", "Solo preguntas para cupos disponibles del $examlabel")); ?>
-                </label>
-            <?php endif; ?>
             <div class="fom-bank__links align-items-end">
+                <?php if (!$quizpublishedonly): ?>
+                    <div class="fom-bank__field">
+                        <label class="mb-0" for="foundations-quiz-target-exam"><?php
+                            echo s($copy('Target exam', 'Examen de destino')); ?></label>
+                        <select id="foundations-quiz-target-exam" name="exam">
+                            <?php foreach ($examnumbers as $number): ?>
+                                <?php
+                                $label = $copy("Exam $number", "Examen $number");
+                                if (is_file("$directory/exam-$number.json")) {
+                                    $label .= $copy(' · Published', ' · Publicado');
+                                }
+                                ?>
+                                <option value="<?php echo $number; ?>"<?php echo $examnumber === $number ? ' selected' : ''; ?>>
+                                    <?php echo s($label); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endif; ?>
                 <label class="fom-bank__field"><?php echo s($copy('Questions per page', 'Preguntas por página')); ?>
                     <select name="quizlimit">
                         <?php for ($limitoption = 1; $limitoption <= 10; $limitoption++): ?>
@@ -223,6 +238,13 @@ try {
                     <a href="<?php echo $quizclearurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
                 <?php endif; ?>
             </div>
+            <?php if (!$quizpublishedonly): ?>
+                <label>
+                    <input type="checkbox" name="quizavailable" value="1"<?php echo $quizavailable ? ' checked' : ''; ?>>
+                    <?php echo s($copy('Only questions for open slots in the selected exam',
+                        'Solo preguntas para cupos disponibles del examen seleccionado')); ?>
+                </label>
+            <?php endif; ?>
         </form>
         <h4 id="foundations-quiz-results" class="fom-bank__question"><?php
             if ($quizmatchedcount === 0) {

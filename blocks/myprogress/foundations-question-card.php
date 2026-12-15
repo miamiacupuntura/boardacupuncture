@@ -154,13 +154,14 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php endif; ?>
     </div>
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
+        <?php $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams; ?>
         <form class="fom-bank__publication" method="post" action="<?php echo $cardurl->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
             <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
             <input type="hidden" name="action" value="publishtarget">
             <strong><?php echo s($copy('Publish this question', 'Publicar esta pregunta')); ?></strong>
             <div class="fom-bank__card-actions">
-                <?php foreach ($publicationexams as $number): ?>
+                <?php foreach ($cardpublicationexams as $number): ?>
                     <?php
                     $availability = $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions);
                     $unavailablelabel = match ($availability) {
@@ -169,8 +170,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                         default => '',
                     };
                     ?>
-                    <button name="targetexam" value="<?php echo $number; ?>" type="submit"<?php echo
-                        $unavailablelabel !== '' ? ' disabled' : ''; ?>>
+                    <button name="targetexam" value="<?php echo $number; ?>" type="submit"<?php
+                        echo $unavailablelabel !== '' ? ' disabled'
+                            : ($quizdraftparams && $number === $examnumber ? ' class="fom-bank__automatic"' : ''); ?>>
                         <?php echo s($copy("Publish to Exam $number", "Publicar en el Examen $number")); ?>
                         <?php if ($unavailablelabel !== ''): ?>
                             <small><?php echo s($unavailablelabel); ?></small>
