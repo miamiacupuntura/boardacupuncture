@@ -31,7 +31,7 @@ $examfile = "$directory/exam-$examnumber.json";
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
 $quizcoverage = optional_param('quizcoverage', '', PARAM_ALPHA);
-if ($quizpublishedonly || !in_array($quizcoverage, ['mixed', 'uncovered', 'nonpulse'], true)) {
+if ($quizpublishedonly || !in_array($quizcoverage, ['mixed', 'uncovered', 'nonpulse', 'nonpulsetongue'], true)) {
     $quizcoverage = '';
 }
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([

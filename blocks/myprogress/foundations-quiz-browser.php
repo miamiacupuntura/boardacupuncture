@@ -14,6 +14,7 @@ $quizcoverageoptions = [
     'mixed' => $copy('Mix groups, least covered first', 'Variar grupos, empezando por los menos cubiertos'),
     'uncovered' => $copy('Only groups without questions', 'Solo grupos sin preguntas'),
     'nonpulse' => $copy('Exclude pulse questions', 'Sin preguntas de pulso'),
+    'nonpulsetongue' => $copy('Exclude pulse and tongue questions', 'Sin preguntas de pulso ni lengua'),
 ];
 $quizinventorytopics = [
     $copy('NCBAHM domains', 'Dominios NCBAHM') => array_combine(
@@ -100,12 +101,24 @@ try {
         $quizmethods = [];
         $quizgroups = [];
         $quizcoveragecounts = [];
-        $quizgrouplabels = ['palpation' => $copy('Body palpation', 'Palpación corporal')]
+        $quizgrouplabels = [
+            'palpation' => $copy('Body palpation', 'Palpación corporal'),
+            'observation' => $copy('Other observation', 'Otras formas de observación'),
+            'tongue' => $copy('Tongue observation', 'Observación de la lengua'),
+        ]
             + array_diff_key($methods, ['unclassified' => true])
             + ['pulse' => $copy('Pulse', 'Pulso')] + array_diff_key($alloutlineareas, array_flip(['unknownpattern', 'unknownplan']));
         $quizgroup = static function (array $question) use ($assessmentbucket, $outlinearea, $quizgrouplabels): string {
             $group = ($question['domain'] ?? '') === 'assessment' ? $assessmentbucket($question) : $outlinearea($question);
+            if ($group === 'observation' && in_array($question['category'] ?? '', ['tonguefindings', 'pulsetongue'], true)) {
+                return 'tongue';
+            }
             return isset($quizgrouplabels[$group]) ? $group : '';
+        };
+        $quizexcludedgroups = match ($quizcoverage) {
+            'nonpulse' => ['pulse'],
+            'nonpulsetongue' => ['pulse', 'tongue'],
+            default => [],
         };
         if ($quizcoverage !== '') {
             $quizcoveredquestions = $examquestions + array_filter($savedquestions, static fn(array $question): bool =>
@@ -114,7 +127,7 @@ try {
         }
         $quizmatches = array_filter($quizitems, static function (array $question, int $position) use (
             $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots,
-            $quizcoverage, $quizgroup, $quizcoveragecounts, &$quizmethods, &$quizgroups
+            $quizcoverage, $quizgroup, $quizcoveragecounts, $quizexcludedgroups, &$quizmethods, &$quizgroups
         ): bool {
             if ($quizavailable || $quizcoverage !== '' || in_array($quiztopicgroup, ['domain', 'method'], true)) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
@@ -140,7 +153,7 @@ try {
                 }
                 if ($quizcoverage !== '') {
                     $group = $quizgroup($classification);
-                    if (($quizcoverage === 'nonpulse' && $method === 'pulse')
+                    if (in_array($group, $quizexcludedgroups, true)
                             || ($quizcoverage === 'uncovered' && ($group === '' || !empty($quizcoveragecounts[$group])))) {
                         return false;
                     }
@@ -193,7 +206,9 @@ try {
             foreach (array_keys($quizmatches) as $order => $position) {
                 $group = $quizgroups[$position];
                 $round = $quizrounds[$group] ?? 0;
-                $quizrank[$position] = [$group === '', $round, $quizcoveragecounts[$group] ?? 0, $order];
+                $quizrank[$position] = [
+                    $group === '', $round, $quizcoveragecounts[$group] ?? 0, in_array($group, ['pulse', 'tongue'], true), $order,
+                ];
                 $quizrounds[$group] = $round + 1;
             }
             uksort($quizmatches, static fn(int $left, int $right): int => $quizrank[$left] <=> $quizrank[$right]);
