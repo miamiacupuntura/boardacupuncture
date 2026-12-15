@@ -143,7 +143,7 @@ if ($caseinference && $_SERVER['REQUEST_METHOD'] === 'GET') {
 $export = static function (array $question): array {
     $key = $question['correctLabel'];
     return array_merge(
-        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber', 'assessmentMethod', 'outlineArea'])),
+        array_intersect_key($question, array_flip(['questionId', 'domain', 'category', 'chapter', 'caseId', 'topic', 'source', 'status', 'examNumber', 'mockOnly', 'assessmentMethod', 'outlineArea'])),
         block_myprogress_foundations_export_locale($question['en'], $key, false),
         [
             'correctLabel' => $key,
@@ -311,7 +311,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         if ($domain === 'assessment' && !isset($methods[$selectedmethod])) {
             throw new InvalidArgumentException('assessment method');
         }
-        if (!$isquestionpublished || ($draft['examNumber'] ?? 1) !== $examnumber || !isset($chapters[$selectedchapter])) {
+        if (block_myprogress_foundations_published_exam_number($draft) !== $examnumber || !isset($chapters[$selectedchapter])) {
             throw new InvalidArgumentException('chapter');
         }
         if (isset($outlineareas[$domain]) && !isset($outlineareas[$domain][$selectedarea])) {
@@ -338,7 +338,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     try {
         $submitted = required_param('revision', PARAM_ALPHANUM);
         $expected = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
-        $currentexam = $isquestionpublished ? ($draft['examNumber'] ?? 1) : ($draft['reservedExam'] ?? $examnumber);
+        $currentexam = $isquestionpublished ? block_myprogress_foundations_published_exam_number($draft)
+            : ($draft['reservedExam'] ?? $examnumber);
         if (!$lock || $id === '' || $submitted !== $expected || $currentexam !== $examnumber
                 || ($isquestionpublished && is_file($examfile))) {
             throw new DomainException('exam assignment');
@@ -436,9 +437,10 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $error = $copy('The case could not be published. Check that its required questions are approved and the case is still pending.',
             'No se pudo publicar el caso. Comprueba que sus preguntas requeridas estén aprobadas y que el caso siga pendiente.');
     }
-} elseif (in_array($action, ['publish', 'publishnext', 'publishtarget', 'publishexam', 'moveoverflow'], true)) {
+} elseif (in_array($action, ['publish', 'publishnext', 'publishtarget', 'publishmock', 'publishexam', 'moveoverflow'], true)) {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $targetexam = $examnumber;
+    $mockonly = $action === 'publishmock';
     $moved = 0;
     try {
         if (!$lock) {
@@ -460,7 +462,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 $submitted = required_param('revision', PARAM_ALPHANUM);
                 $publicationrevision = $stored === '' ? hash('sha256', serialize($draft)) : $revision;
                 if ($id === '' || $isquestionpublished
-                        || ($action !== 'publishtarget' && ($draft['reservedExam'] ?? $examnumber) !== $examnumber)
+                        || (!$mockonly && $action !== 'publishtarget' && ($draft['reservedExam'] ?? $examnumber) !== $examnumber)
                         || $submitted !== $publicationrevision || ($revisions[$id] ?? '') !== $revision
                         || !isset($topics[$category], $quotas[$domain])
                         || ($domain === 'assessment' && !isset($methodtargets[$assessmentmethod]))) {
@@ -474,6 +476,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     }
                 }
                 $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
+                if ($mockonly) {
+                    if ($caseid !== '') {
+                        throw new DomainException('clinical case');
+                    }
+                    if ($stored === '' || ($draft['status'] ?? '') !== 'draft') {
+                        throw new DomainException('review');
+                    }
+                    block_myprogress_foundations_require_mock_feedback($approved);
+                    unset($approved['examNumber']);
+                    $approved['mockOnly'] = true;
+                }
                 if ($caseid !== '') {
                     if (!isset($clinicalcases[$caseid])) {
                         throw new InvalidArgumentException('case');
@@ -490,7 +503,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     $approved['assessmentMethod'] = $assessmentmethod;
                 }
             }
-            if ($action !== 'publishtarget' && !is_file($examfile)) {
+            if (!$mockonly && $action !== 'publishtarget' && !is_file($examfile)) {
                 $surplus = block_myprogress_foundations_exam_surplus(
                     block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates
                 );
@@ -511,12 +524,14 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                             block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');
                         }
                     }
-                } else {
+                } elseif (!$mockonly) {
                     $targetexam = block_myprogress_foundations_open_exam_slot(
                         $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
                     );
                 }
-                $approved['examNumber'] = $targetexam;
+                if (!$mockonly) {
+                    $approved['examNumber'] = $targetexam;
+                }
                 $approved['published'] = time();
                 $approved['publishedBy'] = (int)$USER->id;
                 $approved['updated'] = time();
@@ -527,11 +542,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $error = $failure->getMessage() === 'exam slot'
             ? $copy('That exam no longer has a slot for this question. Check the exam inventory.',
                 'Ese examen ya no tiene cupo para esta pregunta. Revisa el inventario del examen.')
-            : $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
-                'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.');
+            : ($mockonly
+                ? $copy('To publish to Mock, use a standalone draft with a valid classification. Reload if the draft changed.',
+                    'Para publicar en Mock, usa un borrador independiente con una clasificación válida. Recarga si el borrador cambió.')
+                : $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
+                    'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.'));
     } catch (InvalidArgumentException | RuntimeException $failure) {
-        $error = $copy('Moodle could not publish this item. Review it and try again.',
-            'Moodle no pudo publicar este elemento. Revísalo y vuelve a intentarlo.');
+        $error = $mockonly && $failure instanceof InvalidArgumentException
+            ? $copy('Mock requires two distinct inference steps and feedback for options A–D in English and Spanish. Use Automatically review or edit the draft.',
+                'Mock requiere dos pasos de inferencia distintos y feedback para las opciones A–D en inglés y español. Usa Revisar automáticamente o edita el borrador.')
+            : $copy('Moodle could not publish this item. Review it and try again.',
+                'Moodle no pudo publicar este elemento. Revísalo y vuelve a intentarlo.');
     } finally {
         if ($lock) {
             $lock->release();
@@ -543,7 +564,11 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     }
     if ($error === '') {
         $destination = in_array($action, ['publishexam', 'moveoverflow'], true) ? ['panel' => 'exam'] : [];
+        if ($mockonly) {
+            $destination = ['draft' => $id];
+        }
         $anchor = match ($action) {
+            'publishmock' => 'foundations-preview',
             'publish', 'publishtarget' => 'foundations-saved-drafts',
             'publishexam' => 'foundations-exam-title',
             default => null,
@@ -556,6 +581,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         redirect(
             new moodle_url($pageurl, $destination + $listparams, $anchor),
             match ($action) {
+                'publishmock' => $copy('Question published to Mock.', 'Pregunta publicada en Mock.'),
                 'moveoverflow' => $copy("$moved questions moved to later exams.", "Se trasladaron $moved preguntas a exámenes posteriores."),
                 'publishexam' => $copy("$examlabel is available to students.", "El $examlabel está disponible para estudiantes."),
                 default => $copy("Question added to Exam $targetexam.", "Pregunta publicada en el Examen $targetexam.")
@@ -1113,15 +1139,15 @@ if ($showexam || $showlist) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
-        if ($question['status'] === 'published') {
-            $number = $question['examNumber'] ?? 1;
+        $number = block_myprogress_foundations_published_exam_number($question);
+        if ($number !== null) {
             if (isset($examsummaries[$number])) {
                 $examsummaries[$number]['approved']++;
                 if ($showexam) {
                     $comparisonquestions[$number][$question['questionId']] = $question;
                 }
             }
-        } elseif (isset($examsummaries[$question['reservedExam'] ?? 0])) {
+        } elseif ($question['status'] !== 'published' && isset($examsummaries[$question['reservedExam'] ?? 0])) {
             $examsummaries[$question['reservedExam']]['reserved']++;
         }
     }
@@ -1198,6 +1224,8 @@ $questionpositions = array_flip(array_keys($numberedquestions));
 $reviewstatus = $filterstatus === '' ? 'pending' : $filterstatus;
 $showreviewbatch = $showlist && $reviewbatch;
 $publishedcount = count(array_filter($savedquestions, static fn(array $question): bool => $question['status'] === 'published'));
+$mockonlycount = count(array_filter($savedquestions, static fn(array $question): bool =>
+    $question['status'] === 'published' && !empty($question['mockOnly'])));
 $bankcount = count($allquestions);
 $matchesfilters = static function (array $item) use (
     $filterdomain, $filtertopic, $reviewstatus, $filtercase, $filterchapter, $filtermethod, $filteroutline, $outlinearea, $assessmentbucket, $savedquestions, $candidates, $showexam, $examnumber
@@ -1206,6 +1234,7 @@ $matchesfilters = static function (array $item) use (
     $matchesstatus = match ($reviewstatus) {
         'all' => true,
         'pending' => $status !== 'published',
+        'mock' => $status === 'published' && !empty($item['mockOnly']),
         default => $status === $reviewstatus,
     };
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
@@ -1226,6 +1255,7 @@ $statuses = [
     'candidate' => $copy('Candidate', 'Candidata'),
     'draft' => $copy('Draft', 'Borrador'),
     'published' => $copy('Published', 'Publicada'),
+    'mock' => $copy('Mock only', 'Solo Mock'),
 ];
 $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' && $error !== '');
 $reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
@@ -2011,7 +2041,10 @@ echo $OUTPUT->header();
                 echo s($copy('View all questions for review', 'Ver todas las preguntas para revisar')); ?></a></p>
         <?php elseif ($showlist): ?>
             <nav class="fom-bank__links fom-bank__review-tabs" aria-label="<?php echo s($copy('Question status', 'Estado de las preguntas')); ?>">
-                <?php foreach (['pending' => $bankcount - $publishedcount, 'published' => $publishedcount, 'all' => $bankcount] as $code => $total): ?>
+                <?php foreach ([
+                    'pending' => $bankcount - $publishedcount, 'published' => $publishedcount,
+                    'mock' => $mockonlycount, 'all' => $bankcount,
+                ] as $code => $total): ?>
                     <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => $code], $collectionanchor))->out(); ?>"
                         <?php echo $reviewstatus === $code ? 'aria-current="page"' : ''; ?>><?php
                         echo s($statuses[$code]); ?> (<?php echo $total; ?>)</a>

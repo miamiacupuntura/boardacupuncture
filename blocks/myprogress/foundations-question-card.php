@@ -20,6 +20,8 @@ $cardmethod = block_myprogress_foundations_assessment_method($card, $candidates)
 $cardarea = $outlinearea($card);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $reservedexam = $card['reservedExam'] ?? null;
+$publishedin = block_myprogress_foundations_published_exam_number($card);
+$cardmockonly = $cardstatus === 'published' && !empty($card['mockOnly']);
 $classifiedcard = isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
 $canpublishcard = ($reservedexam ?? $examnumber) === $examnumber && $classifiedcard;
 $cardheading = 'foundation-question-' . $cardid;
@@ -42,8 +44,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php if ($reservedexam !== null): ?>
             <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $reservedexam]))->out(); ?>"><?php
                 echo s($copy("Reserved for Exam $reservedexam", "Reservada para el Examen $reservedexam")); ?></a>
-        <?php elseif ($reviewbatch && $cardstatus === 'published'): ?>
-            <?php $publishedin = $card['examNumber'] ?? 1; ?>
+        <?php elseif ($reviewbatch && $publishedin !== null): ?>
             <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $publishedin]))->out(); ?>"><?php
                 echo s($copy("Exam $publishedin", "Examen $publishedin")); ?></a>
         <?php endif; ?>
@@ -57,7 +58,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <span class="fom-bank__badge"><?php echo s($chapters[$cardchapter]); ?></span>
         <?php endif; ?>
         <span class="fom-bank__badge<?php echo $cardstatus === 'published' ? ' fom-bank__badge--published' : ''; ?>">
-            <?php echo s($statuses[$cardstatus]); ?>
+            <?php echo s($cardmockonly ? $copy('Published · Mock', 'Publicada · Mock') : $statuses[$cardstatus]); ?>
         </span>
     </div>
     <div class="fom-bank__card-actions">
@@ -91,6 +92,17 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <a class="fom-bank__automatic" href="<?php echo (new moodle_url($cardurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
                     echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
             <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($cardstatus === 'draft' && $classifiedcard && empty($card['caseId'])): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <button type="submit" name="action" value="publishmock"><?php
+                    echo s($copy('Publish to Mock', 'Publicar en Mock')); ?></button>
+            </form>
+        <?php elseif ($cardmockonly): ?>
+            <a href="<?php echo (new moodle_url($guideurl, ['view' => 'mock']))->out(); ?>"><?php
+                echo s($copy('Open Mock', 'Abrir Mock')); ?></a>
         <?php endif; ?>
         <?php if ($cardstatus === 'draft' && $aienabled && $canapplytheory($card)): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">

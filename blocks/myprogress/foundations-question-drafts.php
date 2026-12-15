@@ -383,10 +383,18 @@ function block_myprogress_foundations_create_exam_project(string $directory, int
     return true;
 }
 
-/** Select one exam's approved questions. Legacy publications belong to Exam 1. */
+/** Return the assigned exam for a numbered publication, defaulting legacy records to Exam 1. */
+function block_myprogress_foundations_published_exam_number(array $question): ?int {
+    if (($question['status'] ?? '') !== 'published' || !empty($question['mockOnly'])) {
+        return null;
+    }
+    return $question['examNumber'] ?? 1;
+}
+
+/** Select one exam's approved questions. */
 function block_myprogress_foundations_exam_questions(array $drafts, int $examnumber): array {
-    return array_filter($drafts, static fn(array $draft): bool => $draft['status'] === 'published'
-        && ($draft['examNumber'] ?? 1) === $examnumber);
+    return array_filter($drafts, static fn(array $draft): bool =>
+        block_myprogress_foundations_published_exam_number($draft) === $examnumber);
 }
 
 /** Apply the current editorial classification to a released exam for admin inventory. */

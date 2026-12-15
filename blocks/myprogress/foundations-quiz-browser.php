@@ -183,10 +183,13 @@ try {
                     <?php endif; ?>
                     <?php if ($quizsaved !== null): ?>
                         <?php
-                        $quizassignedexam = $quizpublished ? ($quizsaved['examNumber'] ?? 1) : ($quizsaved['reservedExam'] ?? null);
+                        $quizassignedexam = $quizpublished ? block_myprogress_foundations_published_exam_number($quizsaved)
+                            : ($quizsaved['reservedExam'] ?? null);
                         $quizsavedlabel = $quizpublished ? $copy('Published', 'Publicada') : $copy('Draft', 'Borrador');
                         if ($quizassignedexam !== null) {
                             $quizsavedlabel .= $copy(" · Exam $quizassignedexam", " · Examen $quizassignedexam");
+                        } elseif ($quizpublished && !empty($quizsaved['mockOnly'])) {
+                            $quizsavedlabel .= ' · Mock';
                         }
                         ?>
                         <a class="fom-bank__badge<?php echo $quizpublished ? ' fom-bank__badge--published' : ''; ?>" href="<?php
