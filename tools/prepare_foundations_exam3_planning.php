@@ -17,22 +17,42 @@ $batch = json_decode(<<<'FOUNDATIONS_PLANNING'
 [
   {
     "outlineArea": "priorities",
-    "topic": "Prioritize a patient-defined functional goal",
-    "category": "strategies",
+    "topic": "Prioritize the branch while retaining the root plan",
+    "category": "rootbranch",
     "correctLabel": "B",
     "en": {
-      "prompt": "A patient seeks care for stable neck stiffness and occasional difficulty falling asleep. They say the neck stiffness keeps them from turning comfortably to check traffic on their bicycle, which is their main reason for the visit. Which initial plan best reflects the patient's priority?",
-      "options": {"A":"Start with sleep and use sleep duration as the primary outcome.","B":"Agree on a comfortable head-turning goal and reassess that function at follow-up.","C":"Use resting pain as the sole outcome for the neck complaint.","D":"Set equally intensive plans for both concerns from the first visit."},
-      "inference": "The patient has two concerns and identifies a specific functional limitation that matters most to them.",
-      "inference2": "A shared, measurable head-turning goal makes the initial plan responsive to that priority and gives the next visit a useful comparison.",
-      "reasons": {"A":"Sleep can remain a secondary concern because it is not the patient's stated reason for seeking care.","B":"This begins with the function the patient wants to regain and specifies how to review progress.","C":"Resting pain may change independently of the movement needed to check traffic.","D":"Equal emphasis obscures the priority the patient already identified."}
+      "prompt": "A patient has an established Spleen Qi deficiency pattern with longstanding fatigue and loose stools. Today bloating is the main limitation after an unusually large meal. The case has already been assessed, and the clinician identifies the bloating as a temporary branch manifestation. Which treatment sequence best reflects that assessment?",
+      "options": {
+        "A": "Address the underlying deficiency only and defer reevaluating the new bloating.",
+        "B": "Address the bothersome bloating first, then reassess and continue care for the underlying deficiency.",
+        "C": "Focus on relieving bloating and stop tracking the longstanding fatigue and stools.",
+        "D": "Treat the two goals at equal intensity until the longstanding symptoms resolve."
+      },
+      "inference": "The longstanding pattern is the root. The recent bloating is a branch manifestation and is currently limiting the patient.",
+      "inference2": "The immediate priority can shift to the branch while the root remains part of the plan after reassessment.",
+      "reasons": {
+        "A": "Focusing only on the root leaves the immediate limitation unaddressed.",
+        "B": "This sequence reflects the temporary priority and keeps follow-up care for the established root pattern.",
+        "C": "Relieving the branch does not establish that the longstanding deficiency has resolved.",
+        "D": "Equal emphasis overlooks the case finding that the new bloating is the immediate priority."
+      }
     },
     "es": {
-      "prompt": "Un paciente consulta por rigidez cervical estable y dificultad ocasional para conciliar el sueño. Explica que su motivo principal es que la rigidez le impide girar la cabeza con comodidad para comprobar el tráfico cuando va en bicicleta. ¿Qué plan inicial refleja mejor su prioridad?",
-      "options": {"A":"Empezar por el sueño y usar su duración como resultado principal.","B":"Acordar una meta de giro cómodo de la cabeza y reevaluar esa función en el seguimiento.","C":"Utilizar el dolor en reposo como único resultado del problema cervical.","D":"Establecer planes de igual intensidad para ambas molestias desde la primera visita."},
-      "inference": "El paciente presenta dos molestias e identifica la limitación funcional concreta que más le importa.",
-      "inference2": "Una meta de giro cervical acordada y medible responde a esa prioridad y ofrece un punto de comparación para el seguimiento.",
-      "reasons": {"A":"El sueño puede quedar como preocupación secundaria porque no es el motivo principal de consulta.","B":"El plan empieza por la función que el paciente quiere recuperar y define cómo medir el progreso.","C":"El dolor en reposo puede cambiar independientemente del movimiento necesario para comprobar el tráfico.","D":"Dar el mismo peso a ambos problemas diluye la prioridad que el paciente ya identificó."}
+      "prompt": "Un paciente presenta un patrón establecido de deficiencia de Qi de Bazo, con cansancio y heces blandas de larga evolución. Hoy su principal limitación es la distensión abdominal tras una comida inusualmente abundante. El caso ya fue evaluado y el profesional identifica la distensión como una manifestación temporal de la rama. ¿Qué secuencia refleja mejor esa evaluación?",
+      "options": {
+        "A": "Abordar solo la deficiencia de base y posponer la reevaluación de la distensión.",
+        "B": "Abordar primero la distensión que causa la molestia, reevaluar y continuar la atención de la deficiencia de base.",
+        "C": "Centrarse en aliviar la distensión y dejar de observar el cansancio y las heces.",
+        "D": "Tratar ambos objetivos con la misma intensidad hasta que desaparezcan los síntomas de larga evolución."
+      },
+      "inference": "El patrón de larga evolución constituye la raíz. La distensión reciente es una manifestación de la rama y actualmente limita al paciente.",
+      "inference2": "La prioridad inmediata puede pasar a la rama, mientras la raíz sigue formando parte del plan después de reevaluar.",
+      "reasons": {
+        "A": "Centrarse únicamente en la raíz deja sin atender la limitación inmediata.",
+        "B": "La secuencia atiende la prioridad temporal y conserva el seguimiento del patrón de base.",
+        "C": "Aliviar la rama no demuestra que se haya resuelto la deficiencia de larga evolución.",
+        "D": "Dar la misma intensidad a ambos objetivos pasa por alto que la distensión reciente es la prioridad inmediata."
+      }
     }
   },
   {
@@ -78,41 +98,81 @@ $batch = json_decode(<<<'FOUNDATIONS_PLANNING'
   {
     "outlineArea": "selfcare",
     "topic": "Adapt a self-care plan to rotating shifts",
-    "category": "strategies",
+    "category": "prevention",
     "correctLabel": "C",
     "en": {
-      "prompt": "A patient with rotating shifts wants to resume a brief relaxation exercise that previously helped them wind down. They stopped because the plan required the exercise at 9 p.m., when they often work. Which self-care plan best addresses the barrier?",
-      "options": {"A":"Keep the 9 p.m. schedule and add a phone reminder.","B":"Recommend completing missed sessions together on days off.","C":"Choose a brief routine linked to the end of their waking period and record which shifts allow it.","D":"Choose a different exercise each shift and review only the total minutes at follow-up."},
+      "prompt": "A patient with rotating shifts wants to resume a brief gentle breathing exercise that previously helped them wind down. They stopped because the plan required the exercise at 9 p.m., when they often work. Which self-care plan best addresses the barrier?",
+      "options": {
+        "A": "Keep the 9 p.m. schedule and add a phone reminder.",
+        "B": "Recommend completing missed sessions together on days off.",
+        "C": "Choose a brief routine linked to the end of their waking period and record which shifts allow it.",
+        "D": "Choose a different exercise each shift and review only the total minutes at follow-up."
+      },
       "inference": "The patient found the exercise useful. The fixed clock time made it difficult to follow on workdays.",
       "inference2": "A cue tied to their own schedule makes the routine more feasible, and recording completion by shift helps identify remaining barriers.",
-      "reasons": {"A":"A reminder cannot make the exercise feasible when the patient is working at that time.","B":"Grouping sessions on days off does not support winding down on workdays.","C":"It keeps the useful exercise and adapts the timing to a schedule the patient can follow.","D":"Changing the exercise adds complexity, and total minutes do not reveal which shifts created the barrier."}
+      "reasons": {
+        "A": "A reminder cannot make the exercise feasible when the patient is working at that time.",
+        "B": "Grouping sessions on days off does not support winding down on workdays.",
+        "C": "It keeps the useful exercise and adapts the timing to a schedule the patient can follow.",
+        "D": "Changing the exercise adds complexity, and total minutes do not reveal which shifts created the barrier."
+      }
     },
     "es": {
-      "prompt": "Un paciente que trabaja por turnos rotativos quiere retomar un ejercicio breve de relajación que le ayudaba a desconectarse. Lo abandonó porque el plan indicaba hacerlo a las 9 p. m., cuando a menudo está trabajando. ¿Qué plan de autocuidado aborda mejor la barrera?",
-      "options": {"A":"Mantener el horario de las 9 p. m. y añadir un recordatorio en el teléfono.","B":"Recomendar que recupere las sesiones perdidas juntas en sus días libres.","C":"Acordar una rutina breve al final de su periodo de vigilia y anotar en qué turnos logra hacerla.","D":"Elegir un ejercicio distinto en cada turno y revisar solo el total de minutos en el seguimiento."},
+      "prompt": "Un paciente que trabaja por turnos rotativos quiere retomar un ejercicio breve de respiración suave que le ayudaba a desconectarse. Lo abandonó porque el plan indicaba hacerlo a las 9 p. m., cuando a menudo está trabajando. ¿Qué plan de autocuidado aborda mejor la barrera?",
+      "options": {
+        "A": "Mantener el horario de las 9 p. m. y añadir un recordatorio en el teléfono.",
+        "B": "Recomendar que recupere las sesiones perdidas juntas en sus días libres.",
+        "C": "Acordar una rutina breve al final de su periodo de vigilia y anotar en qué turnos logra hacerla.",
+        "D": "Elegir un ejercicio distinto en cada turno y revisar solo el total de minutos en el seguimiento."
+      },
       "inference": "El ejercicio le resultaba útil. El horario fijo dificultaba realizarlo en los días de trabajo.",
       "inference2": "Vincular la rutina con su propio horario la hace más viable. Anotar el cumplimiento por turno ayuda a identificar las barreras que persisten.",
-      "reasons": {"A":"Un recordatorio no facilita realizar el ejercicio cuando el paciente está trabajando a esa hora.","B":"Acumular las sesiones en días libres no ayuda a relajarse al final de los días de trabajo.","C":"Mantiene el ejercicio útil y adapta el momento a un horario que el paciente puede seguir.","D":"Cambiar el ejercicio añade complejidad, y el total de minutos no identifica qué turnos dificultaron la práctica."}
+      "reasons": {
+        "A": "Un recordatorio no facilita realizar el ejercicio cuando el paciente está trabajando a esa hora.",
+        "B": "Acumular las sesiones en días libres no ayuda a relajarse al final de los días de trabajo.",
+        "C": "Mantiene el ejercicio útil y adapta el momento a un horario que el paciente puede seguir.",
+        "D": "Cambiar el ejercicio añade complejidad, y el total de minutos no identifica qué turnos dificultaron la práctica."
+      }
     }
   },
   {
     "outlineArea": "diet",
-    "topic": "Test meal size while keeping food choices steady",
+    "topic": "Choose moistening foods when Dryness is established",
     "category": "nutrition",
     "correctLabel": "B",
     "en": {
-      "prompt": "A patient reports mild post-meal fullness after large dinners. They tolerate the same foods in smaller meals and report no difference between warm and room-temperature meals. Which advice best follows from this history?",
-      "options": {"A":"Keep dinner the same size and serve it warmer.","B":"Try smaller evening portions, keep food choices similar, and track fullness.","C":"Remove several usual foods at once while keeping dinner size the same.","D":"Skip dinner on workdays and eat the same amount later at night."},
-      "inference": "The patient tolerates the same foods in smaller servings, and reports no consistent effect from serving temperature.",
-      "inference2": "Adjusting portion size first tests the clearest association and lets the patient compare symptoms without changing several variables at once.",
-      "reasons": {"A":"Warming the meal changes a factor the patient did not identify as relevant and leaves the portion unchanged.","B":"Smaller portions reproduce the situation the patient tolerates better, and tracking allows reassessment.","C":"Eliminating several foods would make the response hard to interpret and does not address the consistent portion effect.","D":"Moving the same large amount later leaves the precipitating meal size unchanged."}
+      "prompt": "A review case describes dry, hard stools and a dry mouth. The Chinese medicine assessment identifies Dryness as the focus of dietary counseling. The patient asks how to replace a daily meal of dry crackers. Which change best matches the dietary objective?",
+      "options": {
+        "A": "Replace the crackers with a dry, heavily spiced snack.",
+        "B": "Try a moist cooked meal such as rice congee with tender vegetables and review tolerance.",
+        "C": "Replace the crackers with a dry meal of toasted grains and roasted nuts.",
+        "D": "Keep the crackers and add strongly warming seasonings."
+      },
+      "inference": "Dryness is the stated focus and the current meal is dry. The dietary decision should address the quality of the food rather than intensify its heating effect.",
+      "inference2": "A moist cooked meal fits the moistening objective and a follow-up allows the practitioner to assess tolerance.",
+      "reasons": {
+        "A": "The dry replacement retains the quality being addressed and strong spice does not meet the moistening goal.",
+        "B": "The preparation supplies moisture while allowing the patient to try a tolerable replacement.",
+        "C": "Toasting the grains and roasting the nuts keeps the meal relatively dry.",
+        "D": "Adding strong warming seasonings changes temperature characteristics while keeping the meal dry."
+      }
     },
     "es": {
-      "prompt": "Un paciente refiere plenitud leve después de cenas abundantes. Tolera los mismos alimentos en comidas más pequeñas y no nota diferencias entre comidas tibias o a temperatura ambiente. ¿Qué recomendación se ajusta mejor a esta historia?",
-      "options": {"A":"Mantener el tamaño de la cena y servirla más caliente.","B":"Probar porciones más pequeñas en la cena, mantener alimentos similares y registrar la plenitud.","C":"Eliminar varios alimentos habituales a la vez, manteniendo el tamaño de la cena.","D":"Saltarse la cena los días de trabajo y comer la misma cantidad más tarde por la noche."},
-      "inference": "El paciente tolera los mismos alimentos en porciones menores y no refiere un efecto constante de la temperatura.",
-      "inference2": "Ajustar primero el tamaño de la porción permite comprobar la asociación más clara y comparar los síntomas sin cambiar varias variables a la vez.",
-      "reasons": {"A":"Calentar la cena modifica un factor que el paciente no identificó como relevante y deja la porción igual.","B":"Las porciones menores reproducen lo que tolera mejor, y el registro permite reevaluar la respuesta.","C":"Eliminar varios alimentos dificultaría interpretar la respuesta y deja sin abordar el efecto del tamaño de la porción.","D":"Comer la misma cantidad más tarde conserva el tamaño de comida asociado con la molestia."}
+      "prompt": "Un caso de revisión describe heces secas y duras y sequedad de boca. La evaluación de medicina china identifica la Sequedad como objetivo de la orientación alimentaria. El paciente pregunta con qué podría sustituir una comida diaria de galletas saladas secas. ¿Qué cambio se ajusta mejor al objetivo alimentario?",
+      "options": {
+        "A": "Sustituir las galletas por un refrigerio seco y muy condimentado.",
+        "B": "Probar una preparación cocida y húmeda, como gachas de arroz con verduras tiernas, y revisar la tolerancia.",
+        "C": "Sustituir las galletas por una comida seca de cereales tostados y frutos secos asados.",
+        "D": "Mantener las galletas y añadir condimentos de naturaleza muy caliente."
+      },
+      "inference": "La Sequedad es el objetivo señalado y la comida habitual es seca. La decisión debe centrarse en la cualidad del alimento sin intensificar su efecto calentador.",
+      "inference2": "Una preparación cocida y húmeda encaja con el objetivo de humedecer. El seguimiento permite evaluar la tolerancia.",
+      "reasons": {
+        "A": "El sustituto conserva la sequedad que se quiere abordar y los condimentos intensos no cumplen el objetivo de humedecer.",
+        "B": "La preparación aporta humedad y permite probar un sustituto que el paciente pueda tolerar.",
+        "C": "Tostar los cereales y asar los frutos secos mantiene la comida relativamente seca.",
+        "D": "Los condimentos cambian la naturaleza térmica, mientras la comida sigue siendo seca."
+      }
     }
   }
 ]
@@ -129,7 +189,8 @@ try {
             || is_file("$directory/exam-$examnumber.json")) {
         throw new DomainException('Exam unavailable');
     }
-    $saved = block_myprogress_foundations_read_drafts($directory);
+    $revisions = [];
+    $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
     $published = block_myprogress_foundations_exam_questions($saved, $examnumber);
     $planningcount = count(array_filter($published, static fn(array $question): bool => $question['domain'] === 'planning'));
     $pendingcount = count(array_filter($saved, static fn(array $question): bool => $question['status'] === 'draft'
@@ -140,7 +201,17 @@ try {
         array_column(array_column($saved, 'en'), 'prompt'), array_column(array_column($saved, 'es'), 'prompt')
     )), true);
 
+    // Replace only the untouched older versions of these three drafts.
+    $previous = [
+        'priorities' => ['Prioritize a patient-defined functional goal', 'strategies',
+            '7cebb398af36ba59b0b638387f454455b0e4dc072ee02e4930e96ce7000bfcfe'],
+        'selfcare' => ['Adapt a self-care plan to rotating shifts', 'strategies',
+            '92b4cc1f25a7559059117842237c8d160c89c599eb907c55b994b6b56c942c45'],
+        'diet' => ['Test meal size while keeping food choices steady', 'nutrition',
+            '31b237ba30047fe287c4138574e59cee1f28cd71e1eacdd32e8932e3f37c2e35'],
+    ];
     $prepared = [];
+    $updates = [];
     foreach ($batch as $fields) {
         $id = 'FOM-' . substr(hash('sha256', 'exam3-treatment-planning:' . $fields['outlineArea']), 0, 24);
         $draft = block_myprogress_foundations_validate_draft($fields) + [
@@ -157,17 +228,35 @@ try {
             'updatedBy' => (int)$USER->id,
         ];
         block_myprogress_foundations_require_mock_feedback($draft);
-        if (!isset($saved[$id]) && !isset($known[$normalize($draft['en']['prompt'])])
-                && !isset($known[$normalize($draft['es']['prompt'])])) {
-            $prepared[$id] = $draft;
+        $existing = $saved[$id] ?? null;
+        if ($existing === null) {
+            if (!isset($known[$normalize($draft['en']['prompt'])]) && !isset($known[$normalize($draft['es']['prompt'])])) {
+                $prepared[$id] = $draft;
+            }
+            continue;
         }
+        $prior = $previous[$fields['outlineArea']] ?? null;
+        if ($prior === null || $existing['status'] !== 'draft' || $existing['domain'] !== 'planning'
+                || ($existing['reviewExam'] ?? null) !== $examnumber || isset($existing['reservedExam'])
+                || $existing['topic'] !== $prior[0] || $existing['category'] !== $prior[1]
+                || ($existing['chapter'] ?? '') !== 'ch69' || ($existing['outlineArea'] ?? '') !== $fields['outlineArea']
+                || ($existing['source'] ?? '') !== $draft['source']) {
+            continue;
+        }
+        $contenthash = hash('sha256', json_encode([$existing['en'], $existing['es']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        if ($contenthash === $prior[2] && $existing['correctLabel'] === $draft['correctLabel']) {
+            $updates[$id] = array_replace($existing, $draft);
+        }
+    }
+    foreach ($updates as $id => $draft) {
+        block_myprogress_foundations_write_draft($directory, $id, $draft, $revisions[$id]);
     }
     $created = 0;
     foreach (array_slice($prepared, 0, $slots, true) as $id => $draft) {
         block_myprogress_foundations_write_draft($directory, $id, $draft, '');
         $created++;
     }
-    echo "Exam 3 · $created borradores nuevos de Planificación del tratamiento.\n";
+    echo "Exam 3 · $created borradores nuevos y " . count($updates) . " actualizados.\n";
     echo $CFG->wwwroot . '/blocks/myprogress/admin-foundations-question-bank.php?lang=en&exam=3&statusfilter=examdraft&domainfilter=planning'
         . "#foundations-saved-drafts\n";
 } catch (DomainException | RuntimeException | InvalidArgumentException | JsonException $failure) {

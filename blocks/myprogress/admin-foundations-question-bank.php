@@ -111,6 +111,9 @@ $publicationavailability = static function (int $number, string $domain, string 
 };
 $outlineareas = block_myprogress_foundations_outline_areas($lang);
 $alloutlineareas = $outlineareas['differentiation'] + $outlineareas['planning'];
+$planningtargets = ['principles' => 12, 'priorities' => 6, 'modifyplan' => 5, 'explainplan' => 4, 'selfcare' => 4, 'diet' => 3];
+$planningfocus = optional_param('planningfocus', '', PARAM_ALPHA);
+$planningfocus = $id === '' && isset($planningtargets[$planningfocus]) ? $planningfocus : '';
 $outlinearea = static fn(array $question): string =>
     block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
 $methods = [
@@ -134,6 +137,18 @@ $chapter = $draft ? block_myprogress_foundations_question_chapter($draft, $candi
 $assessmentmethod = $draft ? block_myprogress_foundations_assessment_method($draft, $candidates) : '';
 $questionarea = $outlinearea($draft);
 $source = $draft['source'] ?? '';
+if ($planningfocus !== '' && $_SERVER['REQUEST_METHOD'] === 'GET' && optional_param('manual', false, PARAM_BOOL)) {
+    $domain = 'planning';
+    $questionarea = $planningfocus;
+    $topic = $outlineareas['planning'][$planningfocus];
+    $category = match ($planningfocus) {
+        'priorities' => 'rootbranch',
+        'selfcare' => 'prevention',
+        'diet' => 'nutrition',
+        default => 'strategies',
+    };
+    $chapter = 'ch69';
+}
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
 $caseinference = $id === '' && isset($clinicalcases[$caseid]) && optional_param('caseinference', false, PARAM_BOOL);
 if ($caseinference && $_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -1147,6 +1162,10 @@ PROMPT;
             $content['outlineArea'] = $questionarea;
         }
         $content += array_intersect_key($draft, ['reservedExam' => true, 'reviewExam' => true]);
+        if ($planningfocus !== '' && $domain === 'planning' && !is_file($examfile)) {
+            block_myprogress_foundations_require_mock_feedback($content);
+            $content['reviewExam'] = $examnumber;
+        }
         if ($quizsourceitem !== null && $quizmanual) {
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $content, $candidates,
                 $examnumber, (int)$USER->id);
@@ -1258,6 +1277,7 @@ $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' =
 $topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
 $chaptercounts = array_fill_keys(array_keys($chapters), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $outlinecounts = array_fill_keys(array_keys($alloutlineareas), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
+$planningdraftcounts = array_fill_keys(array_keys($outlineareas['planning']), 0);
 $methodcounts = array_fill_keys(array_keys($methods), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $methodcounts['pulse'] = ['candidate' => 0, 'draft' => 0, 'published' => 0];
 $assessmentbucket = static function (array $question) use ($candidates): string {
@@ -1281,6 +1301,10 @@ foreach ($allquestions as $questionid => $question) {
     $area = $outlinearea($question);
     if ($area !== '') {
         $outlinecounts[$area][$status]++;
+    }
+    if ($status === 'draft' && isset($planningdraftcounts[$area])
+            && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber) {
+        $planningdraftcounts[$area]++;
     }
     $chaptercounts[block_myprogress_foundations_question_chapter($question, $candidates)][$status]++;
 }
@@ -1366,8 +1390,12 @@ if ($id === '' && $showcreate && isset($clinicalcases[$caseid])) {
         $activeparams['caseinference'] = 1;
     }
 }
+if ($showcreate && $manual && $planningfocus !== '') {
+    $activeparams['planningfocus'] = $planningfocus;
+}
 $returnfields = [
     'panel' => PARAM_ALPHA,
+    'planningfocus' => PARAM_ALPHA,
     'draft' => PARAM_ALPHANUMEXT,
     'case' => PARAM_ALPHANUMEXT,
     'caseinference' => PARAM_BOOL,
@@ -1845,7 +1873,7 @@ echo $OUTPUT->header();
             <?php $covered = count(array_filter(
                 array_intersect_key($coveragecounts, $groups), static fn(array $row): bool => $row['published'] > 0
             )); ?>
-            <details>
+            <details<?php echo $unknown === 'unknownplan' ? ' open' : ''; ?>>
                 <summary><?php echo s($coverageheading); ?>
                     <span class="fom-bank__badge"><?php
                         echo $covered - (int)(($coveragecounts[$unknown]['published'] ?? 0) > 0);
@@ -1857,7 +1885,21 @@ echo $OUTPUT->header();
                 </summary>
                 <p><?php echo s($copy('Zero marks a gap in coverage.',
                     'El cero indica un área sin cobertura.')); ?></p>
-                <?php if ($filtername === 'topicfilter'): ?>
+                <?php if ($unknown === 'unknownplan'): ?>
+                    <p><?php echo s($copy('The editorial targets total 34. They guide coverage without changing publication requirements.',
+                        'Las metas editoriales suman 34. Orientan la distribución y mantienen los requisitos de publicación.')); ?></p>
+                    <?php $planninggroups = array_filter($topicdomains, static fn(array $row): bool => $row['planning'] > 0); ?>
+                    <?php if ($planninggroups): ?>
+                        <nav class="fom-bank__links mb-2" aria-label="<?php
+                            echo s($copy('Published Domain III questions by group', 'Preguntas publicadas del Dominio III por grupo')); ?>">
+                            <?php foreach ($planninggroups as $group => $numbers): ?>
+                                <a href="<?php echo $examfilterurl(['domainfilter' => 'planning', 'topicfilter' => $group])->out(); ?>">
+                                    <?php echo s($topics[$group]); ?> (<?php echo $numbers['planning']; ?>)
+                                </a>
+                            <?php endforeach; ?>
+                        </nav>
+                    <?php endif; ?>
+                <?php elseif ($filtername === 'topicfilter'): ?>
                     <p><a href="<?php echo $examlisturl->out(); ?>"><?php echo s($copy('Exams List · Foundations course',
                         'Exams List · Curso de Foundations')); ?></a></p>
                 <?php elseif ($filtername === 'chapterfilter'): ?>
@@ -1880,6 +1922,10 @@ echo $OUTPUT->header();
                                 <th scope="col" title="<?php echo s($domains['planning']); ?>">III</th>
                             <?php endif; ?>
                             <th scope="col"><?php echo s($examlabel); ?></th>
+                            <?php if ($unknown === 'unknownplan'): ?>
+                                <th scope="col"><?php echo s($copy('Editorial target', 'Meta editorial')); ?></th>
+                                <th scope="col"><?php echo s($copy('Coverage balance', 'Balance de cobertura')); ?></th>
+                            <?php endif; ?>
                         </tr></thead>
                         <tbody>
                             <?php foreach ($groups as $code => $label): ?>
@@ -1888,9 +1934,14 @@ echo $OUTPUT->header();
                                         echo s($label); ?></a></th>
                                     <?php foreach (['candidate', 'draft'] as $status): ?>
                                         <td>
-                                            <?php if ($coveragecounts[$code][$status]): ?>
-                                                <a href="<?php echo (new moodle_url($pageurl, [$filtername => $code, 'statusfilter' => $status]))->out(); ?>"><?php
-                                                    echo $coveragecounts[$code][$status]; ?></a>
+                                            <?php
+                                            $assigneddrafts = $unknown === 'unknownplan' && $status === 'draft';
+                                            $coveragecount = $assigneddrafts ? $planningdraftcounts[$code] : $coveragecounts[$code][$status];
+                                            ?>
+                                            <?php if ($coveragecount): ?>
+                                                <a href="<?php echo (new moodle_url($pageurl, [
+                                                    $filtername => $code, 'statusfilter' => $assigneddrafts ? 'examdraft' : $status,
+                                                ]))->out(); ?>"><?php echo $coveragecount; ?></a>
                                             <?php else: ?>
                                                 0
                                             <?php endif; ?>
@@ -1906,6 +1957,27 @@ echo $OUTPUT->header();
                                     <?php endif; ?>
                                     <td class="fom-bank__quota<?php echo $coveragecounts[$code]['published'] === 0 ? ' fom-bank__zero' : ''; ?>"><?php
                                         echo $coveragecounts[$code]['published']; ?></td>
+                                    <?php if ($unknown === 'unknownplan'): ?>
+                                        <td><?php echo $planningtargets[$code] ?? '—'; ?></td>
+                                        <td>
+                                            <?php if (isset($planningtargets[$code])): ?>
+                                                <?php
+                                                $balance = $planningtargets[$code] - $coveragecounts[$code]['published']
+                                                    - $planningdraftcounts[$code];
+                                                echo s(match (true) {
+                                                    $balance > 0 => $copy("$balance below target", "Faltan $balance para la meta"),
+                                                    $balance < 0 => $copy(abs($balance) . ' above target', abs($balance) . ' por encima de la meta'),
+                                                    default => $copy('On target', 'En la meta'),
+                                                });
+                                                ?>
+                                                <?php if ($balance > 0 && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
+                                                    <a class="d-block" href="<?php echo (new moodle_url($pageurl,
+                                                        ['manual' => 1, 'planningfocus' => $code], 'foundations-draft-editor'))->out(); ?>"><?php
+                                                        echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
