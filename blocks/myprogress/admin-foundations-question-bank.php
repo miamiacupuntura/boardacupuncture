@@ -277,9 +277,13 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
-            redirect(new moodle_url($pageurl, ['draft' => $result['question']['questionId']] + $quizdraftparams,
-                'foundations-preview'), $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.'),
-                null, \core\output\notification::NOTIFY_SUCCESS);
+            $savedquiz = $result['question'];
+            $message = ($savedquiz['reviewExam'] ?? null) === $examnumber && !isset($savedquiz['reservedExam'])
+                ? $copy("Draft saved for review in $examlabel. No publication slot was reserved.",
+                    "Borrador guardado para revisar en el $examlabel. Quedó sin cupo reservado para publicación.")
+                : $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.');
+            redirect(new moodle_url($pageurl, ['draft' => $savedquiz['questionId']] + $quizdraftparams, 'foundations-preview'),
+                $message, null, \core\output\notification::NOTIFY_SUCCESS);
         } catch (DomainException $failure) {
             $error = $failure->getMessage() === 'provider'
                 ? $copy('Moodle AI is unavailable. You can edit this source manually.',
@@ -346,6 +350,23 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             'No se pudo guardar la clasificación. Recarga el constructor y vuelve a intentarlo.');
         $id = '';
     }
+} elseif ($action === 'assignquizreview') {
+    try {
+        if ($stored === '' || ($draft['status'] ?? '') !== 'draft' || empty($draft['quizSourceId'])
+                || isset($draft['reservedExam']) || is_file($examfile)) {
+            throw new DomainException('review assignment');
+        }
+        $draft['reviewExam'] = $examnumber;
+        $draft['updated'] = time();
+        $draft['updatedBy'] = (int)$USER->id;
+        block_myprogress_foundations_write_draft($directory, $id, $draft, required_param('revision', PARAM_ALPHANUM));
+        redirect(new moodle_url($pageurl, ['draft' => $id] + $quizdraftparams, 'foundations-preview'),
+            $copy("Draft saved for review in $examlabel.", "Borrador guardado para revisar en el $examlabel."),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('The draft could not be assigned for review. Reload it and check its status.',
+            'No se pudo asignar el borrador para revisión. Recárgalo y comprueba su estado.');
+    }
 } elseif ($action === 'reservetonext') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     try {
@@ -368,7 +389,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $draft['reservedExam'] = $nextexam;
         $draft['updated'] = time();
         $draft['updatedBy'] = (int)$USER->id;
-        unset($draft['examNumber'], $draft['published'], $draft['publishedBy']);
+        unset($draft['examNumber'], $draft['published'], $draft['publishedBy'], $draft['reviewExam']);
         block_myprogress_foundations_write_draft($directory, $id, $draft, $revision);
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('The question could not be reserved. Reload the exam to check its status.',
@@ -506,7 +527,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     }
                     $approved['caseContext'] = block_myprogress_foundations_case_context($clinicalcases[$caseid]);
                 }
-                unset($approved['reservedExam']);
+                unset($approved['reservedExam'], $approved['reviewExam']);
                 $approved['status'] = 'published';
                 $approved['chapter'] = $chapter;
                 if ($questionarea !== '') {
@@ -1086,9 +1107,7 @@ PROMPT;
         if ($questionarea !== '') {
             $content['outlineArea'] = $questionarea;
         }
-        if (isset($draft['reservedExam'])) {
-            $content['reservedExam'] = $draft['reservedExam'];
-        }
+        $content += array_intersect_key($draft, ['reservedExam' => true, 'reviewExam' => true]);
         if ($quizsourceitem !== null && $quizmanual) {
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $content, $candidates,
                 $examnumber, (int)$USER->id);
@@ -1161,7 +1180,7 @@ $examsummaries = [];
 $comparisonquestions = [];
 if ($showexam || $showlist) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
-    $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'released' => false]);
+    $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'drafts' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
         $number = block_myprogress_foundations_published_exam_number($question);
         if ($number !== null) {
@@ -1171,8 +1190,14 @@ if ($showexam || $showlist) {
                     $comparisonquestions[$number][$question['questionId']] = $question;
                 }
             }
-        } elseif ($question['status'] !== 'published' && isset($examsummaries[$question['reservedExam'] ?? 0])) {
-            $examsummaries[$question['reservedExam']]['reserved']++;
+        } elseif ($question['status'] === 'draft') {
+            $reviewexam = $question['reservedExam'] ?? $question['reviewExam'] ?? null;
+            if ($reviewexam !== null && isset($examsummaries[$reviewexam])) {
+                $examsummaries[$reviewexam]['drafts']++;
+                if (isset($question['reservedExam'])) {
+                    $examsummaries[$reviewexam]['reserved']++;
+                }
+            }
         }
     }
     foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
@@ -1203,7 +1228,7 @@ $assessmentbucket = static function (array $question) use ($candidates): string 
 };
 foreach ($allquestions as $questionid => $question) {
     $status = isset($savedquestions[$questionid]) ? $question['status'] : 'candidate';
-    if ($status === 'published' || ($question['reservedExam'] ?? $examnumber) !== $examnumber) {
+    if ($status === 'published' || ($question['reservedExam'] ?? $question['reviewExam'] ?? $examnumber) !== $examnumber) {
         continue;
     }
     $inventory[$question['domain']][$status]++;
@@ -1258,13 +1283,14 @@ $matchesfilters = static function (array $item) use (
     $matchesstatus = match ($reviewstatus) {
         'all' => true,
         'pending' => $status !== 'published',
+        'examdraft' => $status === 'draft' && ($item['reservedExam'] ?? $item['reviewExam'] ?? null) === $examnumber,
         'mock' => $status === 'published' && !empty($item['mockOnly']),
         default => $status === $reviewstatus,
     };
     return ($filterdomain === '' || $item['domain'] === $filterdomain)
         && ($filtertopic === '' || ($item['category'] ?? '') === $filtertopic)
         && ($showexam || $matchesstatus)
-        && ($reviewstatus !== 'draft' || ($item['reservedExam'] ?? $examnumber) === $examnumber)
+        && ($reviewstatus !== 'draft' || ($item['reservedExam'] ?? $item['reviewExam'] ?? $examnumber) === $examnumber)
         && ($filterchapter === '' || block_myprogress_foundations_question_chapter($item, $candidates) === $filterchapter)
         && ($filteroutline === '' || $outlinearea($item) === $filteroutline)
         && ($filtermethod === '' || $assessmentbucket($item) === $filtermethod
@@ -1278,6 +1304,7 @@ $statuses = [
     'all' => $copy('All questions', 'Todas las preguntas'),
     'candidate' => $copy('Candidate', 'Candidata'),
     'draft' => $copy('Draft', 'Borrador'),
+    'examdraft' => $copy("Drafts for $examlabel", "Borradores para el $examlabel"),
     'published' => $copy('Published', 'Publicada'),
     'mock' => $copy('Mock only', 'Solo Mock'),
 ];
@@ -1593,6 +1620,8 @@ echo $OUTPUT->header();
                 $detailparams = ['lang' => $lang, 'panel' => 'exam', 'exam' => $number];
                 $detailurl = new moodle_url($route, $detailparams, 'foundations-exam-title');
                 $questionsurl = new moodle_url($route, $detailparams, 'foundations-exam-questions');
+                $examdraftsurl = new moodle_url($route, ['lang' => $lang, 'exam' => $number, 'statusfilter' => 'examdraft'],
+                    'foundations-saved-drafts');
                 ?>
                 <article class="fom-bank__exam-card" aria-labelledby="foundations-overview-exam-<?php echo $number; ?>"
                          <?php echo $number === $examnumber ? 'aria-current="true"' : ''; ?>>
@@ -1617,6 +1646,10 @@ echo $OUTPUT->header();
                             <a href="<?php echo $detailurl->out(); ?>"><?php echo s($copy('Inventory', 'Inventario')); ?></a>
                             <a href="<?php echo $questionsurl->out(); ?>"><?php
                                 echo s($copy("Questions ($approvedcount)", "Preguntas ($approvedcount)")); ?></a>
+                            <?php if ($summary['drafts'] > 0): ?>
+                                <a href="<?php echo $examdraftsurl->out(); ?>"><?php
+                                    echo s($copy('Drafts for review', 'Borradores para revisar')); ?> (<?php echo $summary['drafts']; ?>)</a>
+                            <?php endif; ?>
                             <?php if ($number === 2 && !$summary['released']): ?>
                                 <form method="post" action="<?php echo (new moodle_url($route, ['lang' => $lang, 'exam' => 2]))->out(); ?>">
                                     <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
@@ -1867,7 +1900,7 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget', 'publishmock'], true))): ?>
+    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget', 'publishmock', 'assignquizreview'], true))): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
     <?php endif; ?>
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>

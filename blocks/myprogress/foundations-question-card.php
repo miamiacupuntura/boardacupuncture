@@ -20,6 +20,7 @@ $cardmethod = block_myprogress_foundations_assessment_method($card, $candidates)
 $cardarea = $outlinearea($card);
 $cardchapter = block_myprogress_foundations_question_chapter($card, $candidates);
 $reservedexam = $card['reservedExam'] ?? null;
+$reviewexam = $card['reviewExam'] ?? null;
 $publishedin = block_myprogress_foundations_published_exam_number($card);
 $cardmockonly = $cardstatus === 'published' && !empty($card['mockOnly']);
 $classifiedcard = isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
@@ -44,6 +45,11 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php if ($reservedexam !== null): ?>
             <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $reservedexam]))->out(); ?>"><?php
                 echo s($copy("Reserved for Exam $reservedexam", "Reservada para el Examen $reservedexam")); ?></a>
+        <?php elseif ($cardstatus === 'draft' && $reviewexam !== null): ?>
+            <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, [
+                'exam' => $reviewexam, 'statusfilter' => 'examdraft',
+            ], 'foundations-saved-drafts'))->out(); ?>"><?php
+                echo s($copy("For review · Exam $reviewexam", "Para revisar · Examen $reviewexam")); ?></a>
         <?php elseif ($reviewbatch && $publishedin !== null): ?>
             <a class="fom-bank__badge" href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'exam' => $publishedin]))->out(); ?>"><?php
                 echo s($copy("Exam $publishedin", "Examen $publishedin")); ?></a>
@@ -96,6 +102,15 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <a class="fom-bank__automatic" href="<?php echo (new moodle_url($cardurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
                     echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
             <?php endif; ?>
+        <?php endif; ?>
+        <?php if (!$cardincollection && $cardstatus === 'draft' && $reservedexam === null
+                && $reviewexam !== $examnumber && !empty($card['quizSourceId']) && !$exampublished): ?>
+            <form method="post" action="<?php echo $cardurl->out(); ?>">
+                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                <button type="submit" name="action" value="assignquizreview"><?php
+                    echo s($copy("Save for review in $examlabel", "Guardar para revisar en el $examlabel")); ?></button>
+            </form>
         <?php endif; ?>
         <?php if ($cardstatus === 'draft' && $classifiedcard && empty($card['caseId'])): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">

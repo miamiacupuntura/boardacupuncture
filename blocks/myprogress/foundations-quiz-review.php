@@ -118,7 +118,7 @@ PROMPT;
     );
 }
 
-/** Save at most one draft per source and reserve a slot only when the current exam can accept it. */
+/** Save at most one draft per source, with a review exam and a quota reservation when available. */
 function block_myprogress_foundations_quiz_save_review(
     string $directory, array $item, array $draft, array $candidates, int $examnumber, int $userid
 ): array {
@@ -146,7 +146,10 @@ function block_myprogress_foundations_quiz_save_review(
         ];
         $examfile = "$directory/exam-$examnumber.json";
         clearstatcache(true, $examfile);
-        if (!is_file($examfile) && isset(block_myprogress_foundations_exam_topics()[$record['category']])) {
+        if (!is_file($examfile)) {
+            $record['reviewExam'] = $examnumber;
+        }
+        if (isset($record['reviewExam'], block_myprogress_foundations_exam_topics()[$record['category']])) {
             $available = block_myprogress_foundations_exam_questions($saved, $examnumber)
                 + array_filter($saved, static fn(array $question): bool =>
                     $question['status'] === 'draft' && ($question['reservedExam'] ?? 0) === $examnumber);

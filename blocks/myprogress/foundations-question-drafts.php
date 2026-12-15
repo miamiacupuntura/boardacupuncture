@@ -640,7 +640,7 @@ function block_myprogress_foundations_next_review(array $pool, array $current, i
     $pending = array_filter($pool, static function (array $question) use ($current, $quotas, $counts, $examnumber): bool {
         $domain = $question['domain'];
         return $question['questionId'] !== $current['questionId'] && $question['status'] !== 'published'
-            && ($question['reservedExam'] ?? $examnumber) === $examnumber
+            && ($question['reservedExam'] ?? $question['reviewExam'] ?? $examnumber) === $examnumber
             && isset($quotas[$domain]) && $counts[$domain] < $quotas[$domain];
     });
     uasort($pending, static fn(array $a, array $b): int => $priority($a) <=> $priority($b));
