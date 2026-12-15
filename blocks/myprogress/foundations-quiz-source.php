@@ -80,7 +80,10 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
         default => '',
     };
     if ($method === 'pulse') {
-        return ['domain' => 'assessment', 'category' => 'pulsesemiology', 'assessmentMethod' => 'palpation'];
+        return ['domain' => 'assessment', 'category' => 'pulsesemiology', 'assessmentMethod' => 'palpation', 'chapter' => 'ch25'];
+    }
+    if ($method === 'palpation') {
+        return ['domain' => 'assessment', 'category' => 'diagnostics', 'assessmentMethod' => 'palpation', 'chapter' => 'ch25'];
     }
     return $method === '' ? [] : ['domain' => 'assessment', 'assessmentMethod' => $method];
 }

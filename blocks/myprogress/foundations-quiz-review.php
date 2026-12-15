@@ -42,6 +42,7 @@ function block_myprogress_foundations_quiz_review(array $item, array $existing, 
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
     $hint = $item['classificationHint'] ?? [];
+    $sourceclassification = $hint ?: block_myprogress_foundations_quiz_browse_metadata($item);
     $areas = block_myprogress_foundations_outline_areas('en');
     $methods = block_myprogress_foundations_assessment_targets();
     $topics = block_myprogress_foundations_exam_topics();
@@ -73,7 +74,7 @@ PROMPT;
         'topic' => $item['sourceTopic'],
         'question' => $draft,
         'fixedCorrectLabel' => $isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null,
-        'classificationHint' => $hint,
+        'classificationHint' => $sourceclassification,
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
         'assessmentMethods' => array_keys($methods),
         'outlineAreas' => $areas,
@@ -83,7 +84,9 @@ PROMPT;
     ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     return block_myprogress_foundations_ai_json(
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
-        static function (array $generated) use ($isfourchoice, $draft, $hint, $topics, $methods, $areas, $chapters, $item): array {
+        static function (array $generated) use (
+            $isfourchoice, $draft, $hint, $sourceclassification, $topics, $methods, $areas, $chapters, $item
+        ): array {
             if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
                 throw new InvalidArgumentException('answer key');
             }
@@ -97,25 +100,29 @@ PROMPT;
                     throw new InvalidArgumentException('question prompt');
                 }
             }
-            $domain = $hint['domain'] ?? ($generated['domain'] ?? '');
-            $category = $hint['category'] ?? ($generated['category'] ?? '');
-            $method = $hint['assessmentMethod'] ?? ($generated['assessmentMethod'] ?? '');
-            $area = $hint['outlineArea'] ?? ($generated['outlineArea'] ?? '');
-            $chapter = $hint['chapter'] ?? ($generated['chapter'] ?? '');
-            if (!is_string($domain) || !is_string($category)
-                    || !isset(block_myprogress_foundations_exam_quotas()[$domain], $topics[$category])
-                    || ($domain === 'assessment' && (!is_string($method) || !isset($methods[$method])))
-                    || ($domain !== 'assessment' && (!is_string($area) || !isset($areas[$domain][$area])
-                        || in_array($area, ['unknownpattern', 'unknownplan'], true)))) {
-                throw new InvalidArgumentException('quiz classification');
+            // Prefer the reviewed classification. Fall back only to source metadata that satisfies the same requirements.
+            foreach ([$hint + $generated, $sourceclassification] as $classification) {
+                $domain = $classification['domain'] ?? '';
+                $category = $classification['category'] ?? '';
+                $method = $classification['assessmentMethod'] ?? '';
+                $area = $classification['outlineArea'] ?? '';
+                $chapter = $classification['chapter'] ?? '';
+                if (!is_string($domain) || !is_string($category)
+                        || !isset(block_myprogress_foundations_exam_quotas()[$domain], $topics[$category])
+                        || ($domain === 'assessment' && (!is_string($method) || !isset($methods[$method])))
+                        || ($domain !== 'assessment' && (!is_string($area) || !isset($areas[$domain][$area])
+                            || in_array($area, ['unknownpattern', 'unknownplan'], true)))) {
+                    continue;
+                }
+                return $content + block_myprogress_foundations_quiz_provenance($item) + [
+                    'domain' => $domain,
+                    'category' => $category,
+                    'topic' => $item['sourceTopic'],
+                    'chapter' => is_string($chapter) && isset($chapters[$chapter]) ? $chapter : 'unclassified',
+                    'status' => 'draft',
+                ] + ($domain === 'assessment' ? ['assessmentMethod' => $method] : ['outlineArea' => $area]);
             }
-            return $content + block_myprogress_foundations_quiz_provenance($item) + [
-                'domain' => $domain,
-                'category' => $category,
-                'topic' => $item['sourceTopic'],
-                'chapter' => is_string($chapter) && isset($chapters[$chapter]) ? $chapter : 'unclassified',
-                'status' => 'draft',
-            ] + ($domain === 'assessment' ? ['assessmentMethod' => $method] : ['outlineArea' => $area]);
+            throw new InvalidArgumentException('quiz classification');
         }
     );
 }
