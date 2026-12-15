@@ -25,6 +25,7 @@ $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
+$quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizreserve' => $quizreserveonly ? 1 : 0,
     'quizpublished' => $quizpublishedonly ? 1 : 0,
@@ -32,6 +33,7 @@ $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
     'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
+    'quizlimit' => $quizlimit,
 ], static fn($value): bool => $value !== 0 && $value !== '');
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
@@ -1291,6 +1293,7 @@ $returnfields = [
     'quiztopic' => PARAM_RAW_TRIMMED,
     'quizquery' => PARAM_RAW_TRIMMED,
     'quizpage' => PARAM_INT,
+    'quizlimit' => PARAM_INT,
 ];
 $returnstate = [];
 if ($showguideline) {

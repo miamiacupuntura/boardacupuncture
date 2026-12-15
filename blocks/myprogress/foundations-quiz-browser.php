@@ -88,7 +88,6 @@ try {
             array_push($search, ...array_column($reviewed['translations']['es']['options'] ?? [], 'text'));
             return str_contains(core_text::strtolower(implode(' ', $search)), $quizneedle);
         });
-        $quizlimit = 10;
         $quizmatchedcount = count($quizmatches);
         $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
@@ -99,7 +98,7 @@ try {
             static fn(string $value): bool => $value !== ''
         );
         $quizpagination = static fn(int $number): moodle_url =>
-            new moodle_url($quizviewurl, ['quizpage' => $number] + $quizfilters, 'foundations-quiz-results');
+            new moodle_url($quizviewurl, ['quizpage' => $number, 'quizlimit' => $quizlimit] + $quizfilters, 'foundations-quiz-results');
         ?>
         <ul class="fom-bank__question-meta list-unstyled">
             <li class="fom-bank__badge"><?php echo s(match (true) {
@@ -144,10 +143,20 @@ try {
                     </select>
                 </label>
             </div>
-            <div class="fom-bank__links">
+            <div class="fom-bank__links align-items-end">
+                <label class="fom-bank__field"><?php echo s($copy('Questions per page', 'Preguntas por página')); ?>
+                    <select name="quizlimit">
+                        <?php for ($limitoption = 1; $limitoption <= 10; $limitoption++): ?>
+                            <option value="<?php echo $limitoption; ?>"<?php echo $quizlimit === $limitoption ? ' selected' : ''; ?>>
+                                <?php echo $limitoption; ?>
+                            </option>
+                        <?php endfor; ?>
+                    </select>
+                </label>
                 <button type="submit"><?php echo s($copy('Search', 'Buscar')); ?></button>
                 <?php if ($quizfilters): ?>
-                    <a href="<?php echo $quizviewurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
+                    <?php $quizclearurl = new moodle_url($quizviewurl, ['quizlimit' => $quizlimit], 'foundations-quiz-results'); ?>
+                    <a href="<?php echo $quizclearurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
                 <?php endif; ?>
             </div>
         </form>
