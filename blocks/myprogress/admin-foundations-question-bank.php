@@ -245,7 +245,7 @@ if ($quizmanual || $action === 'reviewquizsource') {
                 'en' => ['prompt' => $prompt, 'options' => array_combine($letters, $formatted['options'])],
             ];
         }
-        $metadata = $draft + ($quizsourceitem['classificationHint'] ?? []);
+        $metadata = $draft + block_myprogress_foundations_quiz_browse_metadata($quizsourceitem);
         $domain = $metadata['domain'] ?? $domain;
         $category = $metadata['category'] ?? $category;
         $topic = $metadata['topic'] ?? $quizsourceitem['sourceTopic'];

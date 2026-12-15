@@ -70,19 +70,70 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
     $method = match (true) {
         $group === 'Pulse and Tongue' && $pattern('(?:THE PULSE|PULSE SEMIOLOGY)') => 'pulse',
         $pattern('PALPATION SEMIOLOGY|HARA DIAGNOSIS') => 'palpation',
-        $pattern('(?:VOICE|BELCHING|BORBORYGMI) SEMIOLOGY') => 'listening',
-        $group === 'Semiology' && $pattern('(?:DIZZINESS|HEADACHE|SLEEP|URINARY|PAIN|ABDOMINAL PAIN|DIGESTION) SEMIOLOGY'
+        $pattern('SKIN SEMIOLOGY') && preg_match('/\b(pressure|pressing|palpation)\b/i', $stem) => 'palpation',
+        $pattern('(?:VOICE|BELCHING|BORBORYGMI|HICCUP|SIGHING) SEMIOLOGY') => 'listening',
+        $pattern('(?:COUGHT?|VOMITING) SEMIOLOGY') && preg_match('/\b(loud|weak|sound|noise|explosive)\b/i', $stem)
+            => 'listening',
+        $group === 'Semiology' && $pattern('(?:DIZZINESS|HEADACHE|SLEEP|URINARY|PAIN|ABDOMINAL PAIN|DIGESTION|EMOTIONAL SYMPTOMS) SEMIOLOGY'
             . '|FEELING OF COLD (?:AND|OR) HEAT') => 'inquiry',
-        $pattern('(?:EYES|FACE|COMPLEXION|INDEX FINGER IN BABIES) SEMIOLOGY|TONSIL SIGNS SEMIOLOGY') => 'observation',
+        $pattern('SWEATING SEMIOLOGY') && preg_match('/\b(daytime|night|during sleep)\b/i', $stem) => 'inquiry',
+        $pattern('(?:EYES|FACE|COMPLEXION|INDEX FINGER IN BABIES|TONSIL SIGNS|THENAR EMINENCE) SEMIOLOGY') => 'observation',
+        $pattern('LIMBS SEMIOLOGY') && preg_match('/\bnails?\b/i', $stem) => 'observation',
+        $pattern('SKIN SEMIOLOGY') && preg_match('/\b(yellow|greenish|purplish|venules)\b/i', $stem) => 'observation',
         default => '',
     };
     if ($method === 'pulse') {
         return ['domain' => 'assessment', 'category' => 'pulsesemiology', 'assessmentMethod' => 'palpation', 'chapter' => 'ch25'];
     }
-    if ($method === 'palpation') {
-        return ['domain' => 'assessment', 'category' => 'diagnostics', 'assessmentMethod' => 'palpation', 'chapter' => 'ch25'];
+    $chapter = match ($method) {
+        'observation' => 'ch23',
+        'inquiry' => 'ch24',
+        'palpation' => 'ch25',
+        'listening' => 'ch26',
+        default => '',
+    };
+    return $chapter === '' ? [] : [
+        'domain' => 'assessment', 'category' => 'diagnostics', 'assessmentMethod' => $method, 'chapter' => $chapter,
+    ];
+}
+
+/**
+ * Order groups of assessment alternatives in rounds proportional to the open method slots.
+ *
+ * Pulse questions use palpation slots and alternate with other forms of palpation when available.
+ */
+function block_myprogress_foundations_order_quiz_assessment(array $questions, array $methods, array $gaps): array {
+    $positions = [];
+    foreach ($questions as $position => $question) {
+        $positions[$methods[$position]][] = $position;
     }
-    return $method === '' ? [] : ['domain' => 'assessment', 'assessmentMethod' => $method];
+
+    $palpation = $positions['palpation'] ?? [];
+    $pulse = $positions['pulse'] ?? [];
+    if ($palpation && $pulse) {
+        $positions['palpation'] = [];
+        for ($index = 0; $index < max(count($palpation), count($pulse)); $index++) {
+            if (isset($palpation[$index])) {
+                $positions['palpation'][] = $palpation[$index];
+            }
+            if (isset($pulse[$index])) {
+                $positions['palpation'][] = $pulse[$index];
+            }
+        }
+    } elseif ($pulse) {
+        $positions['palpation'] = $pulse;
+    }
+    unset($positions['pulse']);
+
+    $rank = [];
+    foreach ($positions as $method => $items) {
+        $gap = $gaps[$method] ?? 0;
+        foreach ($items as $index => $position) {
+            $rank[$position] = $gap > 0 ? ($index + 0.5) / $gap : INF;
+        }
+    }
+    uksort($questions, static fn(int $left, int $right): int => [$rank[$left], $left] <=> [$rank[$right], $right]);
+    return $questions;
 }
 
 /** Pick a source item that fills an available slot and favors unrepresented material. */

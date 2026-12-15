@@ -19,6 +19,7 @@ $quizinventorytopics = [
         'method:listening' => $methods['listening'],
         'method:inquiry' => $methods['inquiry'],
         'method:palpation' => $methods['palpation'],
+        'method:bodypalpation' => $copy('Body palpation', 'Palpación corporal'),
         'method:pulse' => $copy('Of palpation · Pulse', 'De palpación · Pulso'),
     ],
 ];
@@ -89,8 +90,10 @@ try {
                 $quizopenslots[$domain][''] = $publicationavailability($examnumber, $domain, '', $savedquestions) === '';
             }
         }
-        $quizmatches = array_filter($quizitems, static function (array $question) use (
-            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots
+        $quizassessmentsearch = $quizavailable && $quiztopic === 'domain:assessment';
+        $quizmethods = [];
+        $quizmatches = array_filter($quizitems, static function (array $question, int $position) use (
+            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots, &$quizmethods
         ): bool {
             if ($quizavailable || in_array($quiztopicgroup, ['domain', 'method'], true)) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
@@ -100,14 +103,21 @@ try {
                     return false;
                 }
                 $method = $domain === 'assessment' ? $assessmentbucket($classification) : '';
-                if ($quiztopicgroup === 'method' && $method !== $quiztopicvalue
-                        && !($quiztopicvalue === 'palpation' && $method === 'pulse')) {
-                    return false;
+                if ($quiztopicgroup === 'method') {
+                    $matchesmethod = match ($quiztopicvalue) {
+                        'palpation' => in_array($method, ['palpation', 'pulse'], true),
+                        'bodypalpation' => $method === 'palpation',
+                        default => $method === $quiztopicvalue,
+                    };
+                    if (!$matchesmethod) {
+                        return false;
+                    }
                 }
                 $slotmethod = $method === 'pulse' ? 'palpation' : $method;
                 if ($quizavailable && empty($quizopenslots[$domain][$slotmethod])) {
                     return false;
                 }
+                $quizmethods[$position] = $method;
             }
             if (!in_array($quiztopicgroup, ['domain', 'method'], true) && $quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
                 return false;
@@ -128,10 +138,24 @@ try {
             array_push($search, ...array_column($reviewed['options'] ?? [], 'text'));
             array_push($search, ...array_column($reviewed['translations']['es']['options'] ?? [], 'text'));
             return str_contains(core_text::strtolower(implode(' ', $search)), $quizneedle);
-        });
+        }, ARRAY_FILTER_USE_BOTH);
         $quizfitcounts = array_count_values(array_column($quizmatches, 'type'));
         if ($quiztype !== '') {
             $quizmatches = array_filter($quizmatches, static fn(array $question): bool => $question['type'] === $quiztype);
+        }
+        if ($quizassessmentsearch) {
+            $quizgaps = [];
+            foreach ($methodtargets as $method => $target) {
+                if (!empty($quizopenslots['assessment'][$method])) {
+                    $published = $methodcounts[$method]['published'];
+                    if ($published < $target) {
+                        $quizgaps[$method] = $target - $published;
+                    }
+                }
+            }
+            $quizmethodtotals = array_count_values(array_intersect_key($quizmethods, $quizmatches));
+            $quizmethodtotals['palpation'] = ($quizmethodtotals['palpation'] ?? 0) + ($quizmethodtotals['pulse'] ?? 0);
+            $quizmatches = block_myprogress_foundations_order_quiz_assessment($quizmatches, $quizmethods, $quizgaps);
         }
         $quizmatchedcount = count($quizmatches);
         $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
@@ -277,6 +301,21 @@ try {
                 <?php endforeach; ?>
             </nav>
         <?php endif; ?>
+        <?php if ($quizassessmentsearch && $quizgaps): ?>
+            <nav class="fom-bank__links mb-3" aria-label="<?php
+                echo s($copy('Open assessment slots and candidates', 'Cupos y candidatas por método')); ?>">
+                <?php foreach ($quizgaps as $method => $gap): ?>
+                    <?php
+                    $matches = $quizmethodtotals[$method] ?? 0;
+                    $methodurl = new moodle_url($quizviewurl, [
+                        'quiztopic' => 'method:' . $method, 'quizlimit' => $quizlimit, 'quizavailable' => 1,
+                    ] + $quizfilters, 'foundations-quiz-results');
+                    ?>
+                    <a href="<?php echo $methodurl->out(); ?>"><?php echo s($methods[$method] . $copy(
+                        " · $gap open · $matches candidates", " · $gap cupos · $matches candidatas")); ?></a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
         <?php if ($action === 'reviewquizsource' && $error !== ''): ?>
             <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
         <?php endif; ?>
@@ -293,6 +332,12 @@ try {
                     <span class="fom-bank__badge fom-bank__question-number">#<?php echo $position + 1; ?></span>
                     <span class="fom-bank__badge"><?php echo s($quiztypes[$quizitem['type']]); ?></span>
                     <span class="fom-bank__badge"><?php echo s($quizitem['sourceTopic']); ?></span>
+                    <?php if (isset($quizmethods[$position]) && ($quizmethods[$position] === 'pulse' || isset($methods[$quizmethods[$position]]))): ?>
+                        <?php $quizmethodlabel = $quizmethods[$position] === 'pulse'
+                            ? $copy('Pulse · Palpation', 'Pulso · Palpación') : $methods[$quizmethods[$position]]; ?>
+                        <span class="fom-bank__badge"><?php echo s($quizsaved === null
+                            ? $copy("Suggested · $quizmethodlabel", "Sugerido · $quizmethodlabel") : $quizmethodlabel); ?></span>
+                    <?php endif; ?>
                     <span class="fom-bank__badge fom-bank__question-id"><?php echo s($quizitem['sourceId']); ?></span>
                     <?php if ($inquizreserve): ?>
                         <span class="fom-bank__badge"><?php echo s($copy('In reserve', 'En reserva')); ?></span>
