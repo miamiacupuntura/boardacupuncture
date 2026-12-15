@@ -879,11 +879,14 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
 } elseif ($action === 'review' || $action === 'applytheory') {
     $instructions = optional_param('reviewinstructions', '', PARAM_RAW_TRIMMED);
     $applytheory = $action === 'applytheory';
-    if ($id === '' || $isquestionpublished || !$aienabled || core_text::strlen($instructions) > 3000
+    if ($id === '' || $isquestionpublished || core_text::strlen($instructions) > 3000
             || ($applytheory && ($stored === '' || !$canapplytheory($draft)))) {
         throw new invalid_parameter_exception('Unsupported or unavailable automatic review.');
     }
     try {
+        if (!$aienabled) {
+            throw new UnexpectedValueException('No enabled Moodle AI provider');
+        }
         if (required_param('revision', PARAM_ALPHANUM) !== $revision) {
             throw new DomainException('revision');
         }
@@ -955,7 +958,7 @@ PROMPT;
         $reviewed['updated'] = time();
         $reviewed['updatedBy'] = (int)$USER->id;
         block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
-        redirect(new moodle_url($pageurl, ['draft' => $id] + $quizdraftparams + $listparams),
+        redirect(new moodle_url($pageurl, ['draft' => $id] + $quizdraftparams + $listparams, 'foundations-preview'),
             $applytheory ? $copy('Application question saved as a draft.', 'Pregunta de aplicación guardada como borrador.')
                 : $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
@@ -966,8 +969,17 @@ PROMPT;
         $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
             'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
     } catch (InvalidArgumentException $failure) {
-        $error = $copy('The AI response did not pass the bilingual feedback or answer-key checks. Try again or edit manually.',
-            'La respuesta de la IA no pasó la validación del feedback bilingüe o de la clave. Reintenta o edita manualmente.');
+        $cause = $failure->getPrevious() ?? $failure;
+        $error = match ($cause->getMessage()) {
+            'answer key' => $copy('The AI changed the answer key. The original draft was kept.',
+                'La IA cambió la clave de respuesta. Se conservó el borrador original.'),
+            'incomplete application question', 'mock feedback' => $copy(
+                'The AI did not return two distinct inference steps and feedback for A–D in both languages. The original draft was kept.',
+                'La IA no devolvió dos pasos de inferencia distintos y feedback para A–D en ambos idiomas. Se conservó el borrador original.'
+            ),
+            default => $copy('The AI did not return a complete bilingual review. The original draft was kept.',
+                'La IA no devolvió una revisión bilingüe completa. Se conservó el borrador original.'),
+        };
     } catch (RuntimeException $failure) {
         $error = $copy('Moodle could not save the reviewed draft. Try again.',
             'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
@@ -1554,7 +1566,7 @@ echo $OUTPUT->header();
             quizButton.textContent = quizButtonLabel;
         });
     </script>
-    <?php if ($error !== ''): ?>
+    <?php if ($error !== '' && $action !== 'review'): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
     <?php endif; ?>
     <?php if ($showquizbrowser): ?>

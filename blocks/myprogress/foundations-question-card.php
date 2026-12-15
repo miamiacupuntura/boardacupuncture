@@ -67,6 +67,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <?php echo s($cardmockonly ? $copy('Published · Mock', 'Publicada · Mock') : $statuses[$cardstatus]); ?>
         </span>
     </div>
+    <?php if (!$cardincollection && $action === 'review' && $error !== ''): ?>
+        <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
+    <?php endif; ?>
     <div class="fom-bank__card-actions">
         <?php if (!$cardincollection && $quizdraftparams): ?>
             <a href="<?php echo (new moodle_url($pageurl, $quizbrowsestate, 'foundations-quiz-results'))->out(); ?>"><?php
@@ -98,9 +101,17 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <?php echo $spanish ? 'English' : 'Español'; ?></a>
         <?php if ($cardstatus !== 'published'): ?>
             <a href="<?php echo $cardediturl->out(); ?>"><?php echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
+            <?php if ($aienabled && $cardstatus === 'draft' && !$cardincollection): ?>
+                <form method="post" action="<?php echo (new moodle_url($cardurl, [], 'foundations-preview'))->out(); ?>">
+                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                    <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
+                    <button class="fom-bank__automatic" type="submit" name="action" value="review"><?php
+                        echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                </form>
+            <?php endif; ?>
             <?php if ($aienabled): ?>
-                <a class="fom-bank__automatic" href="<?php echo (new moodle_url($cardurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
-                    echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
+                <a href="<?php echo (new moodle_url($cardurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
+                    echo s($copy('Review with instructions', 'Revisar con instrucciones')); ?></a>
             <?php endif; ?>
         <?php endif; ?>
         <?php if (!$cardincollection && $cardstatus === 'draft' && $reservedexam === null

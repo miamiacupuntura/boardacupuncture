@@ -334,7 +334,7 @@ try {
                             <?php if ($aienabled): ?>
                                 <a class="fom-bank__automatic" href="<?php echo (new moodle_url($quizdrafturl,
                                     ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
-                                    echo s($copy('Automatically review', 'Revisar automáticamente')); ?></a>
+                                    echo s($copy('Review with instructions', 'Revisar con instrucciones')); ?></a>
                             <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
