@@ -321,6 +321,7 @@ try {
                                 <button class="fom-bank__automatic" type="submit" data-wait-label="<?php echo s($copy(
                                     'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
                                 )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                                <span class="fom-bank__question-note" data-quiz-review-status role="status" hidden></span>
                             </form>
                         <?php endif; ?>
                         <a href="<?php echo (new moodle_url($pageurl, [
@@ -410,18 +411,48 @@ try {
 <script>
     document.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
         const button = form.querySelector('button[type="submit"]');
+        const status = form.querySelector('[data-quiz-review-status]');
         const label = button.textContent;
-        form.addEventListener('submit', event => {
-            if (form.getAttribute('aria-busy') === 'true') {
-                event.preventDefault();
+        const noResult = <?php echo json_encode($copy('Moodle did not return a review result.',
+            'Moodle no devolvió un resultado de la revisión.'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
+        const connectionError = <?php echo json_encode($copy('Could not reach Moodle to review this question.',
+            'No se pudo conectar con Moodle para revisar esta pregunta.'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
+        const reset = () => {
+            button.disabled = false;
+            button.textContent = label;
+        };
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (button.disabled) {
                 return;
             }
-            form.setAttribute('aria-busy', 'true');
+            const fields = new URLSearchParams(new FormData(form));
+            button.disabled = true;
             button.textContent = button.dataset.waitLabel;
+            status.hidden = true;
+
+            try {
+                const response = await fetch(form.getAttribute('action'), {
+                    method: 'POST',
+                    headers: {Accept: 'application/json'},
+                    body: fields,
+                });
+                const type = response.headers.get('Content-Type') || '';
+                const result = type.includes('application/json') ? await response.json() : {};
+                if (response.ok && typeof result.draftUrl === 'string' && result.draftUrl) {
+                    window.location.assign(result.draftUrl);
+                    return;
+                }
+                status.textContent = result.error || `${noResult} (HTTP ${response.status})`;
+                status.hidden = false;
+                reset();
+            } catch (error) {
+                status.textContent = connectionError;
+                status.hidden = false;
+                reset();
+            }
         });
-        window.addEventListener('pageshow', () => {
-            form.removeAttribute('aria-busy');
-            button.textContent = label;
-        });
+        window.addEventListener('pageshow', reset);
     });
 </script>

@@ -57,7 +57,9 @@ a four-choice single-answer question. The original pairs or keyed responses are 
 Use the same findings, choices, and key in English and Spanish. In inference, identify the decisive clues and explain what they imply.
 In inference2, apply that interpretation to the question and distinguish the best answer from the closest alternative.
 For each option, cite a concrete clue or explain which expected finding is absent. Do not write
-feedback headings or verdicts. Do not use combined options, unsupported health claims, or duplicate another draft.
+feedback headings or verdicts. Avoid combined options when writing new choices. If the source supplies a combined choice that must
+be preserved, keep it with its original key and explain the part of the choice supported by the source. Avoid unsupported claims
+and do not duplicate another draft.
 Classify the resulting question using the supplied keys. For Domain I, provide the assessmentMethod. For Domain II or III,
 provide the outlineArea. Classify by the decision the keyed answer requires. If the answer identifies a theory or pattern,
 use Domain II even when the vignette mentions a symptom, a pulse, or a visible finding. Use Domain I when the answer

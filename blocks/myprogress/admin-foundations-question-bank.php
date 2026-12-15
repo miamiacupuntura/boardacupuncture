@@ -257,6 +257,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             'No se pudo actualizar el banco de reserva. Recarga la página e inténtalo de nuevo.');
     }
 } elseif ($action === 'reviewquizsource') {
+    $quizjson = ($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
+    $openquizdraft = static function (array $question, string $message = '') use ($quizjson, $pageurl, $quizdraftparams): never {
+        $url = new moodle_url($pageurl, ['draft' => $question['questionId']] + $quizdraftparams, 'foundations-preview');
+        if ($quizjson) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['draftUrl' => $url->out(false)], JSON_THROW_ON_ERROR);
+            exit;
+        }
+        redirect($url, $message, null, \core\output\notification::NOTIFY_SUCCESS);
+    };
     if ($quizsourceitem !== null) {
         try {
             $saved = block_myprogress_foundations_read_drafts($directory);
@@ -264,8 +275,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 $quizsourceitem, $saved, array_column($saved, null, 'source'), array_column($saved, null, 'quizSourceId')
             );
             if ($linked !== null) {
-                redirect(new moodle_url($pageurl, ['draft' => $linked['questionId']] +
-                    ($linked['status'] === 'draft' ? ['autoreview' => 1] : []) + $quizdraftparams, 'foundations-preview'));
+                $openquizdraft($linked);
             }
             if (!$aienabled) {
                 throw new DomainException('provider');
@@ -282,8 +292,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 ? $copy("Draft saved for review in $examlabel. No publication slot was reserved.",
                     "Borrador guardado para revisar en el $examlabel. Quedó sin cupo reservado para publicación.")
                 : $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.');
-            redirect(new moodle_url($pageurl, ['draft' => $savedquiz['questionId']] + $quizdraftparams, 'foundations-preview'),
-                $message, null, \core\output\notification::NOTIFY_SUCCESS);
+            $openquizdraft($savedquiz, $message);
         } catch (DomainException $failure) {
             $error = $failure->getMessage() === 'provider'
                 ? $copy('Moodle AI is unavailable. You can edit this source manually.',
@@ -294,12 +303,28 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
                 'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
         } catch (InvalidArgumentException $failure) {
-            $error = $copy('The AI response did not pass the checks for bilingual feedback, classification, or the answer key. Try again or edit manually.',
-                'La respuesta de la IA no pasó la validación del feedback bilingüe, la clasificación o la clave. Reintenta o edita manualmente.');
+            $cause = $failure->getPrevious() ?? $failure;
+            $error = match ($cause->getMessage()) {
+                'answer key' => $copy('The AI changed the answer key. The review was discarded.',
+                    'La IA cambió la clave. Se descartó la revisión.'),
+                'quiz classification' => $copy('The AI did not provide a valid classification for this question.',
+                    'La IA no devolvió una clasificación válida para esta pregunta.'),
+                'mock feedback' => $copy('The AI did not provide two distinct inference steps and feedback for A–D in both languages.',
+                    'La IA no devolvió dos pasos de inferencia distintos y feedback para A–D en ambos idiomas.'),
+                default => $copy('The AI did not return a complete bilingual draft. Try again or edit manually.',
+                    'La IA no devolvió un borrador bilingüe completo. Reintenta o edita manualmente.'),
+            };
         } catch (RuntimeException | JsonException $failure) {
             $error = $copy('Moodle could not save the reviewed draft. Try again.',
                 'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
         }
+    }
+    if ($quizjson) {
+        http_response_code(422);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['error' => $error], JSON_THROW_ON_ERROR);
+        exit;
     }
 } elseif ($action === 'createexam') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
