@@ -68,7 +68,7 @@ try {
             $linked = block_myprogress_foundations_quiz_linked($question, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid)
                 ?? $quizsavedbyfingerprint[$question['quizFingerprint'] ?? ''] ?? null;
             $published = ($linked['status'] ?? '') === 'published';
-            if (!$quizreserveonly && $published !== $quizpublishedonly) {
+            if ((!$quizreserveonly && $published !== $quizpublishedonly) || ($quizavailable && $published)) {
                 unset($quizitems[$position]);
             } else {
                 $quizitems[$position]['linkedQuestion'] = $linked;
@@ -80,25 +80,39 @@ try {
         $quizcounts = array_count_values(array_column($quizitems, 'type'));
         $quizneedle = core_text::strtolower($quizquery);
         [$quiztopicgroup, $quiztopicvalue] = array_pad(explode(':', $quiztopic, 2), 2, '');
-        $quizmatches = array_filter($quizitems, static function (array $question)
-                use ($quiztype, $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket): bool {
+        $quizopenslots = [];
+        if ($quizavailable) {
+            foreach ($methodtargets as $method => $target) {
+                $quizopenslots['assessment'][$method] = $publicationavailability($examnumber, 'assessment', $method, $savedquestions) === '';
+            }
+            foreach (['differentiation', 'planning'] as $domain) {
+                $quizopenslots[$domain][''] = $publicationavailability($examnumber, $domain, '', $savedquestions) === '';
+            }
+        }
+        $quizmatches = array_filter($quizitems, static function (array $question) use (
+            $quiztype, $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots
+        ): bool {
             if ($quiztype !== '' && $question['type'] !== $quiztype) {
                 return false;
             }
-            if (in_array($quiztopicgroup, ['domain', 'method'], true)) {
+            if ($quizavailable || in_array($quiztopicgroup, ['domain', 'method'], true)) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
                     ?? block_myprogress_foundations_quiz_browse_metadata($question);
                 $domain = $classification['domain'] ?? '';
                 if ($quiztopicgroup === 'domain' && $domain !== $quiztopicvalue) {
                     return false;
                 }
-                if ($quiztopicgroup === 'method') {
-                    $method = $domain === 'assessment' ? $assessmentbucket($classification) : '';
-                    if ($method !== $quiztopicvalue && !($quiztopicvalue === 'palpation' && $method === 'pulse')) {
-                        return false;
-                    }
+                $method = $domain === 'assessment' ? $assessmentbucket($classification) : '';
+                if ($quiztopicgroup === 'method' && $method !== $quiztopicvalue
+                        && !($quiztopicvalue === 'palpation' && $method === 'pulse')) {
+                    return false;
                 }
-            } elseif ($quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
+                $slotmethod = $method === 'pulse' ? 'palpation' : $method;
+                if ($quizavailable && empty($quizopenslots[$domain][$slotmethod])) {
+                    return false;
+                }
+            }
+            if (!in_array($quiztopicgroup, ['domain', 'method'], true) && $quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
                 return false;
             }
             if ($quizneedle === '') {
@@ -127,6 +141,9 @@ try {
             ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery],
             static fn(string $value): bool => $value !== ''
         );
+        if ($quizavailable) {
+            $quizfilters['quizavailable'] = 1;
+        }
         $quizpagination = static fn(int $number): moodle_url =>
             new moodle_url($quizviewurl, ['quizpage' => $number, 'quizlimit' => $quizlimit] + $quizfilters, 'foundations-quiz-results');
         ?>
@@ -184,6 +201,12 @@ try {
                     </select>
                 </label>
             </div>
+            <?php if (!$quizpublishedonly): ?>
+                <label>
+                    <input type="checkbox" name="quizavailable" value="1"<?php echo $quizavailable ? ' checked' : ''; ?>>
+                    <?php echo s($copy("Only questions for open slots in $examlabel", "Solo preguntas para cupos disponibles del $examlabel")); ?>
+                </label>
+            <?php endif; ?>
             <div class="fom-bank__links align-items-end">
                 <label class="fom-bank__field"><?php echo s($copy('Questions per page', 'Preguntas por página')); ?>
                     <select name="quizlimit">

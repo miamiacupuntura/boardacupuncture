@@ -26,6 +26,7 @@ $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
 $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
+$quizavailable = !$quizpublishedonly && optional_param('quizavailable', false, PARAM_BOOL);
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizreserve' => $quizreserveonly ? 1 : 0,
     'quizpublished' => $quizpublishedonly ? 1 : 0,
@@ -34,6 +35,7 @@ $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     'quizlimit' => $quizlimit,
+    'quizavailable' => $quizavailable ? 1 : 0,
 ], static fn($value): bool => $value !== 0 && $value !== '');
 $quizdraftparams = $panel === 'quizbank' || optional_param('quizreturn', false, PARAM_BOOL)
     ? ['quizreturn' => 1] + array_diff_key($quizbrowsestate, ['panel' => true]) : [];
@@ -1300,6 +1302,7 @@ $returnfields = [
     'quizquery' => PARAM_RAW_TRIMMED,
     'quizpage' => PARAM_INT,
     'quizlimit' => PARAM_INT,
+    'quizavailable' => PARAM_BOOL,
 ];
 $returnstate = [];
 if ($showguideline) {
@@ -1633,6 +1636,12 @@ echo $OUTPUT->header();
     <?php endif; ?>
     <?php if ($showexam): ?>
     <?php require(__DIR__ . '/foundations-exam-inventory.php'); ?>
+    <?php
+    $findquizquestions = static fn(string $topic = '', int $limit = 10): moodle_url => new moodle_url($pageurl, [
+        'panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => min(10, $limit),
+    ] + ($topic === '' ? [] : ['quiztopic' => $topic]), 'foundations-quiz-results');
+    $findquizlabel = $copy('Find questions', 'Buscar preguntas');
+    ?>
     <section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-exam-title">
         <div class="fom-bank__builder-summary">
             <h3 id="foundations-exam-title"><?php echo s($examlabel); ?></h3>
@@ -1640,6 +1649,12 @@ echo $OUTPUT->header();
                 <?php echo s($copy('questions published', 'preguntas publicadas')); ?></a>
                 · <?php echo 100 - array_sum($counts); ?> <?php echo s($copy('pending', 'pendientes')); ?></p>
             <progress aria-labelledby="foundations-exam-title" value="<?php echo array_sum($counts); ?>" max="100"></progress>
+            <?php if (!$exampublished && array_sum($counts) < array_sum($quotas)): ?>
+                <div class="fom-bank__links">
+                    <a href="<?php echo $findquizquestions()->out(); ?>"><?php
+                        echo s($copy('Find up to 10 questions', 'Buscar hasta 10 preguntas')); ?></a>
+                </div>
+            <?php endif; ?>
         </div>
         <div class="fom-bank__inventory" role="region" tabindex="0" aria-labelledby="foundations-domain-inventory">
             <table>
@@ -1667,7 +1682,14 @@ echo $OUTPUT->header();
                                 </td>
                             <?php endforeach; ?>
                             <td class="fom-bank__quota"><?php echo $counts[$code] . ' / ' . $quota; ?></td>
-                            <td><?php echo $quota - $counts[$code]; ?></td>
+                            <td>
+                                <?php $gap = $quota - $counts[$code]; echo $gap; ?>
+                                <?php if (!$exampublished && $gap > 0): ?>
+                                    <a class="d-block" href="<?php echo $findquizquestions('domain:' . $code, $gap)->out(); ?>"
+                                       aria-label="<?php echo s($findquizlabel . ' · ' . $domains[$code]); ?>"><?php
+                                        echo s($findquizlabel); ?></a>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -1702,11 +1724,19 @@ echo $OUTPUT->header();
                             <td class="fom-bank__quota"><?php echo $inexam; ?><?php if (isset($methodtargets[$code])) {
                                 echo ' / ' . $methodtargets[$code];
                             } ?></td>
-                            <td><?php if (isset($methodtargets[$code])) {
-                                $gap = $methodtargets[$code] - $inexam;
-                                echo s($gap > 0 ? $copy("$gap missing", "Faltan $gap")
-                                    : ($gap < 0 ? $copy(abs($gap) . ' over target', 'Sobran ' . abs($gap)) : $copy('Met', 'Completa')));
-                            } ?></td>
+                            <td>
+                                <?php if (isset($methodtargets[$code])): ?>
+                                    <?php
+                                    $gap = $methodtargets[$code] - $inexam;
+                                    echo s($gap > 0 ? $copy("$gap missing", "Faltan $gap")
+                                        : ($gap < 0 ? $copy(abs($gap) . ' over target', 'Sobran ' . abs($gap)) : $copy('Met', 'Completa')));
+                                    ?>
+                                    <?php if (!$exampublished && $gap > 0 && $counts['assessment'] < $quotas['assessment']): ?>
+                                        <a class="d-block" href="<?php echo $findquizquestions('method:' . $code, $gap)->out(); ?>"
+                                           aria-label="<?php echo s($findquizlabel . ' · ' . $label); ?>"><?php echo s($findquizlabel); ?></a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
