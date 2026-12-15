@@ -145,8 +145,68 @@ if ($bank) {
         }, $group['questions']);
     }
 }
+if ($view === 'quiz' && $bank) {
+    require_once(__DIR__ . '/foundations-question-drafts.php');
+    $practicegroups = [
+        'assessment' => ['I. Patient assessment', 'I. Evaluación del paciente'],
+        'differentiation' => ['II. Pattern differentiation', 'II. Diferenciación de patrones'],
+        'planning' => ['III. Treatment planning', 'III. Planificación del tratamiento'],
+        'observation' => ['Observation', 'Observación'],
+        'listening' => ['Listening and smelling', 'Auscultación y olfacción'],
+        'inquiry' => ['Inquiry', 'Interrogatorio'],
+        'palpation' => ['Palpation', 'Palpación'],
+        'rootbranch' => ['Root and branch (Ben Biao)', 'Raíz y manifestación (Ben Biao)'],
+        'principles' => ['Treatment principles', 'Principios de tratamiento'],
+        'priorities' => ['Treatment priorities', 'Prioridades de tratamiento'],
+        'modifyplan' => ['Adjust the treatment plan', 'Ajuste del plan'],
+        'explainplan' => ['Patient communication', 'Comunicación con el paciente'],
+        'selfcare' => ['Prevention and self-care', 'Prevención y autocuidado'],
+        'diet' => ['Nutrition', 'Nutrición'],
+    ];
+    $practicebank = array_map(static fn(array $names): array => [
+        'name' => $names[$spanish ? 1 : 0], 'questions' => [], 'practice' => true,
+    ], $practicegroups);
+    $candidates = array_column(json_decode(require(__DIR__ . '/foundations-exam-candidates.php'), true) ?? [], null, 'questionId');
+    $areas = block_myprogress_foundations_outline_areas($language);
+    foreach (block_myprogress_foundations_practice_questions($CFG->dataroot . '/foundations-question-drafts') as $record) {
+        $domain = $record['domain'] ?? '';
+        $groupids = [$domain];
+        if ($domain === 'assessment') {
+            $groupids[] = block_myprogress_foundations_assessment_method($record, $candidates);
+        } elseif ($domain === 'planning') {
+            $groupids[] = block_myprogress_foundations_outline_area($record, $candidates, $areas);
+            $groupids[] = match ($record['category'] ?? '') {
+                'rootbranch' => 'rootbranch',
+                'prevention' => 'selfcare',
+                'nutrition' => 'diet',
+                default => '',
+            };
+        }
+        $groupids = array_intersect(array_unique($groupids), array_keys($practicebank));
+        if (!$groupids) {
+            continue;
+        }
+        try {
+            $validated = block_myprogress_foundations_validate_draft($record);
+        } catch (InvalidArgumentException $failure) {
+            continue;
+        }
+        $key = $validated['correctLabel'];
+        $content = block_myprogress_foundations_export_locale($validated[$language], $key, $spanish);
+        $question = [
+            $content['prompt'], array_column($content['options'], 'text'), ord($key) - ord('A'), '',
+            $record['caseContext']['history'][$language] ?? '', $content['explanation'], $language,
+        ];
+        foreach ($groupids as $groupid) {
+            $practicebank[$groupid]['questions'][] = $question;
+        }
+    }
+    array_push($bank, ...array_values($practicebank));
+}
+
 $copy = $spanish ? [
     'available' => '{count} preguntas disponibles',
+    'availableOne' => '1 pregunta disponible',
     'progress' => '{answered} de {total} respondidas',
     'result' => '{correct} de {total} correctas · {percent}%',
     'unanswered' => 'Sin responder: {count}',
@@ -157,6 +217,7 @@ $copy = $spanish ? [
     'matches' => '{correct} de {total} parejas correctas',
 ] : [
     'available' => '{count} questions available',
+    'availableOne' => '1 question available',
     'progress' => '{answered} of {total} answered',
     'result' => '{correct} of {total} correct · {percent}%',
     'unanswered' => 'Unanswered: {count}',
@@ -273,11 +334,18 @@ echo $OUTPUT->header();
                     <?php echo $matching ? ($spanish ? 'Tema de Exams List' : 'Exams List topic')
                         : ($spanish ? 'Grupo de Exams List' : 'Exams List group'); ?>
                     <select data-quiz-group>
+                        <?php $inpractice = false; ?>
                         <?php foreach ($bank as $index => $group): ?>
-                            <option value="<?php echo (int) $index; ?>"><?php
+                            <?php if (!$inpractice && !empty($group['practice'])): ?>
+                                <?php $inpractice = true; ?>
+                                <optgroup label="<?php echo s($spanish ? 'Preguntas publicadas · Dominio y destreza' : 'Published questions · Domains and skills'); ?>">
+                            <?php endif; ?>
+                            <option value="<?php echo (int)$index; ?>"<?php
+                                echo !empty($group['practice']) && !$group['questions'] ? ' disabled' : ''; ?>><?php
                                 echo s($group['name']) . ' (' . count($group['questions']) . ')';
                             ?></option>
                         <?php endforeach; ?>
+                        <?php if ($inpractice): ?></optgroup><?php endif; ?>
                         <?php if ($matching): ?>
                             <option value="all"><?php echo ($spanish ? 'Todos los temas' : 'All topics') . ' ('
                                 . array_sum(array_map(static fn(array $group): int => count($group['questions']), $bank)) . ')'; ?></option>
@@ -362,7 +430,7 @@ echo $OUTPUT->header();
         (() => {
             const root = document.querySelector('.foundations-quiz');
             const {bank, copy, matching, multipleResponse} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
-            const fullBank = bank.flatMap(group => group.questions);
+            const fullBank = bank.filter(group => !group.practice).flatMap(group => group.questions);
             const setup = root.querySelector('[data-quiz-setup]');
             const session = root.querySelector('[data-quiz-session]');
             const results = root.querySelector('[data-quiz-results]');
@@ -413,7 +481,8 @@ echo $OUTPUT->header();
                     button.disabled = value > limit || button.hidden;
                     button.setAttribute('aria-pressed', String(!button.disabled && value === selected));
                 }
-                root.querySelector('[data-quiz-available]').textContent = copy.available.replace('{count}', available);
+                root.querySelector('[data-quiz-available]').textContent = available === 1
+                    ? copy.availableOne : copy.available.replace('{count}', available);
             }
 
             function isAnswered(card) {
@@ -506,7 +575,7 @@ echo $OUTPUT->header();
                 active = shuffled(selected).slice(0, sessionSize(selected.length));
 
                 questionList.replaceChildren();
-                for (const [index, [prompt, options, , topic, details, explanation]] of active.entries()) {
+                for (const [index, [prompt, options, , topic, details, explanation, questionLanguage]] of active.entries()) {
                     const card = template.content.cloneNode(true);
                     const heading = card.querySelector('h3');
                     const optionsGroup = card.querySelector('fieldset');
@@ -515,6 +584,9 @@ echo $OUTPUT->header();
                     const caseDetails = card.querySelector('[data-question-case]');
                     const section = card.querySelector('section');
                     section.setAttribute('aria-labelledby', heading.id);
+                    if (questionLanguage) {
+                        section.lang = questionLanguage;
+                    }
                     section.dataset.quizIndex = index;
                     heading.textContent = topic ? prompt : (index + 1) + '. ' + prompt;
                     if (topic) {

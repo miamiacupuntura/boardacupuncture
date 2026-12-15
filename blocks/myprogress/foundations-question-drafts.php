@@ -233,14 +233,8 @@ function block_myprogress_foundations_read_drafts(string $directory, ?array &$re
     return $drafts;
 }
 
-/** Group the approved bilingual questions available for student Mock practice. */
-function block_myprogress_foundations_mock_pool(string $directory): array {
-    $pool = array_fill_keys([
-        'observation', 'listening-and-smelling', 'inquiry', 'palpation', 'pattern-differentiation', 'treatment-planning',
-    ], []);
-    $candidates = array_column(
-        json_decode(require(__DIR__ . '/foundations-exam-candidates.php'), true, 32, JSON_THROW_ON_ERROR), null, 'questionId'
-    );
+/** Read publications available for student practice, including released exam snapshots and cases. */
+function block_myprogress_foundations_practice_questions(string $directory): array {
     $approved = array_filter(block_myprogress_foundations_read_drafts($directory),
         static fn(array $question): bool => ($question['status'] ?? '') === 'published');
     foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
@@ -258,9 +252,22 @@ function block_myprogress_foundations_mock_pool(string $directory): array {
                 $casequestions[$caseid] = array_fill_keys(array_column($snapshot['questions'] ?? [], 'questionId'), true);
             }
             if (!isset($casequestions[$caseid][$id])) {
-                continue;
+                unset($approved[$id]);
             }
         }
+    }
+    return $approved;
+}
+
+/** Group the approved bilingual questions available for student Mock practice. */
+function block_myprogress_foundations_mock_pool(string $directory): array {
+    $pool = array_fill_keys([
+        'observation', 'listening-and-smelling', 'inquiry', 'palpation', 'pattern-differentiation', 'treatment-planning',
+    ], []);
+    $candidates = array_column(
+        json_decode(require(__DIR__ . '/foundations-exam-candidates.php'), true, 32, JSON_THROW_ON_ERROR), null, 'questionId'
+    );
+    foreach (block_myprogress_foundations_practice_questions($directory) as $question) {
         $category = match ($question['domain'] ?? '') {
             'assessment' => block_myprogress_foundations_assessment_method($question, $candidates),
             'differentiation' => 'pattern-differentiation',
