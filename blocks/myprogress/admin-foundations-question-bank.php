@@ -101,6 +101,9 @@ $revision = $stored === '' ? '' : hash('sha256', $stored);
 $title = $copy('NCBAHM Foundations Question Bank', 'Banco de preguntas NCBAHM · Foundations');
 $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
+$editorialtopics = block_myprogress_foundations_editorial_topics($lang);
+$editorialtopic = optional_param('editorialtopic', '', PARAM_ALPHA);
+$editorialtopic = $id === '' && isset($editorialtopics[$editorialtopic]) ? $editorialtopic : '';
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
 $publicationexams = array_unique([...range(1, 8), ...$examnumbers, ...range(max(1, $examnumber - 1), $examnumber + 2)]);
@@ -155,6 +158,12 @@ if ($planningfocus !== '' && $_SERVER['REQUEST_METHOD'] === 'GET' && optional_pa
         default => 'strategies',
     };
     $chapter = 'ch69';
+}
+if ($editorialtopic !== '' && $_SERVER['REQUEST_METHOD'] === 'GET' && optional_param('manual', false, PARAM_BOOL)) {
+    $domain = 'planning';
+    $questionarea = $editorialtopic === 'nutrition' ? 'diet' : 'priorities';
+    $topic = $editorialtopics[$editorialtopic];
+    $category = $editorialtopic;
 }
 $caseid = $id === '' ? optional_param('case', '', PARAM_ALPHANUMEXT) : ($draft['caseId'] ?? '');
 $caseinference = $id === '' && isset($clinicalcases[$caseid]) && optional_param('caseinference', false, PARAM_BOOL);
@@ -1184,7 +1193,7 @@ PROMPT;
             $content['outlineArea'] = $questionarea;
         }
         $content += array_intersect_key($draft, ['reservedExam' => true, 'reviewExam' => true]);
-        if ($planningfocus !== '' && $domain === 'planning' && !is_file($examfile)) {
+        if ((($planningfocus !== '' && $domain === 'planning') || $editorialtopic !== '') && !is_file($examfile)) {
             block_myprogress_foundations_require_mock_feedback($content);
             $content['reviewExam'] = $examnumber;
         }
@@ -1419,9 +1428,13 @@ if ($id === '' && $showcreate && isset($clinicalcases[$caseid])) {
 if ($showcreate && $manual && $planningfocus !== '') {
     $activeparams['planningfocus'] = $planningfocus;
 }
+if ($showcreate && $manual && $editorialtopic !== '') {
+    $activeparams['editorialtopic'] = $editorialtopic;
+}
 $returnfields = [
     'panel' => PARAM_ALPHA,
     'planningfocus' => PARAM_ALPHA,
+    'editorialtopic' => PARAM_ALPHA,
     'draft' => PARAM_ALPHANUMEXT,
     'case' => PARAM_ALPHANUMEXT,
     'caseinference' => PARAM_BOOL,
@@ -1889,6 +1902,44 @@ echo $OUTPUT->header();
                 'Las 9 plazas de palpación incluyen la evaluación del pulso y la palpación de otras zonas del cuerpo.'
             )); ?></p>
         </div>
+        <div class="fom-bank__inventory" role="region" tabindex="0" aria-labelledby="foundations-editorial-inventory">
+            <?php
+            $editorialdraftcounts = array_count_values(array_column(array_filter($savedquestions,
+                static fn(array $question): bool => $question['status'] === 'draft'
+                    && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber), 'category'));
+            ?>
+            <table>
+                <caption id="foundations-editorial-inventory"><?php echo s($copy(
+                    'Course coverage · goal of one published question per topic', 'Cobertura del curso · meta de una publicada por tema')); ?></caption>
+                <thead><tr>
+                    <th scope="col"><?php echo s($copy('Topic', 'Tema')); ?></th>
+                    <th scope="col"><?php echo s($copy('Published', 'Publicadas')); ?></th>
+                    <th scope="col"><?php echo s($copy('Assigned drafts', 'Borradores asignados')); ?></th>
+                    <th scope="col"><?php echo s($copy('Actions', 'Acciones')); ?></th>
+                </tr></thead>
+                <tbody>
+                    <?php foreach ($editorialtopics as $code => $label): ?>
+                        <tr>
+                            <th scope="row"><a href="<?php echo $examfilterurl(['topicfilter' => $code])->out(); ?>"><?php echo s($label); ?></a></th>
+                            <td><?php echo (int)$topiccounts[$code]['published']; ?> / 1</td>
+                            <td><?php if (!empty($editorialdraftcounts[$code])): ?>
+                                <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'examdraft', 'topicfilter' => $code],
+                                    'foundations-saved-drafts'))->out(); ?>"><?php echo (int)$editorialdraftcounts[$code]; ?></a>
+                            <?php else: ?>0<?php endif; ?></td>
+                            <td>
+                                <a href="<?php echo (new moodle_url($pageurl, [
+                                    'panel' => 'quizbank', 'quiztopic' => 'topic:' . $code, 'quizavailable' => 0,
+                                ], 'foundations-quiz-results'))->out(); ?>"><?php echo s($findquizlabel); ?></a>
+                                <?php if (!$exampublished && $counts['planning'] < $quotas['planning']): ?>
+                                    <br><a href="<?php echo (new moodle_url($pageurl, ['manual' => 1, 'editorialtopic' => $code],
+                                        'foundations-draft-editor'))->out(); ?>"><?php echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
         <?php foreach ([
             [$copy('Domain II · NCBAHM topics', 'Dominio II · Temas NCBAHM'), 'outlinefilter',
                 $outlineareas['differentiation'], $outlinecounts, 'unknownpattern'],
@@ -1998,6 +2049,8 @@ echo $OUTPUT->header();
                                                 });
                                                 ?>
                                                 <?php if ($balance > 0 && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
+                                                    <a class="d-block" href="<?php echo $findquizquestions('outline:' . $code)->out(); ?>">
+                                                        <?php echo s($findquizlabel); ?></a>
                                                     <a class="d-block" href="<?php echo (new moodle_url($pageurl,
                                                         ['manual' => 1, 'planningfocus' => $code], 'foundations-draft-editor'))->out(); ?>"><?php
                                                         echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
@@ -2330,6 +2383,17 @@ echo $OUTPUT->header();
                 : ($showlist && $reviewstatus === 'pending' && ($bankcount === $publishedcount)
                     ? $copy('There are no candidates or drafts awaiting review.', 'No hay candidatas ni borradores pendientes de revisión.')
                     : $copy('No questions match these filters.', 'No hay preguntas para estos filtros.'))); ?></p>
+            <?php if ($showexam && $filtertopic === 'vitals'): ?>
+                <div class="fom-bank__links">
+                    <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam', 'outlinefilter' => 'vitals'],
+                        $collectionanchor))->out(); ?>"><?php echo s($copy('View published questions in the related NCBAHM area',
+                            'Ver las preguntas publicadas del área NCBAHM relacionada')); ?></a>
+                    <a href="<?php echo (new moodle_url($pageurl, [
+                        'panel' => 'quizbank', 'quiztopic' => 'Semiology of qi, blood, essence and body fluids', 'quizavailable' => 0,
+                    ], 'foundations-quiz-results'))->out(); ?>"><?php echo s($copy('Search this topic in Quiz / SCORM',
+                        'Buscar este tema en Quiz / SCORM')); ?></a>
+                </div>
+            <?php endif; ?>
         <?php else: ?>
             <?php foreach ($questionsonpage as $card): ?>
                 <?php require(__DIR__ . '/foundations-question-card.php'); ?>

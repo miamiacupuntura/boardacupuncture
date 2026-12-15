@@ -57,6 +57,16 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
     if ($group === 'Tongue according to the clinical manifestations') {
         return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation'];
     }
+    $editorial = match ($group) {
+        'Western Medication' => ['category' => 'pharmacology'],
+        'ICD and CPT Codes' => ['category' => 'billingcoding'],
+        'Nutrition' => ['category' => 'nutrition', 'domain' => 'planning', 'outlineArea' => 'diet'],
+        'Law, Medical errors' => ['category' => preg_match('/\b(?:Florida|Fla\.?\s+Stat\.?)\b/i', $stem) ? 'floridalaw' : 'law'],
+        default => null,
+    };
+    if ($editorial !== null) {
+        return $editorial;
+    }
     $theory = match ($group) {
         'Yin Yang Theory' => ['yinyang', 'yinyang'],
         'Five Elements' => ['fiveelements', 'fiveelements'],
@@ -64,6 +74,7 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
         'Eight extraordinary vessels' => ['extraordinaryvessels', 'channels'],
         'Patterns according to the zang fu theory' => ['zangfupatterns', 'zangfu'],
         'Zang fu theory' => ['zangfu', 'zangfu'],
+        'Semiology of qi, blood, essence and body fluids' => ['vitals', 'vitals'],
         default => null,
     };
     if ($theory !== null) {

@@ -30,6 +30,13 @@ $quizinventorytopics = [
         'method:pulse' => $copy('Of palpation · Pulse', 'De palpación · Pulso'),
     ],
 ];
+foreach ($outlineareas as $domain => $areas) {
+    $areas = array_diff_key($areas, array_flip(['unknownpattern', 'unknownplan']));
+    $quizinventorytopics[$domains[$domain]] = array_combine(
+        array_map(static fn(string $code): string => 'outline:' . $code, array_keys($areas)), $areas);
+}
+$quizinventorytopics[$copy('Course coverage goals', 'Metas de cobertura del curso')] = array_combine(
+    array_map(static fn(string $code): string => 'topic:' . $code, array_keys($editorialtopics)), $editorialtopics);
 $quiztypes = [
     'single_choice' => $copy('Multiple choice', 'Opción múltiple'),
     'matching' => $copy('Matching', 'Emparejamiento'),
@@ -88,6 +95,7 @@ try {
         $quizcounts = array_count_values(array_column($quizitems, 'type'));
         $quizneedle = core_text::strtolower($quizquery);
         [$quiztopicgroup, $quiztopicvalue] = array_pad(explode(':', $quiztopic, 2), 2, '');
+        $quizclassifiedfilter = in_array($quiztopicgroup, ['domain', 'method', 'outline', 'topic'], true);
         $quizopenslots = [];
         if ($quizavailable) {
             foreach ($methodtargets as $method => $target) {
@@ -127,13 +135,20 @@ try {
         }
         $quizmatches = array_filter($quizitems, static function (array $question, int $position) use (
             $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots,
-            $quizcoverage, $quizgroup, $quizcoveragecounts, $quizexcludedgroups, &$quizmethods, &$quizgroups
+            $quizcoverage, $quizgroup, $quizcoveragecounts, $quizexcludedgroups, $quizclassifiedfilter, $outlinearea,
+            &$quizmethods, &$quizgroups
         ): bool {
-            if ($quizavailable || $quizcoverage !== '' || in_array($quiztopicgroup, ['domain', 'method'], true)) {
+            if ($quizavailable || $quizcoverage !== '' || $quizclassifiedfilter) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
                     ?? block_myprogress_foundations_quiz_browse_metadata($question);
                 $domain = $classification['domain'] ?? '';
                 if ($quiztopicgroup === 'domain' && $domain !== $quiztopicvalue) {
+                    return false;
+                }
+                if ($quiztopicgroup === 'outline' && $outlinearea($classification) !== $quiztopicvalue) {
+                    return false;
+                }
+                if ($quiztopicgroup === 'topic' && ($classification['category'] ?? '') !== $quiztopicvalue) {
                     return false;
                 }
                 $method = $domain === 'assessment' ? $assessmentbucket($classification) : '';
@@ -161,7 +176,7 @@ try {
                 }
                 $quizmethods[$position] = $method;
             }
-            if (!in_array($quiztopicgroup, ['domain', 'method'], true) && $quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
+            if (!$quizclassifiedfilter && $quiztopic !== '' && $question['sourceTopic'] !== $quiztopic) {
                 return false;
             }
             if ($quizneedle === '') {

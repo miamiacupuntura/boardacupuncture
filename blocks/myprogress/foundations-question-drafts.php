@@ -614,11 +614,25 @@ function block_myprogress_foundations_exam_topics(): array {
         'strategiesmatching' => 'Treatment Strategies · Matching',
         'prevention' => 'Prognosis and Prevention',
         'law' => 'Law, Medical Errors',
+        'floridalaw' => 'Florida Acupuncture Law',
+        'pharmacology' => 'Pharmacology',
+        'billingcoding' => 'Billing and Coding',
         'nutrition' => 'Nutrition',
         'pathogens' => 'Pathogenic Factors',
         'channels' => 'Channels Theory',
         'extraordinaryvessels' => 'Eight Extraordinary Vessels',
         'terminology' => 'Standard Terminologies on Traditional Medicine',
+    ];
+}
+
+/** Course coverage goals to track alongside the national exam blueprint. */
+function block_myprogress_foundations_editorial_topics(string $lang): array {
+    return $lang === 'es' ? [
+        'pharmacology' => 'Farmacología', 'nutrition' => 'Nutrición',
+        'floridalaw' => 'Leyes de acupuntura de Florida', 'billingcoding' => 'Facturación y codificación',
+    ] : [
+        'pharmacology' => 'Pharmacology', 'nutrition' => 'Nutrition',
+        'floridalaw' => 'Florida Acupuncture Law', 'billingcoding' => 'Billing and Coding',
     ];
 }
 

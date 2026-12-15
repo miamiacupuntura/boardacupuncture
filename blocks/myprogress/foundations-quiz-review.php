@@ -94,6 +94,8 @@ function block_myprogress_foundations_quiz_review(array $item, array $existing, 
     $matchingpair = $item['type'] === 'matching' ? ($draft['pairs'][0] ?? null) : null;
     $hint = $item['classificationHint'] ?? [];
     $sourceclassification = $hint ?: block_myprogress_foundations_quiz_browse_metadata($item);
+    $sourcecategory = $sourceclassification['category'] ?? '';
+    $editorialcategory = isset(block_myprogress_foundations_editorial_topics('en')[$sourcecategory]) ? $sourcecategory : null;
     $areas = block_myprogress_foundations_outline_areas('en');
     $methods = block_myprogress_foundations_assessment_targets();
     $topics = block_myprogress_foundations_exam_topics();
@@ -147,7 +149,8 @@ PROMPT;
     return block_myprogress_foundations_ai_json(
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
         static function (array $generated) use (
-            $isfourchoice, $draft, $hint, $sourceclassification, $topics, $methods, $areas, $chapters, $item, $matchingpair
+            $isfourchoice, $draft, $hint, $sourceclassification, $editorialcategory, $topics, $methods, $areas, $chapters,
+            $item, $matchingpair
         ): array {
             if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
                 throw new InvalidArgumentException('answer key');
@@ -168,7 +171,7 @@ PROMPT;
             // Prefer the reviewed classification. Fall back only to source metadata that satisfies the same requirements.
             foreach ([$hint + $generated, $sourceclassification] as $classification) {
                 $domain = $classification['domain'] ?? '';
-                $category = $classification['category'] ?? '';
+                $category = $editorialcategory ?? ($classification['category'] ?? '');
                 $method = $classification['assessmentMethod'] ?? '';
                 $area = $classification['outlineArea'] ?? '';
                 $chapter = $classification['chapter'] ?? '';
