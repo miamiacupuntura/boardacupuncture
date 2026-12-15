@@ -88,7 +88,7 @@ try {
             array_push($search, ...array_column($reviewed['translations']['es']['options'] ?? [], 'text'));
             return str_contains(core_text::strtolower(implode(' ', $search)), $quizneedle);
         });
-        $quizlimit = 20;
+        $quizlimit = 10;
         $quizmatchedcount = count($quizmatches);
         $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
@@ -112,7 +112,8 @@ try {
             <?php endforeach; ?>
         </ul>
         <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
-        <form method="get" class="fom-bank__form mb-3" action="<?php echo $pageurl->out_omit_querystring(); ?>">
+        <form method="get" class="fom-bank__form mb-3"
+              action="<?php echo $pageurl->out_omit_querystring(); ?>#foundations-quiz-results">
             <input type="hidden" name="panel" value="quizbank">
             <?php if ($quizreserveonly): ?><input type="hidden" name="quizreserve" value="1"><?php endif; ?>
             <?php if ($quizpublishedonly): ?><input type="hidden" name="quizpublished" value="1"><?php endif; ?>
