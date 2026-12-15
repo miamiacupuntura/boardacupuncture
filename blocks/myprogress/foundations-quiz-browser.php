@@ -181,8 +181,8 @@ try {
             <?php endforeach; ?>
         </ul>
         <?php if (!$aienabled && !$quizpublishedonly): ?>
-            <p role="status"><?php echo s($copy('Automatic review requires an enabled Generate text provider in Moodle.',
-                'Para usar la revisión automática, habilita un proveedor de generación de texto en Moodle.')); ?></p>
+            <p role="status"><?php echo s($copy('With Moodle AI disabled, automatic review is available for sources with prepared drafts.',
+                'Con la IA de Moodle desactivada, la revisión automática está disponible para fuentes con borradores preparados.')); ?></p>
         <?php endif; ?>
         <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <form method="get" class="fom-bank__form mb-3"
@@ -370,7 +370,7 @@ try {
                         </form>
                     <?php endif; ?>
                     <?php if ($quizsaved === null): ?>
-                        <?php if ($aienabled): ?>
+                        <?php if ($aienabled || block_myprogress_foundations_quiz_reviewed_correspondence($quizitem) !== null): ?>
                             <form method="post" class="fom-bank__quiz-review-form"
                                   action="<?php echo (new moodle_url($activeurl, [], 'foundations-quiz-results'))->out(); ?>">
                                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">

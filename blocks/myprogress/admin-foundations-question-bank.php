@@ -294,14 +294,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             if ($linked !== null) {
                 $openquizdraft($linked);
             }
-            if (!$aienabled) {
-                throw new DomainException('provider');
+            $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
+            if ($review === null) {
+                if (!$aienabled) {
+                    throw new DomainException('provider');
+                }
+                $related = array_values(array_filter($saved, static fn(array $record): bool =>
+                    ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
+                    || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
+                $review = block_myprogress_foundations_quiz_review($quizsourceitem,
+                    array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
             }
-            $related = array_values(array_filter($saved, static fn(array $record): bool =>
-                ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
-                || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
-            $review = block_myprogress_foundations_quiz_review($quizsourceitem,
-                array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
             $savedquiz = $result['question'];
