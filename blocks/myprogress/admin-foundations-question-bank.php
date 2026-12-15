@@ -1566,7 +1566,7 @@ echo $OUTPUT->header();
             quizButton.textContent = quizButtonLabel;
         });
     </script>
-    <?php if ($error !== '' && $action !== 'review'): ?>
+    <?php if ($error !== '' && $action !== 'review' && !($showquizbrowser && $action === 'reviewquizsource')): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
     <?php endif; ?>
     <?php if ($showquizbrowser): ?>

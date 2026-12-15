@@ -264,6 +264,9 @@ try {
                 ));
             }
         ?></h4>
+        <?php if ($action === 'reviewquizsource' && $error !== ''): ?>
+            <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
+        <?php endif; ?>
         <?php foreach ($quizrows as $position => $quizitem): ?>
             <?php
             $quizformatted = $quizitem['formattedEnglish'];
@@ -310,7 +313,8 @@ try {
                     <?php endif; ?>
                     <?php if ($quizsaved === null): ?>
                         <?php if ($aienabled): ?>
-                            <form method="post" action="<?php echo $activeurl->out(); ?>" class="fom-bank__quiz-review-form">
+                            <form method="post" class="fom-bank__quiz-review-form"
+                                  action="<?php echo (new moodle_url($activeurl, [], 'foundations-quiz-results'))->out(); ?>">
                                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                                 <input type="hidden" name="quizsource" value="<?php echo s($quizitem['sourceId']); ?>">
                                 <input type="hidden" name="action" value="reviewquizsource">
