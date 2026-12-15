@@ -90,7 +90,8 @@ $quotas = block_myprogress_foundations_exam_quotas();
 $topics = block_myprogress_foundations_exam_topics();
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
-$publicationexams = array_unique([...range(1, 8), ...range(max(1, $examnumber - 1), $examnumber + 2)]);
+$publicationexams = array_unique([...range(1, 8), ...$examnumbers, ...range(max(1, $examnumber - 1), $examnumber + 2)]);
+sort($publicationexams, SORT_NUMERIC);
 $publicationavailability = static function (int $number, string $domain, string $method, array $saved)
         use ($directory, $candidates): string {
     if (is_file("$directory/exam-$number.json")) {
@@ -290,7 +291,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             throw new RuntimeException('lock');
         }
         $newexam = max(block_myprogress_foundations_exam_numbers($directory)) + 1;
-        block_myprogress_foundations_write_draft($directory, "project-$newexam", ['created' => time()], '');
+        block_myprogress_foundations_create_exam_project($directory, $newexam);
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('The exam could not be created. Try again.', 'No se pudo crear el examen. Vuelve a intentarlo.');
     } finally {

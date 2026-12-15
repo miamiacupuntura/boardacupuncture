@@ -370,6 +370,19 @@ function block_myprogress_foundations_exam_numbers(string $directory, bool $rele
     return $numbers;
 }
 
+/** Create an empty project if needed. The caller holds the Foundations exam lock. */
+function block_myprogress_foundations_create_exam_project(string $directory, int $number): bool {
+    $projectfile = "$directory/project-$number.json";
+    $examfile = "$directory/exam-$number.json";
+    clearstatcache(true, $projectfile);
+    clearstatcache(true, $examfile);
+    if (is_file($projectfile) || is_file($examfile)) {
+        return false;
+    }
+    block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');
+    return true;
+}
+
 /** Select one exam's approved questions. Legacy publications belong to Exam 1. */
 function block_myprogress_foundations_exam_questions(array $drafts, int $examnumber): array {
     return array_filter($drafts, static fn(array $draft): bool => $draft['status'] === 'published'
