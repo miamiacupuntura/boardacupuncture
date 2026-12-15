@@ -125,14 +125,12 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php if ($cardstatus !== 'published' && $reservedexam !== null && $reservedexam !== $examnumber): ?>
             <a href="<?php echo (new moodle_url($cardurl, ['exam' => $reservedexam]))->out(); ?>"><?php
                 echo s($copy("Review for Exam $reservedexam", "Revisar para el Examen $reservedexam")); ?></a>
-        <?php elseif ($cardstatus === 'draft' && !$cardincollection && $canpublishcard): ?>
+        <?php elseif ($cardstatus === 'draft' && !$cardincollection && !$quizdraftparams && $canpublishcard): ?>
             <form method="post" action="<?php echo $cardurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publishnext" type="submit"><?php
-                    echo s($quizdraftparams
-                        ? $copy('Auto-assign and return to results', 'Asignar automáticamente y volver a los resultados')
-                        : $copy('Auto-assign and review next', 'Asignar automáticamente y revisar siguiente')); ?></button>
+                    echo s($copy('Auto-assign and review next', 'Asignar automáticamente y revisar siguiente')); ?></button>
             </form>
         <?php endif; ?>
         <?php if (($showexam && $cardstored && !$exampublished)
@@ -154,7 +152,23 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         <?php endif; ?>
     </div>
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
-        <?php $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams; ?>
+        <?php
+        $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;
+        $targetavailability = $quizdraftparams ? $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions) : '';
+        if ($targetavailability === 'full') {
+            $neededslot = $card['domain'] === 'assessment' ? $methods[$cardmethod] : $domains[$card['domain']];
+            $fitsearch = new moodle_url($pageurl, ['panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => $quizlimit],
+                'foundations-quiz-results');
+        }
+        ?>
+        <?php if ($targetavailability === 'full'): ?>
+            <p class="fom-bank__question-note">
+                <?php echo s($copy("This draft needs a slot in $neededslot. $examlabel has no slot for this draft.",
+                    "Este borrador requiere un cupo en $neededslot. El $examlabel no tiene cupo para este borrador.")); ?>
+                <a href="<?php echo $fitsearch->out(); ?>"><?php
+                    echo s($copy("Find questions for $examlabel", "Buscar preguntas para el $examlabel")); ?></a>
+            </p>
+        <?php endif; ?>
         <form class="fom-bank__publication" method="post" action="<?php echo $cardurl->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
             <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
@@ -163,7 +177,8 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <div class="fom-bank__card-actions">
                 <?php foreach ($cardpublicationexams as $number): ?>
                     <?php
-                    $availability = $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions);
+                    $availability = $quizdraftparams && $number === $examnumber ? $targetavailability
+                        : $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions);
                     $unavailablelabel = match ($availability) {
                         'released' => $copy('Exam already published', 'Examen ya publicado'),
                         'full' => $copy('No slot for this question', 'Sin cupo para esta pregunta'),

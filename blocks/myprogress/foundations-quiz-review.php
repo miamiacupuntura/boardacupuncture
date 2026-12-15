@@ -59,9 +59,12 @@ In inference2, apply that interpretation to the question and distinguish the bes
 For each option, cite a concrete clue or explain which expected finding is absent. Do not write
 feedback headings or verdicts. Do not use combined options, unsupported health claims, or duplicate another draft.
 Classify the resulting question using the supplied keys. For Domain I, provide the assessmentMethod. For Domain II or III,
-provide the outlineArea. Use a supplied hint if it fits the resulting question. Choose one listed category and a chapter only if it fits.
+provide the outlineArea. Classify by the decision the keyed answer requires. If the answer identifies a theory or pattern,
+use Domain II even when the vignette mentions a symptom, a pulse, or a visible finding. Use Domain I when the answer
+assesses how a finding is gathered, recognized, or documented. Use a supplied hint if it fits the resulting question.
+Choose one listed category and a chapter only if it fits.
 Return only JSON with the following structure:
-{"domain":"assessment","category":"diagnostics","assessmentMethod":"observation","outlineArea":"","chapter":"ch23","correctLabel":"A","en":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
+{"domain":"...","category":"...","assessmentMethod":"...","outlineArea":"...","chapter":"...","correctLabel":"...","en":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
     $input = json_encode([
         'sourceType' => $item['type'],

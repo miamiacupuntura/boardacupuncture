@@ -141,11 +141,9 @@ try {
             ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery],
             static fn(string $value): bool => $value !== ''
         );
-        if ($quizavailable) {
-            $quizfilters['quizavailable'] = 1;
-        }
         $quizpagination = static fn(int $number): moodle_url =>
-            new moodle_url($quizviewurl, ['quizpage' => $number, 'quizlimit' => $quizlimit] + $quizfilters, 'foundations-quiz-results');
+            new moodle_url($quizviewurl, ['quizpage' => $number, 'quizlimit' => $quizlimit, 'quizavailable' => (int)$quizavailable]
+                + $quizfilters, 'foundations-quiz-results');
         ?>
         <ul class="fom-bank__question-meta list-unstyled">
             <li class="fom-bank__badge"><?php echo s(match (true) {
@@ -234,11 +232,13 @@ try {
                 </label>
                 <button type="submit"><?php echo s($copy('Search', 'Buscar')); ?></button>
                 <?php if ($quizfilters): ?>
-                    <?php $quizclearurl = new moodle_url($quizviewurl, ['quizlimit' => $quizlimit], 'foundations-quiz-results'); ?>
+                    <?php $quizclearurl = new moodle_url($quizviewurl,
+                        ['quizlimit' => $quizlimit, 'quizavailable' => (int)$quizavailable], 'foundations-quiz-results'); ?>
                     <a href="<?php echo $quizclearurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
                 <?php endif; ?>
             </div>
             <?php if (!$quizpublishedonly): ?>
+                <input type="hidden" name="quizavailable" value="0">
                 <label>
                     <input type="checkbox" name="quizavailable" value="1"<?php echo $quizavailable ? ' checked' : ''; ?>>
                     <?php echo s($copy('Only questions for open slots in the selected exam',

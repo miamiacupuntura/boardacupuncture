@@ -26,17 +26,19 @@ $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
 $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
-$quizavailable = !$quizpublishedonly && optional_param('quizavailable', false, PARAM_BOOL);
+$quizquery = optional_param('quizquery', '', PARAM_RAW_TRIMMED);
+$examfile = "$directory/exam-$examnumber.json";
+$quizavailable = !$quizpublishedonly && optional_param('quizavailable',
+    !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizreserve' => $quizreserveonly ? 1 : 0,
     'quizpublished' => $quizpublishedonly ? 1 : 0,
     'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
     'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
-    'quizquery' => optional_param('quizquery', '', PARAM_RAW_TRIMMED),
+    'quizquery' => $quizquery,
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     'quizlimit' => $quizlimit,
-    'quizavailable' => $quizavailable ? 1 : 0,
-], static fn($value): bool => $value !== 0 && $value !== '');
+], static fn($value): bool => $value !== 0 && $value !== '') + ['quizavailable' => (int)$quizavailable];
 $quizdraftparams = $panel === 'quizbank' || optional_param('quizreturn', false, PARAM_BOOL)
     ? ['quizreturn' => 1] + array_diff_key($quizbrowsestate, ['panel' => true]) : [];
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
@@ -118,7 +120,6 @@ $methods = [
     'palpation' => $copy('Palpation', 'Palpación'),
     'unclassified' => $copy('Unclassified assessment method', 'Método de evaluación sin clasificar'),
 ];
-$examfile = "$directory/exam-$examnumber.json";
 $examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + $examparams);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
 $isquestionpublished = ($draft['status'] ?? '') === 'published';
@@ -1307,8 +1308,9 @@ $returnfields = [
 $returnstate = [];
 if ($showguideline) {
     foreach ($returnfields as $key => $type) {
-        $value = optional_param('from' . $key, '', $type);
-        if ($value && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank'], true))
+        $value = optional_param('from' . $key, null, $type);
+        if (($value || ($key === 'quizavailable' && $value !== null))
+                && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank'], true))
                 && ($key !== 'draft' || preg_match('/\AFOM-[a-f0-9]{24}\z/', $value))) {
             $returnstate[$key] = $value;
         }
