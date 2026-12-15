@@ -57,6 +57,18 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
     if ($group === 'Tongue according to the clinical manifestations') {
         return ['domain' => 'assessment', 'category' => 'tonguefindings', 'assessmentMethod' => 'observation'];
     }
+    $theory = match ($group) {
+        'Yin Yang Theory' => ['yinyang', 'yinyang'],
+        'Five Elements' => ['fiveelements', 'fiveelements'],
+        'Channels theory' => ['channels', 'channels'],
+        'Eight extraordinary vessels' => ['extraordinaryvessels', 'channels'],
+        'Patterns according to the zang fu theory' => ['zangfupatterns', 'zangfu'],
+        'Zang fu theory' => ['zangfu', 'zangfu'],
+        default => null,
+    };
+    if ($theory !== null) {
+        return ['domain' => 'differentiation', 'category' => $theory[0], 'outlineArea' => $theory[1]];
+    }
     if ($group === 'Pathogenic Factors' || str_starts_with($group, 'Patterns according to ')) {
         return ['domain' => 'differentiation'];
     }

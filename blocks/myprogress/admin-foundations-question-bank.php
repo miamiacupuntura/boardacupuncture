@@ -30,12 +30,17 @@ $quizquery = optional_param('quizquery', '', PARAM_RAW_TRIMMED);
 $examfile = "$directory/exam-$examnumber.json";
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
+$quizcoverage = optional_param('quizcoverage', '', PARAM_ALPHA);
+if ($quizpublishedonly || !in_array($quizcoverage, ['mixed', 'uncovered', 'nonpulse'], true)) {
+    $quizcoverage = '';
+}
 $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizreserve' => $quizreserveonly ? 1 : 0,
     'quizpublished' => $quizpublishedonly ? 1 : 0,
     'quiztype' => optional_param('quiztype', '', PARAM_ALPHANUMEXT),
     'quiztopic' => optional_param('quiztopic', '', PARAM_RAW_TRIMMED),
     'quizquery' => $quizquery,
+    'quizcoverage' => $quizcoverage,
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     'quizlimit' => $quizlimit,
 ], static fn($value): bool => $value !== 0 && $value !== '') + ['quizavailable' => (int)$quizavailable];
@@ -1430,6 +1435,7 @@ $returnfields = [
     'quizpublished' => PARAM_BOOL,
     'quiztopic' => PARAM_RAW_TRIMMED,
     'quizquery' => PARAM_RAW_TRIMMED,
+    'quizcoverage' => PARAM_ALPHA,
     'quizpage' => PARAM_INT,
     'quizlimit' => PARAM_INT,
     'quizavailable' => PARAM_BOOL,
@@ -1775,7 +1781,7 @@ echo $OUTPUT->header();
     <?php require(__DIR__ . '/foundations-exam-inventory.php'); ?>
     <?php
     $findquizquestions = static fn(string $topic = '', int $limit = 10): moodle_url => new moodle_url($pageurl, [
-        'panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => min(10, $limit),
+        'panel' => 'quizbank', 'quizavailable' => 1, 'quizcoverage' => 'mixed', 'quizlimit' => min(10, $limit),
     ] + ($topic === '' ? [] : ['quiztopic' => $topic]), 'foundations-quiz-results');
     $findquizlabel = $copy('Find questions', 'Buscar preguntas');
     ?>

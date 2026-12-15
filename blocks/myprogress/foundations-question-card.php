@@ -183,8 +183,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         $targetavailability = $quizdraftparams ? $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions) : '';
         if ($targetavailability === 'full') {
             $neededslot = $card['domain'] === 'assessment' ? $methods[$cardmethod] : $domains[$card['domain']];
-            $fitsearch = new moodle_url($pageurl, ['panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => $quizlimit],
-                'foundations-quiz-results');
+            $fitsearch = new moodle_url($pageurl, [
+                'panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => $quizlimit,
+                'quizcoverage' => $quizcoverage ?: 'mixed',
+            ], 'foundations-quiz-results');
         }
         ?>
         <?php if ($targetavailability === 'full'): ?>

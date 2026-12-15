@@ -9,6 +9,12 @@ $quizviewurl = new moodle_url($pageurl, ['panel' => 'quizbank'] + $quizviewstate
 $quiztype = $activeparams['quiztype'] ?? '';
 $quiztopic = $activeparams['quiztopic'] ?? '';
 $quizquery = $activeparams['quizquery'] ?? '';
+$quizcoverageoptions = [
+    '' => $copy('All groups', 'Todos los grupos'),
+    'mixed' => $copy('Mix groups, least covered first', 'Variar grupos, empezando por los menos cubiertos'),
+    'uncovered' => $copy('Only groups without questions', 'Solo grupos sin preguntas'),
+    'nonpulse' => $copy('Exclude pulse questions', 'Sin preguntas de pulso'),
+];
 $quizinventorytopics = [
     $copy('NCBAHM domains', 'Dominios NCBAHM') => array_combine(
         array_map(static fn(string $domain): string => 'domain:' . $domain, array_keys($domains)),
@@ -92,10 +98,25 @@ try {
         }
         $quizassessmentsearch = $quizavailable && $quiztopic === 'domain:assessment';
         $quizmethods = [];
+        $quizgroups = [];
+        $quizcoveragecounts = [];
+        $quizgrouplabels = ['palpation' => $copy('Body palpation', 'Palpación corporal')]
+            + array_diff_key($methods, ['unclassified' => true])
+            + ['pulse' => $copy('Pulse', 'Pulso')] + array_diff_key($alloutlineareas, array_flip(['unknownpattern', 'unknownplan']));
+        $quizgroup = static function (array $question) use ($assessmentbucket, $outlinearea, $quizgrouplabels): string {
+            $group = ($question['domain'] ?? '') === 'assessment' ? $assessmentbucket($question) : $outlinearea($question);
+            return isset($quizgrouplabels[$group]) ? $group : '';
+        };
+        if ($quizcoverage !== '') {
+            $quizcoveredquestions = $examquestions + array_filter($savedquestions, static fn(array $question): bool =>
+                $question['status'] === 'draft' && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber);
+            $quizcoveragecounts = array_count_values(array_map($quizgroup, $quizcoveredquestions));
+        }
         $quizmatches = array_filter($quizitems, static function (array $question, int $position) use (
-            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots, &$quizmethods
+            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots,
+            $quizcoverage, $quizgroup, $quizcoveragecounts, &$quizmethods, &$quizgroups
         ): bool {
-            if ($quizavailable || in_array($quiztopicgroup, ['domain', 'method'], true)) {
+            if ($quizavailable || $quizcoverage !== '' || in_array($quiztopicgroup, ['domain', 'method'], true)) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
                     ?? block_myprogress_foundations_quiz_browse_metadata($question);
                 $domain = $classification['domain'] ?? '';
@@ -116,6 +137,14 @@ try {
                 $slotmethod = $method === 'pulse' ? 'palpation' : $method;
                 if ($quizavailable && empty($quizopenslots[$domain][$slotmethod])) {
                     return false;
+                }
+                if ($quizcoverage !== '') {
+                    $group = $quizgroup($classification);
+                    if (($quizcoverage === 'nonpulse' && $method === 'pulse')
+                            || ($quizcoverage === 'uncovered' && ($group === '' || !empty($quizcoveragecounts[$group])))) {
+                        return false;
+                    }
+                    $quizgroups[$position] = $group;
                 }
                 $quizmethods[$position] = $method;
             }
@@ -157,13 +186,25 @@ try {
             $quizmethodtotals['palpation'] = ($quizmethodtotals['palpation'] ?? 0) + ($quizmethodtotals['pulse'] ?? 0);
             $quizmatches = block_myprogress_foundations_order_quiz_assessment($quizmatches, $quizmethods, $quizgaps);
         }
+        if ($quizcoverage !== '') {
+            // Give each group one place in each round, ahead of sources without a reliable group.
+            $quizrank = [];
+            $quizrounds = [];
+            foreach (array_keys($quizmatches) as $order => $position) {
+                $group = $quizgroups[$position];
+                $round = $quizrounds[$group] ?? 0;
+                $quizrank[$position] = [$group === '', $round, $quizcoveragecounts[$group] ?? 0, $order];
+                $quizrounds[$group] = $round + 1;
+            }
+            uksort($quizmatches, static fn(int $left, int $right): int => $quizrank[$left] <=> $quizrank[$right]);
+        }
         $quizmatchedcount = count($quizmatches);
         $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
         $quizoffset = $quizpage * $quizlimit;
         $quizrows = array_slice($quizmatches, $quizoffset, $quizlimit, true);
         $quizfilters = array_filter(
-            ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery],
+            ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery, 'quizcoverage' => $quizcoverage],
             static fn(string $value): bool => $value !== ''
         );
         $quizpagination = static fn(int $number): moodle_url =>
@@ -230,6 +271,19 @@ try {
                     </select>
                 </label>
             </div>
+            <?php if (!$quizpublishedonly): ?>
+                <label class="fom-bank__field"><?php echo s($copy('Coverage in the selected exam', 'Cobertura del examen seleccionado')); ?>
+                    <select name="quizcoverage">
+                        <?php foreach ($quizcoverageoptions as $value => $label): ?>
+                            <option value="<?php echo s($value); ?>"<?php echo $quizcoverage === $value ? ' selected' : ''; ?>>
+                                <?php echo s($label); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?php echo s($copy('Counts published questions and drafts assigned to this exam.',
+                        'Cuenta las preguntas publicadas y los borradores asignados a este examen.')); ?></small>
+                </label>
+            <?php endif; ?>
             <div class="fom-bank__links align-items-end">
                 <?php if (!$quizpublishedonly): ?>
                     <div class="fom-bank__field">
@@ -332,7 +386,15 @@ try {
                     <span class="fom-bank__badge fom-bank__question-number">#<?php echo $position + 1; ?></span>
                     <span class="fom-bank__badge"><?php echo s($quiztypes[$quizitem['type']]); ?></span>
                     <span class="fom-bank__badge"><?php echo s($quizitem['sourceTopic']); ?></span>
-                    <?php if (isset($quizmethods[$position]) && ($quizmethods[$position] === 'pulse' || isset($methods[$quizmethods[$position]]))): ?>
+                    <?php if (!empty($quizgroups[$position])): ?>
+                        <?php
+                        $group = $quizgroups[$position];
+                        $label = $quizgrouplabels[$group];
+                        $covered = $quizcoveragecounts[$group] ?? 0;
+                        ?>
+                        <span class="fom-bank__badge"><?php echo s($copy("$label · $covered in exam coverage",
+                            "$label · $covered en la cobertura del examen")); ?></span>
+                    <?php elseif (isset($quizmethods[$position]) && ($quizmethods[$position] === 'pulse' || isset($methods[$quizmethods[$position]]))): ?>
                         <?php $quizmethodlabel = $quizmethods[$position] === 'pulse'
                             ? $copy('Pulse · Palpation', 'Pulso · Palpación') : $methods[$quizmethods[$position]]; ?>
                         <span class="fom-bank__badge"><?php echo s($quizsaved === null
