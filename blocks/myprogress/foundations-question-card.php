@@ -5,7 +5,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $cardid = $card['questionId'];
 $cardnumber = $questionpositions[$cardid] + 1;
-$cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $listparams);
+$cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $quizdraftparams + $listparams);
 $cardlanguageurl = $showexam
     ? new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es'], $cardid)
     : new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
@@ -62,6 +62,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         </span>
     </div>
     <div class="fom-bank__card-actions">
+        <?php if (!$cardincollection && $quizdraftparams): ?>
+            <a href="<?php echo (new moodle_url($pageurl, $quizbrowsestate, 'foundations-quiz-results'))->out(); ?>"><?php
+                echo s($copy('← Back to search results', '← Volver a los resultados')); ?></a>
+        <?php endif; ?>
         <?php if (!$cardincollection && isset($card['quizSourceId']) && preg_match('/\AFQ-[a-f0-9]{24}\z/', $card['quizSourceId'])): ?>
             <?php
             require_once(__DIR__ . '/foundations-quiz-reserve.php');
@@ -126,7 +130,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button name="action" value="publishnext" type="submit"><?php
-                    echo s($copy('Auto-assign and review next', 'Asignar automáticamente y revisar siguiente')); ?></button>
+                    echo s($quizdraftparams
+                        ? $copy('Auto-assign and return to results', 'Asignar automáticamente y volver a los resultados')
+                        : $copy('Auto-assign and review next', 'Asignar automáticamente y revisar siguiente')); ?></button>
             </form>
         <?php endif; ?>
         <?php if (($showexam && $cardstored && !$exampublished)

@@ -203,7 +203,7 @@ try {
                         }
                         ?>
                         <a class="fom-bank__badge<?php echo $quizpublished ? ' fom-bank__badge--published' : ''; ?>" href="<?php
-                            echo (new moodle_url($pageurl, ['draft' => $quizsaved['questionId']]))->out(); ?>"><?php
+                            echo (new moodle_url($pageurl, ['draft' => $quizsaved['questionId']] + $quizdraftparams))->out(); ?>"><?php
                                 echo s($quizsavedlabel); ?></a>
                     <?php endif; ?>
                 </div>
@@ -231,10 +231,10 @@ try {
                         <?php endif; ?>
                         <a href="<?php echo (new moodle_url($pageurl, [
                             'manual' => 1, 'quizsource' => $quizitem['sourceId'],
-                        ], 'foundations-draft-editor'))->out(); ?>"><?php
+                        ] + $quizdraftparams, 'foundations-draft-editor'))->out(); ?>"><?php
                             echo s($copy('Edit manually', 'Editar manualmente')); ?></a>
                     <?php else: ?>
-                        <?php $quizdrafturl = new moodle_url($pageurl, ['draft' => $quizsaved['questionId']]); ?>
+                        <?php $quizdrafturl = new moodle_url($pageurl, ['draft' => $quizsaved['questionId']] + $quizdraftparams); ?>
                         <a href="<?php echo $quizdrafturl->out(); ?>"><?php echo s($quizpublished
                             ? $copy('View published question', 'Ver pregunta publicada')
                             : $copy('Open draft and exam options', 'Abrir borrador y opciones de examen')); ?></a>

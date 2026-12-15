@@ -35,6 +35,8 @@ $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     'quizlimit' => $quizlimit,
 ], static fn($value): bool => $value !== 0 && $value !== '');
+$quizdraftparams = $panel === 'quizbank' || optional_param('quizreturn', false, PARAM_BOOL)
+    ? ['quizreturn' => 1] + array_diff_key($quizbrowsestate, ['panel' => true]) : [];
 $filterdomain = optional_param('domainfilter', '', PARAM_ALPHA);
 $filtertopic = optional_param('topicfilter', '', PARAM_ALPHA);
 $filteroutline = optional_param('outlinefilter', '', PARAM_ALPHA);
@@ -212,7 +214,7 @@ if ($quizmanual || $action === 'reviewquizsource') {
             if ($linked['status'] !== 'published') {
                 $params['edit'] = 1;
             }
-            redirect(new moodle_url($pageurl, $params, 'foundations-preview'));
+            redirect(new moodle_url($pageurl, $params + $quizdraftparams, 'foundations-preview'));
         }
         if (isset($quizsourceitem['reviewedVersion'])) {
             $draft = block_myprogress_foundations_import_draft($quizsourceitem['reviewedVersion']);
@@ -260,7 +262,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             );
             if ($linked !== null) {
                 redirect(new moodle_url($pageurl, ['draft' => $linked['questionId']] +
-                    ($linked['status'] === 'draft' ? ['autoreview' => 1] : []), 'foundations-preview'));
+                    ($linked['status'] === 'draft' ? ['autoreview' => 1] : []) + $quizdraftparams, 'foundations-preview'));
             }
             if (!$aienabled) {
                 throw new DomainException('provider');
@@ -272,8 +274,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
-            redirect(new moodle_url($pageurl, ['draft' => $result['question']['questionId']], 'foundations-preview'),
-                $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.'),
+            redirect(new moodle_url($pageurl, ['draft' => $result['question']['questionId']] + $quizdraftparams,
+                'foundations-preview'), $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.'),
                 null, \core\output\notification::NOTIFY_SUCCESS);
         } catch (DomainException $failure) {
             $error = $failure->getMessage() === 'provider'
@@ -575,7 +577,10 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             'publishexam' => 'foundations-exam-title',
             default => null,
         };
-        if ($action === 'publishnext') {
+        if ($quizdraftparams && in_array($action, ['publish', 'publishnext', 'publishtarget', 'publishmock'], true)) {
+            $destination = $quizbrowsestate;
+            $anchor = 'foundations-quiz-results';
+        } elseif ($action === 'publishnext') {
             $savedquestions[$id] = $approved;
             $next = block_myprogress_foundations_next_review($savedquestions + $candidates, $approved, $examnumber);
             $destination = $next === null ? ['panel' => 'exam'] : ['draft' => $next];
@@ -915,7 +920,7 @@ PROMPT;
         $reviewed['updated'] = time();
         $reviewed['updatedBy'] = (int)$USER->id;
         block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
-        redirect(new moodle_url($pageurl, ['draft' => $id] + $listparams),
+        redirect(new moodle_url($pageurl, ['draft' => $id] + $quizdraftparams + $listparams),
             $applytheory ? $copy('Application question saved as a draft.', 'Pregunta de aplicación guardada como borrador.')
                 : $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
@@ -1072,7 +1077,7 @@ PROMPT;
                 $examnumber, (int)$USER->id);
             $saveid = $result['question']['questionId'];
             if (!$result['created']) {
-                redirect(new moodle_url($pageurl, ['draft' => $saveid]),
+                redirect(new moodle_url($pageurl, ['draft' => $saveid] + $quizdraftparams),
                     $copy('The existing question was opened without replacing it.', 'Se abrió la pregunta existente sin reemplazarla.'));
             }
         } else {
@@ -1080,7 +1085,7 @@ PROMPT;
             block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
         }
         redirect(
-            new moodle_url($pageurl, ['draft' => $saveid] + $listparams),
+            new moodle_url($pageurl, ['draft' => $saveid] + $quizdraftparams + $listparams),
             $copy('Draft saved for review.', 'Borrador guardado para revisión.'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
@@ -1263,12 +1268,12 @@ $editoropen = optional_param('edit', false, PARAM_BOOL) || ($action === 'save' &
 $reviewopen = optional_param('autoreview', false, PARAM_BOOL) || ($action === 'review' && $error !== '');
 $nextreview = $isquestionpublished ? block_myprogress_foundations_next_review($allquestions, $draft, $examnumber) : null;
 $activeparams = match (true) {
-    $id !== '' => ['draft' => $id],
+    $id !== '' => ['draft' => $id] + $quizdraftparams,
     $showguideline => ['panel' => 'guideline'],
     $showexam => ['panel' => 'exam'],
     $showclinical => ['panel' => 'clinical'],
     $showquizbrowser => $quizbrowsestate,
-    $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] : []),
+    $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] + $quizdraftparams : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
 };
@@ -1285,6 +1290,7 @@ $returnfields = [
     'caseinference' => PARAM_BOOL,
     'manual' => PARAM_BOOL,
     'quizsource' => PARAM_ALPHANUMEXT,
+    'quizreturn' => PARAM_BOOL,
     'edit' => PARAM_BOOL,
     'autoreview' => PARAM_BOOL,
     'quiztype' => PARAM_ALPHANUMEXT,
@@ -1815,7 +1821,7 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget'], true))): ?>
+    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget', 'publishmock'], true))): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
     <?php endif; ?>
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>
