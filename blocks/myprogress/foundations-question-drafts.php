@@ -583,24 +583,44 @@ function block_myprogress_foundations_exam_topics(): array {
     ];
 }
 
-/** Request and decode a structured text response from the site's configured Moodle AI provider. */
-function block_myprogress_foundations_ai_json(int $contextid, int $userid, string $prompt): array {
-    try {
-        $response = \core\di::get(\core_ai\manager::class)->process_action(
-            new \core_ai\aiactions\generate_text($contextid, $userid, $prompt)
-        );
-        if (!$response->get_success()) {
-            throw new RuntimeException('provider response');
+/**
+ * Request a structured text response. When a validator is supplied, retry invalid content once.
+ *
+ * The validator returns the fields that can be saved, or throws InvalidArgumentException.
+ */
+function block_myprogress_foundations_ai_json(
+    int $contextid, int $userid, string $prompt, ?callable $validate = null
+): array {
+    for ($attempt = 0; ; $attempt++) {
+        try {
+            $response = \core\di::get(\core_ai\manager::class)->process_action(
+                new \core_ai\aiactions\generate_text($contextid, $userid, $prompt)
+            );
+            if (!$response->get_success()) {
+                throw new RuntimeException('provider response');
+            }
+            $generated = trim((string)($response->get_response_data()['generatedcontent'] ?? ''));
+        } catch (Exception $failure) {
+            throw new UnexpectedValueException('Moodle AI provider failed', 0, $failure);
         }
-        $generated = trim((string)($response->get_response_data()['generatedcontent'] ?? ''));
-        $generated = preg_replace('/\A```(?:json)?\s*(.*?)\s*```\z/is', '$1', $generated);
-        $result = json_decode($generated, true, 32, JSON_THROW_ON_ERROR);
-        if (!is_array($result)) {
-            throw new InvalidArgumentException('provider format');
+
+        try {
+            $generated = preg_replace('/\A```(?:json)?\s*(.*?)\s*```\z/is', '$1', $generated);
+            $result = json_decode($generated, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($result)) {
+                throw new InvalidArgumentException('provider format');
+            }
+            return $validate === null ? $result : $validate($result);
+        } catch (InvalidArgumentException | JsonException $failure) {
+            if ($validate === null) {
+                throw new UnexpectedValueException('generation', 0, $failure);
+            }
+            if ($attempt > 0) {
+                throw new InvalidArgumentException('The review did not pass validation', 0, $failure);
+            }
+            $prompt = preg_replace('/\n/', "\nThe first response could not be used. Return a complete JSON object with all required"
+                . " fields. Keep the supplied answer key and write concise, distinct bilingual feedback.\n", $prompt, 1);
         }
-        return $result;
-    } catch (Exception $failure) {
-        throw new UnexpectedValueException('generation', 0, $failure);
     }
 }
 

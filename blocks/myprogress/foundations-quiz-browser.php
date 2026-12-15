@@ -155,6 +155,10 @@ try {
                 <li class="fom-bank__badge"><?php echo s($label); ?> · <?php echo (int)($quizcounts[$type] ?? 0); ?></li>
             <?php endforeach; ?>
         </ul>
+        <?php if (!$aienabled && !$quizpublishedonly): ?>
+            <p role="status"><?php echo s($copy('Automatic review requires an enabled Generate text provider in Moodle.',
+                'Para usar la revisión automática, habilita un proveedor de generación de texto en Moodle.')); ?></p>
+        <?php endif; ?>
         <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <form method="get" class="fom-bank__form mb-3"
               action="<?php echo $pageurl->out_omit_querystring(); ?>#foundations-quiz-results">

@@ -286,9 +286,15 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     'La IA de Moodle no está disponible. Puedes editar esta pregunta manualmente.')
                 : $copy('A matching question is already in the bank. The existing version was kept.',
                     'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.');
-        } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
-            $error = $copy('Automatic review could not save this question. Try again or edit it manually.',
-                'La revisión automática no pudo guardar esta pregunta. Inténtalo de nuevo o edítala manualmente.');
+        } catch (UnexpectedValueException $failure) {
+            $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
+                'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
+        } catch (InvalidArgumentException $failure) {
+            $error = $copy('The AI response did not pass the checks for bilingual feedback, classification, or the answer key. Try again or edit manually.',
+                'La respuesta de la IA no pasó la validación del feedback bilingüe, la clasificación o la clave. Reintenta o edita manualmente.');
+        } catch (RuntimeException | JsonException $failure) {
+            $error = $copy('Moodle could not save the reviewed draft. Try again.',
+                'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
         }
     }
 } elseif ($action === 'createexam') {
@@ -892,27 +898,32 @@ PROMPT;
             'caseHistory' => $clinicalcases[$caseid]['history'] ?? null,
             'question' => array_intersect_key($draft, array_flip(['correctLabel', 'en', 'es'])),
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        $revisioncontent = block_myprogress_foundations_ai_json($context->id, $USER->id, $prompt . "\n\n" . $data);
-        if (($revisioncontent['correctLabel'] ?? ($applytheory ? '' : $draft['correctLabel'])) !== $draft['correctLabel']) {
-            throw new InvalidArgumentException('answer key');
-        }
-        $proposal = ['correctLabel' => $draft['correctLabel']];
-        foreach (['en', 'es'] as $locale) {
-            $secondstep = $revisioncontent[$locale]['inference2'] ?? '';
-            if (!is_string($secondstep) || trim($secondstep) === ''
-                    || ($applytheory && ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
-                throw new InvalidArgumentException('incomplete application question');
+        $reviewed = block_myprogress_foundations_ai_json(
+            $context->id, $USER->id, $prompt . "\n\n" . $data,
+            static function (array $revisioncontent) use ($draft, $applytheory): array {
+                if (($revisioncontent['correctLabel'] ?? ($applytheory ? '' : $draft['correctLabel'])) !== $draft['correctLabel']) {
+                    throw new InvalidArgumentException('answer key');
+                }
+                $proposal = ['correctLabel' => $draft['correctLabel']];
+                foreach (['en', 'es'] as $locale) {
+                    $secondstep = $revisioncontent[$locale]['inference2'] ?? '';
+                    if (!is_string($secondstep) || trim($secondstep) === ''
+                            || ($applytheory && ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
+                        throw new InvalidArgumentException('incomplete application question');
+                    }
+                    $proposal[$locale] = [
+                        'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
+                        'inference' => $revisioncontent[$locale]['inference'] ?? null,
+                        'inference2' => $secondstep,
+                        'reasons' => $revisioncontent[$locale]['reasons'] ?? null,
+                        'options' => $draft[$locale]['options'],
+                    ];
+                }
+                $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
+                block_myprogress_foundations_require_mock_feedback($reviewed);
+                return $reviewed;
             }
-            $proposal[$locale] = [
-                'prompt' => $revisioncontent[$locale]['prompt'] ?? null,
-                'inference' => $revisioncontent[$locale]['inference'] ?? null,
-                'inference2' => $secondstep,
-                'reasons' => $revisioncontent[$locale]['reasons'] ?? null,
-                'options' => $draft[$locale]['options'],
-            ];
-        }
-        $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
-        block_myprogress_foundations_require_mock_feedback($reviewed);
+        );
         if ($applytheory) {
             $reviewed['domain'] = 'differentiation';
             $reviewed['category'] = 'fiveelementspatterns';
@@ -930,12 +941,15 @@ PROMPT;
     } catch (DomainException $failure) {
         $error = $copy('This question changed during the review. Reload it and review the saved version.',
             'La pregunta cambió durante la revisión. Recárgala para ver la versión guardada.');
-    } catch (InvalidArgumentException | RuntimeException $failure) {
-        $error = $applytheory
-            ? $copy('Moodle could not prepare a complete application question. Try again.',
-                'Moodle no pudo preparar una pregunta de aplicación completa. Vuelve a intentarlo.')
-            : $copy('The automatic review could not be saved. Check the instructions and try again.',
-                'La revisión automática no se pudo guardar. Comprueba las instrucciones y vuelve a intentar.');
+    } catch (UnexpectedValueException $failure) {
+        $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
+            'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
+    } catch (InvalidArgumentException $failure) {
+        $error = $copy('The AI response did not pass the bilingual feedback or answer-key checks. Try again or edit manually.',
+            'La respuesta de la IA no pasó la validación del feedback bilingüe o de la clave. Reintenta o edita manualmente.');
+    } catch (RuntimeException $failure) {
+        $error = $copy('Moodle could not save the reviewed draft. Try again.',
+            'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
     }
 } elseif ($action === 'savecandidate') {
     if ($id === '' || $stored !== '' || !isset($candidates[$id])) {
