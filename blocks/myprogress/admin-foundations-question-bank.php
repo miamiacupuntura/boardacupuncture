@@ -233,7 +233,7 @@ if ($action === 'browseavailable') {
     }
     redirect(new moodle_url($route, [
         'lang' => $lang, 'exam' => $targetexam, 'panel' => 'quizbank',
-        'quizavailable' => 1, 'quizall' => 1, 'quizcoverage' => 'mixed',
+        'quizavailable' => 0, 'quizall' => 1,
     ], 'foundations-quiz-results'));
 }
 $aiaction = \core_ai\aiactions\generate_text::class;

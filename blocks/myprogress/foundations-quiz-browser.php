@@ -378,6 +378,13 @@ try {
                 ));
             }
         ?></h4>
+        <?php if (!$quizmatchedcount && $quizavailable && $quiztotal): ?>
+            <div class="fom-bank__links mb-3">
+                <a href="<?php echo (new moodle_url($quizviewurl, ['quizavailable' => 0, 'quizall' => 1],
+                    'foundations-quiz-results'))->out(); ?>"><?php echo s($copy(
+                        "View all $quiztotal available questions", "Ver las $quiztotal preguntas disponibles")); ?></a>
+            </div>
+        <?php endif; ?>
         <?php if ($quizavailable): ?>
             <nav class="fom-bank__links mb-3" aria-label="<?php
                 echo s($copy('Available questions by format', 'Preguntas disponibles por formato')); ?>">
