@@ -1272,6 +1272,31 @@ if ($exampublished) {
     $examquestions = block_myprogress_foundations_order_exam_questions($examquestions);
 }
 $counts = array_count_values(array_column($examquestions, 'domain')) + array_fill_keys(array_keys($quotas), 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && optional_param('downloadexam', false, PARAM_BOOL)) {
+    $assigneddrafts = array_filter($savedquestions, static fn(array $question): bool =>
+        $question['status'] === 'draft' && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber);
+    $exportexamquestion = static function (array $question) use ($export, $candidates, $outlinearea): array {
+        $classification = [
+            'chapter' => block_myprogress_foundations_question_chapter($question, $candidates),
+            'assessmentMethod' => block_myprogress_foundations_assessment_method($question, $candidates),
+            'outlineArea' => $outlinearea($question),
+        ];
+        $assignment = array_intersect_key($question, array_flip(['reviewExam', 'reservedExam', 'quizSourceId', 'quizFingerprint']));
+        return $export(array_filter($classification) + $question) + $assignment;
+    };
+    $json = json_encode([
+        'examNumber' => $examnumber,
+        'domainTargets' => $quotas,
+        'assessmentTargets' => $methodtargets,
+        'published' => array_map($exportexamquestion, array_values($examquestions)),
+        'drafts' => array_map($exportexamquestion, array_values($assigneddrafts)),
+    ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="foundations-exam-' . $examnumber . '.json"');
+    header('Cache-Control: private, no-store');
+    echo $json, PHP_EOL;
+    exit;
+}
 $surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_surplus($examquestions, $candidates));
 $canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
 $defaultgenerationexam = $examnumber;
@@ -1837,12 +1862,14 @@ echo $OUTPUT->header();
                 <?php echo s($copy('questions published', 'preguntas publicadas')); ?></a>
                 · <?php echo 100 - array_sum($counts); ?> <?php echo s($copy('pending', 'pendientes')); ?></p>
             <progress aria-labelledby="foundations-exam-title" value="<?php echo array_sum($counts); ?>" max="100"></progress>
-            <?php if (!$exampublished && array_sum($counts) < array_sum($quotas)): ?>
-                <div class="fom-bank__links">
+            <div class="fom-bank__links">
+                <?php if (!$exampublished && array_sum($counts) < array_sum($quotas)): ?>
                     <a href="<?php echo $findquizquestions()->out(); ?>"><?php
                         echo s($copy('Find up to 10 questions', 'Buscar hasta 10 preguntas')); ?></a>
-                </div>
-            <?php endif; ?>
+                <?php endif; ?>
+                <a href="<?php echo (new moodle_url($pageurl, ['downloadexam' => 1]))->out(); ?>"><?php
+                    echo s($copy('Download exam JSON', 'Descargar JSON del examen')); ?></a>
+            </div>
         </div>
         <div class="fom-bank__inventory" role="region" tabindex="0" aria-labelledby="foundations-domain-inventory">
             <table>
