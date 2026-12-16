@@ -457,13 +457,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 || ($isquestionpublished && is_file($examfile))) {
             throw new DomainException('exam assignment');
         }
-        $nextexam = $examnumber + 1;
-        while (is_file("$directory/exam-$nextexam.json")) {
-            $nextexam++;
+        $reservemethod = block_myprogress_foundations_assessment_method($draft, $candidates);
+        if (!isset($quotas[$draft['domain']]) || ($draft['domain'] === 'assessment' && !isset($methodtargets[$reservemethod]))) {
+            throw new DomainException('missing classification');
         }
-        if (!is_file("$directory/project-$nextexam.json")) {
-            block_myprogress_foundations_write_draft($directory, "project-$nextexam", ['created' => time()], '');
+        $revisions = [];
+        $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
+        if (($revisions[$id] ?? '') !== $revision) {
+            throw new DomainException('exam assignment');
         }
+        $nextexam = block_myprogress_foundations_open_exam_slot(
+            $directory, $examnumber + 1, $saved, $draft['domain'], $reservemethod, $candidates, true);
         $draft['status'] = 'draft';
         $draft['reservedExam'] = $nextexam;
         $draft['updated'] = time();
@@ -471,17 +475,20 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         unset($draft['examNumber'], $draft['published'], $draft['publishedBy'], $draft['reviewExam']);
         block_myprogress_foundations_write_draft($directory, $id, $draft, $revision);
     } catch (DomainException | RuntimeException $failure) {
-        $error = $copy('The question could not be reserved. Reload the exam to check its status.',
-            'No se pudo reservar la pregunta. Recarga el examen para comprobar su estado.');
+        $error = $failure->getMessage() === 'missing classification'
+            ? $copy('Choose a domain and, for Domain I, an assessment method before reserving a slot.',
+                'Selecciona un dominio y, para el Dominio I, un método de evaluación antes de reservar un cupo.')
+            : $copy('The question could not be reserved. Reload the exam to check its status.',
+                'No se pudo reservar la pregunta. Recarga el examen para comprobar su estado.');
     } finally {
         if ($lock) {
             $lock->release();
         }
     }
     if ($error === '') {
-        $destination = $isquestionpublished ? ['panel' => 'exam'] : [];
-        $anchor = $isquestionpublished ? 'foundations-exam-questions' : 'foundations-saved-drafts';
-        redirect(new moodle_url($pageurl, $destination + $listparams, $anchor),
+        $destination = $isquestionpublished ? ['panel' => 'exam'] + $listparams : ['exam' => $nextexam, 'draft' => $id];
+        $anchor = $isquestionpublished ? 'foundations-exam-questions' : 'foundations-preview';
+        redirect(new moodle_url($pageurl, $destination, $anchor),
             $copy("Question reserved for Exam $nextexam.", "Pregunta reservada para el Examen $nextexam."),
             null, \core\output\notification::NOTIFY_SUCCESS);
     }

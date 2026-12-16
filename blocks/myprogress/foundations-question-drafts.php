@@ -493,12 +493,26 @@ function block_myprogress_foundations_open_exam_slot(
     array $drafts,
     string $domain,
     string $method,
-    array $candidates
+    array $candidates,
+    bool $includeassigneddrafts = false
 ): int {
-    while (is_file("$directory/exam-$number.json") || !block_myprogress_foundations_has_exam_slot(
-        block_myprogress_foundations_exam_questions($drafts, $number), $domain, $method, $candidates
-    )) {
-        $number++;
+    $assigned = [];
+    if ($includeassigneddrafts) {
+        foreach ($drafts as $id => $draft) {
+            $target = $draft['reservedExam'] ?? $draft['reviewExam'] ?? null;
+            if (($draft['status'] ?? '') === 'draft' && $target !== null) {
+                $assigned[$target][$id] = $draft;
+            }
+        }
+    }
+    for (;; $number++) {
+        if (is_file("$directory/exam-$number.json")) {
+            continue;
+        }
+        $questions = block_myprogress_foundations_exam_questions($drafts, $number) + ($assigned[$number] ?? []);
+        if (block_myprogress_foundations_has_exam_slot($questions, $domain, $method, $candidates)) {
+            break;
+        }
     }
     if ($number > 1 && !is_file("$directory/project-$number.json")) {
         block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');

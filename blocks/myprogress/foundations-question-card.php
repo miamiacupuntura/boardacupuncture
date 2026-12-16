@@ -165,7 +165,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button type="submit" name="action" value="reservetonext"><?php
-                    echo s($copy('Reserve for next exam', 'Reservar para el siguiente examen')); ?></button>
+                    echo s($copy('Reserve for next exam with room', 'Reservar en el siguiente examen con cupo')); ?></button>
             </form>
         <?php endif; ?>
         <?php if (!$cardincollection): ?>
