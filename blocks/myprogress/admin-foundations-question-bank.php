@@ -302,9 +302,6 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     }
 } elseif ($action === 'reviewquizsource') {
     $quizjson = ($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
-    $reviewdomain = optional_param('quizreviewdomain', '', PARAM_ALPHA);
-    $reviewarea = optional_param('quizreviewarea', '', PARAM_ALPHA);
-    $classificationrequired = false;
     $openquizdraft = static function (array $question, string $message = '') use ($quizjson, $pageurl, $quizdraftparams): never {
         $url = new moodle_url($pageurl, ['draft' => $question['questionId']] + $quizdraftparams, 'foundations-preview');
         if ($quizjson) {
@@ -327,31 +324,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             if ($quizsourceitem['sourceId'] === 'FQ-0366fb2ec1481c961ab6a2fb') {
                 throw new InvalidArgumentException('ambiguous eye colour key');
             }
-            $selectedclassification = [];
-            if ($reviewdomain !== '') {
-                if (!isset($domains[$reviewdomain])) {
-                    throw new InvalidArgumentException('quiz domain');
-                }
-                $selectedclassification['domain'] = $reviewdomain;
-                if ($reviewarea !== '') {
-                    if ($reviewdomain === 'assessment') {
-                        if (!isset($methodtargets[$reviewarea])) {
-                            throw new InvalidArgumentException('quiz assessment method');
-                        }
-                        $selectedclassification['assessmentMethod'] = $reviewarea;
-                    } else {
-                        if (!isset($outlineareas[$reviewdomain][$reviewarea])
-                                || in_array($reviewarea, ['unknownpattern', 'unknownplan'], true)) {
-                            throw new InvalidArgumentException('quiz outline area');
-                        }
-                        $selectedclassification['outlineArea'] = $reviewarea;
-                    }
-                }
-            } elseif ($reviewarea !== '') {
-                throw new InvalidArgumentException('quiz domain');
-            }
             $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
-            if ($review === null || array_diff_assoc($selectedclassification, array_intersect_key($review, $selectedclassification))) {
+            if ($review === null) {
                 if (!$aienabled) {
                     throw new DomainException('provider');
                 }
@@ -359,7 +333,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
                     || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
                 $review = block_myprogress_foundations_quiz_review($quizsourceitem,
-                    array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id, $selectedclassification);
+                    array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
             }
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
@@ -376,9 +350,6 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 : $copy('A matching question is already in the bank. The existing version was kept.',
                     'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.');
         } catch (UnexpectedValueException | InvalidArgumentException $failure) {
-            $cause = $failure->getPrevious() ?? $failure;
-            $classificationrequired = in_array($cause->getMessage(),
-                ['quiz domain', 'quiz topic', 'quiz assessment method', 'quiz outline area', 'quiz classification'], true);
             $error = $failure->getMessage() === 'ambiguous eye colour key'
                 ? $copy('Verify the source before drafting. The stem gives a dull white colour, but the recorded answer is Heat.',
                     'Verifica la fuente antes de redactar. El enunciado indica un color blanco apagado y la clave registrada es Calor.')
@@ -392,7 +363,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         http_response_code(422);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
-        echo json_encode(['error' => $error, 'classificationRequired' => $classificationrequired], JSON_THROW_ON_ERROR);
+        echo json_encode(['error' => $error], JSON_THROW_ON_ERROR);
         exit;
     }
 } elseif ($action === 'createexam') {

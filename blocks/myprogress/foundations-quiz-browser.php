@@ -478,8 +478,7 @@ try {
                         </form>
                     <?php endif; ?>
                     <?php if ($quizsaved === null): ?>
-                        <?php $reviewedsource = block_myprogress_foundations_quiz_reviewed_correspondence($quizitem); ?>
-                        <?php if ($aienabled || $reviewedsource !== null): ?>
+                        <?php if ($aienabled || block_myprogress_foundations_quiz_reviewed_correspondence($quizitem) !== null): ?>
                             <form method="post" class="fom-bank__quiz-review-form"
                                   action="<?php echo (new moodle_url($activeurl, [], 'foundations-quiz-results'))->out(); ?>">
                                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
@@ -489,38 +488,6 @@ try {
                                     'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
                                 )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
                                 <span class="fom-bank__question-note" data-quiz-review-status role="status" hidden></span>
-                                <?php if ($aienabled && $reviewedsource === null): ?>
-                                    <?php $showclassification = !empty($classificationrequired) && $quizsourceid === $quizitem['sourceId']; ?>
-                                    <details data-quiz-review-classification<?php echo $showclassification ? ' open' : ''; ?>>
-                                        <summary><?php echo s($copy('Choose domain', 'Elegir dominio')); ?></summary>
-                                        <label class="fom-bank__field"><?php echo s($copy('Domain', 'Dominio')); ?>
-                                            <select name="quizreviewdomain">
-                                                <option value=""><?php echo s($copy('Automatic', 'Automático')); ?></option>
-                                                <?php foreach ($domains as $value => $label): ?>
-                                                    <option value="<?php echo s($value); ?>"<?php
-                                                        echo $showclassification && $reviewdomain === $value ? ' selected' : ''; ?>><?php
-                                                        echo s($label); ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </label>
-                                        <label class="fom-bank__field"><?php echo s($copy('Method or outline area', 'Método o área del temario')); ?>
-                                            <select name="quizreviewarea">
-                                                <option value=""><?php echo s($copy('Automatic', 'Automático')); ?></option>
-                                                <?php foreach (['assessment' => array_intersect_key($methods, $methodtargets)] + $outlineareas
-                                                        as $reviewgroup => $choices): ?>
-                                                    <optgroup label="<?php echo s($domains[$reviewgroup]); ?>" data-domain="<?php echo s($reviewgroup); ?>">
-                                                        <?php foreach (array_diff_key($choices, ['unknownpattern' => true, 'unknownplan' => true])
-                                                                as $value => $label): ?>
-                                                            <option value="<?php echo s($value); ?>"<?php
-                                                                echo $showclassification && $reviewarea === $value ? ' selected' : ''; ?>><?php
-                                                                echo s($label); ?></option>
-                                                        <?php endforeach; ?>
-                                                    </optgroup>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </label>
-                                    </details>
-                                <?php endif; ?>
                             </form>
                         <?php endif; ?>
                         <a href="<?php echo (new moodle_url($pageurl, [
@@ -614,22 +581,6 @@ try {
     const initializeQuizReviews = root => root.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
         const button = form.querySelector('button[type="submit"]');
         const status = form.querySelector('[data-quiz-review-status]');
-        const classification = form.querySelector('[data-quiz-review-classification]');
-        if (classification) {
-            const domain = form.elements.quizreviewdomain;
-            const area = form.elements.quizreviewarea;
-            const updateAreas = () => {
-                area.disabled = !domain.value;
-                area.querySelectorAll('optgroup').forEach(group => {
-                    group.disabled = group.dataset.domain !== domain.value;
-                });
-                if (area.selectedOptions[0]?.parentElement.disabled) {
-                    area.value = '';
-                }
-            };
-            domain.addEventListener('change', updateAreas);
-            updateAreas();
-        }
         const label = button.textContent;
         const noResult = <?php echo json_encode($copy('Moodle did not return a review result.',
             'Moodle no devolvió un resultado de la revisión.'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
@@ -664,10 +615,6 @@ try {
                 }
                 status.textContent = result.error || `${noResult} (HTTP ${response.status})`;
                 status.hidden = false;
-                if (result.classificationRequired && classification) {
-                    classification.open = true;
-                    form.elements.quizreviewdomain.focus();
-                }
                 reset();
             } catch (error) {
                 status.textContent = connectionError;

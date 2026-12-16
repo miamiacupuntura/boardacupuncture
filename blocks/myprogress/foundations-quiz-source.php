@@ -45,9 +45,6 @@ function block_myprogress_foundations_quiz_source_metadata(string $group, string
 
 /** Suggest an inventory classification for a source that has not been reviewed. */
 function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
-    if (($item['sourceId'] ?? '') === 'FQ-2c39c9d699a408c15907be52') {
-        return ['domain' => 'differentiation', 'category' => 'zangfupatterns', 'outlineArea' => 'zangfu', 'chapter' => 'ch36'];
-    }
     $reviewed = block_myprogress_foundations_quiz_reviewed_cases()[$item['sourceId'] ?? '']['classification'] ?? null;
     if ($reviewed !== null) {
         return $reviewed;
