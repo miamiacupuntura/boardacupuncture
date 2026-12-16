@@ -222,21 +222,27 @@ PROMPT;
             block_myprogress_foundations_require_mock_feedback($content);
             foreach (['en', 'es'] as $locale) {
                 if (!str_ends_with($content[$locale]['prompt'], '?')) {
-                    throw new InvalidArgumentException('question prompt');
+                    throw new InvalidArgumentException("draft-question:$locale");
                 }
             }
             // Prefer the reviewed classification. Fall back only to source metadata that satisfies the same requirements.
+            $classificationerror = null;
             foreach ([$hint + $generated, $sourceclassification] as $classification) {
                 $domain = $classification['domain'] ?? '';
                 $category = $editorialcategory ?? ($classification['category'] ?? '');
                 $method = $classification['assessmentMethod'] ?? '';
                 $area = $classification['outlineArea'] ?? '';
                 $chapter = $classification['chapter'] ?? '';
-                if (!is_string($domain) || !is_string($category)
-                        || !isset(block_myprogress_foundations_exam_quotas()[$domain], $topics[$category])
-                        || ($domain === 'assessment' && (!is_string($method) || !isset($methods[$method])))
-                        || ($domain !== 'assessment' && (!is_string($area) || !isset($areas[$domain][$area])
-                            || in_array($area, ['unknownpattern', 'unknownplan'], true)))) {
+                $problem = match (true) {
+                    !is_string($domain) || !isset(block_myprogress_foundations_exam_quotas()[$domain]) => 'quiz domain',
+                    !is_string($category) || !isset($topics[$category]) => 'quiz topic',
+                    $domain === 'assessment' && (!is_string($method) || !isset($methods[$method])) => 'quiz assessment method',
+                    $domain !== 'assessment' && (!is_string($area) || !isset($areas[$domain][$area])
+                        || in_array($area, ['unknownpattern', 'unknownplan'], true)) => 'quiz outline area',
+                    default => null,
+                };
+                if ($problem !== null) {
+                    $classificationerror ??= $problem;
                     continue;
                 }
                 return $content + block_myprogress_foundations_quiz_provenance($item) + [
@@ -247,7 +253,7 @@ PROMPT;
                     'status' => 'draft',
                 ] + ($domain === 'assessment' ? ['assessmentMethod' => $method] : ['outlineArea' => $area]);
             }
-            throw new InvalidArgumentException('quiz classification');
+            throw new InvalidArgumentException($classificationerror ?? 'quiz classification');
         }
     );
 }

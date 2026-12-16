@@ -349,26 +349,11 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     'La IA de Moodle no está disponible. Puedes editar esta pregunta manualmente.')
                 : $copy('A matching question is already in the bank. The existing version was kept.',
                     'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.');
-        } catch (UnexpectedValueException $failure) {
-            $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
-                'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
-        } catch (InvalidArgumentException $failure) {
-            $cause = $failure->getPrevious() ?? $failure;
-            $error = match ($cause->getMessage()) {
-                'ambiguous eye colour key' => $copy(
-                    'Verify the source before drafting. The stem gives a dull white colour, but the recorded answer is Heat.',
-                    'Verifica la fuente antes de redactar. El enunciado indica un color blanco apagado y la clave registrada es Calor.'),
-                'answer key' => $copy('The AI changed the answer key. The review was discarded.',
-                    'La IA cambió la clave. Se descartó la revisión.'),
-                'matching answer' => $copy('The AI did not preserve the correct answer from the matching pair.',
-                    'La IA no conservó la respuesta correcta del par de emparejamiento.'),
-                'quiz classification' => $copy('The AI did not provide a valid classification for this question.',
-                    'La IA no devolvió una clasificación válida para esta pregunta.'),
-                'mock feedback' => $copy('The AI did not provide two distinct inference steps and feedback for A–D in both languages.',
-                    'La IA no devolvió dos pasos de inferencia distintos y feedback para A–D en ambos idiomas.'),
-                default => $copy('The AI did not return a complete bilingual draft. Try again or edit manually.',
-                    'La IA no devolvió un borrador bilingüe completo. Reintenta o edita manualmente.'),
-            };
+        } catch (UnexpectedValueException | InvalidArgumentException $failure) {
+            $error = $failure->getMessage() === 'ambiguous eye colour key'
+                ? $copy('Verify the source before drafting. The stem gives a dull white colour, but the recorded answer is Heat.',
+                    'Verifica la fuente antes de redactar. El enunciado indica un color blanco apagado y la clave registrada es Calor.')
+                : block_myprogress_foundations_ai_review_error($failure, $spanish);
         } catch (RuntimeException | JsonException $failure) {
             $error = $copy('Moodle could not save the reviewed draft. Try again.',
                 'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
@@ -1018,8 +1003,10 @@ PROMPT;
                 $proposal = ['correctLabel' => $draft['correctLabel']];
                 foreach (['en', 'es'] as $locale) {
                     $secondstep = $revisioncontent[$locale]['inference2'] ?? '';
-                    if (!is_string($secondstep) || trim($secondstep) === ''
-                            || ($applytheory && ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt'])) {
+                    if (!is_array($revisioncontent[$locale] ?? null)) {
+                        throw new InvalidArgumentException("draft-language:$locale");
+                    }
+                    if ($applytheory && ($revisioncontent[$locale]['prompt'] ?? '') === $draft[$locale]['prompt']) {
                         throw new InvalidArgumentException('incomplete application question');
                     }
                     $proposal[$locale] = [
@@ -1052,21 +1039,8 @@ PROMPT;
     } catch (DomainException $failure) {
         $error = $copy('This question changed during the review. Reload it and review the saved version.',
             'La pregunta cambió durante la revisión. Recárgala para ver la versión guardada.');
-    } catch (UnexpectedValueException $failure) {
-        $error = $copy('Moodle’s AI provider could not complete the review. Try again or check the Generate text provider in Moodle.',
-            'El proveedor de IA de Moodle no pudo completar la revisión. Reintenta o revisa el proveedor de generación de texto en Moodle.');
-    } catch (InvalidArgumentException $failure) {
-        $cause = $failure->getPrevious() ?? $failure;
-        $error = match ($cause->getMessage()) {
-            'answer key' => $copy('The AI changed the answer key. The original draft was kept.',
-                'La IA cambió la clave de respuesta. Se conservó el borrador original.'),
-            'incomplete application question', 'mock feedback' => $copy(
-                'The AI did not return two distinct inference steps and feedback for A–D in both languages. The original draft was kept.',
-                'La IA no devolvió dos pasos de inferencia distintos y feedback para A–D en ambos idiomas. Se conservó el borrador original.'
-            ),
-            default => $copy('The AI did not return a complete bilingual review. The original draft was kept.',
-                'La IA no devolvió una revisión bilingüe completa. Se conservó el borrador original.'),
-        };
+    } catch (UnexpectedValueException | InvalidArgumentException $failure) {
+        $error = block_myprogress_foundations_ai_review_error($failure, $spanish);
     } catch (RuntimeException $failure) {
         $error = $copy('Moodle could not save the reviewed draft. Try again.',
             'Moodle no pudo guardar el borrador revisado. Vuelve a intentarlo.');
@@ -1257,8 +1231,8 @@ PROMPT;
         );
     } catch (UnexpectedValueException $failure) {
         $error = $completionlanguage !== ''
-            ? $copy('Moodle AI could not complete the translation. Your text is still in the form.',
-                'La IA de Moodle no pudo completar la traducción. Tu texto sigue en el formulario.')
+            ? block_myprogress_foundations_ai_review_error($failure, $spanish)
+                . ' ' . $copy('Your text is still in the form.', 'Tu texto sigue en el formulario.')
             : $copy('Moodle AI did not return a complete bilingual question. Check the notes and try again.',
                 'La IA de Moodle no devolvió una pregunta bilingüe completa. Revisa los apuntes y vuelve a intentarlo.');
     } catch (DomainException $failure) {
@@ -1275,9 +1249,8 @@ PROMPT;
             $completionlanguage !== '' && $failure->getMessage() === 'metadata' => $copy(
                 'Check the domain, topic and classification before completing the translation.',
                 'Revisa el dominio, el tema y la clasificación antes de completar la traducción.'),
-            $completionlanguage !== '' => $copy(
-                'The automatic review did not return a complete bilingual draft. Your text is still in the form.',
-                'La revisión automática no devolvió un borrador bilingüe completo. Tu texto sigue en el formulario.'),
+            $completionlanguage !== '' => block_myprogress_foundations_ai_review_error($failure, $spanish)
+                . ' ' . $copy('Your text is still in the form.', 'Tu texto sigue en el formulario.'),
             $quizmanual => $copy('Complete both languages with four distinct choices, two inference steps, and feedback for each option.',
                 'Completa ambos idiomas con cuatro opciones distintas, dos pasos de inferencia y feedback para cada opción.'),
             default => $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',

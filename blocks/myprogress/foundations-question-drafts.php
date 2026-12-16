@@ -18,35 +18,41 @@ function block_myprogress_foundations_validate_draft(mixed $draft): array {
         throw new InvalidArgumentException('correctLabel');
     }
 
-    $field = static function ($value, int $limit): string {
-        if (!is_string($value) || trim($value) === '' || core_text::strlen($value) > $limit) {
-            throw new InvalidArgumentException('text');
+    $field = static function ($value, int $limit, string $path): string {
+        if (!is_string($value) || trim($value) === '') {
+            throw new InvalidArgumentException("draft-missing:$path");
+        }
+        if (core_text::strlen($value) > $limit) {
+            throw new InvalidArgumentException("draft-long:$path");
         }
         return trim($value);
     };
 
     $validated = ['correctLabel' => $key];
     foreach (['en', 'es'] as $lang) {
-        $locale = $draft[$lang] ?? [];
+        $locale = $draft[$lang] ?? null;
+        if (!is_array($locale)) {
+            throw new InvalidArgumentException("draft-language:$lang");
+        }
         $formatted = [
-            'prompt' => $field($locale['prompt'] ?? null, 6000),
-            'inference' => $field($locale['inference'] ?? null, 4000),
+            'prompt' => $field($locale['prompt'] ?? null, 6000, "$lang:prompt"),
+            'inference' => $field($locale['inference'] ?? null, 4000, "$lang:inference"),
             'options' => [],
             'reasons' => [],
         ];
         if (($locale['inference2'] ?? '') !== '') {
-            $formatted['inference2'] = $field($locale['inference2'], 4000);
+            $formatted['inference2'] = $field($locale['inference2'], 4000, "$lang:inference2");
         }
         foreach ($letters as $letter) {
-            $formatted['options'][$letter] = $field($locale['options'][$letter] ?? null, 1200);
-            $formatted['reasons'][$letter] = $field($locale['reasons'][$letter] ?? null, 2000);
+            $formatted['options'][$letter] = $field($locale['options'][$letter] ?? null, 1200, "$lang:option:$letter");
+            $formatted['reasons'][$letter] = $field($locale['reasons'][$letter] ?? null, 2000, "$lang:reason:$letter");
         }
         $normalized = array_map(
             static fn(string $option): string => core_text::strtolower(preg_replace('/\s+/u', ' ', $option)),
             $formatted['options']
         );
         if (count(array_unique($normalized)) !== 4) {
-            throw new InvalidArgumentException('options');
+            throw new InvalidArgumentException("draft-options:$lang");
         }
         $validated[$lang] = $formatted;
     }
@@ -61,9 +67,15 @@ function block_myprogress_foundations_require_mock_feedback(array $draft): void 
         $first = $normalize($draft[$locale]['inference'] ?? '');
         $second = $normalize($draft[$locale]['inference2'] ?? '');
         $reasons = array_map($normalize, $draft[$locale]['reasons'] ?? []);
-        if ($first === '' || $second === '' || $first === $second || count(array_unique($reasons)) !== 4
-                || in_array('', $reasons, true)) {
-            throw new InvalidArgumentException('mock feedback');
+        if ($first === '' || $second === '') {
+            $step = $first === '' ? 'inference' : 'inference2';
+            throw new InvalidArgumentException("draft-missing:$locale:$step");
+        }
+        if ($first === $second) {
+            throw new InvalidArgumentException("draft-inference:$locale");
+        }
+        if (count(array_unique($reasons)) !== 4 || in_array('', $reasons, true)) {
+            throw new InvalidArgumentException("draft-reasons:$locale");
         }
     }
 }
@@ -670,15 +682,22 @@ function block_myprogress_foundations_ai_json(
             $response = \core\di::get(\core_ai\manager::class)->process_action(
                 new \core_ai\aiactions\generate_text($contextid, $userid, $prompt)
             );
-            if (!$response->get_success()) {
-                throw new RuntimeException('provider response');
-            }
-            $generated = trim((string)($response->get_response_data()['generatedcontent'] ?? ''));
         } catch (Exception $failure) {
             throw new UnexpectedValueException('Moodle AI provider failed', 0, $failure);
         }
+        if (!$response->get_success()) {
+            throw new UnexpectedValueException('provider response', (int)$response->get_errorcode());
+        }
+        $data = $response->get_response_data();
+        $generated = is_string($data['generatedcontent'] ?? null) ? trim($data['generatedcontent']) : '';
 
         try {
+            if (in_array($data['finishreason'] ?? '', ['length', 'max_tokens'], true)) {
+                throw new InvalidArgumentException('provider truncated');
+            }
+            if ($generated === '') {
+                throw new InvalidArgumentException('provider empty');
+            }
             $generated = preg_replace('/\A```(?:json)?\s*(.*?)\s*```\z/is', '$1', $generated);
             $result = json_decode($generated, true, 32, JSON_THROW_ON_ERROR);
             if (!is_array($result)) {
@@ -696,6 +715,90 @@ function block_myprogress_foundations_ai_json(
                 . " fields. Keep the supplied answer key and write concise, distinct bilingual feedback.\n", $prompt, 1);
         }
     }
+}
+
+/** Explain an AI review failure without exposing the provider response or the source text. */
+function block_myprogress_foundations_ai_review_error(Exception $failure, bool $spanish): string {
+    $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
+    $reason = $failure->getMessage();
+    $cause = $reason === 'generation' || $reason === 'The review did not pass validation'
+        ? ($failure->getPrevious() ?? $failure) : $failure;
+    if ($cause instanceof JsonException) {
+        $reason = 'provider format';
+    } else {
+        $reason = $cause->getMessage();
+    }
+
+    if (preg_match('/\Adraft-(missing|long|question|options|inference|reasons|language):(en|es)(?::(prompt|inference2?|option|reason)(?::([A-D]))?)?\z/',
+            $reason, $parts)) {
+        $language = $parts[2] === 'en' ? $copy('English', 'inglés') : $copy('Spanish', 'español');
+        $letter = $parts[4] ?? '';
+        $field = match ($parts[3] ?? '') {
+            'prompt' => $copy('Question stem', 'Enunciado'),
+            'inference' => $copy('Inference step 1', 'Paso de inferencia 1'),
+            'inference2' => $copy('Inference step 2', 'Paso de inferencia 2'),
+            'option' => $copy("Option $letter", "Opción $letter"),
+            'reason' => $copy("Feedback for option $letter", "Feedback de la opción $letter"),
+            default => '',
+        };
+        return match ($parts[1]) {
+            'missing' => $copy("The review is missing this field in $language ($field). Fill it in the manual editor.",
+                "Falta un campo en $language ($field). Complétalo en el editor manual."),
+            'long' => $copy("A field in $language exceeds its length limit ($field). Shorten it in the manual editor.",
+                "Un campo en $language supera su límite de longitud ($field). Acórtalo en el editor manual."),
+            'question' => $copy("The stem in $language needs to end with a question mark.",
+                "El enunciado en $language debe terminar con un signo de interrogación."),
+            'options' => $copy("Some choices in $language are identical. Write four distinct choices.",
+                "Hay opciones repetidas en $language. Escribe cuatro opciones distintas."),
+            'inference' => $copy("Both inference steps in $language repeat the same idea. Use the second step to apply the first.",
+                "Los dos pasos de inferencia en $language repiten la misma idea. Usa el segundo para aplicar el primero."),
+            'reasons' => $copy("The feedback in $language needs a distinct explanation for each option A–D.",
+                "El feedback en $language necesita una explicación distinta para cada opción de la A a la D."),
+            'language' => $copy("The review is missing the $language version. Complete that language in the manual editor.",
+                "Falta la versión en $language. Complétala en el editor manual."),
+        };
+    }
+
+    return match ($reason) {
+        'provider response' => match ($cause->getCode()) {
+            401, 403 => $copy('The provider rejected access. Check the Moodle AI credentials and permissions.',
+                'El proveedor rechazó el acceso. Revisa las credenciales y permisos de IA en Moodle.'),
+            429 => $copy('The AI provider reached a usage or rate limit. Try again later or continue in the manual editor.',
+                'El proveedor de IA alcanzó un límite de uso o de solicitudes. Reintenta más tarde o continúa en el editor manual.'),
+            408, 504 => $copy('The AI request timed out. Try again or continue in the manual editor.',
+                'La solicitud a la IA agotó el tiempo de espera. Reintenta o continúa en el editor manual.'),
+            default => $copy('The AI provider rejected the request. Check the Generate text provider in Moodle or continue in the manual editor.',
+                'El proveedor de IA rechazó la solicitud. Revisa el servicio de generación de texto de Moodle o continúa en el editor manual.'),
+        },
+        'provider unavailable' => $copy('Enable a Generate text provider in Moodle or complete the question manually.',
+            'Activa un proveedor de generación de texto en Moodle o completa la pregunta manualmente.'),
+        'Moodle AI provider failed' => $copy('Moodle could not complete the request to the AI provider. Try again or continue in the manual editor.',
+            'Moodle no pudo completar la solicitud al proveedor de IA. Reintenta o continúa en el editor manual.'),
+        'provider truncated' => $copy('The AI response was cut off. Try a shorter prompt or complete the feedback manually.',
+            'La respuesta de la IA quedó cortada. Prueba un enunciado más breve o completa el feedback manualmente.'),
+        'provider empty' => $copy('The AI returned an empty response. Try again or continue in the manual editor.',
+            'La IA devolvió una respuesta vacía. Reintenta o continúa en el editor manual.'),
+        'provider format' => $copy('The AI response had an invalid format. Try again or complete the draft manually.',
+            'La respuesta de la IA llegó en un formato inválido. Reintenta o completa el borrador manualmente.'),
+        'answer key' => $copy('The AI returned a different answer key. Use the original correct option in the manual editor.',
+            'La IA devolvió una clave distinta. Usa la opción correcta original en el editor manual.'),
+        'correctLabel' => $copy('The review is missing a valid answer key. Select the correct option A–D.',
+            'Falta una clave válida. Selecciona la opción correcta de la A a la D.'),
+        'matching answer' => $copy('The AI rewrote the keyed match. Use the correct answer from the original pair in the editor.',
+            'La IA cambió la correspondencia correcta. Usa la respuesta del par original en el editor.'),
+        'quiz domain' => $copy('The review did not identify a valid domain. Select the domain that the answer assesses.',
+            'La revisión no identificó un dominio válido. Selecciona el dominio que evalúa la respuesta.'),
+        'quiz topic' => $copy('The exam topic is missing or invalid. Select a topic under Classification and source.',
+            'Falta un tema válido del examen. Selecciónalo en Clasificación y fuente.'),
+        'quiz assessment method' => $copy('Domain I needs an assessment method. Select it under Classification and source.',
+            'El Dominio I requiere un método de evaluación. Selecciónalo en Clasificación y fuente.'),
+        'quiz outline area', 'quiz classification' => $copy('The outline area is missing or invalid. Select the area that matches the domain.',
+            'Falta un área válida del temario. Selecciona la que corresponde al dominio.'),
+        'incomplete application question' => $copy('The AI kept the original recall stem. Rewrite it as an application question in the manual editor.',
+            'La IA dejó el enunciado de memorización. Reformúlalo como una pregunta de aplicación en el editor manual.'),
+        default => $copy('The review could not prepare a valid draft. Check the stem, correct answer, classification and feedback in the manual editor.',
+            'La revisión no pudo preparar un borrador válido. Comprueba el enunciado, la clave, la clasificación y el feedback en el editor manual.'),
+    };
 }
 
 /** Complete the second language and bilingual feedback for a question written in one language. */
@@ -728,8 +831,16 @@ PROMPT;
         JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     return block_myprogress_foundations_ai_json($contextid, $userid, $instructions . "\n\nAuthor fields:\n" . $input,
         static function (array $response) use ($authored, $language, $key): array {
-            if (($response['correctLabel'] ?? null) !== $key || !is_array($response['en'] ?? null) || !is_array($response['es'] ?? null)) {
-                throw new InvalidArgumentException('incomplete translation');
+            if (!isset($response['correctLabel'])) {
+                throw new InvalidArgumentException('correctLabel');
+            }
+            if ($response['correctLabel'] !== $key) {
+                throw new InvalidArgumentException('answer key');
+            }
+            foreach (['en', 'es'] as $locale) {
+                if (!is_array($response[$locale] ?? null)) {
+                    throw new InvalidArgumentException("draft-language:$locale");
+                }
             }
             $response[$language] = $authored + $response[$language];
             $completed = block_myprogress_foundations_validate_draft($response);
