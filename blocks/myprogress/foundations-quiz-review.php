@@ -145,12 +145,22 @@ function block_myprogress_foundations_quiz_reviewed_correspondence(array $item):
 }
 
 /** Obtain a bilingual mock version from the selected source, leaving publication to the reviewer. */
-function block_myprogress_foundations_quiz_review(array $item, array $existing, int $contextid, int $userid): array {
+function block_myprogress_foundations_quiz_review(
+    array $item, array $existing, int $contextid, int $userid, array $selectedclassification = []
+): array {
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
     $matchingpair = $item['type'] === 'matching' ? ($draft['pairs'][0] ?? null) : null;
     $hint = $item['classificationHint'] ?? [];
     $sourceclassification = $hint ?: block_myprogress_foundations_quiz_browse_metadata($item);
+    if (isset($selectedclassification['domain'])) {
+        if (($hint['domain'] ?? '') !== $selectedclassification['domain']) {
+            $hint = [];
+        }
+        if (($sourceclassification['domain'] ?? '') !== $selectedclassification['domain']) {
+            $sourceclassification = [];
+        }
+    }
     $sourcecategory = $sourceclassification['category'] ?? '';
     $editorialcategory = isset(block_myprogress_foundations_editorial_topics('en')[$sourcecategory]) ? $sourcecategory : null;
     $areas = block_myprogress_foundations_outline_areas('en');
@@ -183,6 +193,7 @@ use Domain II even when the vignette mentions a symptom, a pulse, or a visible f
 assesses how a finding is gathered, recognized, or documented. Use a supplied hint if it fits the resulting question.
 Choose one listed category and a chapter only if it fits. When an outline topic describes a different concept, use the one that
 classifies the source relationship itself, such as otheretiology for Phlegm as a pathogenic factor.
+If selectedClassification is supplied, keep the administrator's domain and any method or outline area they selected.
 Return only JSON with the following structure:
 {"domain":"...","category":"...","assessmentMethod":"...","outlineArea":"...","chapter":"...","correctLabel":"...","en":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
@@ -195,6 +206,7 @@ PROMPT;
         'questionStyle' => $terminology ? 'terminology_correspondence' : 'source_application',
         'fixedCorrectLabel' => $isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null,
         'classificationHint' => $sourceclassification,
+        'selectedClassification' => $selectedclassification,
         'matchingPair' => $matchingpair === null ? null : ['findings' => $matchingpair[0], 'correctAnswer' => $matchingpair[1]],
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
         'assessmentMethods' => array_keys($methods),
@@ -207,7 +219,7 @@ PROMPT;
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
         static function (array $generated) use (
             $isfourchoice, $draft, $hint, $sourceclassification, $editorialcategory, $topics, $methods, $areas, $chapters,
-            $item, $matchingpair
+            $item, $matchingpair, $selectedclassification
         ): array {
             if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
                 throw new InvalidArgumentException('answer key');
@@ -227,7 +239,8 @@ PROMPT;
             }
             // Prefer the reviewed classification. Fall back only to source metadata that satisfies the same requirements.
             $classificationerror = null;
-            foreach ([$hint + $generated, $sourceclassification] as $classification) {
+            foreach ([$hint + $generated, $sourceclassification, $generated + $sourceclassification] as $classification) {
+                $classification = $selectedclassification + $classification;
                 $domain = $classification['domain'] ?? '';
                 $category = $editorialcategory ?? ($classification['category'] ?? '');
                 $method = $classification['assessmentMethod'] ?? '';
