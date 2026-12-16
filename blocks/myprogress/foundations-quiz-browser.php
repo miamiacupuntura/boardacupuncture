@@ -229,17 +229,18 @@ try {
             uksort($quizmatches, static fn(int $left, int $right): int => $quizrank[$left] <=> $quizrank[$right]);
         }
         $quizmatchedcount = count($quizmatches);
-        $quizlastpage = $quizall ? 0 : max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
+        $quizpagesize = $quizall ? 25 : $quizlimit;
+        $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizpagesize) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
-        $quizoffset = $quizpage * $quizlimit;
-        $quizrows = $quizall ? $quizmatches : array_slice($quizmatches, $quizoffset, $quizlimit, true);
+        $quizoffset = $quizpage * $quizpagesize;
+        $quizrows = array_slice($quizmatches, $quizoffset, $quizpagesize, true);
         $quizfilters = array_filter(
             ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery, 'quizcoverage' => $quizcoverage],
             static fn(string $value): bool => $value !== ''
         );
         $quizpagination = static fn(int $number): moodle_url =>
             new moodle_url($quizviewurl, ['quizpage' => $number, 'quizlimit' => $quizlimit, 'quizavailable' => (int)$quizavailable]
-                + $quizfilters, 'foundations-quiz-results');
+                + ($quizall ? ['quizall' => 1] : []) + $quizfilters, 'foundations-quiz-results');
         ?>
         <ul class="fom-bank__question-meta list-unstyled">
             <li class="fom-bank__badge"><?php echo s(match (true) {
@@ -345,7 +346,7 @@ try {
                 </label>
                 <label>
                     <input type="checkbox" name="quizall" value="1"<?php echo $quizall ? ' checked' : ''; ?>>
-                    <?php echo s($copy('Show all results on one page', 'Ver todos los resultados en una página')); ?>
+                    <?php echo s($copy('Load all results as you scroll', 'Cargar todos los resultados al desplazarte')); ?>
                 </label>
                 <button type="submit"><?php echo s($copy('Search', 'Buscar')); ?></button>
                 <?php if ($quizfilters): ?>
@@ -364,7 +365,8 @@ try {
                 </label>
             <?php endif; ?>
         </form>
-        <h4 id="foundations-quiz-results" class="fom-bank__question"><?php
+        <h4 id="foundations-quiz-results" class="fom-bank__question" data-first="<?php echo $quizoffset + 1; ?>"
+            data-last="<?php echo $quizoffset + count($quizrows); ?>" data-total="<?php echo $quizmatchedcount; ?>"><?php
             if ($quizmatchedcount === 0) {
                 echo s($quizreserveonly && !$quizreserveitems
                     ? $copy('No Quiz questions have been sent to reserve yet.', 'Aún no hay preguntas del Quiz en reserva.')
@@ -415,6 +417,7 @@ try {
         <?php if ($action === 'reviewquizsource' && $error !== ''): ?>
             <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
         <?php endif; ?>
+        <div id="foundations-quiz-cards">
         <?php foreach ($quizrows as $position => $quizitem): ?>
             <?php
             $quizformatted = $quizitem['formattedEnglish'];
@@ -590,6 +593,7 @@ try {
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>
+        </div>
         <?php if ($quizlastpage > 0): ?>
             <nav class="fom-bank__links" aria-label="<?php echo s($copy('Quiz pages', 'Páginas del Quiz')); ?>">
                 <?php if ($quizpage > 0): ?>
@@ -597,15 +601,17 @@ try {
                         echo s($copy('← Previous questions', '← Preguntas anteriores')); ?></a>
                 <?php endif; ?>
                 <?php if ($quizpage < $quizlastpage): ?>
-                    <a rel="next" href="<?php echo $quizpagination($quizpage + 1)->out(); ?>"><?php
-                        echo s($copy('Next questions →', 'Preguntas siguientes →')); ?></a>
+                    <a rel="next"<?php echo $quizall ? ' data-quiz-load-more' : ''; ?>
+                       href="<?php echo $quizpagination($quizpage + 1)->out(); ?>"><?php
+                        echo s($quizall ? $copy('Load more questions', 'Cargar más preguntas')
+                            : $copy('Next questions →', 'Preguntas siguientes →')); ?></a>
                 <?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>
 </section>
 <script>
-    document.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
+    const initializeQuizReviews = root => root.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
         const button = form.querySelector('button[type="submit"]');
         const status = form.querySelector('[data-quiz-review-status]');
         const classification = form.querySelector('[data-quiz-review-classification]');
@@ -671,4 +677,76 @@ try {
         });
         window.addEventListener('pageshow', reset);
     });
+    initializeQuizReviews(document);
+
+    const cardList = document.getElementById('foundations-quiz-cards');
+    const resultCount = document.getElementById('foundations-quiz-results');
+    const loadMore = document.querySelector('[data-quiz-load-more]');
+    if (cardList && resultCount && loadMore) {
+        const loadingLabel = <?php echo json_encode($copy('Loading questions…', 'Cargando preguntas…'),
+            JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
+        const defaultLabel = loadMore.textContent.trim();
+        const loadedIds = new Set(Array.from(cardList.children, card => card.id));
+        let loading = false;
+        let failed = false;
+        const appendQuestions = async () => {
+            if (loading || failed) {
+                return;
+            }
+            loading = true;
+            observer?.unobserve(loadMore);
+            loadMore.textContent = loadingLabel;
+            loadMore.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(loadMore.href);
+                if (!response.ok) {
+                    throw new Error();
+                }
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const batch = page.getElementById('foundations-quiz-cards');
+                const range = page.getElementById('foundations-quiz-results');
+                if (!batch || !range) {
+                    throw new Error();
+                }
+                const fragment = document.createDocumentFragment();
+                Array.from(batch.children).forEach(card => {
+                    if (!loadedIds.has(card.id)) {
+                        loadedIds.add(card.id);
+                        fragment.append(card);
+                    }
+                });
+                initializeQuizReviews(fragment);
+                cardList.append(fragment);
+                resultCount.textContent = <?php echo json_encode($copy('Questions', 'Preguntas'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>
+                    + ` ${resultCount.dataset.first}–${range.dataset.last} `
+                    + <?php echo json_encode($copy('of', 'de'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?> + ` ${range.dataset.total}`;
+                const next = page.querySelector('[data-quiz-load-more]');
+                if (next) {
+                    loadMore.href = next.getAttribute('href');
+                    observer?.observe(loadMore);
+                } else {
+                    loadMore.remove();
+                }
+            } catch (error) {
+                // Leave the link available for standard navigation if an incremental request fails.
+                failed = true;
+            } finally {
+                loading = false;
+                loadMore.textContent = defaultLabel;
+                loadMore.removeAttribute('aria-busy');
+            }
+        };
+        const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                appendQuestions();
+            }
+        }, {rootMargin: '400px'}) : null;
+        loadMore.addEventListener('click', event => {
+            if (!failed && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                appendQuestions();
+            }
+        });
+        observer?.observe(loadMore);
+    }
 </script>
