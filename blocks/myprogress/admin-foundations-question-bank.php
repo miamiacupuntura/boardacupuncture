@@ -1548,6 +1548,7 @@ echo $OUTPUT->header();
 .fom-bank__inventory .fom-bank__zero{background:#fff0ee;color:#882b22}
 #foundations-exam-builder,#foundations-exam-questions,#foundations-saved-drafts{scroll-margin-top:5rem}
 .fom-bank__question{padding:14px 16px;margin:0 0 10px;border:1px solid #b9cedb;border-radius:9px;background:#fff;scroll-margin-top:5rem}
+.fom-bank__quiz-full-list-card{content-visibility:auto;contain-intrinsic-block-size:auto 20rem}
 .fom-bank__question-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:.84rem}
 .fom-bank__badge{padding:2px 7px;border-radius:999px;background:#edf3f5;color:#294a5a}
 .fom-bank__question-number{font-weight:700;color:#5323a0;background:#f1eaff}
