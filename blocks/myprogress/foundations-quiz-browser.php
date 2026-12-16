@@ -408,6 +408,23 @@ try {
         <?php if ($action === 'reviewquizsource' && $error !== ''): ?>
             <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
         <?php endif; ?>
+        <?php if ($quizall && $quizrows): ?>
+            <ul class="list-unstyled">
+                <?php foreach ($quizrows as $position => $quizitem): ?>
+                    <?php
+                    $formatted = $quizitem['formattedEnglish'];
+                    $label = $quizitem['type'] === 'matching' ? ($formatted['context'] ?? '') : '';
+                    $questionurl = new moodle_url($quizviewurl, [
+                        'quizquery' => $quizitem['sourceId'], 'quizavailable' => (int)$quizavailable,
+                    ], $quizitem['sourceId']);
+                    ?>
+                    <li class="py-2 border-bottom">
+                        <a href="<?php echo $questionurl->out(); ?>"><?php echo s($label ?: $formatted['prompt']); ?></a>
+                        <small class="d-block"><?php echo s($quizitem['sourceTopic'] . ' · ' . $quiztypes[$quizitem['type']]); ?></small>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
         <?php foreach ($quizrows as $position => $quizitem): ?>
             <?php
             $quizformatted = $quizitem['formattedEnglish'];
@@ -549,6 +566,7 @@ try {
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>
+        <?php endif; ?>
         <?php if ($quizlastpage > 0): ?>
             <nav class="fom-bank__links" aria-label="<?php echo s($copy('Quiz pages', 'Páginas del Quiz')); ?>">
                 <?php if ($quizpage > 0): ?>

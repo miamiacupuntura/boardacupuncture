@@ -21,9 +21,19 @@ function block_myprogress_foundations_quiz_find(string $dataroot, string $source
     throw new InvalidArgumentException('Quiz source');
 }
 
+/** Identify the reviewed Wood–Earth pair in the Foundations Ke-cycle matching question. */
+function block_myprogress_foundations_quiz_ke_pair(array $item): bool {
+    return $item['sourceId'] === 'FQ-3aca0cae19d1f717db3680b7' && $item['type'] === 'matching'
+        && ($item['formattedEnglish']['pairs'][0] ?? null) === ['1. Gall-Bladder', '6. Spleen'];
+}
+
 /** Return the bank provenance and stable draft ID of a selected item. */
 function block_myprogress_foundations_quiz_provenance(array $item): array {
     $identity = isset($item['quizFingerprint']) ? 'Foundations Quiz:' . $item['quizFingerprint'] : $item['sourceId'];
+    if (block_myprogress_foundations_quiz_ke_pair($item)) {
+        // Match the ID already used by the first question of the reviewed Ke-cycle batch.
+        $identity = 'Foundations Ke cycle:' . $item['sourceId'] . ':1';
+    }
     return [
         'questionId' => $item['reviewedVersion']['questionId'] ?? 'FOM-' . substr(hash('sha256', $identity), 0, 24),
         'source' => block_myprogress_foundations_quiz_reference($item),
@@ -39,6 +49,42 @@ function block_myprogress_foundations_quiz_linked(array $item, array $saved, arr
 
 /** Prepare a reviewed terminology draft only when the original wording, options and key still match. */
 function block_myprogress_foundations_quiz_reviewed_correspondence(array $item): ?array {
+    if (block_myprogress_foundations_quiz_ke_pair($item)) {
+        $draft = block_myprogress_foundations_validate_draft([
+            'correctLabel' => 'B',
+            'en' => [
+                'prompt' => 'In a Ke cycle diagram, the Gallbladder is the starting Yang channel. '
+                    . 'Which Yin channel belongs to the phase controlled by Wood?',
+                'options' => ['A' => 'Liver', 'B' => 'Spleen', 'C' => 'Lung', 'D' => 'Kidney'],
+                'inference' => 'The Gallbladder belongs to Wood.',
+                'inference2' => 'Wood controls Earth. The Spleen is Earth\'s Yin channel.',
+                'reasons' => [
+                    'A' => 'The Liver is the Yin channel of Wood, the starting phase.',
+                    'B' => 'The Spleen belongs to Earth, the phase Wood controls.',
+                    'C' => 'The Lung belongs to Metal, which controls Wood.',
+                    'D' => 'The Kidney belongs to Water, which generates Wood.',
+                ],
+            ],
+            'es' => [
+                'prompt' => 'En un esquema del ciclo Ke, la Vesícula Biliar es el canal Yang de partida. '
+                    . '¿Qué canal Yin corresponde a la fase que controla Madera?',
+                'options' => ['A' => 'Hígado', 'B' => 'Bazo', 'C' => 'Pulmón', 'D' => 'Riñón'],
+                'inference' => 'Vesícula Biliar pertenece a Madera.',
+                'inference2' => 'Madera controla Tierra. Bazo es el canal Yin de Tierra.',
+                'reasons' => [
+                    'A' => 'Hígado es el canal Yin de Madera, la fase de partida.',
+                    'B' => 'Bazo pertenece a Tierra, la fase controlada por Madera.',
+                    'C' => 'Pulmón pertenece a Metal, que controla Madera.',
+                    'D' => 'Riñón pertenece a Agua, que genera Madera.',
+                ],
+            ],
+        ]);
+        block_myprogress_foundations_require_mock_feedback($draft);
+        return $draft + [
+            'domain' => 'differentiation', 'category' => 'fiveelementspatterns', 'outlineArea' => 'fiveelements',
+            'chapter' => 'ch49', 'topic' => 'Ke cycle: from Gallbladder to the Yin channel of Earth', 'status' => 'draft',
+        ];
+    }
     $source = $item['formattedEnglish'];
     $options = ['Fire with Form', 'Fire without Form', 'Damp heat', 'Empty fire'];
     if ($item['type'] !== 'single_choice' || $item['sourceTopic'] !== 'Pathogenic Factors'
