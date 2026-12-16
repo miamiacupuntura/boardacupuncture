@@ -525,16 +525,48 @@ try {
                         </form>
                     <?php endif; ?>
                     <?php if ($quizsaved === null): ?>
-                        <?php if ($aienabled || block_myprogress_foundations_quiz_reviewed_correspondence($quizitem) !== null): ?>
+                        <?php
+                        $pendingmatch = $SESSION->foundationsquizmatches[$examnumber][$quizitem['sourceId']] ?? null;
+                        $pendingpreview = $pendingmatch !== null && $pendingmatch['sourceVersion']
+                            === hash('sha256', serialize($quizformatted)) ? $pendingmatch['preview'] : null;
+                        $canreviewquiz = $aienabled || block_myprogress_foundations_quiz_reviewed_correspondence($quizitem) !== null;
+                        ?>
+                        <?php if ($canreviewquiz || $pendingpreview !== null): ?>
                             <form method="post" class="fom-bank__quiz-review-form"
                                   action="<?php echo (new moodle_url($activeurl, [], 'foundations-quiz-results'))->out(); ?>">
                                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                                 <input type="hidden" name="quizsource" value="<?php echo s($quizitem['sourceId']); ?>">
                                 <input type="hidden" name="action" value="reviewquizsource">
-                                <button class="fom-bank__automatic" type="submit" data-wait-label="<?php echo s($copy(
-                                    'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
-                                )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                                <?php if ($canreviewquiz): ?>
+                                    <button class="fom-bank__automatic" type="submit" data-wait-label="<?php echo s($copy(
+                                        'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
+                                    )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                                <?php endif; ?>
                                 <span class="fom-bank__question-note" data-quiz-review-status role="status" hidden></span>
+                                <?php if ($quizitem['type'] === 'matching'): ?>
+                                    <div data-quiz-matching-choice<?php echo $pendingpreview === null ? ' hidden' : ''; ?>>
+                                        <input type="hidden" name="quizmatchdecision" value="<?php echo s($pendingpreview['decision'] ?? ''); ?>">
+                                        <p class="fom-bank__question-note">
+                                            <strong><?php echo s($copy('Original answer', 'Respuesta original')); ?></strong>
+                                            <span lang="en" data-quiz-match-original><?php echo s($pendingpreview['original'] ?? ''); ?></span>
+                                        </p>
+                                        <p class="fom-bank__question-note">
+                                            <strong><?php echo s($copy('AI answer', 'Respuesta de la IA')); ?></strong>
+                                            <span lang="en" data-quiz-match-proposed><?php echo s($pendingpreview['proposed'] ?? ''); ?></span>
+                                            <span lang="es" data-quiz-match-translation><?php echo s($pendingpreview['translation'] ?? ''); ?></span>
+                                        </p>
+                                        <div class="fom-bank__links">
+                                            <?php if ($aienabled): ?>
+                                                <button type="submit" name="quizmatchchoice" value="original" data-wait-label="<?php
+                                                    echo s($copy('Preparing original answer…', 'Preparando la respuesta original…')); ?>"><?php
+                                                    echo s($copy('Use original answer', 'Usar respuesta original')); ?></button>
+                                            <?php endif; ?>
+                                            <button type="submit" name="quizmatchchoice" value="accept" data-wait-label="<?php
+                                                echo s($copy('Saving draft…', 'Guardando borrador…')); ?>"><?php
+                                                echo s($copy('Accept AI answer', 'Aceptar respuesta de la IA')); ?></button>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
                             </form>
                         <?php endif; ?>
                         <a href="<?php echo (new moodle_url($pageurl, [
@@ -626,25 +658,29 @@ try {
 </section>
 <script>
     const initializeQuizReviews = root => root.querySelectorAll('.fom-bank__quiz-review-form').forEach(form => {
-        const button = form.querySelector('button[type="submit"]');
+        const buttons = [...form.querySelectorAll('button[type="submit"]')];
         const status = form.querySelector('[data-quiz-review-status]');
-        const label = button.textContent;
+        const matching = form.querySelector('[data-quiz-matching-choice]');
+        const labels = buttons.map(button => button.textContent);
         const noResult = <?php echo json_encode($copy('Moodle did not return a review result.',
             'Moodle no devolvió un resultado de la revisión.'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
         const connectionError = <?php echo json_encode($copy('Could not reach Moodle to review this question.',
             'No se pudo conectar con Moodle para revisar esta pregunta.'), JSON_HEX_TAG | JSON_THROW_ON_ERROR); ?>;
         const reset = () => {
-            button.disabled = false;
-            button.textContent = label;
+            buttons.forEach((button, index) => {
+                button.disabled = false;
+                button.textContent = labels[index];
+            });
         };
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
+            const button = event.submitter || buttons[0];
             if (button.disabled) {
                 return;
             }
-            const fields = new URLSearchParams(new FormData(form));
-            button.disabled = true;
+            const fields = new URLSearchParams(new FormData(form, button));
+            buttons.forEach(control => control.disabled = true);
             button.textContent = button.dataset.waitLabel;
             status.hidden = true;
 
@@ -662,6 +698,13 @@ try {
                 }
                 status.textContent = result.error || `${noResult} (HTTP ${response.status})`;
                 status.hidden = false;
+                if (matching && result.matching) {
+                    matching.querySelector('[data-quiz-match-original]').textContent = result.matching.original;
+                    matching.querySelector('[data-quiz-match-proposed]').textContent = result.matching.proposed;
+                    matching.querySelector('[data-quiz-match-translation]').textContent = result.matching.translation;
+                    form.elements.quizmatchdecision.value = result.matching.decision;
+                    matching.hidden = false;
+                }
                 reset();
             } catch (error) {
                 status.textContent = connectionError;

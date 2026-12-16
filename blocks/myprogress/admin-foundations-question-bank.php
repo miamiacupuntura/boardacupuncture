@@ -302,6 +302,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     }
 } elseif ($action === 'reviewquizsource') {
     $quizjson = ($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
+    $quizmatchchoice = optional_param('quizmatchchoice', '', PARAM_ALPHA);
+    $matchpreview = null;
     $openquizdraft = static function (array $question, string $message = '') use ($quizjson, $pageurl, $quizdraftparams): never {
         $url = new moodle_url($pageurl, ['draft' => $question['questionId']] + $quizdraftparams, 'foundations-preview');
         if ($quizjson) {
@@ -324,7 +326,18 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             if ($quizsourceitem['sourceId'] === 'FQ-0366fb2ec1481c961ab6a2fb') {
                 throw new InvalidArgumentException('ambiguous eye colour key');
             }
-            $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
+            $sourceversion = hash('sha256', serialize($quizsourceitem['formattedEnglish']));
+            if ($quizmatchchoice === 'accept') {
+                $pendingmatch = $SESSION->foundationsquizmatches[$examnumber][$quizsourceid] ?? null;
+                $decision = optional_param('quizmatchdecision', '', PARAM_ALPHANUM);
+                if ($quizsourceitem['type'] !== 'matching' || ($pendingmatch['sourceVersion'] ?? null) !== $sourceversion
+                        || !hash_equals($pendingmatch['preview']['decision'], $decision)) {
+                    throw new InvalidArgumentException('matching choice');
+                }
+                $review = $pendingmatch['draft'];
+            } else {
+                $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
+            }
             if ($review === null) {
                 if (!$aienabled) {
                     throw new DomainException('provider');
@@ -333,16 +346,32 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
                     || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
                 $review = block_myprogress_foundations_quiz_review($quizsourceitem,
-                    array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id);
+                    array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id,
+                    $quizmatchchoice === 'original');
             }
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
+            unset($SESSION->foundationsquizmatches[$examnumber][$quizsourceid]);
             $savedquiz = $result['question'];
             $message = ($savedquiz['reviewExam'] ?? null) === $examnumber && !isset($savedquiz['reservedExam'])
                 ? $copy("Draft saved for review in $examlabel. No publication slot was reserved.",
                     "Borrador guardado para revisar en el $examlabel. Quedó sin cupo reservado para publicación.")
                 : $copy('Quiz question ready for review in the bank.', 'Pregunta del Quiz lista para revisar en el banco.');
             $openquizdraft($savedquiz, $message);
+        } catch (block_myprogress_foundations_quiz_matching_conflict $failure) {
+            $review = $failure->draft;
+            $key = $review['correctLabel'];
+            $matchpreview = [
+                'original' => $failure->originalanswer,
+                'proposed' => $review['en']['options'][$key],
+                'translation' => $review['es']['options'][$key],
+                'decision' => hash('sha256', serialize($review)),
+            ];
+            $SESSION->foundationsquizmatches[$examnumber][$quizsourceid] = [
+                'sourceVersion' => $sourceversion, 'draft' => $review, 'preview' => $matchpreview,
+            ];
+            $error = $copy('The AI changed the matched answer. Choose which answer to keep in the draft.',
+                'La IA cambió la respuesta del par. Elige cuál conservar en el borrador.');
         } catch (DomainException $failure) {
             $error = $failure->getMessage() === 'provider'
                 ? $copy('Moodle AI is unavailable. You can edit this source manually.',
@@ -363,9 +392,10 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         http_response_code(422);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
-        echo json_encode(['error' => $error], JSON_THROW_ON_ERROR);
+        echo json_encode(['error' => $error] + ($matchpreview === null ? [] : ['matching' => $matchpreview]), JSON_THROW_ON_ERROR);
         exit;
     }
+    $panel = 'quizbank';
 } elseif ($action === 'createexam') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     try {

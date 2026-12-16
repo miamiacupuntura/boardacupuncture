@@ -144,11 +144,23 @@ function block_myprogress_foundations_quiz_reviewed_correspondence(array $item):
     ];
 }
 
+/** A complete draft whose keyed match needs an administrator's decision. */
+class block_myprogress_foundations_quiz_matching_conflict extends RuntimeException {
+    public function __construct(public readonly array $draft, public readonly string $originalanswer) {
+        parent::__construct('matching answer');
+    }
+}
+
 /** Obtain a bilingual mock version from the selected source, leaving publication to the reviewer. */
-function block_myprogress_foundations_quiz_review(array $item, array $existing, int $contextid, int $userid): array {
+function block_myprogress_foundations_quiz_review(
+    array $item, array $existing, int $contextid, int $userid, bool $preserveoriginal = false
+): array {
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
     $matchingpair = $item['type'] === 'matching' ? ($draft['pairs'][0] ?? null) : null;
+    if ($preserveoriginal && $matchingpair === null) {
+        throw new InvalidArgumentException('matching choice');
+    }
     $hint = $item['classificationHint'] ?? [];
     $sourceclassification = $hint ?: block_myprogress_foundations_quiz_browse_metadata($item);
     $sourcecategory = $sourceclassification['category'] ?? '';
@@ -186,6 +198,11 @@ classifies the source relationship itself, such as otheretiology for Phlegm as a
 Return only JSON with the following structure:
 {"domain":"...","category":"...","assessmentMethod":"...","outlineArea":"...","chapter":"...","correctLabel":"...","en":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
+    if ($preserveoriginal) {
+        $instructions .= "\nFor this matching review the key is A. Use the supplied right side as the meaning of A in both languages. "
+            . "The server sets English option A to the original right-hand text. Write Spanish option A as its translation. "
+            . "Write all feedback for that exact relationship. Keep the other three options distinct from it.";
+    }
     $terminology = $isfourchoice && empty($draft['context']) && core_text::strlen($draft['prompt']) <= 120
         && preg_match('/\b(?:corresponds?\s+to|refers?\s+to|is\s+equivalent\s+to)\b/iu', $draft['prompt']);
     $input = json_encode([
@@ -193,7 +210,7 @@ PROMPT;
         'topic' => $item['sourceTopic'],
         'question' => $draft,
         'questionStyle' => $terminology ? 'terminology_correspondence' : 'source_application',
-        'fixedCorrectLabel' => $isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null,
+        'fixedCorrectLabel' => $preserveoriginal ? 'A' : ($isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null),
         'classificationHint' => $sourceclassification,
         'matchingPair' => $matchingpair === null ? null : ['findings' => $matchingpair[0], 'correctAnswer' => $matchingpair[1]],
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
@@ -207,7 +224,7 @@ PROMPT;
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
         static function (array $generated) use (
             $isfourchoice, $draft, $hint, $sourceclassification, $editorialcategory, $topics, $methods, $areas, $chapters,
-            $item, $matchingpair
+            $item, $matchingpair, $preserveoriginal
         ): array {
             if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
                 throw new InvalidArgumentException('answer key');
@@ -215,10 +232,15 @@ PROMPT;
             if ($isfourchoice && is_array($generated['en'] ?? null)) {
                 $generated['en']['options'] = array_combine(['A', 'B', 'C', 'D'], $draft['options']);
             }
-            $content = block_myprogress_foundations_validate_draft($generated);
-            if ($matchingpair !== null && $content['en']['options'][$content['correctLabel']] !== trim($matchingpair[1])) {
-                throw new InvalidArgumentException('matching answer');
+            if ($preserveoriginal) {
+                if (($generated['correctLabel'] ?? null) !== 'A') {
+                    throw new InvalidArgumentException('answer key');
+                }
+                if (is_array($generated['en']['options'] ?? null)) {
+                    $generated['en']['options']['A'] = trim($matchingpair[1]);
+                }
             }
+            $content = block_myprogress_foundations_validate_draft($generated);
             block_myprogress_foundations_require_mock_feedback($content);
             foreach (['en', 'es'] as $locale) {
                 if (!str_ends_with($content[$locale]['prompt'], '?')) {
@@ -245,13 +267,17 @@ PROMPT;
                     $classificationerror ??= $problem;
                     continue;
                 }
-                return $content + block_myprogress_foundations_quiz_provenance($item) + [
+                $review = $content + block_myprogress_foundations_quiz_provenance($item) + [
                     'domain' => $domain,
                     'category' => $category,
                     'topic' => $item['sourceTopic'],
                     'chapter' => is_string($chapter) && isset($chapters[$chapter]) ? $chapter : 'unclassified',
                     'status' => 'draft',
                 ] + ($domain === 'assessment' ? ['assessmentMethod' => $method] : ['outlineArea' => $area]);
+                if ($matchingpair !== null && $content['en']['options'][$content['correctLabel']] !== trim($matchingpair[1])) {
+                    throw new block_myprogress_foundations_quiz_matching_conflict($review, trim($matchingpair[1]));
+                }
+                return $review;
             }
             throw new InvalidArgumentException($classificationerror ?? 'quiz classification');
         }
