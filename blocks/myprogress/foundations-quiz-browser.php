@@ -96,17 +96,28 @@ try {
         $quizneedle = core_text::strtolower($quizquery);
         [$quiztopicgroup, $quiztopicvalue] = array_pad(explode(':', $quiztopic, 2), 2, '');
         $quizclassifiedfilter = in_array($quiztopicgroup, ['domain', 'method', 'outline', 'topic'], true);
-        $quizopenslots = [];
-        if ($quizavailable) {
-            foreach ($methodtargets as $method => $target) {
-                $quizopenslots['assessment'][$method] = $publicationavailability($examnumber, 'assessment', $method, $savedquestions) === '';
+        $quizrankbyslot = $quizcoverage === 'mixed' && !$quizreserveonly
+            && ($quizavailable || $quizall) && $quiztopic === '';
+        $quizgaps = [];
+        if (($quizavailable || $quizrankbyslot) && !$exampublished) {
+            if ($counts['assessment'] < $quotas['assessment']) {
+                foreach ($methodtargets as $method => $target) {
+                    $gap = $target - $methodcounts[$method]['published'];
+                    if ($gap > 0) {
+                        $quizgaps[$method] = $gap;
+                    }
+                }
             }
             foreach (['differentiation', 'planning'] as $domain) {
-                $quizopenslots[$domain][''] = $publicationavailability($examnumber, $domain, '', $savedquestions) === '';
+                if ($counts[$domain] < $quotas[$domain]) {
+                    $quizgaps[$domain] = $quotas[$domain] - $counts[$domain];
+                }
             }
         }
         $quizassessmentsearch = $quizavailable && $quiztopic === 'domain:assessment';
         $quizmethods = [];
+        $quizslots = [];
+        $quizeditorialmatches = [];
         $quizgroups = [];
         $quizcoveragecounts = [];
         $quizgrouplabels = [
@@ -134,9 +145,9 @@ try {
             $quizcoveragecounts = array_count_values(array_map($quizgroup, $quizcoveredquestions));
         }
         $quizmatches = array_filter($quizitems, static function (array $question, int $position) use (
-            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizopenslots,
+            $quiztopic, $quiztopicgroup, $quiztopicvalue, $quizneedle, $assessmentbucket, $quizavailable, $quizgaps,
             $quizcoverage, $quizgroup, $quizcoveragecounts, $quizexcludedgroups, $quizclassifiedfilter, $outlinearea,
-            &$quizmethods, &$quizgroups
+            $quizrankbyslot, $editorialtopics, $topiccounts, &$quizslots, &$quizeditorialmatches, &$quizmethods, &$quizgroups
         ): bool {
             if ($quizavailable || $quizcoverage !== '' || $quizclassifiedfilter) {
                 $classification = $question['linkedQuestion'] ?? $question['reviewedVersion']
@@ -162,9 +173,14 @@ try {
                         return false;
                     }
                 }
-                $slotmethod = $method === 'pulse' ? 'palpation' : $method;
-                if ($quizavailable && empty($quizopenslots[$domain][$slotmethod])) {
+                $slot = $domain === 'assessment' ? ($method === 'pulse' ? 'palpation' : $method) : $domain;
+                if ($quizavailable && !isset($quizgaps[$slot])) {
                     return false;
+                }
+                if ($quizrankbyslot && isset($quizgaps[$slot])) {
+                    $quizslots[$position] = $slot;
+                    $category = $classification['category'] ?? '';
+                    $quizeditorialmatches[$position] = isset($editorialtopics[$category]) && empty($topiccounts[$category]['published']);
                 }
                 if ($quizcoverage !== '') {
                     $group = $quizgroup($classification);
@@ -201,15 +217,7 @@ try {
             $quizmatches = array_filter($quizmatches, static fn(array $question): bool => $question['type'] === $quiztype);
         }
         if ($quizassessmentsearch) {
-            $quizgaps = [];
-            foreach ($methodtargets as $method => $target) {
-                if (!empty($quizopenslots['assessment'][$method])) {
-                    $published = $methodcounts[$method]['published'];
-                    if ($published < $target) {
-                        $quizgaps[$method] = $target - $published;
-                    }
-                }
-            }
+            $quizgaps = array_intersect_key($quizgaps, $methodtargets);
             $quizmethodtotals = array_count_values(array_intersect_key($quizmethods, $quizmatches));
             $quizmethodtotals['palpation'] = ($quizmethodtotals['palpation'] ?? 0) + ($quizmethodtotals['pulse'] ?? 0);
             $quizmatches = block_myprogress_foundations_order_quiz_assessment($quizmatches, $quizmethods, $quizgaps);
@@ -220,13 +228,33 @@ try {
             $quizrounds = [];
             foreach (array_keys($quizmatches) as $order => $position) {
                 $group = $quizgroups[$position];
-                $round = $quizrounds[$group] ?? 0;
+                $slot = $quizslots[$position] ?? '';
+                $round = $quizrounds[$slot][$group] ?? 0;
+                $covered = $quizcoveragecounts[$group] ?? 0;
                 $quizrank[$position] = [
-                    $group === '', $round, $quizcoveragecounts[$group] ?? 0, in_array($group, ['pulse', 'tongue'], true), $order,
+                    $group === '', $round, empty($quizeditorialmatches[$position]),
+                    $slot === 'planning' && $covered >= ($planningtargets[$group] ?? PHP_INT_MAX),
+                    $covered, in_array($group, ['pulse', 'tongue'], true), $order,
                 ];
-                $quizrounds[$group] = $round + 1;
+                $quizrounds[$slot][$group] = $round + 1;
             }
             uksort($quizmatches, static fn(int $left, int $right): int => $quizrank[$left] <=> $quizrank[$right]);
+        }
+        if ($quizrankbyslot) {
+            // Show one candidate per open slot group, then give larger gaps more places in the list.
+            $quizslotmatches = [];
+            $quizslotrank = [];
+            foreach (array_keys($quizmatches) as $order => $position) {
+                $slot = $quizslots[$position] ?? '';
+                if ($slot === '') {
+                    $quizslotrank[$position] = [2, 0, $order];
+                    continue;
+                }
+                $index = $quizslotmatches[$slot] ?? 0;
+                $quizslotrank[$position] = [(int)($index > 0), ($index + 0.5) / $quizgaps[$slot], $order];
+                $quizslotmatches[$slot] = $index + 1;
+            }
+            uksort($quizmatches, static fn(int $left, int $right): int => $quizslotrank[$left] <=> $quizslotrank[$right]);
         }
         $quizmatchedcount = count($quizmatches);
         $quizpagesize = $quizall ? 25 : $quizlimit;
@@ -380,6 +408,22 @@ try {
                 ));
             }
         ?></h4>
+        <?php if ($quizrankbyslot && $quizgaps): ?>
+            <nav class="fom-bank__links mb-3" aria-label="<?php
+                echo s($copy('Open slots and candidates by group', 'Cupos y candidatas por grupo')); ?>">
+                <?php foreach ($quizgaps as $slot => $gap): ?>
+                    <?php
+                    $matches = $quizslotmatches[$slot] ?? 0;
+                    $sloturl = new moodle_url($quizviewurl, [
+                        'quiztopic' => isset($methodtargets[$slot]) ? "method:$slot" : "domain:$slot",
+                        'quizlimit' => $quizlimit, 'quizavailable' => 1,
+                    ] + $quizfilters, 'foundations-quiz-results');
+                    ?>
+                    <a href="<?php echo $sloturl->out(); ?>"><?php echo s(($methods[$slot] ?? $domains[$slot]) . $copy(
+                        " · $gap open · $matches candidates", " · $gap cupos · $matches candidatas")); ?></a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
         <?php if (!$quizmatchedcount && $quizavailable && $quiztotal): ?>
             <div class="fom-bank__links mb-3">
                 <a href="<?php echo (new moodle_url($quizviewurl, ['quizavailable' => 0, 'quizall' => 1],
@@ -445,6 +489,9 @@ try {
                             ? $copy('Pulse · Palpation', 'Pulso · Palpación') : $methods[$quizmethods[$position]]; ?>
                         <span class="fom-bank__badge"><?php echo s($quizsaved === null
                             ? $copy("Suggested · $quizmethodlabel", "Sugerido · $quizmethodlabel") : $quizmethodlabel); ?></span>
+                    <?php endif; ?>
+                    <?php if (!$quizavailable && isset($quizslots[$position])): ?>
+                        <span class="fom-bank__badge"><?php echo s($copy('Suggested for an open slot', 'Sugerida para un cupo pendiente')); ?></span>
                     <?php endif; ?>
                     <span class="fom-bank__badge fom-bank__question-id"><?php echo s($quizitem['sourceId']); ?></span>
                     <?php if ($inquizreserve): ?>
