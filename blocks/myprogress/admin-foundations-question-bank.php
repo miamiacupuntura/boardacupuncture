@@ -406,17 +406,17 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 throw new InvalidArgumentException('ambiguous eye colour key');
             }
             $sourceversion = hash('sha256', serialize($quizsourceitem['formattedEnglish']));
-            if ($quizmatchchoice === 'accept') {
+            $pendingmatch = null;
+            if (in_array($quizmatchchoice, ['accept', 'original'], true)) {
                 $pendingmatch = $SESSION->foundationsquizmatches[$examnumber][$quizsourceid] ?? null;
                 $decision = optional_param('quizmatchdecision', '', PARAM_ALPHANUM);
                 if ($quizsourceitem['type'] !== 'matching' || ($pendingmatch['sourceVersion'] ?? null) !== $sourceversion
-                        || !hash_equals($pendingmatch['preview']['decision'], $decision)) {
+                        || !isset($pendingmatch['pairIndex']) || !hash_equals($pendingmatch['preview']['decision'], $decision)) {
                     throw new InvalidArgumentException('matching choice');
                 }
-                $review = $pendingmatch['draft'];
-            } else {
-                $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
             }
+            $review = $quizmatchchoice === 'accept' ? $pendingmatch['draft']
+                : block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
             if ($review === null) {
                 if (!$aienabled) {
                     throw new DomainException('provider');
@@ -424,9 +424,12 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 $related = array_values(array_filter($saved, static fn(array $record): bool =>
                     ($record['topic'] ?? '') === $quizsourceitem['sourceTopic']
                     || str_contains($record['source'] ?? '', ' · ' . $quizsourceitem['sourceTopic'] . ' · ')));
+                $matchingpair = block_myprogress_foundations_quiz_matching_pair(
+                    $quizsourceitem, $saved, $examnumber, $pendingmatch['pairIndex'] ?? null
+                );
                 $review = block_myprogress_foundations_quiz_review($quizsourceitem,
                     array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id,
-                    $quizmatchchoice === 'original');
+                    $matchingpair, $quizmatchchoice === 'original');
             }
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
@@ -447,7 +450,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 'decision' => hash('sha256', serialize($review)),
             ];
             $SESSION->foundationsquizmatches[$examnumber][$quizsourceid] = [
-                'sourceVersion' => $sourceversion, 'draft' => $review, 'preview' => $matchpreview,
+                'sourceVersion' => $sourceversion, 'pairIndex' => $matchingpair['index'], 'draft' => $review, 'preview' => $matchpreview,
             ];
             $error = $copy('The AI changed the matched answer. Choose which answer to keep in the draft.',
                 'La IA cambió la respuesta del par. Elige cuál conservar en el borrador.');

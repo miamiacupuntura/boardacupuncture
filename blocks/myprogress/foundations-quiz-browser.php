@@ -533,7 +533,7 @@ try {
                     <?php if ($quizsaved === null): ?>
                         <?php
                         $pendingmatch = $SESSION->foundationsquizmatches[$examnumber][$quizitem['sourceId']] ?? null;
-                        $pendingpreview = $pendingmatch !== null && $pendingmatch['sourceVersion']
+                        $pendingpreview = isset($pendingmatch['pairIndex']) && $pendingmatch['sourceVersion']
                             === hash('sha256', serialize($quizformatted)) ? $pendingmatch['preview'] : null;
                         $canreviewquiz = $aienabled || block_myprogress_foundations_quiz_reviewed_correspondence($quizitem) !== null;
                         ?>

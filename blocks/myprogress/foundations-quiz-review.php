@@ -170,6 +170,77 @@ function block_myprogress_foundations_quiz_reviewed_correspondence(array $item):
     ];
 }
 
+/** Group English and pinyin names that expose the same extraordinary vessel. */
+function block_myprogress_foundations_quiz_vessel_keys(string $answer, bool $vesselonly = false): array {
+    $names = [
+        'du' => 'du mai|governing vessel|governor vessel',
+        'ren' => 'ren mai|directing vessel|conception vessel',
+        'chong' => 'chong mai|penetrating vessel|thoroughfare vessel',
+        'dai' => 'dai mai|girdle vessel|belt vessel',
+        'yinqiao' => 'yin qiao mai|yin stepping vessel|yin heel vessel',
+        'yangqiao' => 'yang qiao mai|yang stepping vessel|yang heel vessel',
+        'yinwei' => 'yin wei mai|yin linking vessel',
+        'yangwei' => 'yang wei mai|yang linking vessel',
+    ];
+    $keys = [];
+    $remaining = $answer;
+    foreach ($names as $key => $aliases) {
+        $remaining = preg_replace('/\b(?:' . $aliases . ')s?\b/i', '', $remaining, -1, $count);
+        if ($count > 0) {
+            $keys[] = "vessel:$key";
+        }
+    }
+    return $vesselonly && preg_match('/\p{L}|\p{N}/u', preg_replace('/\band\b/i', '', $remaining)) ? [] : $keys;
+}
+
+/** Choose an original pair that exposes a less-used answer in the target exam. */
+function block_myprogress_foundations_quiz_matching_pair(array $item, array $bank, int $examnumber, ?int $index = null): ?array {
+    if ($item['type'] !== 'matching') {
+        return null;
+    }
+    $answerkeys = static fn(string $answer): array =>
+        block_myprogress_foundations_quiz_vessel_keys($answer) ?: [block_myprogress_foundations_quiz_answer_key($answer)];
+    $examcounts = $bankcounts = [];
+    foreach ($bank as $record) {
+        $answer = $record['en']['options'][$record['correctLabel'] ?? ''] ?? '';
+        if ($answer === '') {
+            continue;
+        }
+        $inexam = block_myprogress_foundations_published_exam_number($record) === $examnumber
+            || (($record['status'] ?? '') === 'draft' && ($record['reservedExam'] ?? $record['reviewExam'] ?? null) === $examnumber);
+        foreach ($answerkeys($answer) as $key) {
+            $bankcounts[$key] = ($bankcounts[$key] ?? 0) + 1;
+            if ($inexam) {
+                $examcounts[$key] = ($examcounts[$key] ?? 0) + 1;
+            }
+        }
+    }
+
+    $selected = $bestrank = null;
+    foreach ($item['formattedEnglish']['pairs'] as $position => [$left, $right]) {
+        if ($index !== null && $position !== $index) {
+            continue;
+        }
+        if (in_array($item['sourceTopic'], ['Eight extraordinary vessels', 'Patterns according to the eight extraordinary channels'], true)
+                && block_myprogress_foundations_quiz_vessel_keys($left, true)
+                && !block_myprogress_foundations_quiz_vessel_keys($right, true)) {
+            // Ask which vessel fits the source description when the vessel is on the left.
+            [$left, $right] = [$right, $left];
+        }
+        $keys = $answerkeys($right);
+        $rank = [
+            max(array_map(static fn(string $key): int => $examcounts[$key] ?? 0, $keys)),
+            max(array_map(static fn(string $key): int => $bankcounts[$key] ?? 0, $keys)),
+            hash('sha256', $item['sourceId'] . ':' . $position),
+        ];
+        if ($bestrank === null || $rank < $bestrank) {
+            $selected = ['index' => $position, 'findings' => $left, 'correctAnswer' => trim($right)];
+            $bestrank = $rank;
+        }
+    }
+    return $selected;
+}
+
 /** A complete draft whose keyed match needs an administrator's decision. */
 class block_myprogress_foundations_quiz_matching_conflict extends RuntimeException {
     public function __construct(public readonly array $draft, public readonly string $originalanswer) {
@@ -179,12 +250,11 @@ class block_myprogress_foundations_quiz_matching_conflict extends RuntimeExcepti
 
 /** Obtain a bilingual mock version from the selected source, leaving publication to the reviewer. */
 function block_myprogress_foundations_quiz_review(
-    array $item, array $existing, int $contextid, int $userid, bool $preserveoriginal = false
+    array $item, array $existing, int $contextid, int $userid, ?array $matchingpair, bool $preserveoriginal = false
 ): array {
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
-    $matchingpair = $item['type'] === 'matching' ? ($draft['pairs'][0] ?? null) : null;
-    if ($preserveoriginal && $matchingpair === null) {
+    if ($item['type'] === 'matching' && $matchingpair === null) {
         throw new InvalidArgumentException('matching choice');
     }
     $hint = $item['classificationHint'] ?? [];
@@ -205,8 +275,8 @@ Use a short comparison or study scenario. Do not invent patient findings, make a
 In the first inference step explain the discriminating feature of the terms. In the second apply that feature within the stated framework.
 Explain why each distractor denotes a different relationship, rather than discussing absent patient signs.
 For a four-option single-answer source, keep the English options as supplied, in the original order, and keep the correct letter.
-For matching, convert the supplied matchingPair into one four-choice question. Use its left side as the decisive case information.
-Copy its right side verbatim as the correct English option and use the same key in Spanish. Other pairs can inform distractors.
+For matching, test only the supplied matchingPair. Use its findings to ask the question, and copy its correctAnswer verbatim
+as the correct English option. Use the same key in Spanish. The other pairs are only reference material for distractors.
 For multiple-response or a source with a different number of options, test one of the original keyed relationships in a four-choice
 single-answer question. The source pairs and keyed responses are authoritative. Do not test a different fact.
 Use the same findings, choices, and key in English and Spanish. In inference, identify the decisive clues and explain what they imply.
@@ -225,8 +295,8 @@ Return only JSON with the following structure:
 {"domain":"...","category":"...","assessmentMethod":"...","outlineArea":"...","chapter":"...","correctLabel":"...","en":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
     if ($preserveoriginal) {
-        $instructions .= "\nFor this matching review the key is A. Use the supplied right side as the meaning of A in both languages. "
-            . "The server sets English option A to the original right-hand text. Write Spanish option A as its translation. "
+        $instructions .= "\nFor this matching review the key is A. Use the supplied correctAnswer as the meaning of A in both languages. "
+            . "The server sets English option A to the original answer text. Write Spanish option A as its translation. "
             . "Write all feedback for that exact relationship. Keep the other three options distinct from it.";
     }
     $terminology = $isfourchoice && empty($draft['context']) && core_text::strlen($draft['prompt']) <= 120
@@ -238,7 +308,7 @@ PROMPT;
         'questionStyle' => $terminology ? 'terminology_correspondence' : 'source_application',
         'fixedCorrectLabel' => $preserveoriginal ? 'A' : ($isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null),
         'classificationHint' => $sourceclassification,
-        'matchingPair' => $matchingpair === null ? null : ['findings' => $matchingpair[0], 'correctAnswer' => $matchingpair[1]],
+        'matchingPair' => $matchingpair === null ? null : array_intersect_key($matchingpair, ['findings' => true, 'correctAnswer' => true]),
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
         'assessmentMethods' => array_keys($methods),
         'outlineAreas' => $areas,
@@ -263,7 +333,7 @@ PROMPT;
                     throw new InvalidArgumentException('answer key');
                 }
                 if (is_array($generated['en']['options'] ?? null)) {
-                    $generated['en']['options']['A'] = trim($matchingpair[1]);
+                    $generated['en']['options']['A'] = $matchingpair['correctAnswer'];
                 }
             }
             $content = block_myprogress_foundations_validate_draft($generated);
@@ -300,8 +370,8 @@ PROMPT;
                     'chapter' => is_string($chapter) && isset($chapters[$chapter]) ? $chapter : 'unclassified',
                     'status' => 'draft',
                 ] + ($domain === 'assessment' ? ['assessmentMethod' => $method] : ['outlineArea' => $area]);
-                if ($matchingpair !== null && $content['en']['options'][$content['correctLabel']] !== trim($matchingpair[1])) {
-                    throw new block_myprogress_foundations_quiz_matching_conflict($review, trim($matchingpair[1]));
+                if ($matchingpair !== null && $content['en']['options'][$content['correctLabel']] !== $matchingpair['correctAnswer']) {
+                    throw new block_myprogress_foundations_quiz_matching_conflict($review, $matchingpair['correctAnswer']);
                 }
                 return $review;
             }
