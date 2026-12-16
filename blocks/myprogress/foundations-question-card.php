@@ -5,13 +5,17 @@ defined('MOODLE_INTERNAL') || die();
 
 $cardid = $card['questionId'];
 $cardnumber = $questionpositions[$cardid] + 1;
+$cardincollection = $showlist || $showexam;
 $cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $quizdraftparams + $listparams);
+$canvieworiginal = !empty($card['quizSourceId']) || !empty($card['quizFingerprint'])
+    || preg_match('/\AFoundations Quiz · .+ · #\d+\z/u', $card['source'] ?? '');
+$showoriginalquestion = !$cardincollection && $canvieworiginal && optional_param('originalquestion', false, PARAM_BOOL);
 $cardlanguageurl = $showexam
     ? new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es'], $cardid)
-    : new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es']);
+    : new moodle_url($cardurl, ['lang' => $spanish ? 'en' : 'es'] + ($showoriginalquestion ? ['originalquestion' => 1] : []),
+        $showoriginalquestion ? 'foundations-original-question' : null);
 $cardediturl = new moodle_url($cardurl, ['edit' => 1], 'foundations-draft-editor');
 $cardstored = isset($savedquestions[$cardid]);
-$cardincollection = $showlist || $showexam;
 $cardstatus = $showexam || ($showlist ? $cardstored : $stored !== '') ? $card['status'] : 'candidate';
 $cardrevision = $cardstatus === 'candidate' ? hash('sha256', serialize($card))
     : ($cardincollection ? ($draftrevisions[$cardid] ?? '') : $revision);
@@ -83,7 +87,7 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <a href="<?php echo (new moodle_url($pageurl, [
                 'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
             ] + ($cardstatus === 'published' ? ['quizpublished' => 1] : []), 'foundations-quiz-results'))->out(); ?>"><?php
-                echo s($copy('← View Quiz source', '← Ver pregunta fuente')); ?></a>
+                echo s($copy('Open in Quiz / SCORM', 'Abrir en Quiz / SCORM')); ?></a>
             <?php if ($cardstatus !== 'published'): ?>
                 <form method="post" action="<?php echo (new moodle_url($pageurl, [
                     'panel' => 'quizbank', 'quizquery' => $card['quizSourceId'],
@@ -96,6 +100,12 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                     </button>
                 </form>
             <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($canvieworiginal && !isset($trashrecords[$cardid])): ?>
+            <a href="<?php echo $showoriginalquestion ? (new moodle_url($cardurl, [], 'foundations-preview'))->out()
+                : (new moodle_url($cardurl, ['originalquestion' => 1], 'foundations-original-question'))->out(); ?>"><?php
+                echo s($showoriginalquestion ? $copy('Hide original question', 'Ocultar pregunta original')
+                    : $copy('View original question', 'Ver pregunta original')); ?></a>
         <?php endif; ?>
         <a class="fom-bank__language" href="<?php echo $cardlanguageurl->out(); ?>" lang="<?php echo $spanish ? 'en' : 'es'; ?>">
             <?php echo $spanish ? 'English' : 'Español'; ?></a>
@@ -183,6 +193,25 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 && is_file("$directory/exam-$publishedin.json")); ?>
         <?php endif; ?>
     </div>
+    <?php if ($showoriginalquestion): ?>
+        <?php
+        require_once(__DIR__ . '/foundations-quiz-review.php');
+        try {
+            $originalitem = block_myprogress_foundations_quiz_original($CFG->dataroot, $card);
+        } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
+            $originalitem = null;
+        }
+        ?>
+        <section id="foundations-original-question" class="fom-bank__publication" aria-labelledby="foundations-original-title">
+            <h4 id="foundations-original-title"><?php echo s($copy('Original question', 'Pregunta original')); ?></h4>
+            <?php if ($originalitem === null): ?>
+                <p><?php echo s($copy('This source could not be found in the current Quiz / SCORM bank.',
+                    'No se encontró esta fuente en el banco actual de Quiz / SCORM.')); ?></p>
+            <?php else: ?>
+                <?php $quizoriginalcontent($originalitem); ?>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
         <?php
         $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;

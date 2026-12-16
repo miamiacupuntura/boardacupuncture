@@ -1661,6 +1661,39 @@ $trashcontrol = static function (string $questionid, string $questionrevision = 
     </details>
     <?php
 };
+// Render literal source text for the editor and the comparison inside the question card.
+$quizoriginalcontent = static function (array $item) use ($copy): void {
+    $original = $item['original'];
+    ?>
+    <p lang="en"><?php echo nl2br(s($original['prompt'])); ?></p>
+    <?php if ($item['type'] === 'matching'): ?>
+        <div class="fom-bank__inventory">
+            <table lang="en">
+                <caption><?php echo s($copy('Original matches', 'Correspondencias originales')); ?></caption>
+                <tbody>
+                    <?php foreach ($original['pairs'] as [$left, $right]): ?>
+                        <tr><th scope="row"><?php echo s($left); ?></th><td><?php echo s($right); ?></td></tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php else: ?>
+        <ul class="fom-bank__answers" lang="en">
+            <?php foreach ($original['options'] as $index => $option): ?>
+                <li<?php echo in_array($index, $original['correctOptionIndices'], true) ? ' class="fom-bank__correct"' : ''; ?>>
+                    <strong><?php echo s(chr(65 + $index)); ?>.</strong> <?php echo s($option); ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <p class="fom-bank__key"><strong><?php echo s($copy('Source answer', 'Respuesta en la fuente')); ?></strong>
+            <?php echo s(implode(', ', array_map(static fn(int $index): string => chr(65 + $index),
+                $original['correctOptionIndices']))); ?></p>
+    <?php endif; ?>
+    <?php if (!empty($original['feedback'])): ?>
+        <p class="fom-bank__question-note" lang="en"><?php echo nl2br(s($original['feedback'])); ?></p>
+    <?php endif; ?>
+    <?php
+};
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
 $limit = 4;
 $questioncount = count($drafts);
@@ -1738,7 +1771,7 @@ echo $OUTPUT->header();
 .fom-bank__trash-control summary{cursor:pointer;border:1px solid #b36970;border-radius:5px;color:#872d37;padding:4px 9px;font-size:.88rem;font-weight:700}
 .fom-bank__trash-control form{padding:8px 0}
 .fom-bank__trash-control form button{background:#872d37;border-color:#872d37;color:#fff}
-#foundations-trash{scroll-margin-top:5rem}
+#foundations-trash,#foundations-original-question{scroll-margin-top:8rem}
 .fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
 .fom-bank__publication .fom-bank__card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;margin:5px 0 0}
 .fom-bank__publication .fom-bank__card-actions button{margin:0;white-space:normal}
@@ -2363,23 +2396,7 @@ echo $OUTPUT->header();
         <?php if ($quizmanual && $quizsourceitem !== null): ?>
             <details class="fom-bank__filters" open>
                 <summary><?php echo s($copy('Selected Quiz source', 'Pregunta fuente seleccionada')); ?></summary>
-                <p lang="en"><?php echo s($quizsourceitem['original']['prompt']); ?></p>
-                <?php if ($quizsourceitem['type'] === 'matching'): ?>
-                    <ul lang="en">
-                        <?php foreach ($quizsourceitem['original']['pairs'] as [$left, $right]): ?>
-                            <li><?php echo s("$left → $right"); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php else: ?>
-                    <ul lang="en">
-                        <?php foreach ($quizsourceitem['original']['options'] as $index => $option): ?>
-                            <li><?php echo s(chr(65 + $index) . '. ' . $option); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <p><strong><?php echo s($copy('Source answer', 'Respuesta en la fuente')); ?></strong>
-                        <?php echo s(implode(', ', array_map(static fn(int $index): string => chr(65 + $index),
-                            $quizsourceitem['original']['correctOptionIndices']))); ?></p>
-                <?php endif; ?>
+                <?php $quizoriginalcontent($quizsourceitem); ?>
             </details>
             <?php require(__DIR__ . '/foundations-mock-inference-guide.php'); ?>
         <?php endif; ?>

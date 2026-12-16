@@ -23,6 +23,30 @@ function block_myprogress_foundations_quiz_find(string $dataroot, string $source
     throw new InvalidArgumentException('Quiz source');
 }
 
+/** Retrieve the original Quiz row for display, including sources set aside in reserve. */
+function block_myprogress_foundations_quiz_original(string $dataroot, array $question): ?array {
+    $id = $question['quizSourceId'] ?? '';
+    $fingerprint = $question['quizFingerprint'] ?? '';
+    $reference = $question['source'] ?? '';
+    $directory = "$dataroot/foundations-question-drafts";
+    $reserved = $id === '' ? null : block_myprogress_foundations_quiz_reserved_item($directory, $id);
+    if ($reserved !== null) {
+        return $reserved;
+    }
+
+    $fallback = [];
+    foreach (block_myprogress_foundations_quiz_export($dataroot)['questions'] as $item) {
+        if ($item['sourceId'] === $id) {
+            return $item;
+        }
+        if ($fingerprint !== '' ? ($item['quizFingerprint'] ?? '') === $fingerprint
+                : ($id === '' && block_myprogress_foundations_quiz_reference($item) === $reference)) {
+            $fallback[] = $item;
+        }
+    }
+    return count($fallback) === 1 ? $fallback[0] : null;
+}
+
 /** Identify the reviewed Wood–Earth pair in the Foundations Ke-cycle matching question. */
 function block_myprogress_foundations_quiz_ke_pair(array $item): bool {
     return $item['sourceId'] === 'FQ-3aca0cae19d1f717db3680b7' && $item['type'] === 'matching'
