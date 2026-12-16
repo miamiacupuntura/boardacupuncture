@@ -22,6 +22,8 @@ if (!in_array($examnumber, $examnumbers, true)) {
 $examlabel = $copy("Exam $examnumber", "Examen $examnumber");
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
 $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
+$trashurl = new moodle_url($pageurl, ['panel' => 'trash'], 'foundations-trash');
+$trashrecords = block_myprogress_foundations_trash($directory);
 $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
@@ -80,6 +82,9 @@ $id = optional_param('draft', '', PARAM_RAW_TRIMMED);
 if ($id !== '' && !preg_match('/\AFOM-[a-f0-9]{24}\z/', $id)) {
     throw new invalid_parameter_exception('Invalid Foundations draft ID.');
 }
+if ($id !== '' && isset($trashrecords[$id])) {
+    redirect($trashurl);
+}
 $candidates = [];
 $seed = json_decode(require(__DIR__ . '/foundations-exam-candidates.php'), true, 32, JSON_THROW_ON_ERROR);
 foreach ($clinicalcases as $case) {
@@ -87,7 +92,9 @@ foreach ($clinicalcases as $case) {
 }
 foreach ($seed as $candidate) {
     $candidate = block_myprogress_foundations_import_draft($candidate);
-    $candidates[$candidate['questionId']] = $candidate;
+    if (!isset($trashrecords[$candidate['questionId']])) {
+        $candidates[$candidate['questionId']] = $candidate;
+    }
 }
 $exam2batch = [
     'FOM-8f419d7e69d0a55a3bf5f476', 'FOM-d902d6f32b5216093f1c6360',
@@ -226,6 +233,78 @@ $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
+}
+if ($action === 'trashquestion' || $action === 'restorequestion') {
+    $trashid = required_param('trashid', PARAM_ALPHANUMEXT);
+    if (!preg_match('/\A(?:FOM|FQ)-[a-f0-9]{24}\z/', $trashid)) {
+        throw new invalid_parameter_exception('Invalid Foundations question ID.');
+    }
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    $trasherror = '';
+    try {
+        if (!$lock) {
+            throw new RuntimeException('exam lock');
+        }
+        if ($action === 'restorequestion') {
+            $originalpath = "$directory/$trashid.json";
+            if (is_file($originalpath)) {
+                $original = json_decode((string)file_get_contents($originalpath), true, 32, JSON_THROW_ON_ERROR);
+                $number = block_myprogress_foundations_published_exam_number($original);
+                if ($number !== null && !is_file("$directory/exam-$number.json")
+                        && !block_myprogress_foundations_has_exam_slot(
+                            block_myprogress_foundations_exam_questions(block_myprogress_foundations_read_drafts($directory), $number),
+                            $original['domain'], block_myprogress_foundations_assessment_method($original, $candidates), $candidates
+                        )) {
+                    throw new DomainException('restore slot');
+                }
+            }
+            block_myprogress_foundations_set_trash($directory, $trashid, null);
+        } elseif (!isset($trashrecords[$trashid])) {
+            $trashrevision = optional_param('revision', '', PARAM_ALPHANUM);
+            if (str_starts_with($trashid, 'FQ-')) {
+                require_once(__DIR__ . '/foundations-quiz-review.php');
+                $item = block_myprogress_foundations_quiz_find($CFG->dataroot, $trashid);
+                $record = ['title' => $item['sourceTopic'], 'quizSourceId' => $trashid,
+                    'quizFingerprint' => $item['quizFingerprint'] ?? null,
+                    'prompt' => $item['formattedEnglish']['context'] ?? $item['formattedEnglish']['prompt']];
+            } else {
+                $revisions = [];
+                $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
+                $snapshot = is_file($examfile) ? json_decode((string)file_get_contents($examfile), true, 32, JSON_THROW_ON_ERROR) : [];
+                $item = $saved[$trashid] ?? $candidates[$trashid] ?? (array_column($snapshot['questions'] ?? [], null, 'questionId')[$trashid] ?? null);
+                if ($item === null || $trashrevision !== ($revisions[$trashid] ?? '')) {
+                    throw new DomainException('revision');
+                }
+                $record = ['title' => $item['topic'], 'prompt' => $item[$lang]['prompt']]
+                    + array_intersect_key($item, ['quizSourceId' => true, 'quizFingerprint' => true]);
+            }
+            block_myprogress_foundations_set_trash($directory, $trashid,
+                $record + ['trashed' => time(), 'trashedBy' => (int)$USER->id], $trashrevision);
+        }
+    } catch (DomainException $failure) {
+        $trasherror = $failure->getMessage() === 'restore slot'
+            ? $copy('The exam has no slot for this question. Free a compatible slot before restoring it.',
+                'El examen no tiene cupo para esta pregunta. Libera un cupo compatible antes de restaurarla.')
+            : $copy('The question changed. Reload it before moving it to the trash.',
+                'La pregunta cambió. Recárgala antes de moverla a la papelera.');
+    } catch (InvalidArgumentException | RuntimeException | JsonException $failure) {
+        $trasherror = $copy('Moodle could not update the trash. Reload and try again.',
+            'Moodle no pudo actualizar la papelera. Recarga y vuelve a intentarlo.');
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($trasherror !== '') {
+        redirect($action === 'restorequestion' ? $trashurl : new moodle_url($pageurl,
+            str_starts_with($trashid, 'FQ-') ? ['panel' => 'quizbank'] + $quizbrowsestate : ['draft' => $trashid]),
+            $trasherror, null, \core\output\notification::NOTIFY_ERROR);
+    }
+    $trashed = $action === 'trashquestion';
+    $destination = $trashed && ($panel === 'quizbank' || $quizdraftparams)
+        ? new moodle_url($pageurl, $quizbrowsestate, 'foundations-quiz-results') : $trashurl;
+    redirect($destination, $trashed ? $copy('Question moved to the trash.', 'Pregunta movida a la papelera.')
+        : $copy('Question restored.', 'Pregunta restaurada.'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 if ($action === 'browseavailable') {
     $targetexam = required_param('generationexam', PARAM_INT);
@@ -373,11 +452,13 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             $error = $copy('The AI changed the matched answer. Choose which answer to keep in the draft.',
                 'La IA cambió la respuesta del par. Elige cuál conservar en el borrador.');
         } catch (DomainException $failure) {
-            $error = $failure->getMessage() === 'provider'
-                ? $copy('Moodle AI is unavailable. You can edit this source manually.',
-                    'La IA de Moodle no está disponible. Puedes editar esta pregunta manualmente.')
-                : $copy('A matching question is already in the bank. The existing version was kept.',
-                    'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.');
+            $error = match ($failure->getMessage()) {
+                'provider' => $copy('Moodle AI is unavailable. You can edit this source manually.',
+                    'La IA de Moodle no está disponible. Puedes editar esta pregunta manualmente.'),
+                'question in trash' => $copy('This question was moved to the trash.', 'Esta pregunta se movió a la papelera.'),
+                default => $copy('A matching question is already in the bank. The existing version was kept.',
+                    'Ya existe una pregunta coincidente en el banco. Se conservó la versión guardada.'),
+            };
         } catch (UnexpectedValueException | InvalidArgumentException $failure) {
             $error = $failure->getMessage() === 'ambiguous eye colour key'
                 ? $copy('Verify the source before drafting. The stem gives a dull white colour, but the recorded answer is Heat.',
@@ -1348,7 +1429,8 @@ $showguideline = $id === '' && $panel === 'guideline';
 $showquizbrowser = $id === '' && $panel === 'quizbank';
 $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showquizbrowser
     && ($manual || $panel === 'generate' || $action === 'generate');
-$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser;
+$showtrash = $id === '' && $panel === 'trash';
+$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser && !$showtrash;
 $examsummaries = [];
 $comparisonquestions = [];
 if ($showexam || $showlist) {
@@ -1495,6 +1577,7 @@ $activeparams = match (true) {
     $showexam => ['panel' => 'exam'],
     $showclinical => ['panel' => 'clinical'],
     $showquizbrowser => $quizbrowsestate,
+    $showtrash => ['panel' => 'trash'],
     $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] + $quizdraftparams : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
@@ -1539,7 +1622,7 @@ if ($showguideline) {
     foreach ($returnfields as $key => $type) {
         $value = optional_param('from' . $key, null, $type);
         if (($value || ($key === 'quizavailable' && $value !== null))
-                && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank'], true))
+                && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank', 'trash'], true))
                 && ($key !== 'draft' || preg_match('/\AFOM-[a-f0-9]{24}\z/', $value))) {
             $returnstate[$key] = $value;
         }
@@ -1557,6 +1640,27 @@ if ($showguideline) {
 $guidelinepanelurl = new moodle_url($pageurl, ['panel' => 'guideline'] + $returnquery + $listparams);
 $guidelinebackurl = new moodle_url($pageurl, $returnstate + $listparams);
 $activeurl = new moodle_url($pageurl, $activeparams + $listparams);
+$trashcontrol = static function (string $questionid, string $questionrevision = '', bool $releasedcopy = false)
+        use ($copy, $pageurl, $quizbrowsestate, $quizdraftparams, $showquizbrowser, $showexam): void {
+    $url = new moodle_url($pageurl, ($showquizbrowser || $quizdraftparams) ? $quizbrowsestate : ($showexam ? ['panel' => 'exam'] : []));
+    ?>
+    <details class="fom-bank__trash-control">
+        <summary><?php echo s($copy('Delete question', 'Eliminar pregunta')); ?></summary>
+        <form method="post" action="<?php echo $url->out(); ?>">
+            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+            <input type="hidden" name="trashid" value="<?php echo s($questionid); ?>">
+            <input type="hidden" name="revision" value="<?php echo s($questionrevision); ?>">
+            <p><?php echo s($releasedcopy
+                ? $copy('Move this question to the trash? The released exam keeps its copy.',
+                    '¿Mover esta pregunta a la papelera? El examen publicado conserva su copia.')
+                : $copy('Move this question to the trash? You can restore it later.',
+                    '¿Mover esta pregunta a la papelera? Puedes restaurarla después.')); ?></p>
+            <button name="action" value="trashquestion" type="submit"><?php
+                echo s($copy('Move to trash', 'Mover a la papelera')); ?></button>
+        </form>
+    </details>
+    <?php
+};
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
 $limit = 4;
 $questioncount = count($drafts);
@@ -1631,6 +1735,10 @@ echo $OUTPUT->header();
 .fom-bank__card-actions .fom-bank__language{border-color:#8754d8;color:#5424a8;background:#fbf7ff}
 .fom-bank__card-actions button{background:#087d75;border-color:#087d75;border-radius:5px}
 .fom-bank__card-actions button:disabled{background:#efedf2;color:#5a5267;border-color:#cec8d6}
+.fom-bank__trash-control summary{cursor:pointer;border:1px solid #b36970;border-radius:5px;color:#872d37;padding:4px 9px;font-size:.88rem;font-weight:700}
+.fom-bank__trash-control form{padding:8px 0}
+.fom-bank__trash-control form button{background:#872d37;border-color:#872d37;color:#fff}
+#foundations-trash{scroll-margin-top:5rem}
 .fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
 .fom-bank__publication .fom-bank__card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;margin:5px 0 0}
 .fom-bank__publication .fom-bank__card-actions button{margin:0;white-space:normal}
@@ -1686,6 +1794,7 @@ echo $OUTPUT->header();
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, [], 'foundations-saved-drafts'))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
+            <a href="<?php echo $trashurl->out(); ?>"><?php echo s($copy('Trash', 'Papelera')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
                 echo s($copy('Exam builder', 'Constructor de examen') . ' · ' . $examlabel); ?> · <?php echo array_sum($counts); ?>/100</a>
             <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'panel' => 'exam'], 'foundations-exam-questions'))->out(); ?>"><?php
@@ -1750,6 +1859,27 @@ echo $OUTPUT->header();
     </script>
     <?php if ($error !== '' && $action !== 'review' && !($showquizbrowser && $action === 'reviewquizsource')): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
+    <?php endif; ?>
+    <?php if ($showtrash): ?>
+        <section class="fom-bank__panel" id="foundations-trash" aria-labelledby="foundations-trash-title">
+            <h3 id="foundations-trash-title"><?php echo s($copy('Trash', 'Papelera')); ?></h3>
+            <?php if (!$trashrecords): ?>
+                <p><?php echo s($copy('The trash is empty.', 'La papelera está vacía.')); ?></p>
+            <?php endif; ?>
+            <?php uasort($trashrecords, static fn(array $left, array $right): int => ($right['trashed'] ?? 0) <=> ($left['trashed'] ?? 0)); ?>
+            <?php foreach ($trashrecords as $trashid => $record): ?>
+                <article class="fom-bank__question">
+                    <strong><?php echo s($record['title']); ?></strong>
+                    <span class="fom-bank__badge"><?php echo s($trashid); ?></span>
+                    <p><?php echo s($record['prompt']); ?></p>
+                    <form method="post" action="<?php echo $trashurl->out(); ?>">
+                        <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                        <input type="hidden" name="trashid" value="<?php echo s($trashid); ?>">
+                        <button name="action" value="restorequestion" type="submit"><?php echo s($copy('Restore question', 'Restaurar pregunta')); ?></button>
+                    </form>
+                </article>
+            <?php endforeach; ?>
+        </section>
     <?php endif; ?>
     <?php if ($showquizbrowser): ?>
         <?php require(__DIR__ . '/foundations-quiz-browser.php'); ?>

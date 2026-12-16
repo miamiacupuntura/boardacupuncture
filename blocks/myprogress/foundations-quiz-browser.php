@@ -79,7 +79,13 @@ try {
         $quizsavedbyorigin = array_column($savedquestions, null, 'source');
         $quizsavedbysourceid = array_column($savedquestions, null, 'quizSourceId');
         $quizsavedbyfingerprint = array_column($savedquestions, null, 'quizFingerprint');
+        $trashedorigins = block_myprogress_foundations_trashed_quiz_origins($trashrecords);
+        $trashedfingerprints = array_fill_keys(array_filter(array_column($trashrecords, 'quizFingerprint')), true);
         foreach ($quizitems as $position => $question) {
+            if (isset($trashedorigins[$question['sourceId']]) || isset($trashedfingerprints[$question['quizFingerprint'] ?? ''])) {
+                unset($quizitems[$position]);
+                continue;
+            }
             $linked = block_myprogress_foundations_quiz_linked($question, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid)
                 ?? $quizsavedbyfingerprint[$question['quizFingerprint'] ?? ''] ?? null;
             $published = ($linked['status'] ?? '') === 'published';
@@ -588,6 +594,7 @@ try {
                             <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
+                    <?php $trashcontrol($quizitem['sourceId']); ?>
                 </div>
                 <?php if (!empty($quizformatted['context'])): ?>
                     <p class="fom-bank__case" lang="en"><?php echo s($quizformatted['context']); ?></p>

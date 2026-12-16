@@ -124,6 +124,9 @@ function block_myprogress_foundations_write_draft(string $directory, string $id,
     $temporary = null;
     try {
         $path = "$directory/$id.json";
+        if (preg_match('/\AFOM-[a-f0-9]{24}\z/', $id) && is_file("$directory/trash/archived-$id.json")) {
+            throw new DomainException('question in trash');
+        }
         if (is_file($path)) {
             if ($revision === '' || hash_file('sha256', $path) !== $revision) {
                 throw new DomainException('revision');
@@ -233,6 +236,9 @@ function block_myprogress_foundations_outline_area(array $question, array $candi
 function block_myprogress_foundations_read_drafts(string $directory, ?array &$revisions = null): array {
     $drafts = [];
     foreach (glob("$directory/FOM-*.json") ?: [] as $path) {
+        if (is_file("$directory/trash/archived-" . basename($path))) {
+            continue;
+        }
         $content = (string)file_get_contents($path);
         $draft = json_decode($content, true);
         if (isset($draft['updated'], $draft['topic'], $draft['domain'], $draft['questionId'])) {
@@ -245,6 +251,55 @@ function block_myprogress_foundations_read_drafts(string $directory, ?array &$re
     return $drafts;
 }
 
+/** Return archived question references. Original content stays in its private store. */
+function block_myprogress_foundations_trash(string $directory): array {
+    $records = [];
+    foreach (glob("$directory/trash/archived-*.json") ?: [] as $path) {
+        if (preg_match('/\Aarchived-((?:FOM|FQ)-[a-f0-9]{24})\.json\z/', basename($path), $match)) {
+            $data = json_decode((string)file_get_contents($path), true);
+            if (is_array($data)) {
+                $records[$match[1]] = $data;
+            }
+        }
+    }
+    return $records;
+}
+
+/** Identify the Quiz rows associated with archived bank questions. */
+function block_myprogress_foundations_trashed_quiz_origins(array $trash): array {
+    return array_fill_keys([...array_keys($trash), ...array_column($trash, 'quizSourceId')], true);
+}
+
+/** Move a single reference to or from the trash while holding its draft lock. */
+function block_myprogress_foundations_set_trash(string $directory, string $id, ?array $record, string $revision = ''): void {
+    if (!preg_match('/\A(?:FOM|FQ)-[a-f0-9]{24}\z/', $id)) {
+        throw new InvalidArgumentException('trash question ID');
+    }
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_drafts')->get_lock($id, 5);
+    if (!$lock) {
+        throw new RuntimeException('trash lock');
+    }
+    try {
+        $path = "$directory/trash/archived-$id.json";
+        clearstatcache(true, $path);
+        if ($record === null) {
+            if (is_file($path) && !unlink($path)) {
+                throw new RuntimeException('restore question');
+            }
+        } elseif (!is_file($path)) {
+            $original = "$directory/$id.json";
+            clearstatcache(true, $original);
+            $currentrevision = is_file($original) ? hash_file('sha256', $original) : '';
+            if ($currentrevision !== $revision) {
+                throw new DomainException('revision');
+            }
+            block_myprogress_foundations_write_draft("$directory/trash", "archived-$id", $record, '');
+        }
+    } finally {
+        $lock->release();
+    }
+}
+
 /** Read publications available for student practice, including released exam snapshots and cases. */
 function block_myprogress_foundations_practice_questions(string $directory): array {
     $approved = array_filter(block_myprogress_foundations_read_drafts($directory),
@@ -253,6 +308,7 @@ function block_myprogress_foundations_practice_questions(string $directory): arr
         $snapshot = json_decode((string)file_get_contents("$directory/exam-$number.json"), true);
         $approved += array_column($snapshot['questions'] ?? [], null, 'questionId');
     }
+    $approved = array_diff_key($approved, block_myprogress_foundations_trash($directory));
     $casequestions = [];
     foreach ($approved as $id => $question) {
         $caseid = $question['caseId'] ?? '';

@@ -176,6 +176,12 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <a href="<?php echo (new moodle_url($cardurl, ['download' => 1]))->out(); ?>"><?php
                 echo s($copy('Download JSON', 'Descargar JSON')); ?></a>
         <?php endif; ?>
+        <?php if (isset($trashrecords[$cardid])): ?>
+            <a href="<?php echo $trashurl->out(); ?>"><?php echo s($copy('In trash', 'En la papelera')); ?></a>
+        <?php else: ?>
+            <?php $trashcontrol($cardid, $cardstored ? $cardrevision : '', $publishedin !== null
+                && is_file("$directory/exam-$publishedin.json")); ?>
+        <?php endif; ?>
     </div>
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
         <?php

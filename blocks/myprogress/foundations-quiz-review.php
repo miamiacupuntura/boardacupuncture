@@ -7,7 +7,9 @@ require_once(__DIR__ . '/foundations-quiz-reserve.php');
 
 /** Resolve the exact item selected in the browser. */
 function block_myprogress_foundations_quiz_find(string $dataroot, string $sourceid): array {
-    if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $sourceid)) {
+    $trash = block_myprogress_foundations_trash("$dataroot/foundations-question-drafts");
+    if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $sourceid)
+            && !isset(block_myprogress_foundations_trashed_quiz_origins($trash)[$sourceid])) {
         $reserved = block_myprogress_foundations_quiz_reserved_item("$dataroot/foundations-question-drafts", $sourceid);
         if ($reserved !== null) {
             return $reserved;
@@ -293,6 +295,11 @@ function block_myprogress_foundations_quiz_save_review(
         throw new RuntimeException('lock');
     }
     try {
+        $trash = block_myprogress_foundations_trash($directory);
+        if (isset(block_myprogress_foundations_trashed_quiz_origins($trash)[$item['sourceId']])
+                || (isset($item['quizFingerprint']) && in_array($item['quizFingerprint'], array_column($trash, 'quizFingerprint'), true))) {
+            throw new DomainException('question in trash');
+        }
         $saved = block_myprogress_foundations_read_drafts($directory);
         $linked = block_myprogress_foundations_quiz_linked(
             $item, $saved, array_column($saved, null, 'source'), array_column($saved, null, 'quizSourceId')

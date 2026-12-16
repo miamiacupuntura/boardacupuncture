@@ -200,8 +200,11 @@ function block_myprogress_foundations_pick_quiz_source(
         $answercoverage[$category][$answer] = ($answercoverage[$category][$answer] ?? 0) + 1;
     }
     $priorities = block_myprogress_foundations_exam_quotas();
-    $reserved = block_myprogress_foundations_quiz_reserve("$dataroot/foundations-question-drafts");
-    $seen = array_fill_keys(array_merge($reviewed, array_column($reserved, 'quizFingerprint')), true);
+    $directory = "$dataroot/foundations-question-drafts";
+    $reserved = block_myprogress_foundations_quiz_reserve($directory);
+    $trash = block_myprogress_foundations_trash($directory);
+    $seen = array_fill_keys(array_merge($reviewed, array_column($reserved, 'quizFingerprint'),
+        array_column($trash, 'quizFingerprint')), true);
     $usedsources = array_flip(array_column($saved + $candidates, 'source'));
     $best = null;
     $bestrank = null;
@@ -237,7 +240,7 @@ function block_myprogress_foundations_pick_quiz_source(
             $fingerprint = block_myprogress_foundations_quiz_fingerprint([$stem, $options, $key]);
             $id = 'FOM-' . substr(hash('sha256', "Foundations Quiz:$fingerprint"), 0, 24);
             $source = 'Foundations Quiz · ' . $group['name'] . ' · #' . ($index + 1);
-            if (isset($seen[$fingerprint]) || isset($saved[$id]) || isset($candidates[$id]) || isset($usedsources[$source])) {
+            if (isset($seen[$fingerprint]) || isset($trash[$id]) || isset($saved[$id]) || isset($candidates[$id]) || isset($usedsources[$source])) {
                 continue;
             }
             $bucket = $method ?: $meta['outlineArea'];
