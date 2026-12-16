@@ -1,18 +1,26 @@
 <?php
 // This file is part of Moodle - http://moodle.org/.
 
-/** Classify the existing Heart Fire question by the pattern it asks the learner to identify. */
+/** Classify an Exam 7 draft by the pattern it asks the learner to identify. */
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
 define('CLI_SCRIPT', true);
 
-$moodleroot = $argv[1] ?? '/var/www/html/moodle';
+$blood = in_array('--blood-deficiency', $argv, true);
+$arguments = array_values(array_diff(array_slice($argv, 1), ['--blood-deficiency']));
+$moodleroot = $arguments[0] ?? '/var/www/html/moodle';
 require($moodleroot . '/config.php');
 require_once($moodleroot . '/blocks/myprogress/foundations-question-drafts.php');
 
-$id = 'FOM-14c9719fddbc0c087db2f681';
+[$id, $number, $expectedanswer, $category, $area, $chapter, $label] = $blood ? [
+    'FOM-d6ee229948dff9798a5ae576', 96, '/\A(?:xue|blood)[\s\p{Pd}]+deficiency\z/ui',
+    'vitalpatterns', 'vitals', 'ch31', 'Patrones de Qi, Sangre y Líquidos Corporales',
+] : [
+    'FOM-14c9719fddbc0c087db2f681', 94, '/\Aheart[\s\p{Pd}]+fire\z/ui',
+    'zangfupatterns', 'zangfu', 'ch32', 'Patrones de Zang Fu · Patrones de Corazón',
+];
 $examnumber = 7;
 $directory = $CFG->dataroot . '/foundations-question-drafts';
 
@@ -23,23 +31,23 @@ try {
     $answer = $draft['en']['options'][$draft['correctLabel'] ?? ''] ?? '';
     if (($draft['status'] ?? '') !== 'draft'
             || ($draft['reservedExam'] ?? $draft['reviewExam'] ?? null) !== $examnumber
-            || !preg_match('/\Aheart[\s\p{Pd}]+fire\z/ui', trim($answer))) {
-        throw new DomainException('Se esperaba el borrador de Fuego de Corazón asignado al Exam 7.');
+            || !preg_match($expectedanswer, trim($answer))) {
+        throw new DomainException("Se esperaba el borrador #$number asignado al Exam 7 con su clave original.");
     }
 
     $updated = $draft;
     $updated['domain'] = 'differentiation';
-    $updated['category'] = 'zangfupatterns';
-    $updated['outlineArea'] = 'zangfu';
-    $updated['chapter'] = 'ch32';
+    $updated['category'] = $category;
+    $updated['outlineArea'] = $area;
+    $updated['chapter'] = $chapter;
     unset($updated['assessmentMethod']);
     if ($updated !== $draft) {
         $updated['updated'] = time();
         $updated['updatedBy'] = (int)get_admin()->id;
         block_myprogress_foundations_write_draft($directory, $id, $updated, $revisions[$id]);
-        echo "Pregunta #94 clasificada en Dominio II · Patrones de Zang Fu · Patrones de Corazón.\n";
+        echo "Pregunta #$number clasificada en Dominio II · $label.\n";
     } else {
-        echo "La pregunta #94 ya está clasificada en Dominio II.\n";
+        echo "La pregunta #$number ya está clasificada en Dominio II.\n";
     }
 
     $counts = block_myprogress_foundations_exam_counts($saved, $examnumber);
