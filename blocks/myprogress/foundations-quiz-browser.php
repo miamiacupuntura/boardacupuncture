@@ -229,10 +229,10 @@ try {
             uksort($quizmatches, static fn(int $left, int $right): int => $quizrank[$left] <=> $quizrank[$right]);
         }
         $quizmatchedcount = count($quizmatches);
-        $quizlastpage = max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
+        $quizlastpage = $quizall ? 0 : max(0, (int)ceil($quizmatchedcount / $quizlimit) - 1);
         $quizpage = min($activeparams['quizpage'] ?? 0, $quizlastpage);
         $quizoffset = $quizpage * $quizlimit;
-        $quizrows = array_slice($quizmatches, $quizoffset, $quizlimit, true);
+        $quizrows = $quizall ? $quizmatches : array_slice($quizmatches, $quizoffset, $quizlimit, true);
         $quizfilters = array_filter(
             ['quiztype' => $quiztype, 'quiztopic' => $quiztopic, 'quizquery' => $quizquery, 'quizcoverage' => $quizcoverage],
             static fn(string $value): bool => $value !== ''
@@ -343,10 +343,15 @@ try {
                         <?php endfor; ?>
                     </select>
                 </label>
+                <label>
+                    <input type="checkbox" name="quizall" value="1"<?php echo $quizall ? ' checked' : ''; ?>>
+                    <?php echo s($copy('Show all results on one page', 'Ver todos los resultados en una página')); ?>
+                </label>
                 <button type="submit"><?php echo s($copy('Search', 'Buscar')); ?></button>
                 <?php if ($quizfilters): ?>
                     <?php $quizclearurl = new moodle_url($quizviewurl,
-                        ['quizlimit' => $quizlimit, 'quizavailable' => (int)$quizavailable], 'foundations-quiz-results'); ?>
+                        ['quizlimit' => $quizlimit, 'quizavailable' => (int)$quizavailable]
+                            + ($quizall ? ['quizall' => 1] : []), 'foundations-quiz-results'); ?>
                     <a href="<?php echo $quizclearurl->out(); ?>"><?php echo s($copy('Clear filters', 'Quitar filtros')); ?></a>
                 <?php endif; ?>
             </div>
@@ -378,7 +383,7 @@ try {
                 echo s($copy('Available questions by format', 'Preguntas disponibles por formato')); ?>">
                 <?php foreach ($quiztypes as $type => $label): ?>
                     <?php $fiturl = new moodle_url($quizviewurl, ['quiztype' => $type, 'quizlimit' => $quizlimit, 'quizavailable' => 1]
-                        + $quizfilters, 'foundations-quiz-results'); ?>
+                        + ($quizall ? ['quizall' => 1] : []) + $quizfilters, 'foundations-quiz-results'); ?>
                     <a href="<?php echo $fiturl->out(); ?>"<?php echo $quiztype === $type ? ' aria-current="page"' : ''; ?>>
                         <?php echo s($label); ?> (<?php echo (int)($quizfitcounts[$type] ?? 0); ?>)
                     </a>
@@ -393,7 +398,7 @@ try {
                     $matches = $quizmethodtotals[$method] ?? 0;
                     $methodurl = new moodle_url($quizviewurl, [
                         'quiztopic' => 'method:' . $method, 'quizlimit' => $quizlimit, 'quizavailable' => 1,
-                    ] + $quizfilters, 'foundations-quiz-results');
+                    ] + ($quizall ? ['quizall' => 1] : []) + $quizfilters, 'foundations-quiz-results');
                     ?>
                     <a href="<?php echo $methodurl->out(); ?>"><?php echo s($methods[$method] . $copy(
                         " · $gap open · $matches candidates", " · $gap cupos · $matches candidatas")); ?></a>

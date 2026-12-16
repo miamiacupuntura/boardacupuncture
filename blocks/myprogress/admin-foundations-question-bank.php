@@ -26,6 +26,7 @@ $panel = optional_param('panel', '', PARAM_ALPHA);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
 $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
+$quizall = optional_param('quizall', false, PARAM_BOOL);
 $quizquery = optional_param('quizquery', '', PARAM_RAW_TRIMMED);
 $examfile = "$directory/exam-$examnumber.json";
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
@@ -43,6 +44,7 @@ $quizbrowsestate = ['panel' => 'quizbank'] + array_filter([
     'quizcoverage' => $quizcoverage,
     'quizpage' => max(0, optional_param('quizpage', 0, PARAM_INT)),
     'quizlimit' => $quizlimit,
+    'quizall' => (int)$quizall,
 ], static fn($value): bool => $value !== 0 && $value !== '') + ['quizavailable' => (int)$quizavailable];
 $quizdraftparams = $panel === 'quizbank' || optional_param('quizreturn', false, PARAM_BOOL)
     ? ['quizreturn' => 1] + array_diff_key($quizbrowsestate, ['panel' => true]) : [];
@@ -223,6 +225,16 @@ $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
+}
+if ($action === 'browseavailable') {
+    $targetexam = required_param('generationexam', PARAM_INT);
+    if (!in_array($targetexam, $examnumbers, true)) {
+        throw new invalid_parameter_exception('Unknown Foundations exam.');
+    }
+    redirect(new moodle_url($route, [
+        'lang' => $lang, 'exam' => $targetexam, 'panel' => 'quizbank',
+        'quizavailable' => 1, 'quizall' => 1, 'quizcoverage' => 'mixed',
+    ], 'foundations-quiz-results'));
 }
 $aiaction = \core_ai\aiactions\generate_text::class;
 $providers = \core_ai\manager::get_providers_for_actions([$aiaction], true);
@@ -1451,6 +1463,7 @@ $returnfields = [
     'quizcoverage' => PARAM_ALPHA,
     'quizpage' => PARAM_INT,
     'quizlimit' => PARAM_INT,
+    'quizall' => PARAM_BOOL,
     'quizavailable' => PARAM_BOOL,
 ];
 $returnstate = [];
@@ -1583,7 +1596,7 @@ echo $OUTPUT->header();
 .fom-bank fieldset{min-width:0;padding:12px;border:1px solid #cadbe4;border-radius:8px;background:#f7fbfa}
 .fom-bank legend{font-size:1rem;font-weight:700}
 .fom-bank fieldset label+label{margin-top:10px}
-.fom-bank__quiz-generation{display:flex;align-items:stretch;gap:5px}
+.fom-bank__quiz-generation{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px}
 .fom-bank__quiz-generation select{padding:4px 5px;border:1px solid #9db6c5;border-radius:6px;background:#fff;color:#17364a}
 .fom-bank__list{padding-inline-start:20px;margin-bottom:0}
 .fom-bank__list li{padding-block:4px}
@@ -1615,7 +1628,7 @@ echo $OUTPUT->header();
             <form id="foundations-quiz-generation" class="fom-bank__quiz-generation" method="post" action="<?php
                 echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                <select name="generationexam" aria-label="<?php echo s($copy('Exam for the new draft', 'Examen del nuevo borrador')); ?>">
+                <select name="generationexam" aria-label="<?php echo s($copy('Target exam', 'Examen de destino')); ?>">
                     <?php foreach ($examnumbers as $number): ?>
                         <option value="<?php echo $number; ?>"<?php echo $number === ($generationexam ?? $defaultgenerationexam)
                             ? ' selected' : ''; ?>>
@@ -1627,6 +1640,8 @@ echo $OUTPUT->header();
                     'Preparing draft…', 'Preparando borrador…'
                 )); ?>"><?php
                     echo s($copy('Create from Quiz / SCORM', 'Crear desde Quiz / SCORM')); ?></button>
+                <button type="submit" name="action" value="browseavailable"><?php
+                    echo s($copy('Show all available questions', 'Ver todas las preguntas disponibles')); ?></button>
             </form>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'quizbank']))->out(); ?>"<?php
                 echo $showquizbrowser && !$quizreserveonly && !$quizpublishedonly ? ' aria-current="page"' : ''; ?>><?php
@@ -1649,6 +1664,9 @@ echo $OUTPUT->header();
         const quizButton = quizGeneration.querySelector('button[type="submit"]');
         const quizButtonLabel = quizButton.textContent;
         quizGeneration.addEventListener('submit', (event) => {
+            if (event.submitter !== quizButton) {
+                return;
+            }
             if (quizGeneration.getAttribute('aria-busy') === 'true') {
                 event.preventDefault();
                 return;
