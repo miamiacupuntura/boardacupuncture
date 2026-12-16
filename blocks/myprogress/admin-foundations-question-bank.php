@@ -142,6 +142,7 @@ $error = '';
 $idea = '';
 $manualfeedback = [];
 $feedbackinvalid = false;
+$completionlanguage = '';
 $domain = $draft['domain'] ?? '';
 $topic = $draft['topic'] ?? '';
 $category = $draft['category'] ?? '';
@@ -1109,6 +1110,10 @@ PROMPT;
     $source = optional_param('source', '', PARAM_RAW_TRIMMED);
     if ($action === 'save') {
         $revision = $id === '' ? '' : required_param('revision', PARAM_ALPHANUM);
+        $selectedlanguage = optional_param('completewithai', '', PARAM_ALPHA);
+        if ($id === '' && in_array($selectedlanguage, ['en', 'es'], true)) {
+            $completionlanguage = $selectedlanguage;
+        }
         $editorlocale = optional_param('editorlocale', '', PARAM_ALPHA);
         $editlocales = $id !== '' && in_array($editorlocale, ['en', 'es'], true) ? [$editorlocale] : ['en', 'es'];
         $draft['correctLabel'] = optional_param('key', '', PARAM_ALPHA);
@@ -1123,6 +1128,9 @@ PROMPT;
             $feedback = optional_param("{$locale}_feedback", null, PARAM_RAW_TRIMMED);
             if ($feedback !== null) {
                 $manualfeedback[$locale] = $feedback;
+                if ($completionlanguage !== '') {
+                    continue;
+                }
                 try {
                     $draft[$locale] = block_myprogress_foundations_manual_feedback($feedback, $locale === 'es') + $draft[$locale];
                 } catch (InvalidArgumentException $failure) {
@@ -1188,6 +1196,13 @@ PROMPT;
             }
         }
 
+        if ($completionlanguage !== '') {
+            if (!$aienabled) {
+                throw new UnexpectedValueException('provider unavailable');
+            }
+            $draft = block_myprogress_foundations_complete_manual_draft($draft, $completionlanguage,
+                $manualfeedback[$completionlanguage] ?? '', $context->id, (int)$USER->id);
+        }
         $content = block_myprogress_foundations_validate_draft($draft);
         if (($caseinference || $quizmanual) && (!isset($content['en']['inference2']) || !isset($content['es']['inference2']))) {
             if ($action === 'generate') {
@@ -1241,8 +1256,11 @@ PROMPT;
             \core\output\notification::NOTIFY_SUCCESS
         );
     } catch (UnexpectedValueException $failure) {
-        $error = $copy('Moodle AI did not return a complete bilingual question. Check the notes and try again.',
-            'La IA de Moodle no devolvió una pregunta bilingüe completa. Revisa los apuntes y vuelve a intentarlo.');
+        $error = $completionlanguage !== ''
+            ? $copy('Moodle AI could not complete the translation. Your text is still in the form.',
+                'La IA de Moodle no pudo completar la traducción. Tu texto sigue en el formulario.')
+            : $copy('Moodle AI did not return a complete bilingual question. Check the notes and try again.',
+                'La IA de Moodle no devolvió una pregunta bilingüe completa. Revisa los apuntes y vuelve a intentarlo.');
     } catch (DomainException $failure) {
         $error = $copy('Another session updated this draft. Open the saved version before editing it again.',
             'Otra sesión actualizó este borrador. Abre la versión guardada antes de editarla de nuevo.');
@@ -1251,6 +1269,15 @@ PROMPT;
             $failure->getMessage() === 'manual feedback' => $copy(
                 'Keep the inference and A–D headings in the feedback and add text after each required heading.',
                 'Conserva los encabezados de inferencia y de las opciones A–D y añade texto después de cada encabezado requerido.'),
+            $failure->getMessage() === 'incomplete author language' => $copy(
+                'Enter a stem, four distinct options and a correct answer in the language you want to use.',
+                'Completa el enunciado, cuatro opciones distintas y la clave para el idioma que quieres usar.'),
+            $completionlanguage !== '' && $failure->getMessage() === 'metadata' => $copy(
+                'Check the domain, topic and classification before completing the translation.',
+                'Revisa el dominio, el tema y la clasificación antes de completar la traducción.'),
+            $completionlanguage !== '' => $copy(
+                'The automatic review did not return a complete bilingual draft. Your text is still in the form.',
+                'La revisión automática no devolvió un borrador bilingüe completo. Tu texto sigue en el formulario.'),
             $quizmanual => $copy('Complete both languages with four distinct choices, two inference steps, and feedback for each option.',
                 'Completa ambos idiomas con cuatro opciones distintas, dos pasos de inferencia y feedback para cada opción.'),
             default => $copy('Complete the domain, topic and required fields. Each language needs four distinct choices.',
@@ -2280,7 +2307,7 @@ echo $OUTPUT->header();
             </label>
             <?php if ($manual): ?>
                 </details>
-                <label class="fom-bank__field"><?php echo s($copy('Correct option in both languages', 'Opción correcta en ambos idiomas')); ?>
+                <label class="fom-bank__field"><?php echo s($copy('Correct option', 'Opción correcta')); ?>
                     <select name="key" required>
                         <option value=""><?php echo s($copy('Choose the answer', 'Elige la respuesta')); ?></option>
                         <?php foreach ($letters as $letter): ?>
@@ -2289,6 +2316,10 @@ echo $OUTPUT->header();
                         <?php endforeach; ?>
                     </select>
                 </label>
+                <?php if ($aienabled && $id === ''): ?>
+                    <p><?php echo s($copy('To write in one language, fill in its stem and four options, then use its completion button.',
+                        'Para redactar en un solo idioma, completa su enunciado y las cuatro opciones. Luego usa el botón de ese idioma.')); ?></p>
+                <?php endif; ?>
                 <div<?php echo $id === '' ? ' class="fom-bank__columns"' : ''; ?>>
                     <?php $editorlabels = ['en' => 'English', 'es' => 'Español']; ?>
                     <?php foreach ($id === '' ? $editorlabels : [$lang => $editorlabels[$lang]] as $locale => $label): ?>
@@ -2320,6 +2351,11 @@ echo $OUTPUT->header();
                                 <textarea name="<?php echo $locale; ?>_feedback" rows="10" maxlength="17000" required><?php
                                     echo s($manualfeedback[$locale] ?? implode("\n\n", $feedbacklines)); ?></textarea>
                             </label>
+                            <?php if ($aienabled && $id === ''): ?>
+                                <?php $completionlabel = $locale === 'en' ? $copy('English', 'inglés') : $copy('Spanish', 'español'); ?>
+                                <button type="submit" name="completewithai" value="<?php echo s($locale); ?>" formnovalidate><?php
+                                    echo s($copy("Complete from $completionlabel and save", "Completar desde $completionlabel y guardar")); ?></button>
+                            <?php endif; ?>
                         </fieldset>
                     <?php endforeach; ?>
                 </div>
