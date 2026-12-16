@@ -180,9 +180,30 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
         <?php
         $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;
-        $targetavailability = $quizdraftparams ? $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions) : '';
+        $targetavailability = $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions);
+        $slotdescription = static function (int $number) use ($card, $cardmethod, $savedquestions, $candidates,
+                $methodtargets, $methods, $quotas, $copy): string {
+            $domain = $card['domain'];
+            [$domaincount, $methodcount] = block_myprogress_foundations_exam_slot_counts(
+                block_myprogress_foundations_exam_questions($savedquestions, $number), $domain, $cardmethod, $candidates);
+            $labels = [];
+            if (isset($methodtargets[$cardmethod]) && $methodcount >= $methodtargets[$cardmethod]) {
+                $labels[] = $methods[$cardmethod] . " $methodcount/$methodtargets[$cardmethod]";
+            }
+            if ($domaincount >= $quotas[$domain]) {
+                $label = match ($domain) {
+                    'assessment' => $copy('Domain I', 'Dominio I'),
+                    'differentiation' => $copy('Domain II', 'Dominio II'),
+                    'planning' => $copy('Domain III', 'Dominio III'),
+                };
+                $labels[] = "$label $domaincount/$quotas[$domain]";
+            }
+            return implode(' · ', $labels);
+        };
         if ($targetavailability === 'full') {
-            $neededslot = $card['domain'] === 'assessment' ? $methods[$cardmethod] : $domains[$card['domain']];
+            $blockedslots = $slotdescription($examnumber);
+            $inventoryanchor = $card['domain'] === 'assessment' ? 'foundations-assessment-inventory' : 'foundations-domain-inventory';
+            $inventoryurl = new moodle_url($pageurl, ['panel' => 'exam'], $inventoryanchor);
             $fitsearch = new moodle_url($pageurl, [
                 'panel' => 'quizbank', 'quizavailable' => 1, 'quizlimit' => $quizlimit,
                 'quizcoverage' => $quizcoverage ?: 'mixed',
@@ -191,8 +212,8 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
         ?>
         <?php if ($targetavailability === 'full'): ?>
             <p class="fom-bank__question-note">
-                <?php echo s($copy("This draft needs a slot in $neededslot. $examlabel has no slot for this draft.",
-                    "Este borrador requiere un cupo en $neededslot. El $examlabel no tiene cupo para este borrador.")); ?>
+                <?php echo s($copy("Filled quota in $examlabel · $blockedslots.", "Cupo completo en $examlabel · $blockedslots.")); ?>
+                <a href="<?php echo $inventoryurl->out(); ?>"><?php echo s($copy('View exam inventory', 'Ver inventario')); ?></a>
                 <a href="<?php echo $fitsearch->out(); ?>"><?php
                     echo s($copy("Find questions for $examlabel", "Buscar preguntas para el $examlabel")); ?></a>
             </p>
@@ -205,11 +226,11 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             <div class="fom-bank__card-actions">
                 <?php foreach ($cardpublicationexams as $number): ?>
                     <?php
-                    $availability = $quizdraftparams && $number === $examnumber ? $targetavailability
+                    $availability = $number === $examnumber ? $targetavailability
                         : $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions);
                     $unavailablelabel = match ($availability) {
                         'released' => $copy('Exam already published', 'Examen ya publicado'),
-                        'full' => $copy('No slot for this question', 'Sin cupo para esta pregunta'),
+                        'full' => $slotdescription($number),
                         default => '',
                     };
                     ?>

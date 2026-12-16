@@ -463,19 +463,26 @@ function block_myprogress_foundations_exam_counts(array $drafts, int $examnumber
 }
 
 /** Count the questions that fill the particular slot needed by a draft. */
-function block_myprogress_foundations_has_exam_slot(array $questions, string $domain, string $method, array $candidates): bool {
-    $domains = block_myprogress_foundations_exam_quotas();
-    $methods = block_myprogress_foundations_assessment_targets();
+function block_myprogress_foundations_exam_slot_counts(array $questions, string $domain, string $method, array $candidates): array {
+    $countmethod = isset(block_myprogress_foundations_assessment_targets()[$method]);
     $domaincount = 0;
     $methodcount = 0;
     foreach ($questions as $question) {
         if ($question['domain'] === $domain) {
             $domaincount++;
-            if (isset($methods[$method]) && block_myprogress_foundations_assessment_method($question, $candidates) === $method) {
+            if ($countmethod && block_myprogress_foundations_assessment_method($question, $candidates) === $method) {
                 $methodcount++;
             }
         }
     }
+    return [$domaincount, $methodcount];
+}
+
+/** Check both the domain quota and the method quota, when the draft has one. */
+function block_myprogress_foundations_has_exam_slot(array $questions, string $domain, string $method, array $candidates): bool {
+    $domains = block_myprogress_foundations_exam_quotas();
+    $methods = block_myprogress_foundations_assessment_targets();
+    [$domaincount, $methodcount] = block_myprogress_foundations_exam_slot_counts($questions, $domain, $method, $candidates);
     return $domaincount < $domains[$domain] && (!isset($methods[$method]) || $methodcount < $methods[$method]);
 }
 
