@@ -49,6 +49,17 @@ function block_myprogress_foundations_quiz_linked(array $item, array $saved, arr
 
 /** Prepare a reviewed terminology draft only when the original wording, options and key still match. */
 function block_myprogress_foundations_quiz_reviewed_correspondence(array $item): ?array {
+    $reviewed = block_myprogress_foundations_quiz_reviewed_cases()[$item['sourceId']] ?? null;
+    if ($reviewed !== null && $item['type'] === 'single_choice') {
+        $source = $item['formattedEnglish'];
+        $content = $reviewed['content'];
+        if (count($source['options']) === 4 && $source['correctOptionIndices'] === [ord($content['correctLabel']) - ord('A')]) {
+            $content['en']['options'] = array_combine(['A', 'B', 'C', 'D'], $source['options']);
+            $draft = block_myprogress_foundations_validate_draft($content);
+            block_myprogress_foundations_require_mock_feedback($draft);
+            return $draft + $reviewed['classification'] + ['topic' => $item['sourceTopic'], 'status' => 'draft'];
+        }
+    }
     if (block_myprogress_foundations_quiz_ke_pair($item)) {
         $draft = block_myprogress_foundations_validate_draft([
             'correctLabel' => 'B',

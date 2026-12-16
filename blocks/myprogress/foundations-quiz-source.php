@@ -3,6 +3,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/foundations-quiz-reserve.php');
+require_once(__DIR__ . '/foundations-quiz-reviewed-cases.php');
 
 /** Match the fingerprint used by the reviewed Quiz catalogue. */
 function block_myprogress_foundations_quiz_fingerprint(array $question): string {
@@ -44,6 +45,10 @@ function block_myprogress_foundations_quiz_source_metadata(string $group, string
 
 /** Suggest an inventory classification for a source that has not been reviewed. */
 function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
+    $reviewed = block_myprogress_foundations_quiz_reviewed_cases()[$item['sourceId'] ?? '']['classification'] ?? null;
+    if ($reviewed !== null) {
+        return $reviewed;
+    }
     $group = $item['sourceTopic'];
     $stem = $item['original']['prompt'];
     $hint = $item['classificationHint'] ?? block_myprogress_foundations_quiz_source_metadata($group, $stem);
@@ -70,6 +75,7 @@ function block_myprogress_foundations_quiz_browse_metadata(array $item): array {
     $theory = match ($group) {
         'Yin Yang Theory' => ['yinyang', 'yinyang'],
         'Five Elements' => ['fiveelements', 'fiveelements'],
+        'Yin- Yang and Five Elements. (Combine)' => ['yinyangfive', 'fiveelements'],
         'Channels theory' => ['channels', 'channels'],
         'Eight extraordinary vessels' => ['extraordinaryvessels', 'channels'],
         'Patterns according to the zang fu theory' => ['zangfupatterns', 'zangfu'],

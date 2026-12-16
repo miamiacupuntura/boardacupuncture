@@ -1,0 +1,70 @@
+<?php
+// This file is part of Moodle - http://moodle.org/.
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Return editorially reviewed versions of selected legacy Quiz items. */
+function block_myprogress_foundations_quiz_reviewed_cases(): array {
+    static $cases = null;
+    if ($cases !== null) {
+        return $cases;
+    }
+    // Rows give source ID, answer, classification and chapter. English options are kept from the source.
+    $bank = <<<'QUESTIONS'
+94007619b070a7947cfe94f8|D|differentiation|yinyangfive|fiveelements|ch2
+In the traditional Five Elements analogy for the daily cycle, which pairing correctly matches a time of day to its phase?|The daily cycle is read as a symbolic progression from emergence to peak activity, decline and rest.|Sunset marks the decline of daytime activity, which the analogy associates with Metal.|Sunrise is associated with Wood and emergence.|Noon is associated with Fire and peak activity.|Midnight is associated with Water and rest.|Sunset corresponds to Metal in this analogy.
+En la analogía tradicional de los Cinco Elementos aplicada al ciclo diario, ¿qué par relaciona correctamente el momento del día con su fase?|Amanecer con Agua|Mediodía con Madera|Medianoche con Fuego|Atardecer con Metal|El ciclo diario se interpreta como una progresión simbólica de surgimiento, máxima actividad, descenso y reposo.|El atardecer marca el descenso de la actividad diurna, que en esta analogía corresponde a Metal.|El amanecer corresponde a Madera y al surgimiento.|El mediodía corresponde a Fuego y a la máxima actividad.|La medianoche corresponde a Agua y al reposo.|El atardecer corresponde a Metal en esta analogía.
+
+e4e0888484b51cc3262937d4|A|differentiation|yinyangfive|fiveelements|ch2
+A student checks whether the Yin and Yang organs in a Five Elements chart are labeled correctly. Which statement can stay in the chart?|Each phase has a Yin Zang and a Yang Fu in this comparison.|In Metal, the Lung is Yin and its paired Fu, the Large Intestine, is Yang.|The Large Intestine is the Yang Fu of Metal.|The Heart is a Yin Zang of Fire.|The Stomach is the Yang Fu of Earth.|The Urinary Bladder is the Yang Fu of Water.
+Un estudiante revisa los órganos Yin y Yang en un cuadro de los Cinco Elementos. ¿Qué afirmación puede conservar en el cuadro?|El aspecto Yang de Metal es el Intestino Grueso|El aspecto Yang de Fuego es el Corazón|El aspecto Yin de Tierra es el Estómago|El aspecto Yin de Agua es la Vejiga|Cada fase tiene un Zang Yin y un Fu Yang en esta comparación.|En Metal, el Pulmón es Yin y su Fu asociado, el Intestino Grueso, es Yang.|El Intestino Grueso es el Fu Yang de Metal.|El Corazón es un Zang Yin de Fuego.|El Estómago es el Fu Yang de Tierra.|La Vejiga es el Fu Yang de Agua.
+
+aa67b3976342bc451501c1b7|D|differentiation|zangfupatterns|zangfu|ch35
+A patient has a persistent dry cough with scant sputum, a dry throat that worsens in the evening, and occasional night sweating. Which option gives the most specific traditional pattern supported by these findings?|Chronic dryness with scant sputum suggests inadequate moistening of the Lung. The cough helps localize the pattern.|Evening throat dryness and night sweating support Yin deficiency. Together with the respiratory findings, they point to Lung Yin deficiency.|Empty pattern is a broad description. The symptom cluster supports a more specific location and type of deficiency.|Wind-Heat is better supported by a recent exterior onset with findings such as fever and sore throat.|Wind-Cold would be supported by an exterior onset with aversion to cold and other Cold findings.|This accounts for the chronic dry cough and the accompanying features of Yin deficiency.
+Un paciente presenta tos seca persistente con expectoración escasa, garganta seca que empeora al anochecer y sudoración nocturna ocasional. ¿Qué opción identifica el patrón tradicional más específico que sustentan estos hallazgos?|Patrón de Deficiencia|Viento-Calor|Viento-Frío|Deficiencia de Yin de Pulmón|La sequedad crónica y la expectoración escasa sugieren que falta humectar el Pulmón. La tos ayuda a localizar el patrón.|La sequedad vespertina de garganta y la sudoración nocturna apoyan deficiencia de Yin. Junto con los hallazgos respiratorios, orientan a deficiencia de Yin de Pulmón.|Patrón de Deficiencia es una descripción amplia. Los síntomas permiten precisar la localización y el tipo de deficiencia.|Viento-Calor se sustentaría mejor con un inicio exterior reciente, fiebre y dolor de garganta.|Viento-Frío se sustentaría con un inicio exterior, aversión al frío y otros hallazgos de Frío.|Explica tanto la tos seca crónica como los rasgos acompañantes de deficiencia de Yin.
+
+0b4c5dcbf022eb337548eb22|A|differentiation|channels|channels|ch19
+In a channel-theory exercise, a patient has painful swelling in the ear and discomfort extending toward the temple. Which channel pattern best matches the distribution in this traditional framework?|The ear and temporal region help localize the findings by channel distribution.|The Gallbladder and Triple Burner channels belong to Shao Yang and connect with the ear region. Painful swelling supports the Heat presentation in this exercise.|Shao Yang accounts for the ear and temporal distribution of the findings.|Tai Yang is more associated with a posterior course through the head and neck.|Yang Ming can account for anterior facial symptoms, but the ear and temple are the strongest clues here.|Lung and Spleen Heat is an organ-based proposal. The question asks which channel group matches the distribution.
+En un ejercicio sobre canales, un paciente presenta hinchazón dolorosa en el oído y molestia que se extiende hacia la sien. ¿Qué patrón de canales concuerda mejor con la distribución en este marco tradicional?|Calor en los canales de Yang Menor, Shao Yang|Calor en los canales de Yang Mayor, Tai Yang|Calor en los canales Yang Ming|Calor de Pulmón y Bazo|El oído y la región temporal ayudan a localizar los hallazgos según el recorrido de los canales.|Los canales de Vesícula Biliar y Triple Calentador pertenecen a Shao Yang y se relacionan con la región del oído. La hinchazón dolorosa sustenta el componente de Calor en este ejercicio.|Shao Yang concuerda con la distribución por el oído y la sien.|Tai Yang se relaciona más con el trayecto posterior de la cabeza y el cuello.|Yang Ming puede explicar síntomas faciales anteriores, pero aquí las pistas principales son el oído y la sien.|El Calor de Pulmón y Bazo es una propuesta de órganos. El ejercicio pide el grupo de canales que concuerda con la distribución.
+
+5414bcd0851aa2411f4635f5|A|assessment|diagnostics|observation|ch23
+In the traditional observation table used in this course, which finding is associated with a bluish or dark color of the external ears?|This is a visual observation of ear color within a traditional semiology table.|The table associates this particular color description with pain. The observation can guide questions about symptoms.|Pain is the association listed for this color in the course table.|Blood deficiency is more typically suggested by a set of pale findings.|Damp-Heat usually requires supporting findings of both Dampness and Heat.|The ear color alone does not establish combined Lung and Spleen Heat.
+En la tabla tradicional de observación del curso, ¿qué hallazgo se asocia con una coloración azulada u oscura de las orejas externas?|Dolor|Deficiencia de Sangre|Humedad-Calor|Calor de Pulmón y Bazo|Se está observando el color de las orejas dentro de una tabla tradicional de semiología.|La tabla vincula esa descripción particular con dolor. La observación puede orientar preguntas sobre los síntomas.|El dolor es la asociación indicada para ese color en la tabla del curso.|La deficiencia de Sangre suele apoyarse en varios hallazgos de palidez.|Humedad-Calor suele requerir indicios tanto de Humedad como de Calor.|El color de la oreja por sí solo no establece Calor combinado de Pulmón y Bazo.
+
+4480696e8dcdc992fd04aadb|A|assessment|diagnostics|observation|ch23
+During inspection, the ear lobes appear long and full. Which traditional constitutional association is listed for this finding in the course?|Length and fullness are visible features of the ear lobes.|The traditional observation table associates full, long lobes with a strong constitution.|This is the constitutional association listed in the course.|Poor constitution is the opposite of the association listed for long, full lobes.|A full lobe is a different observation from a dry, withered lobe.|Length and fullness alone do not provide evidence of Heat in either organ.
+Durante la inspección, los lóbulos de las orejas se ven largos y llenos. ¿Qué asociación constitucional tradicional indica el curso para este hallazgo?|Constitución fuerte|Constitución débil|Agotamiento del Qi de Riñón|Calor de Pulmón y Bazo|La longitud y la plenitud son rasgos visibles de los lóbulos de las orejas.|La tabla tradicional asocia los lóbulos largos y llenos con una constitución fuerte.|Es la asociación constitucional indicada en el curso.|Constitución débil es la asociación opuesta a la descrita para lóbulos largos y llenos.|Un lóbulo lleno es un hallazgo distinto de un lóbulo seco y marchito.|La longitud y la plenitud por sí solas no aportan evidencia de Calor en esos órganos.
+
+97f1bef4310ee06b36a9f4ca|C|differentiation|zangfupatterns|zangfu|ch37
+A patient has longstanding tinnitus, dryness at night and weakness of the low back. Inspection notes dry, withered, dark ear lobes. Which traditional interpretation best integrates the findings?|The course associates dry, withered, dark ear lobes with Kidney depletion. Tinnitus and low-back weakness support that localization in this vignette.|The nocturnal dryness supports the Yin-deficiency emphasis in the keyed option.|Full, well-formed lobes are the stronger constitutional association in the course.|Interior Cold would need corroborating Cold findings, while this case emphasizes dryness.|This connects the appearance of the lobes with the other signs pointing to Kidney depletion and Yin deficiency.|The history does not point to Heat in the Lung and Spleen.
+Un paciente presenta acúfenos de larga evolución, sequedad nocturna y debilidad lumbar. En la inspección se observan lóbulos de las orejas secos, marchitos y oscuros. ¿Qué interpretación tradicional integra mejor los hallazgos?|Constitución fuerte|Frío Interior|Agotamiento del Qi de Riñón, habitualmente del Yin de Riñón|Calor de Pulmón y Bazo|El curso asocia los lóbulos secos, marchitos y oscuros con agotamiento de Riñón. Los acúfenos y la debilidad lumbar apoyan esa localización en el caso.|La sequedad nocturna sustenta el componente de deficiencia de Yin de la opción correcta.|Los lóbulos llenos y bien formados son la asociación constitucional más fuerte en el curso.|Frío Interior requeriría signos de Frío que lo corroboren. Aquí predomina la sequedad.|Vincula el aspecto de los lóbulos con otros signos que apuntan a agotamiento de Riñón y deficiencia de Yin.|La historia no apunta a Calor en Pulmón y Bazo.
+
+ae68c27c8bdd34cb53ddbf70|D|differentiation|zangfupatterns|zangfu|ch37
+A case exercise describes recurrent puffiness below the eyes along with longstanding low-back weakness and frequent clear nighttime urination. Which traditional interpretation best fits the combined findings?|Puffiness suggests a fluid-handling concern in the traditional assessment. The other findings are needed to localize it.|Low-back weakness and clear nighttime urination provide additional support for Kidney deficiency.|The case lacks the redness and other Heat findings needed to support this explanation.|Blood deficiency better explains pallor and poor nourishment than the full cluster of fluid and urinary findings here.|Damp-Heat would be better supported by Heat signs such as burning and dark, scant urine.|Kidney deficiency best accounts for the combined urinary, low-back and fluid findings.
+Un ejercicio describe hinchazón recurrente bajo los ojos, debilidad lumbar de larga evolución y micción nocturna frecuente de orina clara. ¿Qué interpretación tradicional concuerda mejor con el conjunto?|Calor|Deficiencia de Sangre|Humedad-Calor|Deficiencia de Riñón|En la evaluación tradicional, la hinchazón orienta a explorar el manejo de líquidos. Los otros hallazgos ayudan a localizar el patrón.|La debilidad lumbar y la micción nocturna de orina clara aportan evidencia adicional de deficiencia de Riñón.|Faltan enrojecimiento y otros indicios que sustenten Calor.|Deficiencia de Sangre explica mejor palidez y nutrición insuficiente que el conjunto de hallazgos urinarios y de líquidos.|Humedad-Calor se sustentaría mejor con signos como ardor y orina oscura y escasa.|Deficiencia de Riñón explica mejor el conjunto de signos urinarios, lumbares y de líquidos.
+QUESTIONS;
+    $letters = ['A', 'B', 'C', 'D'];
+    $cases = [];
+    foreach (explode("\n\n", $bank) as $entry) {
+        [$heading, $english, $spanish] = explode("\n", $entry);
+        [$sourceid, $key, $domain, $category, $area, $chapter] = explode('|', $heading);
+        $en = explode('|', $english);
+        $es = explode('|', $spanish);
+        $cases['FQ-' . $sourceid] = [
+            'classification' => ['domain' => $domain, 'category' => $category, 'chapter' => $chapter]
+                + ($domain === 'assessment' ? ['assessmentMethod' => $area] : ['outlineArea' => $area]),
+            'content' => [
+                'correctLabel' => $key,
+                'en' => [
+                    'prompt' => $en[0], 'inference' => $en[1], 'inference2' => $en[2],
+                    'reasons' => array_combine($letters, array_slice($en, 3)),
+                ],
+                'es' => [
+                    'prompt' => $es[0], 'options' => array_combine($letters, array_slice($es, 1, 4)),
+                    'inference' => $es[5], 'inference2' => $es[6], 'reasons' => array_combine($letters, array_slice($es, 7)),
+                ],
+            ],
+        ];
+    }
+    return $cases;
+}

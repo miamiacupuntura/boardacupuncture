@@ -320,6 +320,9 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             if ($linked !== null) {
                 $openquizdraft($linked);
             }
+            if ($quizsourceitem['sourceId'] === 'FQ-0366fb2ec1481c961ab6a2fb') {
+                throw new InvalidArgumentException('ambiguous eye colour key');
+            }
             $review = block_myprogress_foundations_quiz_reviewed_correspondence($quizsourceitem);
             if ($review === null) {
                 if (!$aienabled) {
@@ -351,6 +354,9 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         } catch (InvalidArgumentException $failure) {
             $cause = $failure->getPrevious() ?? $failure;
             $error = match ($cause->getMessage()) {
+                'ambiguous eye colour key' => $copy(
+                    'Verify the source before drafting. The stem gives a dull white colour, but the recorded answer is Heat.',
+                    'Verifica la fuente antes de redactar. El enunciado indica un color blanco apagado y la clave registrada es Calor.'),
                 'answer key' => $copy('The AI changed the answer key. The review was discarded.',
                     'La IA cambió la clave. Se descartó la revisión.'),
                 'matching answer' => $copy('The AI did not preserve the correct answer from the matching pair.',
