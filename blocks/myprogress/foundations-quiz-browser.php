@@ -23,7 +23,7 @@ $quizinventorytopics = [
     ),
     $copy('Domain I · Assessment methods', 'Dominio I · Métodos de evaluación') => [
         'method:observation' => $methods['observation'],
-        'method:listening' => $methods['listening'],
+        'method:listening' => $copy('Auscultation', 'Auscultación'),
         'method:inquiry' => $methods['inquiry'],
         'method:palpation' => $methods['palpation'],
         'method:bodypalpation' => $copy('Body palpation', 'Palpación corporal'),
@@ -160,10 +160,16 @@ try {
             $quizitems[$position]['browserClassification'] = $classification;
             $quizitems[$position]['browserMethod'] = $method;
             $quizitems[$position]['browserSlot'] = $slot;
+            $questiontext = ($question['original']['prompt'] ?? '') . ' ' . ($question['formattedEnglish']['context'] ?? '');
+            $olfactory = preg_match('/\b(?:odou?rs?|smells?|smelling|scents?|olfaction|olfato|olfacción|olores?)\b/iu', $questiontext);
+            $auditory = preg_match('/\b(?:listen(?:ing)?|sounds?|voices?|cough(?:t|ing)?|noises?|belch(?:ing)?|hiccups?|sigh(?:ing)?'
+                . '|borborygmi|pitch|voz|tos|hipo|ruidos?|sonidos?)\b/iu', $questiontext);
+            $auscultation = $method === 'listening' && (!$olfactory || $auditory);
+            $quizitems[$position]['browserAuscultation'] = $auscultation;
 
             $billingfull = ($classification['category'] ?? '') === 'billingcoding'
                 && $topiccounts['billingcoding']['published'] >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT;
-            if (isset($quizgaps[$slot]) && !$billingfull) {
+            if (isset($quizgaps[$slot]) && !$billingfull && ($slot !== 'listening' || $auscultation)) {
                 $quizopenmatches[$slot] = ($quizopenmatches[$slot] ?? 0) + 1;
             }
         }
@@ -187,6 +193,7 @@ try {
                 $method = $question['browserMethod'];
                 if ($quiztopicgroup === 'method') {
                     $matchesmethod = match ($quiztopicvalue) {
+                        'listening' => $question['browserAuscultation'],
                         'palpation' => in_array($method, ['palpation', 'pulse'], true),
                         'bodypalpation' => $method === 'palpation',
                         default => $method === $quiztopicvalue,
@@ -444,7 +451,7 @@ try {
                     ?>
                     <a href="<?php echo $sloturl->out(); ?>"<?php
                         echo $quizquery === '' && $quiztopic === $slottopic ? ' aria-current="page"' : ''; ?>><?php
-                        echo s(($methods[$slot] ?? $domains[$slot]) . $copy(
+                        echo s(($slot === 'listening' ? $copy('Auscultation', 'Auscultación') : ($methods[$slot] ?? $domains[$slot])) . $copy(
                             " · $gap open · $matches candidates", " · $gap cupos · $matches candidatas")); ?></a>
                 <?php endforeach; ?>
             </nav>
