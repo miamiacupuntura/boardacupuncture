@@ -76,6 +76,14 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <p><strong><?php echo s($focuslabel); ?></strong> · <a href="<?php echo $findlaterquestions()->out(); ?>"><?php
             echo s($copy('Show all open groups', 'Ver todos los grupos pendientes')); ?></a></p>
     <?php endif; ?>
+    <?php if ($preparedbatchfile !== '' && is_readable($preparedbatchfile) && !$exampublished): ?>
+        <form method="post" action="<?php echo $findlaterquestions()->out(); ?>">
+            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+            <input type="hidden" name="action" value="copylaterdrafts">
+            <button type="submit" name="loadprepared" value="1"><?php
+                echo s($copy('Load 10 drafts for Exam 7', 'Cargar 10 borradores del Examen 7')); ?></button>
+        </form>
+    <?php endif; ?>
     <form id="foundations-later-copy" method="post" action="<?php echo $laterquestionsurl->out(); ?>">
         <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
         <input type="hidden" name="action" value="copylaterdrafts">

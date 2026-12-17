@@ -38,6 +38,7 @@ $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
 $quizall = optional_param('quizall', false, PARAM_BOOL);
 $quizquery = optional_param('quizquery', '', PARAM_RAW_TRIMMED);
 $examfile = "$directory/exam-$examnumber.json";
+$preparedbatchfile = $examnumber === 7 ? "$CFG->dataroot/foundations-exam-7-prepared-batch.json" : '';
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
 $quizcoverage = optional_param('quizcoverage', '', PARAM_ALPHA);
@@ -249,6 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 if ($action === 'copylaterdrafts') {
     $selectedsource = optional_param('copyquestion', '', PARAM_ALPHANUMEXT);
+    $loadprepared = optional_param('loadprepared', false, PARAM_BOOL);
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $count = $skipped = 0;
     $copyfailed = false;
@@ -258,10 +260,46 @@ if ($action === 'copylaterdrafts') {
         }
         $revisions = [];
         $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
+        $prepared = null;
+        if ($loadprepared) {
+            if ($preparedbatchfile === '' || !is_readable($preparedbatchfile) || is_file($examfile)) {
+                throw new RuntimeException('prepared batch unavailable');
+            }
+            $json = file_get_contents($preparedbatchfile, false, null, 0, 800001);
+            if ($json === false || strlen($json) > 800000) {
+                throw new RuntimeException('prepared batch file');
+            }
+            $items = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($items) || !array_is_list($items) || count($items) !== BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
+                throw new InvalidArgumentException('prepared batch size');
+            }
+            $prepared = [];
+            foreach ($items as $item) {
+                $question = block_myprogress_foundations_import_draft($item);
+                block_myprogress_foundations_require_mock_feedback($question);
+                $qid = $question['questionId'];
+                if (isset($prepared[$qid])) {
+                    throw new InvalidArgumentException('prepared batch duplicate');
+                }
+                if (isset($saved[$qid])) {
+                    $question = $saved[$qid];
+                    if ($question['status'] !== 'draft' || isset($question['reservedExam']) || isset($question['reviewExam'])) {
+                        continue;
+                    }
+                    block_myprogress_foundations_require_mock_feedback(block_myprogress_foundations_validate_draft($question));
+                } elseif (is_file("$directory/$qid.json")) {
+                    continue;
+                }
+                if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $item['sourceReference'] ?? '')) {
+                    $question['copiedFromQuizSourceId'] = $item['sourceReference'];
+                }
+                $prepared[$qid] = $question;
+            }
+        }
         [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
-            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $findtopic
+            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $loadprepared ? '' : $findtopic, $prepared
         );
-        if ($selectedsource !== '') {
+        if ($selectedsource !== '' && !$loadprepared) {
             // A review alternative may share a slot with an assigned draft while the exam still needs an approved question.
             $shortlist = array_map(static fn(array $rows): array => array_filter($rows, static fn(array $row): bool =>
                 $row['question']['questionId'] === $selectedsource), $pool);
@@ -280,7 +318,7 @@ if ($action === 'copylaterdrafts') {
                         $sourcequestion['updated'] = time();
                         $sourcequestion['updatedBy'] = (int)$USER->id;
                         block_myprogress_foundations_write_draft($directory, $sourcequestion['questionId'], $sourcequestion,
-                            $revisions[$sourcequestion['questionId']]);
+                            $revisions[$sourcequestion['questionId']] ?? '');
                         $count++;
                         continue;
                     }
@@ -309,7 +347,7 @@ if ($action === 'copylaterdrafts') {
                 }
             }
         }
-    } catch (RuntimeException | JsonException $failure) {
+    } catch (RuntimeException | InvalidArgumentException | JsonException $failure) {
         $copyfailed = true;
     } finally {
         if ($lock) {
@@ -322,7 +360,7 @@ if ($action === 'copylaterdrafts') {
                 "La copia se detuvo después de guardar $count borradores. Puedes ejecutarla de nuevo."),
             null, \core\output\notification::NOTIFY_ERROR);
     }
-    $destination = $count > 0 && $selectedsource === ''
+    $destination = ($count > 0 || $loadprepared) && $selectedsource === ''
         ? new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts')
         : $laterquestionsurl;
     $message = $count > 0 ? $copy("$count drafts ready for review in $examlabel.",
