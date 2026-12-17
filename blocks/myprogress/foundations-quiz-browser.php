@@ -546,7 +546,9 @@ try {
                                 <?php if ($canreviewquiz): ?>
                                     <button class="fom-bank__automatic" type="submit" data-wait-label="<?php echo s($copy(
                                         'Preparing bilingual feedback…', 'Preparando feedback bilingüe…'
-                                    )); ?>"><?php echo s($copy('Automatically review', 'Revisar automáticamente')); ?></button>
+                                    )); ?>"><?php echo s($quizitem['type'] === 'multiple_response'
+                                        ? $copy('Convert to single choice', 'Convertir a opción múltiple')
+                                        : $copy('Automatically review', 'Revisar automáticamente')); ?></button>
                                 <?php endif; ?>
                                 <span class="fom-bank__question-note" data-quiz-review-status role="status" hidden></span>
                                 <?php if ($quizitem['type'] === 'matching'): ?>

@@ -193,11 +193,8 @@ function block_myprogress_foundations_quiz_vessel_keys(string $answer, bool $ves
     return $vesselonly && preg_match('/\p{L}|\p{N}/u', preg_replace('/\band\b/i', '', $remaining)) ? [] : $keys;
 }
 
-/** Choose an original pair that exposes a less-used answer in the target exam. */
-function block_myprogress_foundations_quiz_matching_pair(array $item, array $bank, int $examnumber, ?int $index = null): ?array {
-    if ($item['type'] !== 'matching') {
-        return null;
-    }
+/** Choose a source answer by exam coverage, then by bank coverage. */
+function block_myprogress_foundations_quiz_preferred_answer(array $answers, array $bank, int $examnumber, string $sourceid): int {
     $answerkeys = static fn(string $answer): array =>
         block_myprogress_foundations_quiz_vessel_keys($answer) ?: [block_myprogress_foundations_quiz_answer_key($answer)];
     $examcounts = $bankcounts = [];
@@ -216,7 +213,29 @@ function block_myprogress_foundations_quiz_matching_pair(array $item, array $ban
         }
     }
 
-    $selected = $bestrank = null;
+    $selected = array_key_first($answers);
+    $bestrank = null;
+    foreach ($answers as $position => $answer) {
+        $keys = $answerkeys($answer);
+        $rank = [
+            max(array_map(static fn(string $key): int => $examcounts[$key] ?? 0, $keys)),
+            max(array_map(static fn(string $key): int => $bankcounts[$key] ?? 0, $keys)),
+            hash('sha256', $sourceid . ':' . $position),
+        ];
+        if ($bestrank === null || $rank < $bestrank) {
+            $selected = $position;
+            $bestrank = $rank;
+        }
+    }
+    return $selected;
+}
+
+/** Choose an original pair that exposes a less-used answer in the target exam. */
+function block_myprogress_foundations_quiz_matching_pair(array $item, array $bank, int $examnumber, ?int $index = null): ?array {
+    if ($item['type'] !== 'matching' || !$item['formattedEnglish']['pairs']) {
+        return null;
+    }
+    $pairs = [];
     foreach ($item['formattedEnglish']['pairs'] as $position => [$left, $right]) {
         if ($index !== null && $position !== $index) {
             continue;
@@ -227,18 +246,33 @@ function block_myprogress_foundations_quiz_matching_pair(array $item, array $ban
             // Ask which vessel fits the source description when the vessel is on the left.
             [$left, $right] = [$right, $left];
         }
-        $keys = $answerkeys($right);
-        $rank = [
-            max(array_map(static fn(string $key): int => $examcounts[$key] ?? 0, $keys)),
-            max(array_map(static fn(string $key): int => $bankcounts[$key] ?? 0, $keys)),
-            hash('sha256', $item['sourceId'] . ':' . $position),
-        ];
-        if ($bestrank === null || $rank < $bestrank) {
-            $selected = ['index' => $position, 'findings' => $left, 'correctAnswer' => trim($right)];
-            $bestrank = $rank;
-        }
+        $pairs[$position] = ['index' => $position, 'findings' => $left, 'correctAnswer' => trim($right)];
     }
-    return $selected;
+    if ($index !== null) {
+        return $pairs[$index] ?? null;
+    }
+    $answers = array_map(static fn(array $pair): string => $pair['correctAnswer'], $pairs);
+    return $pairs[block_myprogress_foundations_quiz_preferred_answer($answers, $bank, $examnumber, $item['sourceId'])];
+}
+
+/** Pick one correct response as the focus of a new, single-answer question. */
+function block_myprogress_foundations_quiz_response_focus(array $item, array $bank, int $examnumber): ?array {
+    if ($item['type'] !== 'multiple_response') {
+        return null;
+    }
+    $source = $item['formattedEnglish'];
+    $answers = array_filter(array_map('trim', array_intersect_key($source['options'],
+        array_fill_keys($source['correctOptionIndices'], true))), static fn(string $answer): bool => $answer !== '');
+    if (!$answers) {
+        throw new InvalidArgumentException('quiz response key');
+    }
+    $index = block_myprogress_foundations_quiz_preferred_answer($answers, $bank, $examnumber, $item['sourceId']);
+    $correct = $answers[$index];
+    return [
+        'correctAnswer' => $correct,
+        'otherCorrectAnswers' => array_values(array_diff_key($answers, [$index => true])),
+        'correctLabel' => chr(65 + hexdec(substr($item['sourceId'], 3, 1)) % 4),
+    ];
 }
 
 /** A complete draft whose keyed match needs an administrator's decision. */
@@ -250,7 +284,8 @@ class block_myprogress_foundations_quiz_matching_conflict extends RuntimeExcepti
 
 /** Obtain a bilingual mock version from the selected source, leaving publication to the reviewer. */
 function block_myprogress_foundations_quiz_review(
-    array $item, array $existing, int $contextid, int $userid, ?array $matchingpair, bool $preserveoriginal = false
+    array $item, array $existing, int $contextid, int $userid, ?array $matchingpair, bool $preserveoriginal = false,
+    ?array $responsefocus = null
 ): array {
     $draft = $item['formattedEnglish'];
     $isfourchoice = $item['type'] === 'single_choice' && count($draft['options']) === 4;
@@ -277,8 +312,12 @@ Explain why each distractor denotes a different relationship, rather than discus
 For a four-option single-answer source, keep the English options as supplied, in the original order, and keep the correct letter.
 For matching, test only the supplied matchingPair. Use its findings to ask the question, and copy its correctAnswer verbatim
 as the correct English option. Use the same key in Spanish. The other pairs are only reference material for distractors.
-For multiple-response or a source with a different number of options, test one of the original keyed relationships in a four-choice
-single-answer question. The source pairs and keyed responses are authoritative. Do not test a different fact.
+For a multiple-response source, test only the supplied responseFocus.correctAnswer. Narrow the stem to a specific distinction
+supported by the source. Do not copy a broad select-all stem. Translate the keyed answer into Spanish. Supply three plausible
+alternatives that are wrong for the narrowed stem. Never reuse or paraphrase the other source-correct answers as alternatives.
+Do not use answer combinations, all of the above, or none of the above. The server inserts the exact English answer at the fixed
+letter. Use that same answer and letter when writing the Spanish options, inference and feedback.
+For a single-answer source with fewer than four options, test the original keyed relationship.
 Use the same findings, choices, and key in English and Spanish. In inference, identify the decisive clues and explain what they imply.
 In inference2, apply that interpretation to the question and distinguish the best answer from the closest alternative.
 For each option, cite a concrete clue or explain which expected finding is absent. Do not write
@@ -301,12 +340,15 @@ PROMPT;
     }
     $terminology = $isfourchoice && empty($draft['context']) && core_text::strlen($draft['prompt']) <= 120
         && preg_match('/\b(?:corresponds?\s+to|refers?\s+to|is\s+equivalent\s+to)\b/iu', $draft['prompt']);
+    $fixedlabel = $responsefocus['correctLabel']
+        ?? ($preserveoriginal ? 'A' : ($isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null));
     $input = json_encode([
         'sourceType' => $item['type'],
         'topic' => $item['sourceTopic'],
         'question' => $draft,
         'questionStyle' => $terminology ? 'terminology_correspondence' : 'source_application',
-        'fixedCorrectLabel' => $preserveoriginal ? 'A' : ($isfourchoice ? chr(65 + $draft['correctOptionIndices'][0]) : null),
+        'fixedCorrectLabel' => $fixedlabel,
+        'responseFocus' => $responsefocus,
         'classificationHint' => $sourceclassification,
         'matchingPair' => $matchingpair === null ? null : array_intersect_key($matchingpair, ['findings' => true, 'correctAnswer' => true]),
         'domains' => ['assessment' => 'Patient assessment', 'differentiation' => 'Pattern differentiation', 'planning' => 'Treatment planning'],
@@ -320,21 +362,26 @@ PROMPT;
         $contextid, $userid, $instructions . "\n\nSource item:\n" . $input,
         static function (array $generated) use (
             $isfourchoice, $draft, $hint, $sourceclassification, $editorialcategory, $topics, $methods, $areas, $chapters,
-            $item, $matchingpair, $preserveoriginal
+            $item, $matchingpair, $preserveoriginal, $fixedlabel, $responsefocus
         ): array {
-            if ($isfourchoice && ($generated['correctLabel'] ?? null) !== chr(65 + $draft['correctOptionIndices'][0])) {
+            if ($fixedlabel !== null && ($generated['correctLabel'] ?? null) !== $fixedlabel) {
                 throw new InvalidArgumentException('answer key');
             }
             if ($isfourchoice && is_array($generated['en'] ?? null)) {
                 $generated['en']['options'] = array_combine(['A', 'B', 'C', 'D'], $draft['options']);
             }
-            if ($preserveoriginal) {
-                if (($generated['correctLabel'] ?? null) !== 'A') {
-                    throw new InvalidArgumentException('answer key');
+            if ($responsefocus !== null) {
+                $otherkeys = array_map('block_myprogress_foundations_quiz_answer_key', $responsefocus['otherCorrectAnswers']);
+                $options = $generated['en']['options'] ?? null;
+                foreach (is_array($options) ? $options : [] as $option) {
+                    if (is_string($option) && in_array(block_myprogress_foundations_quiz_answer_key($option), $otherkeys, true)) {
+                        throw new InvalidArgumentException('quiz response distractor');
+                    }
                 }
-                if (is_array($generated['en']['options'] ?? null)) {
-                    $generated['en']['options']['A'] = $matchingpair['correctAnswer'];
-                }
+            }
+            $fixedanswer = $responsefocus['correctAnswer'] ?? ($preserveoriginal ? $matchingpair['correctAnswer'] : null);
+            if ($fixedanswer !== null && is_array($generated['en']['options'] ?? null)) {
+                $generated['en']['options'][$fixedlabel] = $fixedanswer;
             }
             $content = block_myprogress_foundations_validate_draft($generated);
             block_myprogress_foundations_require_mock_feedback($content);

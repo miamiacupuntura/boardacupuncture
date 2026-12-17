@@ -429,7 +429,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 );
                 $review = block_myprogress_foundations_quiz_review($quizsourceitem,
                     array_slice(array_column(array_column($related, 'en'), 'prompt'), -12), $context->id, $USER->id,
-                    $matchingpair, $quizmatchchoice === 'original');
+                    $matchingpair, $quizmatchchoice === 'original',
+                    block_myprogress_foundations_quiz_response_focus($quizsourceitem, $saved, $examnumber));
             }
             $result = block_myprogress_foundations_quiz_save_review($directory, $quizsourceitem, $review, $candidates,
                 $examnumber, (int)$USER->id);
