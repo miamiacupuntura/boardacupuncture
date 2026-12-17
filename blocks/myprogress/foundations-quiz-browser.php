@@ -180,7 +180,9 @@ try {
                     }
                 }
                 $slot = $domain === 'assessment' ? ($method === 'pulse' ? 'palpation' : $method) : $domain;
-                if ($quizavailable && !isset($quizgaps[$slot])) {
+                if ($quizavailable && (!isset($quizgaps[$slot])
+                        || (($classification['category'] ?? '') === 'billingcoding'
+                            && $topiccounts['billingcoding']['published'] >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT))) {
                     return false;
                 }
                 if ($quizrankbyslot && isset($quizgaps[$slot])) {

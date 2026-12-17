@@ -227,7 +227,7 @@ function block_myprogress_foundations_pick_quiz_source(
                 continue;
             }
             $method = $meta['assessmentMethod'] ?? '';
-            if (!block_myprogress_foundations_has_exam_slot($available, $meta['domain'], $method, $candidates)
+            if (!block_myprogress_foundations_has_exam_slot($available, $meta['domain'], $method, $candidates, $meta['category'] ?? '')
                     || preg_match('/\b(?:except|least likely|not correct|incorrect)\b/i', $stem)
                     || preg_grep('/\b(?:all of|none of|both|[A-D] and [A-D])\b/i', $options)) {
                 continue;
@@ -294,7 +294,7 @@ function block_myprogress_foundations_pick_editorial_application(
         $method = block_myprogress_foundations_assessment_method($candidate, $candidates);
         if (!isset($candidate['en']['inference2'], $candidate['es']['inference2'])
                 || $category === '' || !empty($candidate['caseId']) || $method === 'unclassified'
-                || !block_myprogress_foundations_has_exam_slot($available, $domain, $method, $candidates)) {
+                || !block_myprogress_foundations_has_exam_slot($available, $domain, $method, $candidates, $category)) {
             continue;
         }
         $fromquiz = str_starts_with($candidate['source'] ?? '', 'Foundations Quiz');

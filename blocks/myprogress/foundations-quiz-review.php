@@ -460,7 +460,7 @@ function block_myprogress_foundations_quiz_save_review(
         ];
         $examfile = "$directory/exam-$examnumber.json";
         clearstatcache(true, $examfile);
-        if (!is_file($examfile)) {
+        if ($examnumber <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS && !is_file($examfile)) {
             $record['reviewExam'] = $examnumber;
         }
         if (isset($record['reviewExam'], block_myprogress_foundations_exam_topics()[$record['category']])) {
@@ -469,7 +469,9 @@ function block_myprogress_foundations_quiz_save_review(
                     $question['status'] === 'draft' && ($question['reservedExam'] ?? 0) === $examnumber);
             $method = block_myprogress_foundations_assessment_method($record, $candidates);
             if ($method !== 'unclassified'
-                    && block_myprogress_foundations_has_exam_slot($available, $record['domain'], $method, $candidates)) {
+                    && block_myprogress_foundations_has_exam_slot(
+                        $available, $record['domain'], $method, $candidates, $record['category'] ?? ''
+                    )) {
                 $record['reservedExam'] = $examnumber;
             }
         }

@@ -29,7 +29,8 @@ $reviewexam = $card['reviewExam'] ?? null;
 $publishedin = block_myprogress_foundations_published_exam_number($card);
 $cardmockonly = $cardstatus === 'published' && !empty($card['mockOnly']);
 $classifiedcard = isset($topics[$cardcategory], $quotas[$card['domain']]) && $cardmethod !== 'unclassified';
-$canpublishcard = ($reservedexam ?? $examnumber) === $examnumber && $classifiedcard;
+$canpublishcard = $examnumber <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS
+    && ($reservedexam ?? $examnumber) === $examnumber && $classifiedcard;
 $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
 $key = $card['correctLabel'];
@@ -180,7 +181,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                 <input type="hidden" name="revision" value="<?php echo s($cardrevision); ?>">
                 <button type="submit" name="action" value="reservetonext"><?php
-                    echo s($copy('Reserve for next exam with room', 'Reservar en el siguiente examen con cupo')); ?></button>
+                    echo s($examnumber >= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS
+                        ? $copy('Save in draft reserve', 'Guardar en reserva de borradores')
+                        : $copy('Reserve for next exam with room', 'Reservar en el siguiente examen con cupo')); ?></button>
             </form>
         <?php endif; ?>
         <?php if (!$cardincollection): ?>
@@ -219,8 +222,9 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
     <?php endif; ?>
     <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
         <?php
-        $cardpublicationexams = $quizdraftparams ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;
-        $targetavailability = $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions);
+        $cardpublicationexams = $quizdraftparams && in_array($examnumber, $publicationexams, true)
+            ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;
+        $targetavailability = $publicationavailability($examnumber, $card['domain'], $cardmethod, $savedquestions, $cardcategory);
         $slotdescription = static function (int $number) use ($card, $cardmethod, $savedquestions, $candidates,
                 $methodtargets, $methods, $quotas, $copy): string {
             $domain = $card['domain'];
@@ -250,7 +254,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             ], 'foundations-quiz-results');
         }
         ?>
-        <?php if ($targetavailability === 'full'): ?>
+        <?php if ($targetavailability === 'billingfull'): ?>
+            <p class="fom-bank__question-note"><?php echo s($copy("$examlabel already meets the 1% Billing and Coding limit.",
+                "El $examlabel ya alcanzó el límite del 1 % de facturación y codificación.")); ?></p>
+        <?php elseif ($targetavailability === 'full'): ?>
             <p class="fom-bank__question-note">
                 <?php echo s($copy("Filled quota in $examlabel · $blockedslots.", "Cupo completo en $examlabel · $blockedslots.")); ?>
                 <a href="<?php echo $inventoryurl->out(); ?>"><?php echo s($copy('View exam inventory', 'Ver inventario')); ?></a>
@@ -267,10 +274,12 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
                 <?php foreach ($cardpublicationexams as $number): ?>
                     <?php
                     $availability = $number === $examnumber ? $targetavailability
-                        : $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions);
+                        : $publicationavailability($number, $card['domain'], $cardmethod, $savedquestions, $cardcategory);
                     $unavailablelabel = match ($availability) {
                         'released' => $copy('Exam already published', 'Examen ya publicado'),
                         'full' => $slotdescription($number),
+                        'billingfull' => $copy('Billing limit (1%)', 'Límite de facturación (1 %)'),
+                        'reserve' => $copy('Reserve', 'Reserva'),
                         default => '',
                     };
                     ?>

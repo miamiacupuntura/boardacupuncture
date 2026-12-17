@@ -122,16 +122,22 @@ $editorialtopic = optional_param('editorialtopic', '', PARAM_ALPHA);
 $editorialtopic = $id === '' && isset($editorialtopics[$editorialtopic]) ? $editorialtopic : '';
 $chapters = block_myprogress_foundations_exam_chapters($lang) + ['unclassified' => $copy('Unclassified', 'Sin clasificar')];
 $methodtargets = block_myprogress_foundations_assessment_targets();
-$publicationexams = array_unique([...range(1, 8), ...$examnumbers, ...range(max(1, $examnumber - 1), $examnumber + 2)]);
-sort($publicationexams, SORT_NUMERIC);
-$publicationavailability = static function (int $number, string $domain, string $method, array $saved)
+$publicationexams = range(1, BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS);
+$missingproject = array_values(array_diff($publicationexams, $examnumbers))[0] ?? null;
+$reservedraftsurl = new moodle_url($pageurl, ['statusfilter' => 'reserve'], 'foundations-saved-drafts');
+$publicationavailability = static function (int $number, string $domain, string $method, array $saved, string $category = '')
         use ($directory, $candidates): string {
     if (is_file("$directory/exam-$number.json")) {
         return 'released';
     }
-    return block_myprogress_foundations_has_exam_slot(
-        block_myprogress_foundations_exam_questions($saved, $number), $domain, $method, $candidates
-    ) ? '' : 'full';
+    if ($number > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
+        return 'reserve';
+    }
+    $questions = block_myprogress_foundations_exam_questions($saved, $number);
+    if ($category === 'billingcoding' && block_myprogress_foundations_billing_count($questions) >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT) {
+        return 'billingfull';
+    }
+    return block_myprogress_foundations_has_exam_slot($questions, $domain, $method, $candidates) ? '' : 'full';
 };
 $outlineareas = block_myprogress_foundations_outline_areas($lang);
 $alloutlineareas = $outlineareas['differentiation'] + $outlineareas['planning'];
@@ -336,7 +342,8 @@ if ($action === 'trashquestion' || $action === 'restorequestion') {
                 if ($number !== null && !is_file("$directory/exam-$number.json")
                         && !block_myprogress_foundations_has_exam_slot(
                             block_myprogress_foundations_exam_questions(block_myprogress_foundations_read_drafts($directory), $number),
-                            $original['domain'], block_myprogress_foundations_assessment_method($original, $candidates), $candidates
+                            $original['domain'], block_myprogress_foundations_assessment_method($original, $candidates),
+                            $candidates, $original['category'] ?? ''
                         )) {
                     throw new DomainException('restore slot');
                 }
@@ -570,7 +577,11 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         if (!$lock) {
             throw new RuntimeException('lock');
         }
-        $newexam = max(block_myprogress_foundations_exam_numbers($directory)) + 1;
+        $projects = block_myprogress_foundations_exam_numbers($directory);
+        $newexam = array_values(array_diff($publicationexams, $projects))[0] ?? null;
+        if ($newexam === null) {
+            throw new DomainException('exam plan');
+        }
         block_myprogress_foundations_create_exam_project($directory, $newexam);
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('The exam could not be created. Try again.', 'No se pudo crear el examen. Vuelve a intentarlo.');
@@ -616,7 +627,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
 } elseif ($action === 'assignquizreview') {
     try {
         if ($stored === '' || ($draft['status'] ?? '') !== 'draft' || empty($draft['quizSourceId'])
-                || isset($draft['reservedExam']) || is_file($examfile)) {
+                || isset($draft['reservedExam']) || is_file($examfile) || $examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
             throw new DomainException('review assignment');
         }
         $draft['reviewExam'] = $examnumber;
@@ -651,9 +662,12 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             throw new DomainException('exam assignment');
         }
         $nextexam = block_myprogress_foundations_open_exam_slot(
-            $directory, $examnumber + 1, $saved, $draft['domain'], $reservemethod, $candidates, true);
+            $directory, $examnumber + 1, $saved, $draft['domain'], $reservemethod, $candidates, true, $draft['category'] ?? '');
         $draft['status'] = 'draft';
-        $draft['reservedExam'] = $nextexam;
+        unset($draft['reservedExam']);
+        if ($nextexam !== null) {
+            $draft['reservedExam'] = $nextexam;
+        }
         $draft['updated'] = time();
         $draft['updatedBy'] = (int)$USER->id;
         unset($draft['examNumber'], $draft['published'], $draft['publishedBy'], $draft['reviewExam']);
@@ -670,6 +684,10 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         }
     }
     if ($error === '') {
+        if ($nextexam === null) {
+            redirect($reservedraftsurl, $copy('Question saved in the draft reserve.', 'Pregunta guardada en la reserva de borradores.'),
+                null, \core\output\notification::NOTIFY_SUCCESS);
+        }
         $destination = $isquestionpublished ? ['panel' => 'exam'] + $listparams : ['exam' => $nextexam, 'draft' => $id];
         $anchor = $isquestionpublished ? 'foundations-exam-questions' : 'foundations-preview';
         redirect(new moodle_url($pageurl, $destination, $anchor),
@@ -745,7 +763,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $targetexam = $examnumber;
     $mockonly = $action === 'publishmock';
-    $moved = 0;
+    $moved = $movedtoreserve = 0;
     try {
         if (!$lock) {
             throw new RuntimeException('lock');
@@ -755,7 +773,15 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         }
         $revisions = [];
         $savedquestions = block_myprogress_foundations_read_drafts($directory, $revisions);
+        if ($examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS
+                && in_array($action, ['publish', 'publishnext', 'publishexam'], true)) {
+            throw new DomainException('exam plan');
+        }
         if ($action === 'publishexam') {
+            if (block_myprogress_foundations_billing_count(block_myprogress_foundations_exam_questions($savedquestions, $examnumber))
+                    > BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT) {
+                throw new DomainException('billing limit');
+            }
             if (!block_myprogress_foundations_exam_is_complete($savedquestions, $examnumber, $candidates)) {
                 throw new DomainException('incomplete blueprint');
             }
@@ -774,9 +800,9 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 }
                 if ($action === 'publishtarget') {
                     $targetexam = required_param('targetexam', PARAM_INT);
-                    if (!in_array($targetexam, $publicationexams, true)
-                            || $publicationavailability($targetexam, $domain, $assessmentmethod, $savedquestions) !== '') {
-                        throw new DomainException('exam slot');
+                    $availability = $publicationavailability($targetexam, $domain, $assessmentmethod, $savedquestions, $category);
+                    if (!in_array($targetexam, $publicationexams, true) || $availability !== '') {
+                        throw new DomainException($availability === 'billingfull' ? 'billing limit' : 'exam slot');
                     }
                 }
                 $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
@@ -809,13 +835,25 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             }
             if (!$mockonly && $action !== 'publishtarget' && !is_file($examfile)) {
                 $surplus = block_myprogress_foundations_exam_surplus(
-                    block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates
+                    block_myprogress_foundations_exam_questions($savedquestions, $examnumber), $candidates, $action === 'moveoverflow'
                 );
                 foreach ($surplus as $questionid => $question) {
                     $method = block_myprogress_foundations_assessment_method($question, $candidates);
-                    $question['examNumber'] = block_myprogress_foundations_open_exam_slot(
-                        $directory, $examnumber + 1, $savedquestions, $question['domain'], $method, $candidates
+                    $nextslot = block_myprogress_foundations_open_exam_slot(
+                        $directory, $examnumber + 1, $savedquestions, $question['domain'], $method, $candidates, false,
+                        $question['category'] ?? ''
                     );
+                    if ($nextslot === null) {
+                        if ($action !== 'moveoverflow') {
+                            continue;
+                        }
+                        $question['status'] = 'draft';
+                        unset($question['examNumber'], $question['published'], $question['publishedBy'],
+                            $question['reservedExam'], $question['reviewExam']);
+                        $movedtoreserve++;
+                    } else {
+                        $question['examNumber'] = $nextslot;
+                    }
                     block_myprogress_foundations_write_draft($directory, $questionid, $question, $revisions[$questionid]);
                     $savedquestions[$questionid] = $question;
                     $moved++;
@@ -830,10 +868,13 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     }
                 } elseif (!$mockonly) {
                     $targetexam = block_myprogress_foundations_open_exam_slot(
-                        $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates
+                        $directory, $examnumber, $savedquestions, $domain, $assessmentmethod, $candidates, false, $category
                     );
                 }
                 if (!$mockonly) {
+                    if ($targetexam === null) {
+                        throw new DomainException('exam plan');
+                    }
                     $approved['examNumber'] = $targetexam;
                 }
                 $approved['published'] = time();
@@ -843,14 +884,19 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             }
         }
     } catch (DomainException $failure) {
-        $error = $failure->getMessage() === 'exam slot'
-            ? $copy('That exam no longer has a slot for this question. Check the exam inventory.',
-                'Ese examen ya no tiene cupo para esta pregunta. Revisa el inventario del examen.')
-            : ($mockonly
+        $error = match ($failure->getMessage()) {
+            'exam plan' => $copy('The active plan is Exams 1–10. Save extra questions in reserve or review them for Mock.',
+                'El plan activo incluye los exámenes 1–10. Guarda las preguntas sobrantes en reserva o revísalas para Mock.'),
+            'billing limit' => $copy('Each exam allows one Billing and Coding question (1%). Review this exam’s inventory.',
+                'Cada examen admite una pregunta de facturación y codificación (1 %). Revisa su inventario.'),
+            'exam slot' => $copy('That exam no longer has a slot for this question. Check the exam inventory.',
+                'Ese examen ya no tiene cupo para esta pregunta. Revisa el inventario del examen.'),
+            default => $mockonly
                 ? $copy('To publish to Mock, use a standalone draft with a valid classification. Reload if the draft changed.',
                     'Para publicar en Mock, usa un borrador independiente con una clasificación válida. Recarga si el borrador cambió.')
                 : $copy('Check the question’s classification, refresh any changed draft, and review the exam targets before publishing.',
-                    'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.'));
+                    'Comprueba la clasificación de la pregunta, recarga si el borrador cambió y revisa las metas del examen antes de publicar.'),
+        };
     } catch (InvalidArgumentException | RuntimeException $failure) {
         $error = $mockonly && $failure instanceof InvalidArgumentException
             ? $copy('Mock requires two distinct inference steps and feedback for options A–D in English and Spanish. Use Automatically review or edit the draft.',
@@ -889,7 +935,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             new moodle_url($pageurl, $destination + $listparams, $anchor),
             match ($action) {
                 'publishmock' => $copy('Question published to Mock.', 'Pregunta publicada en Mock.'),
-                'moveoverflow' => $copy("$moved questions moved to later exams.", "Se trasladaron $moved preguntas a exámenes posteriores."),
+                'moveoverflow' => $copy(($moved - $movedtoreserve) . " moved to later exams, $movedtoreserve saved in draft reserve.",
+                    ($moved - $movedtoreserve) . " trasladadas a exámenes posteriores y $movedtoreserve guardadas en reserva."),
                 'publishexam' => $copy("$examlabel is available to students.", "El $examlabel está disponible para estudiantes."),
                 default => $copy("Question added to Exam $targetexam.", "Pregunta publicada en el Examen $targetexam.")
                     . ($moved ? ' ' . $copy("$moved surplus questions moved to later exams.",
@@ -908,7 +955,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     $generationurl = new moodle_url($route, ['lang' => $lang, 'exam' => $generationexam]);
     $generationexamfile = "$directory/exam-$generationexam.json";
     try {
-        if (is_file($generationexamfile)) {
+        if (is_file($generationexamfile) || $generationexam > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
             throw new DomainException('released');
         }
         require_once(__DIR__ . '/foundations-quiz-source.php');
@@ -971,7 +1018,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                     }
                     $method = block_myprogress_foundations_assessment_method($question, $candidates);
                     return $method !== 'unclassified' && isset(block_myprogress_foundations_exam_topics()[$question['category'] ?? ''])
-                        && block_myprogress_foundations_has_exam_slot($approved, $question['domain'], $method, $candidates);
+                        && block_myprogress_foundations_has_exam_slot($approved, $question['domain'], $method, $candidates, $question['category']);
                 });
                 $editorial = block_myprogress_foundations_pick_editorial_application($approved + $pending, $saved, $candidates, $reserved);
                 if ($editorial !== null) {
@@ -1024,7 +1071,9 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 + array_filter($saved, static fn(array $question): bool =>
                     $question['status'] === 'draft' && ($question['reservedExam'] ?? 0) === $generationexam);
             $method = block_myprogress_foundations_assessment_method($content, $candidates);
-            if (!block_myprogress_foundations_has_exam_slot($available, $content['domain'], $method, $candidates)) {
+            if (!block_myprogress_foundations_has_exam_slot(
+                $available, $content['domain'], $method, $candidates, $content['category'] ?? ''
+            )) {
                 throw new DomainException('source');
             }
             foreach ($saved as $question) {
@@ -1405,7 +1454,8 @@ PROMPT;
             $content['outlineArea'] = $questionarea;
         }
         $content += array_intersect_key($draft, ['reservedExam' => true, 'reviewExam' => true]);
-        if ((($planningfocus !== '' && $domain === 'planning') || $editorialtopic !== '') && !is_file($examfile)) {
+        if ((($planningfocus !== '' && $domain === 'planning') || $editorialtopic !== '') && !is_file($examfile)
+                && $examnumber <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
             block_myprogress_foundations_require_mock_feedback($content);
             $content['reviewExam'] = $examnumber;
         }
@@ -1496,12 +1546,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' && optional_param('downloadexam', fals
     echo $json, PHP_EOL;
     exit;
 }
-$surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_surplus($examquestions, $candidates));
-$canpublishexam = !$exampublished && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
-$defaultgenerationexam = $examnumber;
-if ($exampublished || $canpublishexam) {
+$surpluscount = $exampublished ? 0 : count(block_myprogress_foundations_exam_surplus($examquestions, $candidates, true));
+$canpublishexam = !$exampublished && $examnumber <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS && block_myprogress_foundations_exam_is_complete($examquestions, $examnumber, $candidates);
+$defaultgenerationexam = $examnumber <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS ? $examnumber : 1;
+if ($exampublished || $canpublishexam || $examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
     foreach ($examnumbers as $number) {
-        if ($number > $examnumber && !is_file("$directory/exam-$number.json")
+        if (($number > $examnumber || $examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS)
+                && $number <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS && !is_file("$directory/exam-$number.json")
                 && count(block_myprogress_foundations_exam_questions($savedquestions, $number)) < array_sum($quotas)) {
             $defaultgenerationexam = $number;
             break;
@@ -1563,7 +1614,7 @@ $examtotal = array_sum($quotas);
 $nextincompleteexam = null;
 foreach ($examnumbers as $number) {
     $summary = $examsummaries[$number] ?? null;
-    if ($summary !== null && !$summary['released'] && ($summary['approved'] < $examtotal
+    if ($number <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS && $summary !== null && !$summary['released'] && ($summary['approved'] < $examtotal
             || !block_myprogress_foundations_exam_is_complete($savedquestions, $number, $candidates))) {
         $nextincompleteexam = $number;
         break;
@@ -1651,6 +1702,7 @@ $matchesfilters = static function (array $item) use (
     $matchesstatus = match ($reviewstatus) {
         'all' => true,
         'pending' => $status !== 'published',
+        'reserve' => $status === 'draft' && !isset($item['reservedExam']) && !isset($item['reviewExam']),
         'examdraft' => $status === 'draft' && ($item['reservedExam'] ?? $item['reviewExam'] ?? null) === $examnumber,
         'mock' => $status === 'published' && !empty($item['mockOnly']),
         default => $status === $reviewstatus,
@@ -1673,6 +1725,7 @@ $statuses = [
     'candidate' => $copy('Candidate', 'Candidata'),
     'draft' => $copy('Draft', 'Borrador'),
     'examdraft' => $copy("Drafts for $examlabel", "Borradores para el $examlabel"),
+    'reserve' => $copy('Draft reserve for review and Mock', 'Reserva de borradores para revisión y Mock'),
     'published' => $copy('Published', 'Publicada'),
     'mock' => $copy('Mock only', 'Solo Mock'),
 ];
@@ -1937,6 +1990,7 @@ echo $OUTPUT->header();
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, [], 'foundations-saved-drafts'))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
+            <a href="<?php echo $reservedraftsurl->out(); ?>"><?php echo s($copy('Draft reserve', 'Reserva de borradores')); ?></a>
             <a href="<?php echo $trashurl->out(); ?>"><?php echo s($copy('Trash', 'Papelera')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
                 echo s($copy('Exam builder', 'Constructor de examen') . ' · ' . $examlabel); ?> · <?php echo array_sum($counts); ?>/100</a>
@@ -1953,7 +2007,8 @@ echo $OUTPUT->header();
                     <?php foreach ($examnumbers as $number): ?>
                         <option value="<?php echo $number; ?>"<?php echo $number === ($generationexam ?? $defaultgenerationexam)
                             ? ' selected' : ''; ?>>
-                            <?php echo s($copy("Exam $number", "Examen $number")); ?>
+                            <?php echo s($number <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS
+                                ? $copy("Exam $number", "Examen $number") : $copy("Exam $number · Reserve", "Examen $number · Reserva")); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -2076,10 +2131,12 @@ echo $OUTPUT->header();
                         echo s($copy("Find later questions for Exam $nextincompleteexam",
                             "Buscar en exámenes posteriores para el Examen $nextincompleteexam")); ?></a>
                 <?php endif; ?>
-                <form method="post" action="<?php echo $activeurl->out(); ?>">
-                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                    <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
-                </form>
+                <?php if ($missingproject !== null): ?>
+                    <form method="post" action="<?php echo $activeurl->out(); ?>">
+                        <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                        <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
         <div class="fom-bank__exam-grid">
@@ -2087,7 +2144,7 @@ echo $OUTPUT->header();
                 <?php
                 $exists = in_array($number, $examnumbers, true);
                 $approvedcount = $summary['approved'];
-                $showrelease = $exists && !$summary['released'] && $approvedcount >= $examtotal;
+                $showrelease = $exists && $number <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS && !$summary['released'] && $approvedcount >= $examtotal;
                 $canrelease = $showrelease && block_myprogress_foundations_exam_is_complete($savedquestions, $number, $candidates);
                 $label = $copy("Exam $number", "Examen $number");
                 $detailparams = ['lang' => $lang, 'panel' => 'exam', 'exam' => $number];
@@ -2107,6 +2164,7 @@ echo $OUTPUT->header();
                         echo s(match (true) {
                             $summary['released'] => $copy('Published', 'Publicado'),
                             $canrelease => $copy('Ready to publish', 'Listo para publicar'),
+                            $number > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS => $copy('Reserve', 'Reserva'),
                             $exists => $copy('In preparation', 'En preparación'),
                             default => $copy('Not created', 'Sin crear'),
                         }); ?></span>
@@ -2292,16 +2350,32 @@ echo $OUTPUT->header();
                 </tr></thead>
                 <tbody>
                     <?php foreach ($editorialtopics as $code => $label): ?>
+                        <?php
+                        $publishedtopic = $topiccounts[$code]['published'];
+                        $billingfull = $code === 'billingcoding' && $publishedtopic >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT;
+                        $billingexcess = $code === 'billingcoding' ? max(0, $publishedtopic - BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT) : 0;
+                        ?>
                         <tr>
                             <th scope="row"><a href="<?php echo $examfilterurl(['topicfilter' => $code])->out(); ?>"><?php echo s($label); ?></a></th>
-                            <td><?php echo (int)$topiccounts[$code]['published']; ?> / 1</td>
+                            <td><?php echo $publishedtopic; ?> / 1
+                                <?php if ($code === 'billingcoding'): ?>
+                                    <br><span><?php echo s($billingexcess > 0
+                                        ? $copy("$billingexcess above the 1% limit", "$billingexcess por encima del límite del 1 %")
+                                        : $copy('1% maximum', 'Máximo del 1 %')); ?></span>
+                                <?php endif; ?>
+                            </td>
                             <td><?php if (!empty($editorialdraftcounts[$code])): ?>
                                 <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'examdraft', 'topicfilter' => $code],
                                     'foundations-saved-drafts'))->out(); ?>"><?php echo (int)$editorialdraftcounts[$code]; ?></a>
                             <?php else: ?>0<?php endif; ?></td>
                             <td>
-                                <a href="<?php echo $findlaterquestions('topic:' . $code)->out(); ?>"><?php echo s($findquizlabel); ?></a>
-                                <?php if (!$exampublished && $counts['planning'] < $quotas['planning']): ?>
+                                <?php if ($billingfull): ?>
+                                    <a href="<?php echo $examfilterurl(['topicfilter' => $code])->out(); ?>"><?php
+                                        echo s($copy('Review published questions', 'Revisar preguntas publicadas')); ?></a>
+                                <?php else: ?>
+                                    <a href="<?php echo $findlaterquestions('topic:' . $code)->out(); ?>"><?php echo s($findquizlabel); ?></a>
+                                <?php endif; ?>
+                                <?php if (!$billingfull && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
                                     <br><a href="<?php echo (new moodle_url($pageurl, ['manual' => 1, 'editorialtopic' => $code],
                                         'foundations-draft-editor'))->out(); ?>"><?php echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
                                 <?php endif; ?>
@@ -2438,8 +2512,8 @@ echo $OUTPUT->header();
         <?php endforeach; ?>
         <?php if ($surpluscount): ?>
             <p><?php echo s($copy(
-                "$surpluscount approved questions exceed a blueprint target. Move the most recently approved surplus to exams with space.",
-                "$surpluscount preguntas aprobadas exceden una meta del blueprint. Traslada las aprobadas más recientes que sobran a exámenes con cupo."
+                "$surpluscount approved questions exceed a limit. Move the surplus to exams with room or to draft reserve.",
+                "$surpluscount preguntas aprobadas superan un límite. Traslada el excedente a exámenes con cupo o a la reserva de borradores."
             )); ?></p>
             <form class="fom-bank__card-actions" method="post" action="<?php echo $activeurl->out(); ?>">
                 <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
@@ -2450,6 +2524,9 @@ echo $OUTPUT->header();
         <?php if ($exampublished): ?>
             <p><strong><?php echo s($copy('Exam published', 'Examen publicado')); ?></strong> ·
                 <a href="<?php echo $examurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a></p>
+        <?php elseif ($examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS): ?>
+            <p><?php echo s($copy('This exam is a reserve source for Exams 1–10 and Mock.',
+                'Este examen sirve como fuente de reserva para los exámenes 1–10 y Mock.')); ?></p>
         <?php else: ?>
             <p><?php echo s($copy('Publish the exam once all three domains and all four assessment methods meet their targets.',
                 'Publica el examen cuando los tres dominios y los cuatro métodos de evaluación alcancen sus metas.')); ?></p>
@@ -2685,6 +2762,10 @@ echo $OUTPUT->header();
                     . ' / ' . $questioncount; ?></p>
             <?php endif; ?>
         </div>
+        <?php if ($reviewstatus === 'reserve'): ?>
+            <p><?php echo s($copy('To use a reviewed reserve draft for practice, choose Publish to Mock on its card.',
+                'Para usar un borrador revisado de la reserva en la práctica, elige Publicar en Mock en su tarjeta.')); ?></p>
+        <?php endif; ?>
         <?php if ($showreviewbatch): ?>
             <p><a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'pending'], $collectionanchor))->out(); ?>"><?php
                 echo s($copy('View all questions for review', 'Ver todas las preguntas para revisar')); ?></a></p>

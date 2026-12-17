@@ -546,12 +546,24 @@ function block_myprogress_foundations_exam_slot_counts(array $questions, string 
     return [$domaincount, $methodcount];
 }
 
-/** Check both the domain quota and the method quota, when the draft has one. */
-function block_myprogress_foundations_has_exam_slot(array $questions, string $domain, string $method, array $candidates): bool {
+const BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT = 1;
+const BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS = 10;
+
+/** Count Billing and Coding questions in a single exam or its working inventory. */
+function block_myprogress_foundations_billing_count(array $questions): int {
+    return count(array_filter($questions, static fn(array $question): bool => ($question['category'] ?? '') === 'billingcoding'));
+}
+
+/** Check the domain, method, and applicable editorial limit for an exam slot. */
+function block_myprogress_foundations_has_exam_slot(
+    array $questions, string $domain, string $method, array $candidates, string $category = ''
+): bool {
     $domains = block_myprogress_foundations_exam_quotas();
     $methods = block_myprogress_foundations_assessment_targets();
     [$domaincount, $methodcount] = block_myprogress_foundations_exam_slot_counts($questions, $domain, $method, $candidates);
-    return $domaincount < $domains[$domain] && (!isset($methods[$method]) || $methodcount < $methods[$method]);
+    return $domaincount < $domains[$domain] && (!isset($methods[$method]) || $methodcount < $methods[$method])
+        && ($category !== 'billingcoding'
+            || block_myprogress_foundations_billing_count($questions) < BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT);
 }
 
 /** Find or open the first unpublished exam with space for this domain and assessment method. */
@@ -562,8 +574,9 @@ function block_myprogress_foundations_open_exam_slot(
     string $domain,
     string $method,
     array $candidates,
-    bool $includeassigneddrafts = false
-): int {
+    bool $includeassigneddrafts = false,
+    string $category = ''
+): ?int {
     $assigned = [];
     if ($includeassigneddrafts) {
         foreach ($drafts as $id => $draft) {
@@ -573,14 +586,17 @@ function block_myprogress_foundations_open_exam_slot(
             }
         }
     }
-    for (;; $number++) {
+    for (; $number <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS; $number++) {
         if (is_file("$directory/exam-$number.json")) {
             continue;
         }
         $questions = block_myprogress_foundations_exam_questions($drafts, $number) + ($assigned[$number] ?? []);
-        if (block_myprogress_foundations_has_exam_slot($questions, $domain, $method, $candidates)) {
+        if (block_myprogress_foundations_has_exam_slot($questions, $domain, $method, $candidates, $category)) {
             break;
         }
+    }
+    if ($number > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) {
+        return null;
     }
     if ($number > 1 && !is_file("$directory/project-$number.json")) {
         block_myprogress_foundations_write_draft($directory, "project-$number", ['created' => time()], '');
@@ -589,12 +605,13 @@ function block_myprogress_foundations_open_exam_slot(
 }
 
 /** Identify questions above the blueprint targets in an exam, keeping the earliest approvals. */
-function block_myprogress_foundations_exam_surplus(array $questions, array $candidates): array {
+function block_myprogress_foundations_exam_surplus(array $questions, array $candidates, bool $includebilling = false): array {
     $kept = [];
     $surplus = [];
     foreach (block_myprogress_foundations_order_exam_questions($questions) as $id => $question) {
         $method = block_myprogress_foundations_assessment_method($question, $candidates);
-        if (block_myprogress_foundations_has_exam_slot($kept, $question['domain'], $method, $candidates)) {
+        $category = $includebilling ? ($question['category'] ?? '') : '';
+        if (block_myprogress_foundations_has_exam_slot($kept, $question['domain'], $method, $candidates, $category)) {
             $kept[$id] = $question;
         } else {
             $surplus[$id] = $question;
@@ -607,13 +624,15 @@ function block_myprogress_foundations_exam_surplus(array $questions, array $cand
 function block_myprogress_foundations_exam_is_complete(array $questions, int $examnumber, array $candidates): bool {
     $targets = block_myprogress_foundations_assessment_targets();
     $methods = array_fill_keys(array_keys($targets), 0);
-    foreach (block_myprogress_foundations_exam_questions($questions, $examnumber) as $question) {
+    $examquestions = block_myprogress_foundations_exam_questions($questions, $examnumber);
+    foreach ($examquestions as $question) {
         $method = block_myprogress_foundations_assessment_method($question, $candidates);
         if (isset($methods[$method])) {
             $methods[$method]++;
         }
     }
     return $methods === $targets
+        && block_myprogress_foundations_billing_count($examquestions) <= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT
         && block_myprogress_foundations_exam_counts($questions, $examnumber) === block_myprogress_foundations_exam_quotas();
 }
 
@@ -650,7 +669,7 @@ function block_myprogress_foundations_later_draft_id(int $examnumber, string $so
 function block_myprogress_foundations_later_shortlist(
     string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas, string $findtopic = ''
 ): array {
-    if (is_file("$directory/exam-$examnumber.json")) {
+    if ($examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS || is_file("$directory/exam-$examnumber.json")) {
         return [[], [], [], [], []];
     }
     $identities = static function (array $question): array {
@@ -700,6 +719,7 @@ function block_myprogress_foundations_later_shortlist(
     }
     $shortlist = array_fill_keys(array_keys($gaps), []);
     $draftsbygap = $coveredbydrafts = [];
+    $billingdrafts = 0;
     $seen = [];
     foreach ($examquestions as $question) {
         $seen += $identities($question);
@@ -711,6 +731,7 @@ function block_myprogress_foundations_later_shortlist(
             $draftsbygap[$group] = ($draftsbygap[$group] ?? 0) + 1;
             if (!array_intersect_key($keys, $seen) && isset($topics[$question['category'] ?? ''])) {
                 $coveredbydrafts[$group] = ($coveredbydrafts[$group] ?? 0) + 1;
+                $billingdrafts += (int)(($question['category'] ?? '') === 'billingcoding');
             }
             $seen += $keys;
         }
@@ -734,6 +755,8 @@ function block_myprogress_foundations_later_shortlist(
     $trashrecords = block_myprogress_foundations_trash($directory);
     $editorialtopics = block_myprogress_foundations_editorial_topics('en');
     $topiccounts = array_count_values(array_column($examquestions, 'category'));
+    $billingpublished = $topiccounts['billingcoding'] ?? 0;
+    $billingplanned = $billingpublished + $billingdrafts;
     $outlinearea = static fn(array $question): string => block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
     $outlinecounts = array_count_values(array_map($outlinearea, $examquestions));
     [$focus, $value] = $findtopic === '' ? ['', ''] : explode(':', $findtopic, 2);
@@ -761,7 +784,8 @@ function block_myprogress_foundations_later_shortlist(
             }
             $area = $outlinearea($question);
             $category = $question['category'] ?? '';
-            if (($focus === 'outline' && $area !== $value) || ($focus === 'topic' && $category !== $value)) {
+            if (($category === 'billingcoding' && $billingpublished >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT)
+                    || ($focus === 'outline' && $area !== $value) || ($focus === 'topic' && $category !== $value)) {
                 continue;
             }
             $pool[$group][] = [
@@ -796,8 +820,10 @@ function block_myprogress_foundations_later_shortlist(
                 break;
             }
             $keys = $identities($row['question']);
-            if (!array_intersect_key($keys, $seen)) {
+            $billing = $row['question']['category'] === 'billingcoding';
+            if ((!$billing || $billingplanned < BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT) && !array_intersect_key($keys, $seen)) {
                 $shortlist[$group][] = $row;
+                $billingplanned += (int)$billing;
                 $seen += $keys;
             }
         }
