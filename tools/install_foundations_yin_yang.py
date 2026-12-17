@@ -37,6 +37,7 @@ FOUNDATIONS_HISTORY_FILES = (
 FOUNDATIONS_QUESTION_BANK_FILES = (
     *FOUNDATIONS_HISTORY_FILES,
     ('blocks/myprogress/foundations-exam-chapters.php', b'block_myprogress_foundations_exam_chapters'),
+    ('blocks/myprogress/foundations-later-questions.php', b'foundations-later-questions'),
     ('blocks/myprogress/foundations-exam-inventory.php', b'foundations-inventory-comparison'),
     ('blocks/myprogress/foundations-question-drafts.php', b'block_myprogress_foundations_validate_draft'),
     ('blocks/myprogress/cli/create_foundations_exam_projects.php', b'block_myprogress_foundations_create_exam_project'),

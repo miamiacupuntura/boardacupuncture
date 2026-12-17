@@ -1434,10 +1434,12 @@ $showquizbrowser = $id === '' && $panel === 'quizbank';
 $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showquizbrowser
     && ($manual || $panel === 'generate' || $action === 'generate');
 $showtrash = $id === '' && $panel === 'trash';
-$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser && !$showtrash;
+$showlaterquestions = $id === '' && $panel === 'laterquestions';
+$laterquestionsurl = new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions');
+$showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser && !$showtrash && !$showlaterquestions;
 $examsummaries = [];
 $comparisonquestions = [];
-if ($showexam || $showlist) {
+if ($showexam || $showlist || $showlaterquestions) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'drafts' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
@@ -1445,7 +1447,7 @@ if ($showexam || $showlist) {
         if ($number !== null) {
             if (isset($examsummaries[$number])) {
                 $examsummaries[$number]['approved']++;
-                if ($showexam) {
+                if ($showexam || ($showlaterquestions && $number > $examnumber)) {
                     $comparisonquestions[$number][$question['questionId']] = $question;
                 }
             }
@@ -1465,7 +1467,7 @@ if ($showexam || $showlist) {
         if (isset($released['questions']) && is_array($released['questions'])) {
             $examsummaries[$number]['approved'] = count($released['questions']);
             $examsummaries[$number]['released'] = true;
-            if ($showexam) {
+            if ($showexam || ($showlaterquestions && $number > $examnumber)) {
                 $comparisonquestions[$number] = $number === $examnumber ? $examquestions
                     : block_myprogress_foundations_admin_snapshot_questions($released, $savedquestions, $candidates);
             }
@@ -1582,6 +1584,7 @@ $activeparams = match (true) {
     $showclinical => ['panel' => 'clinical'],
     $showquizbrowser => $quizbrowsestate,
     $showtrash => ['panel' => 'trash'],
+    $showlaterquestions => ['panel' => 'laterquestions'],
     $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] + $quizdraftparams : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
@@ -1626,7 +1629,7 @@ if ($showguideline) {
     foreach ($returnfields as $key => $type) {
         $value = optional_param('from' . $key, null, $type);
         if (($value || ($key === 'quizavailable' && $value !== null))
-                && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank', 'trash'], true))
+                && ($key !== 'panel' || in_array($value, ['exam', 'clinical', 'generate', 'quizbank', 'trash', 'laterquestions'], true))
                 && ($key !== 'draft' || preg_match('/\AFOM-[a-f0-9]{24}\z/', $value))) {
             $returnstate[$key] = $value;
         }
@@ -1775,7 +1778,7 @@ echo $OUTPUT->header();
 .fom-bank__trash-control summary{cursor:pointer;border:1px solid #b36970;border-radius:5px;color:#872d37;padding:4px 9px;font-size:.88rem;font-weight:700}
 .fom-bank__trash-control form{padding:8px 0}
 .fom-bank__trash-control form button{background:#872d37;border-color:#872d37;color:#fff}
-#foundations-trash,#foundations-original-question{scroll-margin-top:8rem}
+#foundations-trash,#foundations-original-question,#foundations-later-questions{scroll-margin-top:8rem}
 .fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
 .fom-bank__publication .fom-bank__card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;margin:5px 0 0}
 .fom-bank__publication .fom-bank__card-actions button{margin:0;white-space:normal}
@@ -2044,6 +2047,9 @@ echo $OUTPUT->header();
         </div>
     </section>
     <?php endif; ?>
+    <?php if ($showlaterquestions): ?>
+        <?php require(__DIR__ . '/foundations-later-questions.php'); ?>
+    <?php endif; ?>
     <?php if ($showexam): ?>
     <?php require(__DIR__ . '/foundations-exam-inventory.php'); ?>
     <?php
@@ -2063,6 +2069,8 @@ echo $OUTPUT->header();
                 <?php if (!$exampublished && array_sum($counts) < array_sum($quotas)): ?>
                     <a href="<?php echo $findquizquestions()->out(); ?>"><?php
                         echo s($copy('Find up to 10 questions', 'Buscar hasta 10 preguntas')); ?></a>
+                    <a href="<?php echo $laterquestionsurl->out(); ?>"><?php
+                        echo s($copy('Find questions in later exams', 'Buscar preguntas en exámenes posteriores')); ?></a>
                 <?php endif; ?>
                 <a href="<?php echo (new moodle_url($pageurl, ['downloadexam' => 1]))->out(); ?>"><?php
                     echo s($copy('Download exam JSON', 'Descargar JSON del examen')); ?></a>
