@@ -38,7 +38,10 @@ $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
 $quizall = optional_param('quizall', false, PARAM_BOOL);
 $quizquery = optional_param('quizquery', '', PARAM_RAW_TRIMMED);
 $examfile = "$directory/exam-$examnumber.json";
-$preparedbatchfile = $examnumber === 7 ? "$CFG->dataroot/foundations-exam-7-prepared-batch.json" : '';
+$preparedbatchfiles = $examnumber === 7 ? array_values(array_filter([
+    "$CFG->dataroot/foundations-exam-7-prepared-batch.json",
+    "$CFG->dataroot/foundations-exam-7-prepared-next-batch.json",
+], 'is_readable')) : [];
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
 $quizcoverage = optional_param('quizcoverage', '', PARAM_ALPHA);
@@ -260,45 +263,56 @@ if ($action === 'copylaterdrafts') {
         }
         $revisions = [];
         $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
-        $prepared = null;
         if ($loadprepared) {
-            if ($preparedbatchfile === '' || !is_readable($preparedbatchfile) || is_file($examfile)) {
+            if (!$preparedbatchfiles || is_file($examfile)) {
                 throw new RuntimeException('prepared batch unavailable');
             }
-            $json = file_get_contents($preparedbatchfile, false, null, 0, 800001);
-            if ($json === false || strlen($json) > 800000) {
-                throw new RuntimeException('prepared batch file');
-            }
-            $items = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
-            if (!is_array($items) || !array_is_list($items) || count($items) !== BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
-                throw new InvalidArgumentException('prepared batch size');
-            }
-            $prepared = [];
-            foreach ($items as $item) {
-                $question = block_myprogress_foundations_import_draft($item);
-                block_myprogress_foundations_require_mock_feedback($question);
-                $qid = $question['questionId'];
-                if (isset($prepared[$qid])) {
-                    throw new InvalidArgumentException('prepared batch duplicate');
+            $shortlist = [];
+            foreach ($preparedbatchfiles as $preparedbatchfile) {
+                $json = file_get_contents($preparedbatchfile, false, null, 0, 800001);
+                if ($json === false || strlen($json) > 800000) {
+                    throw new RuntimeException('prepared batch file');
                 }
-                if (isset($saved[$qid])) {
-                    $question = $saved[$qid];
-                    if ($question['status'] !== 'draft' || isset($question['reservedExam']) || isset($question['reviewExam'])) {
+                $items = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+                if (!is_array($items) || !array_is_list($items) || count($items) !== BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
+                    throw new InvalidArgumentException('prepared batch size');
+                }
+                $prepared = [];
+                $ids = [];
+                foreach ($items as $item) {
+                    $question = block_myprogress_foundations_import_draft($item);
+                    block_myprogress_foundations_require_mock_feedback($question);
+                    $qid = $question['questionId'];
+                    if (isset($ids[$qid])) {
+                        throw new InvalidArgumentException('prepared batch duplicate');
+                    }
+                    $ids[$qid] = true;
+                    if (isset($saved[$qid])) {
+                        $question = $saved[$qid];
+                        if ($question['status'] !== 'draft' || isset($question['reservedExam']) || isset($question['reviewExam'])) {
+                            continue;
+                        }
+                        block_myprogress_foundations_require_mock_feedback(block_myprogress_foundations_validate_draft($question));
+                    } elseif (is_file("$directory/$qid.json")) {
                         continue;
                     }
-                    block_myprogress_foundations_require_mock_feedback(block_myprogress_foundations_validate_draft($question));
-                } elseif (is_file("$directory/$qid.json")) {
-                    continue;
+                    if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $item['sourceReference'] ?? '')) {
+                        $question['copiedFromQuizSourceId'] = $item['sourceReference'];
+                    }
+                    $prepared[$qid] = $question;
                 }
-                if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $item['sourceReference'] ?? '')) {
-                    $question['copiedFromQuizSourceId'] = $item['sourceReference'];
+                [, , $shortlist] = block_myprogress_foundations_later_shortlist(
+                    $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, '', $prepared
+                );
+                if (array_filter($shortlist)) {
+                    break;
                 }
-                $prepared[$qid] = $question;
             }
+        } else {
+            [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
+                $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $findtopic
+            );
         }
-        [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
-            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $loadprepared ? '' : $findtopic, $prepared
-        );
         if ($selectedsource !== '' && !$loadprepared) {
             // A review alternative may share a slot with an assigned draft while the exam still needs an approved question.
             $shortlist = array_map(static fn(array $rows): array => array_filter($rows, static fn(array $row): bool =>

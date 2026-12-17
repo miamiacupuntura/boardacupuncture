@@ -76,7 +76,7 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <p><strong><?php echo s($focuslabel); ?></strong> · <a href="<?php echo $findlaterquestions()->out(); ?>"><?php
             echo s($copy('Show all open groups', 'Ver todos los grupos pendientes')); ?></a></p>
     <?php endif; ?>
-    <?php if ($preparedbatchfile !== '' && is_readable($preparedbatchfile) && !$exampublished): ?>
+    <?php if ($preparedbatchfiles && !$exampublished): ?>
         <form method="post" action="<?php echo $findlaterquestions()->out(); ?>">
             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
             <input type="hidden" name="action" value="copylaterdrafts">
