@@ -43,7 +43,9 @@ $preparedbatchfiles = $examnumber === 7 ? array_values(array_filter([
     "$CFG->dataroot/foundations-exam-7-prepared-next-batch.json",
     "$CFG->dataroot/foundations-exam-7-prepared-final-batch.json",
     "$CFG->dataroot/foundations-exam-7-prepared-replacement-batch.json",
-], 'is_readable')) : [];
+], 'is_readable')) : (in_array($examnumber, [8, 9, 10], true) ? array_values(array_filter([
+    "$CFG->dataroot/foundations-exam-$examnumber-prepared-batch.json",
+], 'is_readable')) : []);
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
 $quizcoverage = optional_param('quizcoverage', '', PARAM_ALPHA);
