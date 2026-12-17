@@ -58,8 +58,8 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
 ?>
 <section class="fom-bank__panel" id="foundations-later-questions" aria-labelledby="foundations-later-questions-title">
     <div class="fom-bank__section-heading">
-        <h3 id="foundations-later-questions-title"><?php echo s($copy("Questions in later exams for $examlabel",
-            "Preguntas de exámenes posteriores para el $examlabel")); ?></h3>
+        <h3 id="foundations-later-questions-title"><?php echo s($copy("Reserve questions for $examlabel",
+            "Preguntas de reserva para el $examlabel")); ?></h3>
         <div class="fom-bank__links">
             <a href="<?php echo $quiznexturl->out(); ?>"><?php echo s($copy('Search Quiz / SCORM', 'Buscar en Quiz / SCORM')); ?></a>
             <?php if ($manualparams && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
@@ -89,7 +89,7 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <input type="hidden" name="action" value="copylaterdrafts">
         <?php if ($copycount > 0): ?>
             <button type="submit"><?php
-                echo s($copy("Prepare $copycount drafts for review", "Preparar $copycount borradores para revisar")); ?></button>
+                echo s($copy("Prepare $copycount reserve drafts for review", "Preparar $copycount borradores de reserva")); ?></button>
         <?php endif; ?>
     </form>
     <?php if (!$gaps): ?>

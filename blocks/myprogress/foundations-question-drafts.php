@@ -753,32 +753,35 @@ function block_myprogress_foundations_later_shortlist(
 
     $released = [];
     $later = [];
-    if ($prepared !== null) {
-        $later[0] = $prepared;
-        foreach (block_myprogress_foundations_practice_questions($directory) + $saved as $question) {
-            $target = block_myprogress_foundations_published_exam_number($question)
-                ?? $question['reservedExam'] ?? $question['reviewExam'] ?? null;
-            if (($target !== null && $target <= BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS) || !empty($question['mockOnly'])) {
+    $activeexamlimit = BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS;
+    foreach ($saved as $question) {
+        $number = block_myprogress_foundations_published_exam_number($question);
+        $target = $number ?? $question['reservedExam'] ?? $question['reviewExam'] ?? null;
+        if (($target !== null && $target <= $activeexamlimit) || !empty($question['mockOnly'])) {
+            $seen += $identities($question);
+        } elseif ($prepared === null && $number !== null && $number > $activeexamlimit) {
+            $later[$number][] = $question;
+        } elseif ($prepared === null && $question['status'] === 'draft') {
+            $later[0][] = $question;
+        }
+    }
+    foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
+        if ($number > $activeexamlimit && $prepared !== null) {
+            continue;
+        }
+        $snapshot = json_decode((string)file_get_contents("$directory/exam-$number.json"), true, 32, JSON_THROW_ON_ERROR);
+        $questions = block_myprogress_foundations_admin_snapshot_questions($snapshot, $saved, $candidates);
+        if ($number <= $activeexamlimit) {
+            foreach ($questions as $question) {
                 $seen += $identities($question);
             }
+        } else {
+            $later[$number] = $questions;
+            $released[$number] = true;
         }
-    } else {
-        foreach ($saved as $question) {
-            $number = block_myprogress_foundations_published_exam_number($question);
-            $target = $question['reservedExam'] ?? $question['reviewExam'] ?? null;
-            if ($number !== null && $number > $examnumber) {
-                $later[$number][] = $question;
-            } elseif ($question['status'] === 'draft' && ($target === null || $target > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS)) {
-                $later[0][] = $question;
-            }
-        }
-        foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
-            if ($number > $examnumber) {
-                $snapshot = json_decode((string)file_get_contents("$directory/exam-$number.json"), true, 32, JSON_THROW_ON_ERROR);
-                $later[$number] = block_myprogress_foundations_admin_snapshot_questions($snapshot, $saved, $candidates);
-                $released[$number] = true;
-            }
-        }
+    }
+    if ($prepared !== null) {
+        $later[0] = $prepared;
     }
     $trashrecords = block_myprogress_foundations_trash($directory);
     $editorialtopics = block_myprogress_foundations_editorial_topics('en');
