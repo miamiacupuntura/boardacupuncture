@@ -69,15 +69,72 @@ try {
             throw new RuntimeException("$summary. El ajuste esperado debe dejar 99 preguntas aprobadas.");
         }
         $batchfile = "$CFG->dataroot/foundations-exam-9-prepared-final-batch.json";
-        if (!is_readable($batchfile)) {
-            throw new RuntimeException('No se puede leer la tanda final del Examen 9.');
+        $batch = is_readable($batchfile) ? json_decode((string)file_get_contents($batchfile), true, 32) : null;
+        $batch = is_array($batch) ? $batch : [];
+        $batch[] = json_decode(<<<'JSON'
+{
+    "questionId": "FOM-0e073ef7a48152549b4488c4",
+    "topic": "Intestinal dryness after illness: nourish and moisten",
+    "domain": "planning",
+    "outlineArea": "principles",
+    "category": "strategies",
+    "correctLabel": "C",
+    "source": "Original bilingual Foundations draft · Exam 9",
+    "prompt": "In a Foundations case, an older adult recovering from a prolonged illness passes small, hard, dry stools. The mouth is dry, the tongue is pale and dry, and the pulse is thin. There is no abdominal fullness or thick yellow tongue coating. Which traditional treatment principle best fits these findings?",
+    "options": [
+        {
+            "label": "A",
+            "text": "Clear Interior Heat and strongly purge accumulation"
+        },
+        {
+            "label": "B",
+            "text": "Warm the Middle Burner and dry Dampness"
+        },
+        {
+            "label": "C",
+            "text": "Nourish Blood and fluids to moisten the intestines"
+        },
+        {
+            "label": "D",
+            "text": "Move Qi and break up food stagnation"
         }
-        $batch = json_decode(file_get_contents($batchfile), true, 32, JSON_THROW_ON_ERROR);
+    ],
+    "explanation": "Inference step 1: Dry stool and a dry tongue indicate inadequate moisture. The pale tongue and thin pulse after illness favor a deficiency pattern.\n\nInference step 2: Nourishing Blood and fluids addresses the underlying deficiency, while moistening the intestines addresses the dry stool.\n\nOption A: Incorrect. The findings do not support a strong excess-Heat accumulation.\n\nOption B: Incorrect. Drying Dampness does not address the dry stool and tongue.\n\nOption C: Correct. It addresses both the deficient nourishment and the intestinal dryness.\n\nOption D: Incorrect. Food stagnation would be more consistent with fullness and a thick coating.",
+    "translations": {
+        "es": {
+            "prompt": "En un caso de Foundations, una persona mayor que se recupera de una enfermedad prolongada evacúa heces escasas, duras y secas. Tiene la boca seca, la lengua pálida y seca y el pulso fino. No hay plenitud abdominal ni saburra amarilla gruesa. ¿Qué principio de tratamiento tradicional concuerda mejor con estos hallazgos?",
+            "options": [
+                {
+                    "label": "A",
+                    "text": "Aclarar el Calor interno y purgar intensamente la acumulación"
+                },
+                {
+                    "label": "B",
+                    "text": "Calentar el Jiao Medio y secar la Humedad"
+                },
+                {
+                    "label": "C",
+                    "text": "Nutrir la Sangre y los líquidos para humedecer los intestinos"
+                },
+                {
+                    "label": "D",
+                    "text": "Movilizar el Qi y dispersar el estancamiento de alimentos"
+                }
+            ],
+            "explanation": "Paso de inferencia 1: Las heces y la lengua secas indican falta de humedad. La lengua pálida y el pulso fino tras la enfermedad favorecen un patrón de deficiencia.\n\nPaso de inferencia 2: Nutrir la Sangre y los líquidos aborda la deficiencia subyacente, y humedecer los intestinos aborda la sequedad de las heces.\n\nOpción A: Incorrecta. Los hallazgos no apoyan una acumulación marcada de Calor por exceso.\n\nOpción B: Incorrecta. Secar la Humedad no aborda la sequedad de las heces y la lengua.\n\nOpción C: Correcta. Aborda tanto la falta de nutrición como la sequedad intestinal.\n\nOpción D: Incorrecta. El estancamiento de alimentos concuerda más con plenitud y una saburra gruesa."
+        }
+    }
+}
+JSON, true, 32, JSON_THROW_ON_ERROR);
         $prepared = [];
         $replacement = null;
         $alreadyassigned = false;
         foreach ($batch as $item) {
-            $candidate = block_myprogress_foundations_import_draft($item);
+            try {
+                $candidate = block_myprogress_foundations_import_draft($item);
+            } catch (InvalidArgumentException $invalid) {
+                continue;
+            }
             $id = $candidate['questionId'];
             if (isset($prospective[$id])) {
                 $candidate = $prospective[$id];
@@ -94,7 +151,11 @@ try {
             if (($candidate['status'] ?? '') !== 'draft' || !empty($candidate['mockOnly']) || ($target !== null && $target !== 9)) {
                 continue;
             }
-            block_myprogress_foundations_require_mock_feedback(block_myprogress_foundations_validate_draft($candidate));
+            try {
+                block_myprogress_foundations_require_mock_feedback(block_myprogress_foundations_validate_draft($candidate));
+            } catch (InvalidArgumentException $invalid) {
+                continue;
+            }
             if ($target === 9) {
                 $replacement = $candidate;
                 $alreadyassigned = true;
@@ -111,7 +172,7 @@ try {
             $alreadyassigned = isset($assigned['planning'][0]);
         }
         if ($replacement === null) {
-            throw new RuntimeException('No se encontró un reemplazo disponible en la tanda final. No se cambió el inventario.');
+            throw new RuntimeException('No se encontró un reemplazo que cumpla los cupos y el control de duplicados. No se cambió el inventario.');
         }
         $replacementid = $replacement['questionId'];
         $verify = $prospective;
