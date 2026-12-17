@@ -191,5 +191,174 @@ if "$needs_patch"; then
     done
 fi
 
+MOODLE_WEB_USER="$moodle_user" MOODLE_WEB_UID="$(id -u "$moodle_user")" MOODLE_WEB_GROUPS="$(id -G "$moodle_user")" php <<'PHP'
+<?php
+/** Make pre-existing records from the second batch available to the review button. */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+define('CLI_SCRIPT', true);
+
+try {
+    $root = getcwd();
+    require "$root/config.php";
+    require_once "$root/blocks/myprogress/foundations-question-drafts.php";
+
+    $directory = "$CFG->dataroot/foundations-question-drafts";
+    $batchfile = "$CFG->dataroot/foundations-exam-7-prepared-next-batch.json";
+    $worker = getenv('MOODLE_WEB_USER') ?: 'www-data';
+    $owner = (int)getenv('MOODLE_WEB_UID');
+    $groups = array_map('intval', explode(' ', trim(getenv('MOODLE_WEB_GROUPS'))));
+    $items = json_decode(file_get_contents($batchfile), true, 32, JSON_THROW_ON_ERROR);
+    if (!is_array($items) || !array_is_list($items) || count($items) !== BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
+        throw new RuntimeException('El lote privado debe contener diez borradores.');
+    }
+    $ids = [];
+    foreach ($items as $item) {
+        $draft = block_myprogress_foundations_import_draft($item);
+        block_myprogress_foundations_require_mock_feedback($draft);
+        $ids[$draft['questionId']] = $draft;
+    }
+    if (count($ids) !== count($items)) {
+        throw new RuntimeException('El lote tiene identificadores duplicados.');
+    }
+
+    $factory = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam');
+    $examlock = $factory->get_lock('exam-1', 10);
+    if (!$examlock) {
+        throw new RuntimeException('El banco está ocupado. Puedes repetir el comando.');
+    }
+    $protected = 0;
+    $repaired = 0;
+    $quarantined = 0;
+    $backupdir = '';
+    try {
+        if (is_file("$directory/exam-7.json")) {
+            throw new RuntimeException('El Examen 7 ya está publicado.');
+        }
+        $trash = block_myprogress_foundations_trash($directory);
+        $factory = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_drafts');
+        foreach ($ids as $id => $prepared) {
+            $path = "$directory/$id.json";
+            if (!is_file($path)) {
+                continue;
+            }
+            if (isset($trash[$id]) || is_link($path)) {
+                $protected++;
+                continue;
+            }
+            $lock = $factory->get_lock($id, 5);
+            if (!$lock) {
+                throw new RuntimeException("No se pudo bloquear $id.");
+            }
+            $temp = null;
+            try {
+                $contents = file_get_contents($path);
+                if ($contents === false) {
+                    throw new RuntimeException("No se pudo leer $id como administrador.");
+                }
+                $saved = json_decode($contents, true);
+                $replace = $saved === null && json_last_error() !== JSON_ERROR_NONE;
+                $normalize = false;
+                if (!$replace) {
+                    if (!is_array($saved) || ($saved['questionId'] ?? '') !== $id
+                            || !in_array($saved['status'] ?? 'draft', ['draft', 'published'], true)
+                            || !is_string($saved['topic'] ?? null)
+                            || !isset(block_myprogress_foundations_exam_quotas()[$saved['domain'] ?? ''])) {
+                        $protected++;
+                        continue;
+                    }
+                    try {
+                        block_myprogress_foundations_validate_draft($saved);
+                    } catch (InvalidArgumentException $failure) {
+                        $protected++;
+                        continue;
+                    }
+                    $readmask = fileowner($path) === $owner ? 0400
+                        : (in_array(filegroup($path), $groups, true) ? 0040 : 0004);
+                    $visible = (fileperms($path) & $readmask) !== 0;
+                    $waspublished = ($saved['status'] ?? '') === 'published';
+                    if ($waspublished && ($visible || block_myprogress_foundations_published_exam_number($saved) !== 7
+                            || ($saved['en']['prompt'] ?? '') !== $prepared['en']['prompt']
+                            || ($saved['es']['prompt'] ?? '') !== $prepared['es']['prompt'])) {
+                        $protected++;
+                        continue;
+                    }
+                    if (!$waspublished && (($saved['reservedExam'] ?? $saved['reviewExam'] ?? 7) !== 7)) {
+                        $protected++;
+                        continue;
+                    }
+                    $normalize = !isset($saved['updated']) || !isset($saved['status']) || $waspublished;
+                    if ($waspublished) {
+                        // These exact records were hidden by permissions. Do not make them visible as approved.
+                        unset($saved['examNumber'], $saved['published'], $saved['publishedBy'],
+                            $saved['reservedExam'], $saved['reviewExam']);
+                        $saved['status'] = 'draft';
+                    }
+                    if ($normalize) {
+                        if (!isset($saved['status']) && isset($saved['examNumber'])) {
+                            $protected++;
+                            continue;
+                        }
+                        $saved += ['updated' => filemtime($path) ?: time(), 'status' => 'draft'];
+                    }
+                }
+
+                if ($replace || $normalize) {
+                    if ($backupdir === '') {
+                        $backupdir = "$CFG->dataroot/.exam7-repair-" . bin2hex(random_bytes(8));
+                        if (!mkdir($backupdir, 0700)) {
+                            throw new RuntimeException('No se pudo crear el respaldo privado.');
+                        }
+                    }
+                    if (!copy($path, "$backupdir/$id.json") || !chmod("$backupdir/$id.json", 0600)) {
+                        throw new RuntimeException("No se pudo respaldar $id.");
+                    }
+                }
+                if ($replace) {
+                    // The corrupt bytes remain in the backup. The button can now load the prepared item.
+                    if (!unlink($path)) {
+                        throw new RuntimeException("No se pudo apartar el archivo dañado $id.");
+                    }
+                    $quarantined++;
+                    continue;
+                }
+                if ($normalize) {
+                    $temp = tempnam($directory, '.exam7-repair-');
+                    $json = json_encode($saved, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                    if ($temp === false || file_put_contents($temp, $json) !== strlen($json)) {
+                        throw new RuntimeException("No se pudo preparar el archivo $id.");
+                    }
+                } elseif (fileowner($path) === $owner && (fileperms($path) & 0777) === 0600) {
+                    continue;
+                }
+                $destination = $temp ?? $path;
+                if (!chmod($destination, 0600) || (fileowner($destination) !== $owner && !chown($destination, $worker))) {
+                    throw new RuntimeException("No se pudieron corregir los permisos de $id.");
+                }
+                if ($temp !== null && !rename($temp, $path)) {
+                    throw new RuntimeException("No se pudo actualizar $id.");
+                }
+                $repaired++;
+            } finally {
+                if ($temp && is_file($temp)) {
+                    unlink($temp);
+                }
+                $lock->release();
+            }
+        }
+    } finally {
+        $examlock->release();
+    }
+    printf("Comprobación de la segunda tanda · %d archivos corregidos · %d dañados respaldados · %d protegidos sin cambios\n",
+        $repaired, $quarantined, $protected);
+
+} catch (Throwable $failure) {
+    fwrite(STDERR, 'Reparación Examen 7 detenida · ' . $failure->getMessage() . PHP_EOL);
+    exit(1);
+}
+PHP
+
 printf '%s\n' 'Segunda tanda instalada. Abre Moodle y pulsa «Cargar 10 borradores del Examen 7».' \
  'https://www.acupuncturetests.com/blocks/myprogress/admin-foundations-question-bank.php?lang=es&exam=7&panel=laterquestions#foundations-later-questions'
