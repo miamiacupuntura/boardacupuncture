@@ -666,6 +666,52 @@ function block_myprogress_foundations_later_draft_id(int $examnumber, string $so
     return 'FOM-' . substr(hash('sha256', "later-exam-draft:$examnumber:$sourceid"), 0, 24);
 }
 
+/** Identify the same question across its Quiz source, copies and translations. */
+function block_myprogress_foundations_question_identities(array $question): array {
+    $keys = [];
+    foreach (['questionId', 'copiedFromQuestionId'] as $field) {
+        if (!empty($question[$field])) {
+            $keys[] = 'id:' . $question[$field];
+        }
+    }
+    foreach (['quizSourceId', 'quizFingerprint'] as $field) {
+        foreach ([$field, 'copiedFrom' . ucfirst($field)] as $alias) {
+            if (!empty($question[$alias])) {
+                $keys[] = "$field:" . $question[$alias];
+            }
+        }
+    }
+    $source = preg_replace('/\AAdapted from /u', '', $question['source'] ?? '');
+    if (preg_match('/ · (FQ-[a-f0-9]{24})\z/u', $source, $match)) {
+        $keys[] = 'quizSourceId:' . $match[1];
+        $source = substr($source, 0, -strlen($match[0]));
+    }
+    if (preg_match('/\AFoundations Quiz · .+ · #\d+\z/u', $source)) {
+        $keys[] = 'source:' . $source;
+    }
+    foreach (['en', 'es'] as $locale) {
+        $text = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($question[$locale]['prompt'] ?? '')));
+        if ($text !== '') {
+            $keys[] = "$locale:$text";
+        }
+    }
+    return array_fill_keys($keys, true);
+}
+
+/** Index questions specifically published to Mock, with their source identities. */
+function block_myprogress_foundations_mock_origins(array $saved): array {
+    $origins = [];
+    foreach ($saved as $question) {
+        if (($question['status'] ?? '') !== 'published' || empty($question['mockOnly'])) {
+            continue;
+        }
+        foreach (array_keys(block_myprogress_foundations_question_identities($question)) as $identity) {
+            $origins[$identity] = $question;
+        }
+    }
+    return $origins;
+}
+
 /** Find later questions for slots still uncovered by publications or assigned drafts. */
 function block_myprogress_foundations_later_shortlist(
     string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas,
@@ -674,28 +720,6 @@ function block_myprogress_foundations_later_shortlist(
     if ($examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS || is_file("$directory/exam-$examnumber.json")) {
         return [[], [], [], [], [], []];
     }
-    $identities = static function (array $question): array {
-        $keys = ['id:' . $question['questionId']];
-        if (!empty($question['copiedFromQuestionId'])) {
-            $keys[] = 'id:' . $question['copiedFromQuestionId'];
-        }
-        foreach (['quizSourceId' => 'copiedFromQuizSourceId', 'quizFingerprint' => 'copiedFromQuizFingerprint'] as $field => $alias) {
-            $value = $question[$field] ?? $question[$alias] ?? '';
-            if ($value !== '') {
-                $keys[] = "$field:$value";
-            }
-        }
-        if (preg_match('/\AFoundations Quiz · .+ · #\d+\z/u', $question['source'] ?? '')) {
-            $keys[] = 'source:' . $question['source'];
-        }
-        foreach (['en', 'es'] as $locale) {
-            $text = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($question[$locale]['prompt'] ?? '')));
-            if ($text !== '') {
-                $keys[] = "$locale:$text";
-            }
-        }
-        return array_fill_keys($keys, true);
-    };
     $slot = static fn(array $question): string => $question['domain'] === 'assessment'
         ? block_myprogress_foundations_assessment_method($question, $candidates) : $question['domain'];
     $gaps = [];
@@ -726,12 +750,12 @@ function block_myprogress_foundations_later_shortlist(
     $billingpublished = $topiccounts['billingcoding'] ?? 0;
     $seen = [];
     foreach ($examquestions as $question) {
-        $seen += $identities($question);
+        $seen += block_myprogress_foundations_question_identities($question);
     }
     foreach ($saved as $question) {
         if ($question['status'] === 'draft' && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber) {
             $group = $slot($question);
-            $keys = $identities($question);
+            $keys = block_myprogress_foundations_question_identities($question);
             $draftsbygap[$group] = ($draftsbygap[$group] ?? 0) + 1;
             $billing = ($question['category'] ?? '') === 'billingcoding';
             if (isset($gaps[$group], $topics[$question['category'] ?? ''])
@@ -758,7 +782,7 @@ function block_myprogress_foundations_later_shortlist(
         $number = block_myprogress_foundations_published_exam_number($question);
         $target = $number ?? $question['reservedExam'] ?? $question['reviewExam'] ?? null;
         if (($target !== null && $target <= $activeexamlimit) || !empty($question['mockOnly'])) {
-            $seen += $identities($question);
+            $seen += block_myprogress_foundations_question_identities($question);
         } elseif ($prepared === null && $number !== null && $number > $activeexamlimit) {
             $later[$number][] = $question;
         } elseif ($prepared === null && $question['status'] === 'draft') {
@@ -773,7 +797,7 @@ function block_myprogress_foundations_later_shortlist(
         $questions = block_myprogress_foundations_admin_snapshot_questions($snapshot, $saved, $candidates);
         if ($number <= $activeexamlimit) {
             foreach ($questions as $question) {
-                $seen += $identities($question);
+                $seen += block_myprogress_foundations_question_identities($question);
             }
         } else {
             $later[$number] = $questions;
@@ -809,7 +833,7 @@ function block_myprogress_foundations_later_shortlist(
             $targetid = block_myprogress_foundations_later_draft_id($examnumber, $question['questionId']);
             if (!isset($visiblegaps[$group], $topics[$question['category'] ?? '']) || !empty($question['mockOnly'])
                     || isset($trashrecords[$question['questionId']]) || isset($trashrecords[$targetid]) || isset($saved[$targetid])
-                    || array_intersect_key($identities($question), $seen)) {
+                    || array_intersect_key(block_myprogress_foundations_question_identities($question), $seen)) {
                 continue;
             }
             try {

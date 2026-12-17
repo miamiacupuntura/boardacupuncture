@@ -206,6 +206,7 @@ function block_myprogress_foundations_pick_quiz_source(
     $seen = array_fill_keys(array_merge($reviewed, array_column($reserved, 'quizFingerprint'),
         array_column($trash, 'quizFingerprint')), true);
     $usedsources = array_flip(array_column($saved + $candidates, 'source'));
+    $mockorigins = block_myprogress_foundations_mock_origins($saved);
     $best = null;
     $bestrank = null;
     foreach ($groups as $group) {
@@ -240,7 +241,12 @@ function block_myprogress_foundations_pick_quiz_source(
             $fingerprint = block_myprogress_foundations_quiz_fingerprint([$stem, $options, $key]);
             $id = 'FOM-' . substr(hash('sha256', "Foundations Quiz:$fingerprint"), 0, 24);
             $source = 'Foundations Quiz · ' . $group['name'] . ' · #' . ($index + 1);
-            if (isset($seen[$fingerprint]) || isset($trash[$id]) || isset($saved[$id]) || isset($candidates[$id]) || isset($usedsources[$source])) {
+            $sourceid = 'FQ-' . substr(hash('sha256', json_encode([
+                'single_choice', $group['name'], $index + 1, $fingerprint,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)), 0, 24);
+            if (isset($seen[$fingerprint]) || isset($trash[$id]) || isset($saved[$id]) || isset($candidates[$id]) || isset($usedsources[$source])
+                    || isset($mockorigins['quizSourceId:' . $sourceid]) || isset($mockorigins['quizFingerprint:' . $fingerprint])
+                    || isset($mockorigins['source:' . $source]) || isset($mockorigins['id:' . $id])) {
                 continue;
             }
             $bucket = $method ?: $meta['outlineArea'];

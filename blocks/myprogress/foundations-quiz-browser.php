@@ -77,6 +77,7 @@ try {
     <?php else: ?>
         <?php
         $quizsavedbyorigin = array_column($savedquestions, null, 'source');
+        $quizmockorigins = block_myprogress_foundations_mock_origins($savedquestions);
         $quizsavedbysourceid = array_column($savedquestions, null, 'quizSourceId');
         $quizsavedbyfingerprint = array_column($savedquestions, null, 'quizFingerprint');
         $trashedorigins = block_myprogress_foundations_trashed_quiz_origins($trashrecords);
@@ -86,10 +87,13 @@ try {
                 unset($quizitems[$position]);
                 continue;
             }
-            $linked = block_myprogress_foundations_quiz_linked($question, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid)
+            $linked = block_myprogress_foundations_quiz_linked(
+                $question, $savedquestions, $quizsavedbyorigin, $quizsavedbysourceid, $quizmockorigins
+            )
                 ?? $quizsavedbyfingerprint[$question['quizFingerprint'] ?? ''] ?? null;
             $published = ($linked['status'] ?? '') === 'published';
-            if ((!$quizreserveonly && $published !== $quizpublishedonly) || ($quizavailable && $published)) {
+            if ((!$quizpublishedonly && !empty($linked['mockOnly']))
+                    || (!$quizreserveonly && $published !== $quizpublishedonly) || ($quizavailable && $published)) {
                 unset($quizitems[$position]);
             } else {
                 $quizitems[$position]['linkedQuestion'] = $linked;

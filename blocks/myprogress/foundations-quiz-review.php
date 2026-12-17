@@ -68,8 +68,15 @@ function block_myprogress_foundations_quiz_provenance(array $item): array {
 }
 
 /** Locate a saved draft or approved question even when its editable source label has changed. */
-function block_myprogress_foundations_quiz_linked(array $item, array $saved, array $bysource, array $byquizid): ?array {
+function block_myprogress_foundations_quiz_linked(
+    array $item, array $saved, array $bysource, array $byquizid, ?array $mockorigins = null
+): ?array {
     $origin = block_myprogress_foundations_quiz_provenance($item);
+    $mock = array_intersect_key($mockorigins ?? block_myprogress_foundations_mock_origins($saved),
+        block_myprogress_foundations_question_identities($origin));
+    if ($mock) {
+        return reset($mock);
+    }
     return $byquizid[$origin['quizSourceId']] ?? $saved[$origin['questionId']] ?? $bysource[$origin['source']] ?? null;
 }
 

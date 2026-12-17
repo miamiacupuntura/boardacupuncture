@@ -884,6 +884,10 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                         throw new DomainException($availability === 'billingfull' ? 'billing limit' : 'exam slot');
                     }
                 }
+                if (!$mockonly && array_intersect_key(block_myprogress_foundations_mock_origins($savedquestions),
+                        block_myprogress_foundations_question_identities($draft))) {
+                    throw new DomainException('mock only');
+                }
                 $approved = block_myprogress_foundations_validate_draft($draft) + $draft;
                 if ($mockonly) {
                     if ($caseid !== '') {
@@ -966,6 +970,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $error = match ($failure->getMessage()) {
             'exam plan' => $copy('The active plan is Exams 1–10. Save extra questions in reserve or review them for Mock.',
                 'El plan activo incluye los exámenes 1–10. Guarda las preguntas sobrantes en reserva o revísalas para Mock.'),
+            'mock only' => $copy('This question is already in Mock and cannot be added to a numbered exam.',
+                'Esta pregunta ya está en Mock y no puede agregarse a un examen numerado.'),
             'billing limit' => $copy('Each exam allows one Billing and Coding question (1%). Review this exam’s inventory.',
                 'Cada examen admite una pregunta de facturación y codificación (1 %). Revisa su inventario.'),
             'exam slot' => $copy('That exam no longer has a slot for this question. Check the exam inventory.',
