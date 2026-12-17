@@ -42,6 +42,7 @@ $preparedbatchfiles = $examnumber === 7 ? array_values(array_filter([
     "$CFG->dataroot/foundations-exam-7-prepared-batch.json",
     "$CFG->dataroot/foundations-exam-7-prepared-next-batch.json",
     "$CFG->dataroot/foundations-exam-7-prepared-final-batch.json",
+    "$CFG->dataroot/foundations-exam-7-prepared-replacement-batch.json",
 ], 'is_readable')) : [];
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
