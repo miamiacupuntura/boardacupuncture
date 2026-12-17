@@ -48,6 +48,8 @@ $preparedbatchfiles = $examnumber === 7 ? array_values(array_filter([
     "$CFG->dataroot/foundations-exam-$examnumber-prepared-next-batch.json",
     "$CFG->dataroot/foundations-exam-$examnumber-prepared-third-batch.json",
     "$CFG->dataroot/foundations-exam-$examnumber-prepared-fourth-batch.json",
+    "$CFG->dataroot/foundations-exam-$examnumber-prepared-scorm-batch.json",
+    "$CFG->dataroot/foundations-exam-$examnumber-prepared-scorm-extra-batch.json",
 ], 'is_readable')) : []);
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
@@ -306,6 +308,9 @@ if ($action === 'copylaterdrafts') {
                     }
                     if (preg_match('/\AFQ-[a-f0-9]{24}\z/', $item['sourceReference'] ?? '')) {
                         $question['copiedFromQuizSourceId'] = $item['sourceReference'];
+                    }
+                    if (preg_match('/\A[a-f0-9]{64}\z/', $item['sourceFingerprint'] ?? '')) {
+                        $question['copiedFromQuizFingerprint'] = $item['sourceFingerprint'];
                     }
                     $prepared[$qid] = $question;
                 }
