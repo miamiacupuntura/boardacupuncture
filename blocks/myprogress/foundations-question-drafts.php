@@ -651,7 +651,7 @@ function block_myprogress_foundations_later_shortlist(
     string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas
 ): array {
     if (is_file("$directory/exam-$examnumber.json")) {
-        return [[], [], [], []];
+        return [[], [], [], [], []];
     }
     $identities = static function (array $question): array {
         $keys = ['id:' . $question['questionId']];
@@ -696,7 +696,7 @@ function block_myprogress_foundations_later_shortlist(
         }
     }
     if (!$gaps) {
-        return [[], [], [], []];
+        return [[], [], [], [], []];
     }
     $shortlist = array_fill_keys(array_keys($gaps), []);
     $draftsbygap = $coveredbydrafts = [];
@@ -746,10 +746,15 @@ function block_myprogress_foundations_later_shortlist(
                     || array_intersect_key($identities($question), $seen)) {
                 continue;
             }
+            try {
+                $content = block_myprogress_foundations_validate_draft($question);
+            } catch (InvalidArgumentException $failure) {
+                continue;
+            }
             $area = $outlinearea($question);
             $category = $question['category'] ?? '';
             $pool[$group][] = [
-                'question' => $question, 'exam' => $number, 'released' => isset($released[$number]),
+                'question' => $question, 'content' => $content, 'exam' => $number, 'released' => isset($released[$number]),
                 'rank' => [
                     isset($released[$number]),
                     $group === 'palpation' && in_array($category, ['pulsesemiology', 'pulsefindings'], true),
@@ -789,7 +794,7 @@ function block_myprogress_foundations_later_shortlist(
             $assessmentroom -= count($shortlist[$group]);
         }
     }
-    return [$gaps, $draftsbygap, $shortlist, $remaining];
+    return [$gaps, $draftsbygap, $shortlist, $remaining, $pool];
 }
 
 /** Choose an unseen question, revisiting a missed domain before balancing coverage. */

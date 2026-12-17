@@ -235,6 +235,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = required_param('action', PARAM_ALPHA);
 }
 if ($action === 'copylaterdrafts') {
+    $selectedsource = optional_param('copyquestion', '', PARAM_ALPHANUMEXT);
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
     $count = $skipped = 0;
     $copyfailed = false;
@@ -243,15 +244,20 @@ if ($action === 'copylaterdrafts') {
             throw new RuntimeException('exam lock');
         }
         $saved = block_myprogress_foundations_read_drafts($directory);
-        [, , $shortlist] = block_myprogress_foundations_later_shortlist(
+        [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
             $directory, $examnumber, $saved, $candidates, $topics, $outlineareas
         );
+        if ($selectedsource !== '') {
+            // A review alternative may share a slot with an assigned draft while the exam still needs an approved question.
+            $shortlist = array_map(static fn(array $rows): array => array_filter($rows, static fn(array $row): bool =>
+                $row['question']['questionId'] === $selectedsource), $pool);
+        }
         foreach ($shortlist as $rows) {
             foreach ($rows as $row) {
                 $sourcequestion = $row['question'];
                 $copyid = block_myprogress_foundations_later_draft_id($examnumber, $sourcequestion['questionId']);
                 try {
-                    $newdraft = block_myprogress_foundations_validate_draft($sourcequestion);
+                    $newdraft = $row['content'];
                     $newdraft += [
                         'questionId' => $copyid, 'status' => 'draft', 'reviewExam' => $examnumber,
                         'copiedFromQuestionId' => $sourcequestion['copiedFromQuestionId'] ?? $sourcequestion['questionId'],
@@ -271,7 +277,7 @@ if ($action === 'copylaterdrafts') {
                     }
                     block_myprogress_foundations_write_draft($directory, $copyid, $newdraft, '');
                     $count++;
-                } catch (DomainException | InvalidArgumentException $failure) {
+                } catch (DomainException $failure) {
                     $skipped++;
                 }
             }
@@ -289,13 +295,16 @@ if ($action === 'copylaterdrafts') {
                 "La copia se detuvo después de guardar $count borradores. Puedes ejecutarla de nuevo."),
             null, \core\output\notification::NOTIFY_ERROR);
     }
-    $destination = $count > 0
+    $destination = $count > 0 && $selectedsource === ''
         ? new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts')
         : new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions');
     $message = $count > 0 ? $copy("$count drafts copied for review in $examlabel.",
         "$count borradores copiados para revisar en el $examlabel.")
-        : $copy('No questions are available to copy into the remaining slots.',
-            'No hay preguntas disponibles para copiar en los cupos restantes.');
+        : ($selectedsource === ''
+            ? $copy('No questions are available to copy into the remaining slots.',
+                'No hay preguntas disponibles para copiar en los cupos restantes.')
+            : $copy('That question has already been copied or no longer fits an open slot.',
+                'Esa pregunta ya se copió o su cupo ya no está pendiente.'));
     if ($skipped > 0) {
         $message .= ' ' . $copy("$skipped questions could not be copied.", "$skipped preguntas no se pudieron copiar.");
     }
