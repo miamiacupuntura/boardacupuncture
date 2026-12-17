@@ -648,7 +648,7 @@ function block_myprogress_foundations_later_draft_id(int $examnumber, string $so
 
 /** Find later questions for slots still uncovered by publications or assigned drafts. */
 function block_myprogress_foundations_later_shortlist(
-    string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas
+    string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas, string $findtopic = ''
 ): array {
     if (is_file("$directory/exam-$examnumber.json")) {
         return [[], [], [], [], []];
@@ -736,12 +736,20 @@ function block_myprogress_foundations_later_shortlist(
     $topiccounts = array_count_values(array_column($examquestions, 'category'));
     $outlinearea = static fn(array $question): string => block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
     $outlinecounts = array_count_values(array_map($outlinearea, $examquestions));
+    [$focus, $value] = $findtopic === '' ? ['', ''] : explode(':', $findtopic, 2);
+    $visiblegaps = array_filter($gaps, static fn(string $group): bool => match ($focus) {
+        'domain' => $value === 'assessment' ? isset($methodtargets[$group]) : $group === $value,
+        'method' => $group === $value,
+        'outline' => isset($outlineareas[$group][$value]),
+        'topic' => $group === 'planning',
+        default => true,
+    }, ARRAY_FILTER_USE_KEY);
     $pool = [];
     foreach ($later as $number => $questions) {
         foreach ($questions as $question) {
             $group = $slot($question);
             $targetid = block_myprogress_foundations_later_draft_id($examnumber, $question['questionId']);
-            if (!isset($gaps[$group], $topics[$question['category'] ?? '']) || !empty($question['mockOnly'])
+            if (!isset($visiblegaps[$group], $topics[$question['category'] ?? '']) || !empty($question['mockOnly'])
                     || isset($trashrecords[$question['questionId']]) || isset($trashrecords[$targetid]) || isset($saved[$targetid])
                     || array_intersect_key($identities($question), $seen)) {
                 continue;
@@ -753,6 +761,9 @@ function block_myprogress_foundations_later_shortlist(
             }
             $area = $outlinearea($question);
             $category = $question['category'] ?? '';
+            if (($focus === 'outline' && $area !== $value) || ($focus === 'topic' && $category !== $value)) {
+                continue;
+            }
             $pool[$group][] = [
                 'question' => $question, 'content' => $content, 'exam' => $number, 'released' => isset($released[$number]),
                 'rank' => [
@@ -776,7 +787,7 @@ function block_myprogress_foundations_later_shortlist(
         $assessmentroom -= min($gaps[$method] ?? 0, $coveredbydrafts[$method] ?? 0);
     }
     $remaining = [];
-    foreach ($gaps as $group => $gap) {
+    foreach ($visiblegaps as $group => $gap) {
         $gap = max(0, $gap - ($coveredbydrafts[$group] ?? 0));
         $limit = isset($methodtargets[$group]) ? min($gap, $assessmentroom) : $gap;
         $remaining[$group] = max(0, $limit);
@@ -794,7 +805,7 @@ function block_myprogress_foundations_later_shortlist(
             $assessmentroom -= count($shortlist[$group]);
         }
     }
-    return [$gaps, $draftsbygap, $shortlist, $remaining, $pool];
+    return [$visiblegaps, $draftsbygap, array_intersect_key($shortlist, $visiblegaps), $remaining, $pool];
 }
 
 /** Choose an unseen question, revisiting a missed domain before balancing coverage. */

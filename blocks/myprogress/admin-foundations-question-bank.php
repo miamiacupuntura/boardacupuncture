@@ -25,6 +25,13 @@ $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
 $trashurl = new moodle_url($pageurl, ['panel' => 'trash'], 'foundations-trash');
 $trashrecords = block_myprogress_foundations_trash($directory);
 $panel = optional_param('panel', '', PARAM_ALPHA);
+$findtopic = optional_param('findtopic', '', PARAM_RAW_TRIMMED);
+if (!preg_match('/\A(?:domain|method|outline|topic):[a-z]+\z/', $findtopic)) {
+    $findtopic = '';
+}
+$findlaterquestions = static fn(string $topic = ''): moodle_url => new moodle_url($pageurl,
+    ['panel' => 'laterquestions'] + ($topic === '' ? [] : ['findtopic' => $topic]), 'foundations-later-questions');
+$laterquestionsurl = $findlaterquestions($findtopic);
 $quizreserveonly = optional_param('quizreserve', false, PARAM_BOOL);
 $quizpublishedonly = !$quizreserveonly && optional_param('quizpublished', false, PARAM_BOOL);
 $quizlimit = min(10, max(1, optional_param('quizlimit', 10, PARAM_INT)));
@@ -245,7 +252,7 @@ if ($action === 'copylaterdrafts') {
         }
         $saved = block_myprogress_foundations_read_drafts($directory);
         [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
-            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas
+            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $findtopic
         );
         if ($selectedsource !== '') {
             // A review alternative may share a slot with an assigned draft while the exam still needs an approved question.
@@ -290,14 +297,14 @@ if ($action === 'copylaterdrafts') {
         }
     }
     if ($copyfailed) {
-        redirect(new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions'),
+        redirect($laterquestionsurl,
             $copy("The copy stopped after saving $count drafts. You can run it again.",
                 "La copia se detuvo después de guardar $count borradores. Puedes ejecutarla de nuevo."),
             null, \core\output\notification::NOTIFY_ERROR);
     }
     $destination = $count > 0 && $selectedsource === ''
         ? new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts')
-        : new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions');
+        : $laterquestionsurl;
     $message = $count > 0 ? $copy("$count drafts copied for review in $examlabel.",
         "$count borradores copiados para revisar en el $examlabel.")
         : ($selectedsource === ''
@@ -1512,11 +1519,12 @@ $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !
     && ($manual || $panel === 'generate' || $action === 'generate');
 $showtrash = $id === '' && $panel === 'trash';
 $showlaterquestions = $id === '' && $panel === 'laterquestions';
-$laterquestionsurl = new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions');
+$findnextunfinished = $showlaterquestions && $_SERVER['REQUEST_METHOD'] === 'GET'
+    && optional_param('nextunfinished', false, PARAM_BOOL);
 $showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser && !$showtrash && !$showlaterquestions;
 $examsummaries = [];
 $comparisonquestions = [];
-if ($showexam || $showlist) {
+if ($showexam || $showlist || $findnextunfinished) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'drafts' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
@@ -1552,6 +1560,23 @@ if ($showexam || $showlist) {
     }
 }
 $examtotal = array_sum($quotas);
+$nextincompleteexam = null;
+foreach ($examnumbers as $number) {
+    $summary = $examsummaries[$number] ?? null;
+    if ($summary !== null && !$summary['released'] && ($summary['approved'] < $examtotal
+            || !block_myprogress_foundations_exam_is_complete($savedquestions, $number, $candidates))) {
+        $nextincompleteexam = $number;
+        break;
+    }
+}
+if ($findnextunfinished) {
+    if ($nextincompleteexam !== null) {
+        redirect(new moodle_url($route, ['lang' => $lang, 'exam' => $nextincompleteexam, 'panel' => 'laterquestions']
+            + ($findtopic === '' ? [] : ['findtopic' => $findtopic]), 'foundations-later-questions'));
+    }
+    redirect($laterquestionsurl, $copy('There is no exam with remaining slots.',
+        'No hay exámenes con cupos pendientes.'), null, \core\output\notification::NOTIFY_INFO);
+}
 $inventory = array_fill_keys(array_keys($quotas), ['candidate' => 0, 'draft' => 0]);
 $topiccounts = array_fill_keys(array_keys($topics), ['candidate' => 0, 'draft' => 0, 'published' => 0]);
 $topicdomains = array_fill_keys(array_keys($topics), array_fill_keys(array_keys($quotas), 0));
@@ -1661,7 +1686,7 @@ $activeparams = match (true) {
     $showclinical => ['panel' => 'clinical'],
     $showquizbrowser => $quizbrowsestate,
     $showtrash => ['panel' => 'trash'],
-    $showlaterquestions => ['panel' => 'laterquestions'],
+    $showlaterquestions => ['panel' => 'laterquestions'] + ($findtopic === '' ? [] : ['findtopic' => $findtopic]),
     $manual => ['manual' => 1] + ($quizmanual ? ['quizsource' => $quizsourceid] + $quizdraftparams : []),
     $showcreate => ['panel' => 'generate'],
     default => [],
@@ -1681,6 +1706,7 @@ if ($showcreate && $manual && $editorialtopic !== '') {
 $returnfields = [
     'panel' => PARAM_ALPHA,
     'planningfocus' => PARAM_ALPHA,
+    'findtopic' => PARAM_RAW_TRIMMED,
     'editorialtopic' => PARAM_ALPHA,
     'draft' => PARAM_ALPHANUMEXT,
     'case' => PARAM_ALPHANUMEXT,
@@ -2044,6 +2070,12 @@ echo $OUTPUT->header();
         <div class="fom-bank__section-heading">
             <h3 id="foundations-overview-title"><?php echo s($copy('Exam builder', 'Constructor de exámenes')); ?></h3>
             <div class="fom-bank__card-actions">
+                <?php if ($nextincompleteexam !== null): ?>
+                    <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'exam' => $nextincompleteexam,
+                        'panel' => 'laterquestions'], 'foundations-later-questions'))->out(); ?>"><?php
+                        echo s($copy("Find later questions for Exam $nextincompleteexam",
+                            "Buscar en exámenes posteriores para el Examen $nextincompleteexam")); ?></a>
+                <?php endif; ?>
                 <form method="post" action="<?php echo $activeurl->out(); ?>">
                     <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                     <button name="action" value="createexam" type="submit"><?php echo s($copy('Create exam', 'Crear examen')); ?></button>
@@ -2130,9 +2162,9 @@ echo $OUTPUT->header();
     <?php if ($showexam): ?>
     <?php require(__DIR__ . '/foundations-exam-inventory.php'); ?>
     <?php
-    $findquizquestions = static fn(string $topic = '', int $limit = 10): moodle_url => new moodle_url($pageurl, [
-        'panel' => 'quizbank', 'quizavailable' => 1, 'quizcoverage' => 'mixed', 'quizlimit' => min(10, $limit),
-    ] + ($topic === '' ? [] : ['quiztopic' => $topic]), 'foundations-quiz-results');
+    $findquizquestions = new moodle_url($pageurl, [
+        'panel' => 'quizbank', 'quizavailable' => 1, 'quizcoverage' => 'mixed', 'quizlimit' => 10,
+    ], 'foundations-quiz-results');
     $findquizlabel = $copy('Find questions', 'Buscar preguntas');
     ?>
     <section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-exam-title">
@@ -2144,7 +2176,7 @@ echo $OUTPUT->header();
             <progress aria-labelledby="foundations-exam-title" value="<?php echo array_sum($counts); ?>" max="100"></progress>
             <div class="fom-bank__links">
                 <?php if (!$exampublished && array_sum($counts) < array_sum($quotas)): ?>
-                    <a href="<?php echo $findquizquestions()->out(); ?>"><?php
+                    <a href="<?php echo $findquizquestions->out(); ?>"><?php
                         echo s($copy('Find up to 10 questions', 'Buscar hasta 10 preguntas')); ?></a>
                     <a href="<?php echo $laterquestionsurl->out(); ?>"><?php
                         echo s($copy('Find questions in later exams', 'Buscar preguntas en exámenes posteriores')); ?></a>
@@ -2182,7 +2214,7 @@ echo $OUTPUT->header();
                             <td>
                                 <?php $gap = $quota - $counts[$code]; echo $gap; ?>
                                 <?php if (!$exampublished && $gap > 0): ?>
-                                    <a class="d-block" href="<?php echo $findquizquestions('domain:' . $code, $gap)->out(); ?>"
+                                    <a class="d-block" href="<?php echo $findlaterquestions('domain:' . $code)->out(); ?>"
                                        aria-label="<?php echo s($findquizlabel . ' · ' . $domains[$code]); ?>"><?php
                                         echo s($findquizlabel); ?></a>
                                 <?php endif; ?>
@@ -2229,7 +2261,7 @@ echo $OUTPUT->header();
                                         : ($gap < 0 ? $copy(abs($gap) . ' over target', 'Sobran ' . abs($gap)) : $copy('Met', 'Completa')));
                                     ?>
                                     <?php if (!$exampublished && $gap > 0 && $counts['assessment'] < $quotas['assessment']): ?>
-                                        <a class="d-block" href="<?php echo $findquizquestions('method:' . $code, $gap)->out(); ?>"
+                                        <a class="d-block" href="<?php echo $findlaterquestions('method:' . $code)->out(); ?>"
                                            aria-label="<?php echo s($findquizlabel . ' · ' . $label); ?>"><?php echo s($findquizlabel); ?></a>
                                     <?php endif; ?>
                                 <?php endif; ?>
@@ -2268,9 +2300,7 @@ echo $OUTPUT->header();
                                     'foundations-saved-drafts'))->out(); ?>"><?php echo (int)$editorialdraftcounts[$code]; ?></a>
                             <?php else: ?>0<?php endif; ?></td>
                             <td>
-                                <a href="<?php echo (new moodle_url($pageurl, [
-                                    'panel' => 'quizbank', 'quiztopic' => 'topic:' . $code, 'quizavailable' => 0,
-                                ], 'foundations-quiz-results'))->out(); ?>"><?php echo s($findquizlabel); ?></a>
+                                <a href="<?php echo $findlaterquestions('topic:' . $code)->out(); ?>"><?php echo s($findquizlabel); ?></a>
                                 <?php if (!$exampublished && $counts['planning'] < $quotas['planning']): ?>
                                     <br><a href="<?php echo (new moodle_url($pageurl, ['manual' => 1, 'editorialtopic' => $code],
                                         'foundations-draft-editor'))->out(); ?>"><?php echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
@@ -2390,7 +2420,7 @@ echo $OUTPUT->header();
                                                 });
                                                 ?>
                                                 <?php if ($balance > 0 && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
-                                                    <a class="d-block" href="<?php echo $findquizquestions('outline:' . $code)->out(); ?>">
+                                                    <a class="d-block" href="<?php echo $findlaterquestions('outline:' . $code)->out(); ?>">
                                                         <?php echo s($findquizlabel); ?></a>
                                                     <a class="d-block" href="<?php echo (new moodle_url($pageurl,
                                                         ['manual' => 1, 'planningfocus' => $code], 'foundations-draft-editor'))->out(); ?>"><?php

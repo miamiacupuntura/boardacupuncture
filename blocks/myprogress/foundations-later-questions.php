@@ -4,9 +4,25 @@
 defined('MOODLE_INTERNAL') || die();
 
 [$gaps, $draftsbygap, $shortlist, $remaining, $pool] = block_myprogress_foundations_later_shortlist(
-    $directory, $examnumber, $savedquestions, $candidates, $topics, $outlineareas
+    $directory, $examnumber, $savedquestions, $candidates, $topics, $outlineareas, $findtopic
 );
 $copycount = array_sum(array_map('count', $shortlist));
+[$focus, $value] = $findtopic === '' ? ['', ''] : explode(':', $findtopic, 2);
+$focuslabel = match ($focus) {
+    'domain' => $domains[$value] ?? '',
+    'method' => $methods[$value] ?? '',
+    'outline' => $alloutlineareas[$value] ?? '',
+    'topic' => $editorialtopics[$value] ?? '',
+    default => '',
+};
+$quiznexturl = new moodle_url($pageurl, ['panel' => 'quizbank', 'quizavailable' => $focus === 'topic' ? 0 : 1,
+    'quizcoverage' => 'mixed'] + ($findtopic === '' ? [] : ['quiztopic' => $findtopic]), 'foundations-quiz-results');
+$manualparams = match (true) {
+    $focus === 'outline' && isset($planningtargets[$value]) => ['planningfocus' => $value],
+    $focus === 'topic' && isset($editorialtopics[$value]) => ['editorialtopic' => $value],
+    default => [],
+};
+
 $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $lang, $copy): void {
     ?>
     <ul class="fom-bank__list">
@@ -40,12 +56,21 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <h3 id="foundations-later-questions-title"><?php echo s($copy("Questions in later exams for $examlabel",
             "Preguntas de exámenes posteriores para el $examlabel")); ?></h3>
         <div class="fom-bank__links">
+            <a href="<?php echo $quiznexturl->out(); ?>"><?php echo s($copy('Search Quiz / SCORM', 'Buscar en Quiz / SCORM')); ?></a>
+            <?php if ($manualparams && !$exampublished && $counts['planning'] < $quotas['planning']): ?>
+                <a href="<?php echo (new moodle_url($pageurl, ['manual' => 1] + $manualparams, 'foundations-draft-editor'))->out(); ?>">
+                    <?php echo s($copy('Write a draft', 'Redactar borrador')); ?></a>
+            <?php endif; ?>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam'], 'foundations-exam-title'))->out(); ?>"><?php
                 echo s($copy('Back to inventory', 'Volver al inventario')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts'))->out(); ?>"><?php
                 echo s($copy('Review drafts', 'Revisar borradores')); ?></a>
         </div>
     </div>
+    <?php if ($focuslabel !== ''): ?>
+        <p><strong><?php echo s($focuslabel); ?></strong> · <a href="<?php echo $findlaterquestions()->out(); ?>"><?php
+            echo s($copy('Show all open groups', 'Ver todos los grupos pendientes')); ?></a></p>
+    <?php endif; ?>
     <form id="foundations-later-copy" method="post" action="<?php echo $laterquestionsurl->out(); ?>">
         <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
         <input type="hidden" name="action" value="copylaterdrafts">
@@ -55,7 +80,9 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <?php endif; ?>
     </form>
     <?php if (!$gaps): ?>
-        <p><?php echo s($copy('This exam has no open classified slots.', 'Este examen no tiene cupos de clasificación pendientes.')); ?></p>
+        <p><?php echo s($findtopic === '' ? $copy('This exam has no open classified slots.',
+            'Este examen no tiene cupos de clasificación pendientes.') : $copy('The selected group has no open slots in this exam.',
+            'El grupo seleccionado no tiene cupos pendientes en este examen.')); ?></p>
     <?php endif; ?>
     <?php foreach ($gaps as $group => $gap): ?>
         <h4><?php echo s($methods[$group] ?? $domains[$group]); ?></h4>

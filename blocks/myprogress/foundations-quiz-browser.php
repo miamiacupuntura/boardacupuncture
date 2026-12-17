@@ -430,6 +430,10 @@ try {
                 <?php endforeach; ?>
             </nav>
         <?php endif; ?>
+        <?php if (!$quizmatchedcount && !$quizviewstate && ($quizavailable || $quizclassifiedfilter)): ?>
+            <p><a href="<?php echo $findlaterquestions($quizclassifiedfilter ? $quiztopic : '')->out(); ?>"><?php
+                echo s($copy('Find questions in later exams', 'Buscar preguntas en exámenes posteriores')); ?></a></p>
+        <?php endif; ?>
         <?php if (!$quizmatchedcount && $quizavailable && $quiztotal): ?>
             <div class="fom-bank__links mb-3">
                 <a href="<?php echo (new moodle_url($quizviewurl, ['quizavailable' => 0, 'quizall' => 1],
