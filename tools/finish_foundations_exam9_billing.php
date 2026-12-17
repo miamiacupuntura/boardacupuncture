@@ -134,6 +134,6 @@ try {
         $lock->release();
     }
 } catch (Throwable $failure) {
-    fwrite(STDERR, 'Examen 9 · ' . $failure->getMessage() . PHP_EOL);
+    file_put_contents('php://stderr', 'Examen 9 · ' . $failure->getMessage() . PHP_EOL);
     exit(1);
 }
