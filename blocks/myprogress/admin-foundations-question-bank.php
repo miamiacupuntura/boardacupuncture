@@ -161,7 +161,7 @@ $outlinearea = static fn(array $question): string =>
     block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
 $methods = [
     'observation' => $copy('Observation', 'Observación'),
-    'listening' => $copy('Listening and smelling', 'Auscultación y olfacción'),
+    'listening' => $copy('Listening and smelling', 'Auscultación y olfato'),
     'inquiry' => $copy('Inquiry', 'Interrogatorio'),
     'palpation' => $copy('Palpation', 'Palpación'),
     'unclassified' => $copy('Unclassified assessment method', 'Método de evaluación sin clasificar'),
