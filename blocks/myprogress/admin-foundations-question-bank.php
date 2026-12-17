@@ -41,6 +41,7 @@ $examfile = "$directory/exam-$examnumber.json";
 $preparedbatchfiles = $examnumber === 7 ? array_values(array_filter([
     "$CFG->dataroot/foundations-exam-7-prepared-batch.json",
     "$CFG->dataroot/foundations-exam-7-prepared-next-batch.json",
+    "$CFG->dataroot/foundations-exam-7-prepared-final-batch.json",
 ], 'is_readable')) : [];
 $quizavailable = !$quizpublishedonly && optional_param('quizavailable',
     !$quizreserveonly && !is_file($examfile) && !preg_match('/\AFQ-[a-f0-9]{24}\z/', $quizquery), PARAM_BOOL);
@@ -274,7 +275,8 @@ if ($action === 'copylaterdrafts') {
                     throw new RuntimeException('prepared batch file');
                 }
                 $items = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
-                if (!is_array($items) || !array_is_list($items) || count($items) !== BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
+                if (!is_array($items) || !array_is_list($items) || !$items
+                        || count($items) > BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
                     throw new InvalidArgumentException('prepared batch size');
                 }
                 $prepared = [];
