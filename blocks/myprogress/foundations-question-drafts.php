@@ -878,7 +878,7 @@ function block_myprogress_foundations_later_shortlist(
             if (count($shortlist[$group]) >= $limit) {
                 break;
             }
-            $keys = $identities($row['question']);
+            $keys = block_myprogress_foundations_question_identities($row['question']);
             $billing = $row['question']['category'] === 'billingcoding';
             if ((!$billing || $billingplanned < BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT) && !array_intersect_key($keys, $seen)) {
                 $shortlist[$group][] = $row;
