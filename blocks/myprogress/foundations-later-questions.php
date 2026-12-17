@@ -3,10 +3,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-[$gaps, $draftsbygap, $shortlist, $remaining, $pool] = block_myprogress_foundations_later_shortlist(
+[$gaps, $draftsbygap, $shortlist, $remaining, $pool, $readydrafts] = block_myprogress_foundations_later_shortlist(
     $directory, $examnumber, $savedquestions, $candidates, $topics, $outlineareas, $findtopic
 );
-$copycount = array_sum(array_map('count', $shortlist));
+$copycount = min(array_sum(array_map('count', $shortlist)), BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE);
 [$focus, $value] = $findtopic === '' ? ['', ''] : explode(':', $findtopic, 2);
 $focuslabel = match ($focus) {
     'domain' => $domains[$value] ?? '',
@@ -23,27 +23,32 @@ $manualparams = match (true) {
     default => [],
 };
 
-$renderlaterrows = static function (array $rows) use ($savedquestions, $route, $lang, $copy): void {
+$renderlaterrows = static function (array $rows) use ($savedquestions, $route, $lang, $copy, $examnumber): void {
     ?>
     <ul class="fom-bank__list">
         <?php foreach ($rows as $row): ?>
             <?php
             $question = $row['question'];
             $number = $row['exam'];
+            $reserve = $number === 0;
             $qid = $question['questionId'];
             $url = isset($savedquestions[$qid])
-                ? new moodle_url($route, ['lang' => $lang, 'exam' => $number, 'draft' => $qid], 'foundations-preview')
+                ? new moodle_url($route, ['lang' => $lang, 'exam' => $reserve ? $examnumber : $number, 'draft' => $qid], 'foundations-preview')
                 : new moodle_url($route, ['lang' => $lang, 'exam' => $number, 'panel' => 'exam',
                     'topicfilter' => $question['category'] ?? ''], 'foundations-exam-questions');
             ?>
             <li>
                 <a href="<?php echo $url->out(); ?>"><?php echo s($question['topic']); ?></a>
-                · <?php echo s($row['released'] ? $copy("Exam $number published", "Examen $number publicado")
-                    : $copy("Exam $number in preparation", "Examen $number en preparación")); ?>
+                · <?php echo s(match (true) {
+                    $reserve => $copy('Draft reserve', 'Reserva de borradores'),
+                    $row['released'] => $copy("Exam $number published", "Examen $number publicado"),
+                    default => $copy("Exam $number in preparation", "Examen $number en preparación"),
+                }); ?>
                 <div><?php echo s($question[$lang]['prompt']); ?></div>
                 <div class="fom-bank__card-actions">
                     <button type="submit" form="foundations-later-copy" name="copyquestion" value="<?php echo s($qid); ?>"><?php
-                        echo s($copy('Copy as draft', 'Copiar como borrador')); ?></button>
+                        echo s($reserve ? $copy('Assign for review', 'Asignar para revisión')
+                            : $copy('Copy as draft', 'Copiar como borrador')); ?></button>
                 </div>
             </li>
         <?php endforeach; ?>
@@ -76,7 +81,7 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         <input type="hidden" name="action" value="copylaterdrafts">
         <?php if ($copycount > 0): ?>
             <button type="submit"><?php
-                echo s($copy("Copy $copycount questions as drafts", "Copiar $copycount preguntas como borradores")); ?></button>
+                echo s($copy("Prepare $copycount drafts for review", "Preparar $copycount borradores para revisar")); ?></button>
         <?php endif; ?>
     </form>
     <?php if (!$gaps): ?>
@@ -96,9 +101,22 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
         ?>
         <p><?php echo s($copy("Open slots: $gap · Assigned drafts: $assigned · Suggestions: $listed",
             "Cupos pendientes: $gap · Borradores asignados: $assigned · Sugerencias: $listed")); ?></p>
-        <?php if (!$remaining[$group]): ?>
-            <p><?php echo s($copy('The assigned drafts cover this group. You can still copy alternatives for review.',
-                'Los borradores asignados cubren este grupo. Puedes copiar alternativas para revisarlas.')); ?></p>
+        <?php if (!empty($readydrafts[$group])): ?>
+            <details class="fom-bank__filters" open>
+                <summary><?php echo s($copy('Review assigned drafts for this group', 'Revisar borradores asignados para este grupo')); ?></summary>
+                <ul class="fom-bank__list">
+                    <?php foreach (array_slice($readydrafts[$group], 0, BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) as $question): ?>
+                        <li><a href="<?php echo (new moodle_url($pageurl, ['draft' => $question['questionId']],
+                            'foundations-preview'))->out(); ?>"><?php echo s($question['topic']); ?></a>
+                            <div><?php echo s($question[$lang]['prompt']); ?></div></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php if (count($readydrafts[$group]) > BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE): ?>
+                    <a href="<?php echo (new moodle_url($pageurl, ['statusfilter' => 'examdraft'] + (isset($methodtargets[$group])
+                        ? ['methodfilter' => $group] : ['domainfilter' => $group]), 'foundations-saved-drafts'))->out(); ?>"><?php
+                        echo s($copy('Open the full review list', 'Abrir la lista completa de revisión')); ?></a>
+                <?php endif; ?>
+            </details>
         <?php endif; ?>
         <?php if ($listed): ?>
             <?php $renderlaterrows($suggestions); ?>
@@ -109,8 +127,14 @@ $renderlaterrows = static function (array $rows) use ($savedquestions, $route, $
                     (<?php echo count($alternatives); ?>)</summary>
                 <?php $renderlaterrows($alternatives); ?>
             </details>
-        <?php elseif (!$listed): ?>
-            <p><?php echo s($copy('No eligible questions found for this group.', 'No se encontraron preguntas compatibles para este grupo.')); ?></p>
+        <?php elseif (!$listed && $remaining[$group] > 0): ?>
+            <?php
+            $quizfocus = $findtopic !== '' ? $findtopic : (isset($methodtargets[$group]) ? "method:$group" : "domain:$group");
+            $groupquiz = new moodle_url($quiznexturl, ['quiztopic' => $quizfocus], 'foundations-quiz-results');
+            ?>
+            <p><?php echo s($copy('This group still needs candidates.', 'Este grupo todavía necesita candidatas.')); ?>
+                <a href="<?php echo $groupquiz->out(); ?>"><?php echo s($copy('Search this group in Quiz / SCORM',
+                    'Buscar este grupo en Quiz / SCORM')); ?></a></p>
         <?php endif; ?>
     <?php endforeach; ?>
 </section>

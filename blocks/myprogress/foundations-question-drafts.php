@@ -548,6 +548,7 @@ function block_myprogress_foundations_exam_slot_counts(array $questions, string 
 
 const BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT = 1;
 const BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS = 10;
+const BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE = 10;
 
 /** Count Billing and Coding questions in a single exam or its working inventory. */
 function block_myprogress_foundations_billing_count(array $questions): int {
@@ -670,7 +671,7 @@ function block_myprogress_foundations_later_shortlist(
     string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas, string $findtopic = ''
 ): array {
     if ($examnumber > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS || is_file("$directory/exam-$examnumber.json")) {
-        return [[], [], [], [], []];
+        return [[], [], [], [], [], []];
     }
     $identities = static function (array $question): array {
         $keys = ['id:' . $question['questionId']];
@@ -715,11 +716,13 @@ function block_myprogress_foundations_later_shortlist(
         }
     }
     if (!$gaps) {
-        return [[], [], [], [], []];
+        return [[], [], [], [], [], []];
     }
     $shortlist = array_fill_keys(array_keys($gaps), []);
-    $draftsbygap = $coveredbydrafts = [];
+    $draftsbygap = $assigned = $coveredbydrafts = [];
     $billingdrafts = 0;
+    $topiccounts = array_count_values(array_column($examquestions, 'category'));
+    $billingpublished = $topiccounts['billingcoding'] ?? 0;
     $seen = [];
     foreach ($examquestions as $question) {
         $seen += $identities($question);
@@ -729,9 +732,19 @@ function block_myprogress_foundations_later_shortlist(
             $group = $slot($question);
             $keys = $identities($question);
             $draftsbygap[$group] = ($draftsbygap[$group] ?? 0) + 1;
-            if (!array_intersect_key($keys, $seen) && isset($topics[$question['category'] ?? ''])) {
+            $billing = ($question['category'] ?? '') === 'billingcoding';
+            if (isset($gaps[$group], $topics[$question['category'] ?? ''])
+                    && (!$billing || $billingpublished + $billingdrafts < BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT)
+                    && !array_intersect_key($keys, $seen)) {
+                try {
+                    block_myprogress_foundations_validate_draft($question);
+                } catch (InvalidArgumentException $failure) {
+                    $seen += $keys;
+                    continue;
+                }
+                $assigned[$group][] = $question;
                 $coveredbydrafts[$group] = ($coveredbydrafts[$group] ?? 0) + 1;
-                $billingdrafts += (int)(($question['category'] ?? '') === 'billingcoding');
+                $billingdrafts += (int)$billing;
             }
             $seen += $keys;
         }
@@ -740,8 +753,11 @@ function block_myprogress_foundations_later_shortlist(
     $later = [];
     foreach ($saved as $question) {
         $number = block_myprogress_foundations_published_exam_number($question);
+        $target = $question['reservedExam'] ?? $question['reviewExam'] ?? null;
         if ($number !== null && $number > $examnumber) {
             $later[$number][] = $question;
+        } elseif ($question['status'] === 'draft' && ($target === null || $target > BLOCK_MYPROGRESS_FOUNDATIONS_ACTIVE_EXAMS)) {
+            $later[0][] = $question;
         }
     }
     $released = [];
@@ -754,8 +770,6 @@ function block_myprogress_foundations_later_shortlist(
     }
     $trashrecords = block_myprogress_foundations_trash($directory);
     $editorialtopics = block_myprogress_foundations_editorial_topics('en');
-    $topiccounts = array_count_values(array_column($examquestions, 'category'));
-    $billingpublished = $topiccounts['billingcoding'] ?? 0;
     $billingplanned = $billingpublished + $billingdrafts;
     $outlinearea = static fn(array $question): string => block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
     $outlinecounts = array_count_values(array_map($outlinearea, $examquestions));
@@ -767,6 +781,12 @@ function block_myprogress_foundations_later_shortlist(
         'topic' => $group === 'planning',
         default => true,
     }, ARRAY_FILTER_USE_KEY);
+    $matchestopic = static fn(array $question): bool => match ($focus) {
+        'outline' => $outlinearea($question) === $value,
+        'topic' => ($question['category'] ?? '') === $value,
+        default => true,
+    };
+    $assigned = array_map(static fn(array $rows): array => array_filter($rows, $matchestopic), array_intersect_key($assigned, $visiblegaps));
     $pool = [];
     foreach ($later as $number => $questions) {
         foreach ($questions as $question) {
@@ -785,13 +805,13 @@ function block_myprogress_foundations_later_shortlist(
             $area = $outlinearea($question);
             $category = $question['category'] ?? '';
             if (($category === 'billingcoding' && $billingpublished >= BLOCK_MYPROGRESS_FOUNDATIONS_BILLING_LIMIT)
-                    || ($focus === 'outline' && $area !== $value) || ($focus === 'topic' && $category !== $value)) {
+                    || !$matchestopic($question)) {
                 continue;
             }
             $pool[$group][] = [
                 'question' => $question, 'content' => $content, 'exam' => $number, 'released' => isset($released[$number]),
                 'rank' => [
-                    isset($released[$number]),
+                    $number !== 0, isset($released[$number]),
                     $group === 'palpation' && in_array($category, ['pulsesemiology', 'pulsefindings'], true),
                     $area === '' || str_starts_with($area, 'unknown'),
                     !(isset($editorialtopics[$category]) && empty($topiccounts[$category])),
@@ -831,7 +851,7 @@ function block_myprogress_foundations_later_shortlist(
             $assessmentroom -= count($shortlist[$group]);
         }
     }
-    return [$visiblegaps, $draftsbygap, array_intersect_key($shortlist, $visiblegaps), $remaining, $pool];
+    return [$visiblegaps, $draftsbygap, array_intersect_key($shortlist, $visiblegaps), $remaining, $pool, $assigned];
 }
 
 /** Choose an unseen question, revisiting a missed domain before balancing coverage. */

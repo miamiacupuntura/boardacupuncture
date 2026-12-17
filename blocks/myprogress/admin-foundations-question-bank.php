@@ -256,7 +256,8 @@ if ($action === 'copylaterdrafts') {
         if (!$lock) {
             throw new RuntimeException('exam lock');
         }
-        $saved = block_myprogress_foundations_read_drafts($directory);
+        $revisions = [];
+        $saved = block_myprogress_foundations_read_drafts($directory, $revisions);
         [, , $shortlist, , $pool] = block_myprogress_foundations_later_shortlist(
             $directory, $examnumber, $saved, $candidates, $topics, $outlineareas, $findtopic
         );
@@ -267,9 +268,22 @@ if ($action === 'copylaterdrafts') {
         }
         foreach ($shortlist as $rows) {
             foreach ($rows as $row) {
+                if ($count >= BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE) {
+                    break 2;
+                }
                 $sourcequestion = $row['question'];
                 $copyid = block_myprogress_foundations_later_draft_id($examnumber, $sourcequestion['questionId']);
                 try {
+                    if ($row['exam'] === 0) {
+                        $sourcequestion['reviewExam'] = $examnumber;
+                        unset($sourcequestion['reservedExam']);
+                        $sourcequestion['updated'] = time();
+                        $sourcequestion['updatedBy'] = (int)$USER->id;
+                        block_myprogress_foundations_write_draft($directory, $sourcequestion['questionId'], $sourcequestion,
+                            $revisions[$sourcequestion['questionId']]);
+                        $count++;
+                        continue;
+                    }
                     $newdraft = $row['content'];
                     $newdraft += [
                         'questionId' => $copyid, 'status' => 'draft', 'reviewExam' => $examnumber,
@@ -311,8 +325,8 @@ if ($action === 'copylaterdrafts') {
     $destination = $count > 0 && $selectedsource === ''
         ? new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts')
         : $laterquestionsurl;
-    $message = $count > 0 ? $copy("$count drafts copied for review in $examlabel.",
-        "$count borradores copiados para revisar en el $examlabel.")
+    $message = $count > 0 ? $copy("$count drafts ready for review in $examlabel.",
+        "$count borradores listos para revisar en el $examlabel.")
         : ($selectedsource === ''
             ? $copy('No questions are available to copy into the remaining slots.',
                 'No hay preguntas disponibles para copiar en los cupos restantes.')
@@ -1858,7 +1872,7 @@ $quizoriginalcontent = static function (array $item) use ($copy): void {
     <?php
 };
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
-$limit = 4;
+$limit = $reviewstatus === 'examdraft' ? BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE : 4;
 $questioncount = count($drafts);
 $lastpage = max(0, (int)ceil($questioncount / $limit) - 1);
 $listpage = min($listpage, $lastpage);
