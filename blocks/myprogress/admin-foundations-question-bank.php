@@ -234,6 +234,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
 }
+if ($action === 'copylaterdrafts') {
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_exam')->get_lock('exam-1', 10);
+    $count = $skipped = 0;
+    $copyfailed = false;
+    try {
+        if (!$lock) {
+            throw new RuntimeException('exam lock');
+        }
+        $saved = block_myprogress_foundations_read_drafts($directory);
+        [, , $shortlist] = block_myprogress_foundations_later_shortlist(
+            $directory, $examnumber, $saved, $candidates, $topics, $outlineareas
+        );
+        foreach ($shortlist as $rows) {
+            foreach ($rows as $row) {
+                $sourcequestion = $row['question'];
+                $copyid = block_myprogress_foundations_later_draft_id($examnumber, $sourcequestion['questionId']);
+                try {
+                    $newdraft = block_myprogress_foundations_validate_draft($sourcequestion);
+                    $newdraft += [
+                        'questionId' => $copyid, 'status' => 'draft', 'reviewExam' => $examnumber,
+                        'copiedFromQuestionId' => $sourcequestion['copiedFromQuestionId'] ?? $sourcequestion['questionId'],
+                        'copiedFromExam' => $row['exam'],
+                        'updated' => time(), 'updatedBy' => (int)$USER->id,
+                    ] + array_filter([
+                        'chapter' => block_myprogress_foundations_question_chapter($sourcequestion, $candidates),
+                        'assessmentMethod' => block_myprogress_foundations_assessment_method($sourcequestion, $candidates),
+                        'outlineArea' => $outlinearea($sourcequestion),
+                    ]) + array_intersect_key($sourcequestion, array_flip([
+                        'domain', 'category', 'topic', 'source', 'caseId', 'caseContext',
+                    ]));
+                    foreach (['quizSourceId' => 'copiedFromQuizSourceId', 'quizFingerprint' => 'copiedFromQuizFingerprint'] as $field => $alias) {
+                        if (isset($sourcequestion[$field]) || isset($sourcequestion[$alias])) {
+                            $newdraft[$alias] = $sourcequestion[$field] ?? $sourcequestion[$alias];
+                        }
+                    }
+                    block_myprogress_foundations_write_draft($directory, $copyid, $newdraft, '');
+                    $count++;
+                } catch (DomainException | InvalidArgumentException $failure) {
+                    $skipped++;
+                }
+            }
+        }
+    } catch (RuntimeException | JsonException $failure) {
+        $copyfailed = true;
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($copyfailed) {
+        redirect(new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions'),
+            $copy("The copy stopped after saving $count drafts. You can run it again.",
+                "La copia se detuvo después de guardar $count borradores. Puedes ejecutarla de nuevo."),
+            null, \core\output\notification::NOTIFY_ERROR);
+    }
+    $destination = $count > 0
+        ? new moodle_url($pageurl, ['statusfilter' => 'examdraft'], 'foundations-saved-drafts')
+        : new moodle_url($pageurl, ['panel' => 'laterquestions'], 'foundations-later-questions');
+    $message = $count > 0 ? $copy("$count drafts copied for review in $examlabel.",
+        "$count borradores copiados para revisar en el $examlabel.")
+        : $copy('No questions are available to copy into the remaining slots.',
+            'No hay preguntas disponibles para copiar en los cupos restantes.');
+    if ($skipped > 0) {
+        $message .= ' ' . $copy("$skipped questions could not be copied.", "$skipped preguntas no se pudieron copiar.");
+    }
+    redirect($destination, $message, null, \core\output\notification::NOTIFY_SUCCESS);
+}
 if ($action === 'trashquestion' || $action === 'restorequestion') {
     $trashid = required_param('trashid', PARAM_ALPHANUMEXT);
     if (!preg_match('/\A(?:FOM|FQ)-[a-f0-9]{24}\z/', $trashid)) {
@@ -1335,7 +1402,8 @@ PROMPT;
                     $copy('The existing question was opened without replacing it.', 'Se abrió la pregunta existente sin reemplazarla.'));
             }
         } else {
-            $content += array_intersect_key($draft, array_flip(['quizSourceId', 'quizFingerprint']));
+            $content += array_intersect_key($draft, array_flip(['quizSourceId', 'quizFingerprint', 'copiedFromQuestionId',
+                'copiedFromExam', 'copiedFromQuizSourceId', 'copiedFromQuizFingerprint']));
             block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
         }
         redirect(
@@ -1439,7 +1507,7 @@ $laterquestionsurl = new moodle_url($pageurl, ['panel' => 'laterquestions'], 'fo
 $showlist = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showcreate && !$showquizbrowser && !$showtrash && !$showlaterquestions;
 $examsummaries = [];
 $comparisonquestions = [];
-if ($showexam || $showlist || $showlaterquestions) {
+if ($showexam || $showlist) {
     $overviewnumbers = array_values(array_unique([1, 2, ...$examnumbers]));
     $examsummaries = array_fill_keys($overviewnumbers, ['approved' => 0, 'reserved' => 0, 'drafts' => 0, 'released' => false]);
     foreach ($savedquestions as $question) {
@@ -1447,7 +1515,7 @@ if ($showexam || $showlist || $showlaterquestions) {
         if ($number !== null) {
             if (isset($examsummaries[$number])) {
                 $examsummaries[$number]['approved']++;
-                if ($showexam || ($showlaterquestions && $number > $examnumber)) {
+                if ($showexam) {
                     $comparisonquestions[$number][$question['questionId']] = $question;
                 }
             }
@@ -1467,7 +1535,7 @@ if ($showexam || $showlist || $showlaterquestions) {
         if (isset($released['questions']) && is_array($released['questions'])) {
             $examsummaries[$number]['approved'] = count($released['questions']);
             $examsummaries[$number]['released'] = true;
-            if ($showexam || ($showlaterquestions && $number > $examnumber)) {
+            if ($showexam) {
                 $comparisonquestions[$number] = $number === $examnumber ? $examquestions
                     : block_myprogress_foundations_admin_snapshot_questions($released, $savedquestions, $candidates);
             }

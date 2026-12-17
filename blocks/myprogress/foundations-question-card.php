@@ -8,6 +8,7 @@ $cardnumber = $questionpositions[$cardid] + 1;
 $cardincollection = $showlist || $showexam;
 $cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $quizdraftparams + $listparams);
 $canvieworiginal = !empty($card['quizSourceId']) || !empty($card['quizFingerprint'])
+    || !empty($card['copiedFromQuizSourceId']) || !empty($card['copiedFromQuizFingerprint'])
     || preg_match('/\AFoundations Quiz · .+ · #\d+\z/u', $card['source'] ?? '');
 $showoriginalquestion = !$cardincollection && $canvieworiginal && optional_param('originalquestion', false, PARAM_BOOL);
 $cardlanguageurl = $showexam
@@ -42,6 +43,10 @@ $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? nu
             : $copy("Bank #$cardnumber", "Banco n.º $cardnumber")); ?></span>
         <span class="fom-bank__badge fom-bank__question-id">ID <?php echo s($cardid); ?></span>
         <strong id="<?php echo s($cardheading); ?>"><?php echo s($card['topic']); ?></strong>
+        <?php if (isset($card['copiedFromExam'])): ?>
+            <span class="fom-bank__badge"><?php echo s($copy('Copied from Exam ' . $card['copiedFromExam'],
+                'Copiada del Examen ' . $card['copiedFromExam'])); ?></span>
+        <?php endif; ?>
         <span class="fom-bank__badge"><?php echo s($domains[$card['domain']] ?? $card['domain']); ?></span>
         <?php if (isset($topics[$cardcategory])): ?>
             <span class="fom-bank__badge"><?php echo s($topics[$cardcategory]); ?></span>

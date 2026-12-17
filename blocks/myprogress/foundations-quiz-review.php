@@ -25,8 +25,8 @@ function block_myprogress_foundations_quiz_find(string $dataroot, string $source
 
 /** Retrieve the original Quiz row for display, including sources set aside in reserve. */
 function block_myprogress_foundations_quiz_original(string $dataroot, array $question): ?array {
-    $id = $question['quizSourceId'] ?? '';
-    $fingerprint = $question['quizFingerprint'] ?? '';
+    $id = $question['quizSourceId'] ?? $question['copiedFromQuizSourceId'] ?? '';
+    $fingerprint = $question['quizFingerprint'] ?? $question['copiedFromQuizFingerprint'] ?? '';
     $reference = $question['source'] ?? '';
     $directory = "$dataroot/foundations-question-drafts";
     $reserved = $id === '' ? null : block_myprogress_foundations_quiz_reserved_item($directory, $id);

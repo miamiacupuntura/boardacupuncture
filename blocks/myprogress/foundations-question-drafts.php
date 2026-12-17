@@ -641,6 +641,157 @@ function block_myprogress_foundations_exam_snapshot(array $drafts, int $examnumb
     return ['published' => time(), 'questions' => array_values($ordered)];
 }
 
+/** Give each source question at most one copy for a given destination exam. */
+function block_myprogress_foundations_later_draft_id(int $examnumber, string $sourceid): string {
+    return 'FOM-' . substr(hash('sha256', "later-exam-draft:$examnumber:$sourceid"), 0, 24);
+}
+
+/** Find later questions for slots still uncovered by publications or assigned drafts. */
+function block_myprogress_foundations_later_shortlist(
+    string $directory, int $examnumber, array $saved, array $candidates, array $topics, array $outlineareas
+): array {
+    if (is_file("$directory/exam-$examnumber.json")) {
+        return [[], [], [], []];
+    }
+    $identities = static function (array $question): array {
+        $keys = ['id:' . $question['questionId']];
+        if (!empty($question['copiedFromQuestionId'])) {
+            $keys[] = 'id:' . $question['copiedFromQuestionId'];
+        }
+        foreach (['quizSourceId' => 'copiedFromQuizSourceId', 'quizFingerprint' => 'copiedFromQuizFingerprint'] as $field => $alias) {
+            $value = $question[$field] ?? $question[$alias] ?? '';
+            if ($value !== '') {
+                $keys[] = "$field:$value";
+            }
+        }
+        if (preg_match('/\AFoundations Quiz · .+ · #\d+\z/u', $question['source'] ?? '')) {
+            $keys[] = 'source:' . $question['source'];
+        }
+        foreach (['en', 'es'] as $locale) {
+            $text = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', core_text::strtolower($question[$locale]['prompt'] ?? '')));
+            if ($text !== '') {
+                $keys[] = "$locale:$text";
+            }
+        }
+        return array_fill_keys($keys, true);
+    };
+    $slot = static fn(array $question): string => $question['domain'] === 'assessment'
+        ? block_myprogress_foundations_assessment_method($question, $candidates) : $question['domain'];
+    $gaps = [];
+    $methodtargets = block_myprogress_foundations_assessment_targets();
+    $quotas = block_myprogress_foundations_exam_quotas();
+    $examquestions = block_myprogress_foundations_exam_questions($saved, $examnumber);
+    $counts = array_count_values(array_column($examquestions, 'domain')) + array_fill_keys(array_keys($quotas), 0);
+    $slots = array_count_values(array_map($slot, $examquestions));
+    if ($counts['assessment'] < $quotas['assessment']) {
+        foreach ($methodtargets as $method => $target) {
+            if ($target > ($slots[$method] ?? 0)) {
+                $gaps[$method] = $target - ($slots[$method] ?? 0);
+            }
+        }
+    }
+    foreach (['differentiation', 'planning'] as $domain) {
+        if ($quotas[$domain] > $counts[$domain]) {
+            $gaps[$domain] = $quotas[$domain] - $counts[$domain];
+        }
+    }
+    if (!$gaps) {
+        return [[], [], [], []];
+    }
+    $shortlist = array_fill_keys(array_keys($gaps), []);
+    $draftsbygap = $coveredbydrafts = [];
+    $seen = [];
+    foreach ($examquestions as $question) {
+        $seen += $identities($question);
+    }
+    foreach ($saved as $question) {
+        if ($question['status'] === 'draft' && ($question['reservedExam'] ?? $question['reviewExam'] ?? null) === $examnumber) {
+            $group = $slot($question);
+            $keys = $identities($question);
+            $draftsbygap[$group] = ($draftsbygap[$group] ?? 0) + 1;
+            if (!array_intersect_key($keys, $seen) && isset($topics[$question['category'] ?? ''])) {
+                $coveredbydrafts[$group] = ($coveredbydrafts[$group] ?? 0) + 1;
+            }
+            $seen += $keys;
+        }
+    }
+
+    $later = [];
+    foreach ($saved as $question) {
+        $number = block_myprogress_foundations_published_exam_number($question);
+        if ($number !== null && $number > $examnumber) {
+            $later[$number][] = $question;
+        }
+    }
+    $released = [];
+    foreach (block_myprogress_foundations_exam_numbers($directory, true) as $number) {
+        if ($number > $examnumber) {
+            $snapshot = json_decode((string)file_get_contents("$directory/exam-$number.json"), true, 32, JSON_THROW_ON_ERROR);
+            $later[$number] = block_myprogress_foundations_admin_snapshot_questions($snapshot, $saved, $candidates);
+            $released[$number] = true;
+        }
+    }
+    $trashrecords = block_myprogress_foundations_trash($directory);
+    $editorialtopics = block_myprogress_foundations_editorial_topics('en');
+    $topiccounts = array_count_values(array_column($examquestions, 'category'));
+    $outlinearea = static fn(array $question): string => block_myprogress_foundations_outline_area($question, $candidates, $outlineareas);
+    $outlinecounts = array_count_values(array_map($outlinearea, $examquestions));
+    $pool = [];
+    foreach ($later as $number => $questions) {
+        foreach ($questions as $question) {
+            $group = $slot($question);
+            $targetid = block_myprogress_foundations_later_draft_id($examnumber, $question['questionId']);
+            if (!isset($gaps[$group], $topics[$question['category'] ?? '']) || !empty($question['mockOnly'])
+                    || isset($trashrecords[$question['questionId']]) || isset($trashrecords[$targetid]) || isset($saved[$targetid])
+                    || array_intersect_key($identities($question), $seen)) {
+                continue;
+            }
+            $area = $outlinearea($question);
+            $category = $question['category'] ?? '';
+            $pool[$group][] = [
+                'question' => $question, 'exam' => $number, 'released' => isset($released[$number]),
+                'rank' => [
+                    isset($released[$number]),
+                    $group === 'palpation' && in_array($category, ['pulsesemiology', 'pulsefindings'], true),
+                    $area === '' || str_starts_with($area, 'unknown'),
+                    !(isset($editorialtopics[$category]) && empty($topiccounts[$category])),
+                    $outlinecounts[$area] ?? 0,
+                    $number, $question['questionId'],
+                ],
+            ];
+        }
+    }
+    foreach ($pool as &$rows) {
+        usort($rows, static fn(array $left, array $right): int => $left['rank'] <=> $right['rank']);
+    }
+    unset($rows);
+
+    $assessmentroom = $quotas['assessment'] - $counts['assessment'];
+    foreach ($methodtargets as $method => $target) {
+        $assessmentroom -= min($gaps[$method] ?? 0, $coveredbydrafts[$method] ?? 0);
+    }
+    $remaining = [];
+    foreach ($gaps as $group => $gap) {
+        $gap = max(0, $gap - ($coveredbydrafts[$group] ?? 0));
+        $limit = isset($methodtargets[$group]) ? min($gap, $assessmentroom) : $gap;
+        $remaining[$group] = max(0, $limit);
+        foreach ($pool[$group] ?? [] as $row) {
+            if (count($shortlist[$group]) >= $limit) {
+                break;
+            }
+            $keys = $identities($row['question']);
+            if (!array_intersect_key($keys, $seen)) {
+                $shortlist[$group][] = $row;
+                $seen += $keys;
+            }
+        }
+        if (isset($methodtargets[$group])) {
+            $assessmentroom -= count($shortlist[$group]);
+        }
+    }
+    return [$gaps, $draftsbygap, $shortlist, $remaining];
+}
+
 /** Choose an unseen question, revisiting a missed domain before balancing coverage. */
 function block_myprogress_foundations_adaptive_next(array $questions, array $order, bool $correct): ?int {
     $remaining = array_diff_key($questions, array_fill_keys($order, true));
