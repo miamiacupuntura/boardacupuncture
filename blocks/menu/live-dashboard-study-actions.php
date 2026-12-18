@@ -33,8 +33,10 @@ function block_menu_extend_live_dashboard(stdClass $content): stdClass {
             $actions[$area][$key] = ['label' => $label, 'url' => isset($urls[$key]) ? $urls[$key]->out(false) : null];
         }
     }
-    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 4]);
+    $stylesheet = new moodle_url('/study-guide/comparisons/herbology-quiz-origin.css', ['v' => 4]);
+    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 5]);
     $content->text .= '<span hidden data-live-dashboard-study-actions="' . s(json_encode($actions)) . '"></span>'
+        . '<link rel="stylesheet" href="' . $stylesheet->out() . '">'
         . '<script defer src="' . $script->out() . '"></script>';
     return $content;
 }

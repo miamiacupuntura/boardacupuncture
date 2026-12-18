@@ -118,7 +118,7 @@
             && /^formula[ _-]?modifications$/.test(url.searchParams.get('track') || '');
         const formulaGuide = formulaPractice && url.origin === page.origin
             && /\/study-guide\/comparisons\/formula-navigator(?:-es)?\.html$/.test(url.pathname);
-        const dashboard = foundations && isDashboard(url);
+        const dashboard = isDashboard(url);
         if (foundations ? !isFoundation(url) && !dashboard
             : isFoundation(url) || moduleGuide(url) || (!sectionFor(url) && !dashboard && !modificationsLauncher && !formulaGuide)) return null;
         url.searchParams.delete('sesskey');
@@ -370,7 +370,7 @@
         moduleFallback.search = new URLSearchParams({area: moduleArea, view: 'library', lang: spanish ? 'es' : 'en'});
         moduleFallback.hash = `module-library-${currentSection}`;
     }
-    const origin = guideHome ? new URL(subdirectory + '/my/?level=board', page.origin)
+    const origin = guideHome ? (isDashboard(explicit) ? explicit : new URL(subdirectory + '/my/?level=board', page.origin))
         : explicit || (launchedMoodle && allowedOrigin(localPath(activityLauncher)))
             || previousPage || remembered(topic) || moduleFallback
             || (isFoundationGuide(chapterGuide) ? chapterGuide : null) || (isHerbologyQuiz ? fallback : null);
