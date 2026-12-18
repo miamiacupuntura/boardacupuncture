@@ -10,11 +10,22 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 
+FLASHCARD_CATALOG = 'study-guide/foundations/introduction-flashcards.json'
+FOUR_SEAS_ASSETS = {
+    'study-guide/foundations/four-seas-flashcards.html': b'id="deck-title"',
+    'study-guide/foundations/four-seas-flashcards-es.html': b'id="deck-title"',
+    'study-guide/foundations/four-seas-illustrations.png': b'\x89PNG\r\n\x1a\n',
+}
+
 FILES = {
     'blocks/menu/dashboard-study-actions.php': b'function block_menu_dashboard_study_links',
     'blocks/menu/live-dashboard-study-actions.php': b'function block_menu_extend_live_dashboard',
     'blocks/menu/live-dashboard-study-actions.js': b'data-live-dashboard-study-actions',
-    'blocks/myprogress/foundations-study-library.php': b'data-foundations-summaries',
+    'blocks/myprogress/foundations-study-library.php': b'data-foundations-flashcards',
+    'blocks/myprogress/foundations-flashcard-list.php': b'foundations-deck__questions',
+    FLASHCARD_CATALOG: b'"yin-yang"',
+    'study-guide/foundations/foundations-four-seas.js': b'data-foundations-four-seas',
+    **FOUR_SEAS_ASSETS,
     'blocks/myprogress/foundations-assessment-formats.php': b'foundations-exams__exam-details',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
     'study-guide/foundations/zang-fu-comparison.js': b'data-foundations-cam',
@@ -34,12 +45,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 39),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 40),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-8]))"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-9]))"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -57,7 +68,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=39"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=40"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -137,8 +148,11 @@ def install(args):
         for relative, marker in FILES.items():
             prefix = 'study-guide/'
             path = guide / relative[len(prefix):] if relative.startswith(prefix) else args.moodle / relative
+            if relative == FLASHCARD_CATALOG:
+                path = args.moodle / 'blocks/myprogress/foundations-flashcards-default.json'
             old = path.read_bytes() if path.exists() else None
-            if path.suffix == '.json' and old is not None and marker in old:
+            keep_installed = relative in FOUR_SEAS_ASSETS or (path.suffix == '.json' and relative != FLASHCARD_CATALOG)
+            if keep_installed and old is not None and marker in old:
                 continue
             with urlopen(f'{args.source_url.rstrip("/")}/{relative}', timeout=30) as response:
                 content = response.read()

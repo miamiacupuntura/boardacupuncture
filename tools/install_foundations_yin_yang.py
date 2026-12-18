@@ -299,6 +299,7 @@ PATTERN_IDENTIFICATION_FILES = tuple(
 )
 INTRO_FLASHCARDS = 'foundations/introduction-flashcards.json'
 MOODLE_FLASHCARDS = 'blocks/myprogress/foundations-flashcards-data.php'
+FLASHCARD_LIST = 'blocks/myprogress/foundations-flashcard-list.php'
 FLASHCARD_RENDER_START = '    <?php if ($flashcards && $readingurl): ?>'
 FLASHCARD_RENDER_END = '    <?php elseif ($flashcards): ?>'
 DIAGNOSTIC_GROUP = "    ], [\n        'title' => $spanish ? 'Fundamentos del diagnóstico' : 'Diagnostic Foundations',"
@@ -588,7 +589,14 @@ def stage_lesson_navigation(args, release, changes, marker, slugs, *, insert_bef
     if content != previous:
         changes[flashcards] = content
     moodleprevious = stage_flashcard_data(args, changes, decks)
-    return {library: original, flashcards: previous, args.moodle / MOODLE_FLASHCARDS: moodleprevious}
+    cardlist = args.moodle / FLASHCARD_LIST
+    oldlist = cardlist.read_bytes() if cardlist.is_file() else None
+    content = download(args.source_url, FLASHCARD_LIST)
+    if b'foundations-deck__questions' not in content:
+        raise ValueError('No se reconoció la plantilla de tarjetas de Foundations.')
+    if content != oldlist:
+        changes[cardlist] = content
+    return {library: original, flashcards: previous, args.moodle / MOODLE_FLASHCARDS: moodleprevious, cardlist: oldlist}
 
 
 def stage_case_histories_navigation(args, changes):
@@ -1238,6 +1246,7 @@ def install(args):
             (FOUNDATIONS_FORMATS, b'foundations-exams--simulation'),
             (FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'),
             (FOUNDATIONS_AUDIO, b'foundations-audio-title'),
+            (FLASHCARD_LIST, b'foundations-deck__questions'),
             *FOUNDATIONS_QUESTION_BANK_FILES,
         )
         for path, marker in quizfiles:
@@ -1280,6 +1289,13 @@ def install(args):
             ('guidelines/foundations.html', 'exam-domains'),
             ('guidelines/foundations-es.html', 'exam-domains'),
         ])
+        fourseas = 'foundations/foundations-four-seas.js'
+        content = download(args.source_url, f'study-guide/{fourseas}')
+        if b'data-foundations-four-seas' not in content:
+            raise ValueError('No se reconoció el acceso a las tarjetas de los Cuatro Mares.')
+        target = release / fourseas
+        if not target.is_file() or target.read_bytes() != content:
+            changes[target] = content
         illustration = 'foundations/four-seas-illustrations.png'
         content = download(args.source_url, f'study-guide/{illustration}')
         if not content.startswith(b'\x89PNG\r\n\x1a\n'):

@@ -264,6 +264,7 @@ if ($view === 'audio') {
 }
 
 $theorylinks = $groups[0]['links'];
+$practiceextras = array_filter($groups[1]['links'], static fn(array $link): bool => $link[2] !== $practiceurl);
 $readingurl = null;
 $deckbacktitle = $practicetitle;
 if ($summaries || $zangfutips || $comparison) {
@@ -694,29 +695,59 @@ if ($lectureindex) {
 }
 
 $practiceindex = $practice && !$selectedgroups;
-if ($landing || $practiceindex) {
+if ($landing) {
     $links = [];
     foreach ($theorylinks as [$label, $description, $url]) {
-        $links[] = [$label . ' Flash Card', $description, new moodle_url($route, [
-            'area' => 'foundations', 'view' => 'practice', 'lang' => $language, 'section' => $url->get_param('section'),
-        ])];
+        $target = clone $practiceurl;
+        $target->set_anchor($url->get_param('section'));
+        $links[] = [$label . ' Flash Card', $description, $target];
     }
-    if ($landing) {
-        $groups[0]['links'] = array_map(
-            static function (array $link) use ($lectureurl): array {
-                $target = clone $lectureurl;
-                $target->set_anchor($link[2]->get_param('section'));
-                return [$link[0] . ' Lecture', $link[1], $target];
-            },
-            $theorylinks
-        );
-        $groups[1]['id'] = 'practice-by-flash-card';
-        $groups[1]['links'] = array_merge(
-            $links,
-            array_filter($groups[1]['links'], static fn(array $link): bool => $link[2] !== $practiceurl)
-        );
-    } else {
-        $groups = [['title' => $practicetitle, 'links' => $links]];
+    $groups[0]['links'] = array_map(
+        static function (array $link) use ($lectureurl): array {
+            $target = clone $lectureurl;
+            $target->set_anchor($link[2]->get_param('section'));
+            return [$link[0] . ' Lecture', $link[1], $target];
+        },
+        $theorylinks
+    );
+    $groups[1]['id'] = 'practice-by-flash-card';
+    $groups[1]['links'] = array_merge($links, $practiceextras);
+}
+
+$flashcardgroups = [];
+if ($practiceindex) {
+    $title = $spanish ? 'Tarjetas de Foundations' : 'Foundations Flash Cards';
+    $catalogfile = __DIR__ . '/foundations-flashcards-data.php';
+    $defaultfile = __DIR__ . '/foundations-flashcards-default.json';
+    $catalog = is_readable($catalogfile) ? json_decode(require($catalogfile), true) : [];
+    $defaults = is_readable($defaultfile) ? json_decode(file_get_contents($defaultfile), true) : [];
+    $decks = array_replace($defaults[$language] ?? [], array_filter($catalog[$language] ?? []));
+    $topictitles = [];
+    foreach ($theorylinks as [$label, , $url]) {
+        $topictitles[$url->get_param('section')] = $label;
+    }
+    foreach ($groups as $group) {
+        $id = $group['id'];
+        $flashcardgroups[$id] = ['title' => $topictitles[$id] ?? $group['title'], 'decks' => []];
+        foreach ($group['links'] as [$label, , $url]) {
+            $slug = $url->get_param('chapter');
+            if (!empty($decks[$slug])) {
+                $flashcardgroups[$id]['decks'][$slug] = [
+                    'title' => preg_replace('/ Flash Card$/', '', $label),
+                    'cards' => $decks[$slug],
+                ];
+            }
+            unset($decks[$slug]);
+        }
+    }
+    if ($decks) {
+        $flashcardgroups['other-decks'] = ['title' => $spanish ? 'Otros mazos' : 'Other decks', 'decks' => []];
+        foreach ($decks as $slug => $cards) {
+            $flashcardgroups['other-decks']['decks'][$slug] = [
+                'title' => ucwords(str_replace('-', ' ', $slug)),
+                'cards' => $cards,
+            ];
+        }
     }
 }
 
@@ -1049,6 +1080,19 @@ echo $OUTPUT->header();
 .foundations-deck__answer{padding:14px 20px;background:#edf7f5}
 @media(min-width:761px){.foundations-deck__questions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foundations-deck__answer p{margin:0}
+.foundations-flashcard-index{display:grid;gap:14px}
+.foundations-flashcard-index__links{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-bottom:14px}
+.foundations-flashcard-index__links a{padding:.4rem .5rem}
+.foundations-flashcard-index__topic{scroll-margin-top:5rem}
+.foundations-flashcard-index__deck + .foundations-flashcard-index__deck{margin-top:8px}
+.foundations-flashcard-index__deck > summary{padding:.65rem;border:1px solid #c9d8e1;border-radius:8px;background:#f5f8fa;cursor:pointer;font-weight:700}
+.foundations-flashcard-index__count{color:#48637a;font-size:.85em;font-weight:400;margin-inline-start:.4rem}
+.foundations-flashcard-index__deck .foundations-deck__questions{margin-top:8px}
+.foundations-four-seas__illustration{display:block;width:min(100%,220px);aspect-ratio:1;margin:0 auto 12px;background-size:200% 200%;border-radius:8px}
+.foundations-four-seas__answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:12px}
+.foundations-four-seas__answer h3{font-size:1rem}
+.foundations-four-seas__answer dt{font-weight:700}
+.foundations-four-seas__answer dd{margin:0 0 8px}
 @media(min-width:761px){
     .foundations-library__grid--landing{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
     .foundations-library__grid--landing .foundations-library__group:nth-child(2){grid-column:1;grid-row:2}
@@ -1068,8 +1112,8 @@ echo $OUTPUT->header();
                 <a href="<?php echo $practiceurl->out(); ?>">← <?php echo s($deckbacktitle); ?></a>
             <?php elseif ($practice && $selectedgroups): ?>
                 <?php
-                $practicehomeurl = clone $libraryurl;
-                $practicehomeurl->set_anchor('practice-by-flash-card');
+                $practicehomeurl = clone $practiceurl;
+                $practicehomeurl->set_anchor($theorysection);
                 ?>
                 <a href="<?php echo $practicehomeurl->out(); ?>"><?php
                     echo $spanish ? '← Práctica con tarjetas' : '← Flash Card'; ?></a>
@@ -1093,17 +1137,15 @@ echo $OUTPUT->header();
         $deckpath = __DIR__ . '/foundations-flashcards-data.php';
         $deckcatalog = is_readable($deckpath) ? json_decode(require($deckpath), true) : [];
         $cards = $deckcatalog[$language][$chapter] ?? [];
+        $defaultfile = __DIR__ . '/foundations-flashcards-default.json';
+        if (!$cards && is_readable($defaultfile)) {
+            $defaults = json_decode(file_get_contents($defaultfile), true);
+            $cards = $defaults[$language][$chapter] ?? [];
+        }
         ?>
         <div class="foundations-deck">
             <?php if ($cards): ?>
-                <div class="foundations-deck__questions">
-                    <?php foreach ($cards as [$prompt, $answer]): ?>
-                        <details class="foundations-library__group">
-                            <summary class="foundations-theory__toggle"><?php echo s($prompt); ?></summary>
-                            <div class="foundations-deck__answer"><p><?php echo s($answer); ?></p></div>
-                        </details>
-                    <?php endforeach; ?>
-                </div>
+                <?php require(__DIR__ . '/foundations-flashcard-list.php'); ?>
             <?php else: ?>
                 <p><?php echo $spanish ? 'No se pudieron cargar las tarjetas.' : 'The flashcards could not be loaded.'; ?></p>
             <?php endif; ?>
@@ -1112,6 +1154,46 @@ echo $OUTPUT->header();
         </div>
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'; ?></p>
+    <?php elseif ($practiceindex): ?>
+        <nav class="foundations-flashcard-index__links" aria-label="<?php echo s($title); ?>">
+            <?php foreach ($flashcardgroups as $id => $group): ?>
+                <a href="#<?php echo s($id); ?>"><?php echo s($group['title']); ?></a>
+            <?php endforeach; ?>
+            <a href="#four-seas"><?php echo $spanish ? 'Los Cuatro Mares' : 'The Four Seas'; ?></a>
+        </nav>
+        <div class="foundations-flashcard-index" data-foundations-flashcards>
+            <?php foreach ($flashcardgroups as $id => $group): ?>
+                <section id="<?php echo s($id); ?>" class="foundations-library__group foundations-flashcard-index__topic"
+                         aria-labelledby="flashcard-<?php echo s($id); ?>">
+                    <h3 id="flashcard-<?php echo s($id); ?>"><?php echo s($group['title']); ?></h3>
+                    <?php foreach ($group['decks'] as $slug => $deck): ?>
+                        <?php $cards = $deck['cards']; ?>
+                        <details class="foundations-flashcard-index__deck" id="deck-<?php echo s($slug); ?>">
+                            <summary><?php echo s($deck['title']); ?>
+                                <small class="foundations-flashcard-index__count"><?php
+                                    echo count($cards) . ($spanish ? ' tarjetas' : ' cards'); ?></small>
+                            </summary>
+                            <?php require(__DIR__ . '/foundations-flashcard-list.php'); ?>
+                        </details>
+                    <?php endforeach; ?>
+                    <?php if (!$group['decks']): ?>
+                        <p class="foundations-library__status"><?php echo $spanish
+                            ? 'Aún no hay tarjetas para este tema.' : 'No cards are available for this topic yet.'; ?></p>
+                    <?php endif; ?>
+                </section>
+            <?php endforeach; ?>
+            <section id="four-seas" class="foundations-library__group foundations-flashcard-index__topic"
+                     aria-labelledby="four-seas-title" data-foundations-four-seas>
+                <h3 id="four-seas-title"><?php echo $spanish ? 'Los Cuatro Mares' : 'The Four Seas'; ?></h3>
+                <p data-four-seas-fallback><a href="<?php
+                    echo (new moodle_url("/study-guide/foundations/four-seas-flashcards{$suffix}.html"))->out(); ?>"><?php
+                    echo $spanish ? 'Abrir las tarjetas de los Cuatro Mares' : 'Open the Four Seas flash cards'; ?></a></p>
+            </section>
+            <?php foreach ($practiceextras as [$label, , $url]): ?>
+                <a href="<?php echo $url->out(); ?>"><?php echo s($label); ?></a>
+            <?php endforeach; ?>
+        </div>
+        <script defer src="<?php echo (new moodle_url('/study-guide/foundations/foundations-four-seas.js', ['v' => 1]))->out(); ?>"></script>
     <?php elseif ($zangfutips || $comparison): ?>
         <?php if ($comparison): ?>
             <nav class="foundations-comparison__links" aria-label="<?php echo s($title); ?>">
@@ -1227,6 +1309,8 @@ echo $OUTPUT->header();
                     <h3 id="<?php echo s($headingid); ?>">
                         <?php if ($landing && $index === 0): ?>
                             <a href="<?php echo $lectureurl->out(); ?>"><?php echo $spanish ? 'Lección' : 'Lecture'; ?></a>
+                        <?php elseif ($landing && $headingid === 'practice-by-flash-card'): ?>
+                            <a href="<?php echo $practiceurl->out(); ?>"><?php echo $spanish ? 'Tarjetas de estudio' : 'Flash Card'; ?></a>
                         <?php elseif ($landing && $headingid === 'comparison'): ?>
                             <a href="<?php echo $comparisonurl->out(); ?>"><?php echo $spanish ? 'Comparación' : 'Comparison'; ?></a>
                         <?php elseif ($landing && $headingid === 'secondary-study-guide'): ?>

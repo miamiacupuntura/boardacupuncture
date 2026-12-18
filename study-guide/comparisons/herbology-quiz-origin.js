@@ -193,7 +193,8 @@
     source.searchParams.delete('sesskey');
     if (localPath(source).length > 3500) source.searchParams.delete(key);
     const currentSection = sectionFor(page);
-    const studyIndex = main.querySelector('[data-foundations-lectures], [data-foundations-summaries]');
+    const flashcardIndex = main.querySelector('[data-foundations-flashcards]');
+    const studyIndex = flashcardIndex || main.querySelector('[data-foundations-lectures], [data-foundations-summaries]');
     const pageView = page.searchParams.get('view');
     const comparisonIndex = isFoundationGuide(page) && pageView === 'comparison';
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
@@ -330,7 +331,7 @@
                 url.searchParams.set(key, localPath(source));
                 if (guideHome) activityLinks.set(link, null);
             }
-            link.href = url.href;
+            link.href = flashcardIndex && id === 'practice' ? source.href : url.href;
             nav.append(link);
         }
         toolbar.append(nav);
@@ -760,13 +761,6 @@
     if (currentSection) {
         if (isFoundationGuide(chapterGuide)) {
             chapterGuideLink.remove();
-        } else if (isFoundationGuide(page)) {
-            const linkedSection = legacyNavs.flatMap(container => [...container.querySelectorAll('a[href]')])
-                .map(link => new URL(link.href, page))
-                .find(target => isFoundationGuide(target) && target.searchParams.get('view') === 'library' && target.hash);
-            if (linkedSection?.hash === '#practice-by-flash-card') {
-                nav.querySelector('a[href*="view=practice"]').href = linkedSection.href;
-            }
         }
         const navigationTarget = href => {
             const target = new URL(href, page);
