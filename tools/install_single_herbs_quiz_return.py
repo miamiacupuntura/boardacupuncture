@@ -20,10 +20,10 @@ FILES = {
 REGISTER = r'''
 define('CLI_SCRIPT', true);
 require getcwd() . '/config.php';
-$tag = '<script defer src="' . (new moodle_url('/blocks/menu/single-herbs-quiz-return.js', ['v' => 3]))->out()
+$tag = '<script defer src="' . (new moodle_url('/blocks/menu/single-herbs-quiz-return.js', ['v' => 4]))->out()
     . '"></script>';
 $head = (string)($CFG->additionalhtmlhead ?? '');
-$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[12]"></script>~', '', $head);
+$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[123]"></script>~', '', $head);
 if (!str_contains($updated, $tag)) {
     $updated = rtrim($updated) . PHP_EOL . $tag;
 }
@@ -51,7 +51,9 @@ def install(args):
                 raise ValueError(f'Archivo no reconocido: {relative}.')
             if old == content:
                 continue
-            if path.suffix == '.html' and old is not None and b'single-herb-practice-destination' not in old:
+            if path.suffix == '.html' and old is not None and not any(
+                known in old for known in (b'single-herb-practice-destination', b'id="single-herb-quiz"')
+            ):
                 raise ValueError(f'{path.name} tiene una versión distinta del enlace antiguo.')
             replace(path, content)
             installed[path] = old

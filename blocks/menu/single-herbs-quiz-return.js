@@ -36,7 +36,9 @@
         const category = new Map(chapters.flatMap(([id, en, es]) => [[normalize(en), id], [normalize(es), id]]));
         const spanish = (page.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
         const prefix = page.pathname.slice(0, -board.length);
+        const resources = new URL(prefix + '/study-guide/comparisons/', page.origin);
         const controls = main.querySelectorAll('a, button, [role="button"]');
+        let launch;
         for (const control of controls) {
             const title = normalize(control.textContent);
             const chapter = category.get(title);
@@ -44,11 +46,13 @@
             if (!chapter && !general) {
                 continue;
             }
+            if (general) {
+                launch ??= control;
+                continue;
+            }
             const suffix = spanish ? '-es' : '';
             const activity = new URL(prefix + '/study-guide/comparisons/single-herb-practice' + suffix + '.html', page.origin);
-            if (chapter) {
-                activity.searchParams.set('chapter', chapter);
-            }
+            activity.searchParams.set('chapter', chapter);
             if (control.matches('a')) {
                 control.href = activity.href;
             }
@@ -60,6 +64,28 @@
                 event.stopImmediatePropagation();
                 location.assign(activity);
             }, true);
+        }
+        if (launch && !main.querySelector('#single-herb-quiz')) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'single-herb-quiz single-herb-quiz--embedded';
+            const quiz = document.createElement('section');
+            quiz.id = 'single-herb-quiz';
+            quiz.setAttribute('aria-live', 'polite');
+            const selector = new URL(page.pathname, page.origin);
+            selector.searchParams.set('track', 'quiz');
+            selector.searchParams.set('quizsection', 'herbs');
+            if (spanish) selector.searchParams.set('lang', 'es');
+            quiz.dataset.returnUrl = selector.href;
+            wrapper.append(quiz);
+            launch.replaceWith(wrapper);
+
+            const styles = document.createElement('link');
+            styles.rel = 'stylesheet';
+            styles.href = new URL('single-herb-quiz.css?v=2', resources).href;
+            document.head.append(styles);
+            const script = document.createElement('script');
+            script.src = new URL('single-herb-quiz.js?v=2', resources).href;
+            document.head.append(script);
         }
         return;
     }

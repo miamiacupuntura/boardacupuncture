@@ -12,3 +12,20 @@
 .single-herb-quiz :is(button, select, a):focus-visible { outline: 3px solid #a64c15; outline-offset: 3px; }
 .single-herb-quiz .quiz-explanation { white-space: pre-line; }
 .single-herb-quiz .quiz-progress { color: #466376; font-size: .95rem; }
+.single-herb-quiz--embedded { max-width: none; margin: 1rem 0 1.5rem; color: #17324d; }
+.single-herb-quiz .quiz-setup { padding: 0; }
+.single-herb-quiz .quiz-setup h2 { margin: 0 0 1.25rem; color: #17324d; font-size: clamp(1.45rem, 4vw, 1.8rem); }
+.single-herb-quiz .quiz-setup-eyebrow { margin: 0 0 .65rem; color: #116b5b; font-size: .85rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.single-herb-quiz .quiz-setup-group { min-width: 0; padding: 0; margin: 1.15rem 0 0; border: 0; }
+.single-herb-quiz .quiz-setup-group legend, .single-herb-quiz .quiz-setup-picker label { margin: 0 0 .45rem; color: #17324d; font-size: 1rem; font-weight: 800; }
+.single-herb-quiz .quiz-setup-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.single-herb-quiz .quiz-setup-chips button { min-width: 3.6rem; padding: .45rem .8rem; border-radius: 999px; background: #fff; color: #17324d; font-weight: 800; }
+.single-herb-quiz .quiz-setup-chips button[aria-pressed="true"] { background: #116b5b; border-color: #116b5b; color: #fff; }
+.single-herb-quiz .quiz-setup-chips button:disabled { opacity: .42; cursor: not-allowed; }
+.single-herb-quiz .quiz-setup-hint { margin: .55rem 0 0; color: #466376; }
+.single-herb-quiz .quiz-setup-picker { display: grid; gap: .2rem; max-width: 800px; margin: 1.1rem 0 0; }
+.single-herb-quiz .quiz-setup-picker[hidden] { display: none; }
+.single-herb-quiz .quiz-setup-picker select { width: 100%; background: #fff; color: #17324d; font-weight: 700; }
+.single-herb-quiz .quiz-setup-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid #c6dae5; }
+.single-herb-quiz .quiz-setup-footer p { margin: 0; color: #466376; }
+.single-herb-quiz .quiz-start { background: #a3430a; border-color: #a3430a; font-weight: 800; }
