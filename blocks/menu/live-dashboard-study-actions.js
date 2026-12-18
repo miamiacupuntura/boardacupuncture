@@ -47,9 +47,12 @@
     };
     for (const guide of guides) {
         const practice = findStack(guide, ['guide', 'practice'])?.buttons.practice;
-        const label = configurations[guideArea(guide)]?.practice.label;
-        if (practice && label) {
-            practice.textContent = label;
+        const config = configurations[guideArea(guide)]?.practice;
+        if (practice && config) {
+            practice.textContent = config.label;
+            if (config.url && practice.matches('a[href]:not([aria-disabled="true"])')) {
+                practice.href = config.url;
+            }
         }
     }
 

@@ -50,9 +50,12 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
         }
     }
     if ($area === 'pointlocation') {
+        $urls['practice'] = new moodle_url($guidepath, $guideparams, 'module-library-practice');
         $urls['tools'] = new moodle_url('/blocks/myprogress/point-location-reference.php');
     }
     if ($area === 'herbology') {
+        $urls['practice'] = new moodle_url('/study-guide/comparisons/herb-comparison-bank' . ($spanish ? '-es' : '') . '.html',
+            ['mode' => 'flashcards']);
         foreach (['audio' => 'herbology-audio-review.php', 'score' => 'study-score.php'] as $resource => $file) {
             if (is_readable(__DIR__ . '/../myprogress/' . $file)) {
                 $urls[$resource] = new moodle_url('/blocks/myprogress/' . $file);
