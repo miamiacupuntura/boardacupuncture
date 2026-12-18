@@ -313,7 +313,11 @@
     const isHerbCategory = /\/single-herb-practice(?:-es)?\.html$/.test(page.pathname)
         && page.searchParams.has('chapter');
     const standaloneFormula = formulaPractice && !page.searchParams.has('from') && !modificationsPractice;
-    const fallback = standaloneFormula ? new URL(spanish ? 'formula-navigator-es.html' : 'formula-navigator.html', page)
+    const activityBackLink = staticActivity.test(page.pathname)
+        ? document.querySelector('.comparison-topbar a[data-history-back][href]') : null;
+    const activityBackTarget = activityBackLink ? new URL(activityBackLink.href, page) : null;
+    const fallback = activityBackTarget?.origin === page.origin ? activityBackTarget
+        : standaloneFormula ? new URL(spanish ? 'formula-navigator-es.html' : 'formula-navigator.html', page)
         : new URL(subdirectory + (isHerbCategory ? board + '?track=quiz&quizsection=herbs'
             : guide + '?area=' + subject.toLowerCase() + '&view=' + (playing ? currentSection : 'library')), page.origin);
     if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
@@ -321,12 +325,19 @@
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
-    const activityToolbar = ['practice', 'quiz', 'mock'].includes(currentSection);
-    if (guideHome || activityToolbar || isFoundationGuide(page)) {
+    const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
+    const chapterGuideLink = chapterHeader?.querySelector('a.guide-brand[href]');
+    const chapterGuide = chapterGuideLink ? new URL(chapterGuideLink.href, page) : null;
+    const legacyNavSelector = '.foundations-library__nav, .foundations-quiz__actions, .foundations-mock__nav, '
+        + '.foundations-exams__nav, .foundations-audio__nav, .module-library__nav, .subject-study-guide__top-actions, '
+        + '.misc-practice__actions';
+    const legacyNavs = [...main.querySelectorAll(legacyNavSelector)];
+    if (currentSection) {
         const targetLanguage = spanish ? 'en' : 'es';
         const languageLabel = spanish ? 'English' : 'Español';
         const nativeLanguage = pointActivity ? document.querySelector('#language-toggle')
-            : [...main.querySelectorAll('a[href]'), ...document.querySelectorAll('.comparison-topbar a[href]')].find(link => {
+            : [...main.querySelectorAll('a[href]'),
+                ...document.querySelectorAll('.guide-topbar a[href], .comparison-topbar a[href]')].find(link => {
             if (toolbar.contains(link) || !languageControl(link)) return false;
             const target = new URL(link.href, page);
             if (target.origin !== page.origin) return false;
@@ -334,7 +345,7 @@
                 return target.searchParams.get('lang') === targetLanguage
                     || normalize(link.textContent) === normalize(languageLabel);
             }
-            return staticActivity.test(page.pathname) && staticActivity.test(target.pathname)
+            return (staticActivity.test(page.pathname) || foundationArticle.test(page.pathname))
                 && target.pathname.replace(/-es\.html$/, '.html') === page.pathname.replace(/-es\.html$/, '.html');
         });
         const guideLanguage = nativeLanguage || document.createElement('a');
@@ -361,7 +372,8 @@
     }
     const origin = guideHome ? new URL(subdirectory + '/my/?level=board', page.origin)
         : explicit || (launchedMoodle && allowedOrigin(localPath(activityLauncher)))
-            || previousPage || remembered(topic) || moduleFallback || (isHerbologyQuiz ? fallback : null);
+            || previousPage || remembered(topic) || moduleFallback
+            || (isFoundationGuide(chapterGuide) ? chapterGuide : null) || (isHerbologyQuiz ? fallback : null);
     if (!origin || localPath(origin) === localPath(page)) {
         if (currentSection) attachStyles();
         return;
@@ -429,11 +441,18 @@
         document.addEventListener('chapterlanguagechange', event => updateChapterLanguage(event.detail.language === 'es'));
     }
     if (currentSection) {
-        if (isFoundationGuide(page) && page.searchParams.get('view') === 'secondary') {
-            const summaryGuide = [...main.querySelectorAll('.foundations-library__nav a[href]')]
+        if (isFoundationGuide(chapterGuide)) {
+            nav.firstElementChild.href = chapterGuide.href;
+            chapterGuideLink.remove();
+        } else if (isFoundationGuide(page)) {
+            const linkedSection = legacyNavs.flatMap(container => [...container.querySelectorAll('a[href]')])
                 .map(link => new URL(link.href, page))
-                .find(target => isFoundationGuide(target) && target.hash === '#secondary-study-guide');
-            if (summaryGuide) nav.firstElementChild.href = summaryGuide.href;
+                .find(target => isFoundationGuide(target) && target.searchParams.get('view') === 'library' && target.hash);
+            if (linkedSection) {
+                const tab = linkedSection.hash === '#practice-by-flash-card'
+                    ? nav.querySelector('a[href*="view=practice"]') : nav.firstElementChild;
+                tab.href = linkedSection.href;
+            }
         }
         const navigationTarget = href => {
             const target = new URL(href, page);
@@ -446,9 +465,6 @@
             return target.href;
         };
         const toolbarTargets = new Set([...toolbar.querySelectorAll('a[href]')].map(link => navigationTarget(link.href)));
-        const legacyNavSelector = '.foundations-library__nav, .foundations-quiz__actions, .foundations-mock__nav, '
-            + '.module-library__nav, .subject-study-guide__top-actions, .misc-practice__actions';
-        const legacyNavs = [...main.querySelectorAll(legacyNavSelector)];
         if (isFoundationPlayer(page)) {
             legacyNavs.push(...main.querySelectorAll('nav.d-flex.justify-content-between'));
         }
@@ -464,10 +480,13 @@
         for (const link of oldLinks) {
             if (toolbar.contains(link)) continue;
             const target = new URL(link.href, page);
-            if (toolbarTargets.has(navigationTarget(target.href)) || isDashboard(target)) link.remove();
+            if (toolbarTargets.has(navigationTarget(target.href)) || isDashboard(target) || link === activityBackLink) link.remove();
         }
         for (const container of legacyNavs) {
             if (!container.children.length) container.remove();
+        }
+        if (chapterHeader && !chapterHeader.textContent.trim() && !chapterHeader.querySelector('a, button')) {
+            chapterHeader.remove();
         }
     }
 
