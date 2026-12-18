@@ -147,7 +147,12 @@ fi
 mkdir -p "${OUTPUT_DIR}"
 ARTIFACT="${OUTPUT_DIR}/study-guide-${RELEASE_ID}.tar.gz"
 
-tar -czf "${ARTIFACT}" -C "${SOURCE_DIR}" .
+STAGED_FOUNDATIONS="$(mktemp -d)"
+trap 'rm -r -- "$STAGED_FOUNDATIONS"' EXIT
+cp -a "${SOURCE_DIR}/foundations" "${STAGED_FOUNDATIONS}/foundations"
+python3 "${REPO_ROOT}/tools/install_single_herbs_quiz_return.py" --prepare-foundations "${STAGED_FOUNDATIONS}"
+mapfile -d '' BASE_ENTRIES < <(find "${SOURCE_DIR}" -mindepth 1 -maxdepth 1 ! -name foundations -printf './%f\0')
+tar -czf "${ARTIFACT}" -C "${SOURCE_DIR}" "${BASE_ENTRIES[@]}" -C "${STAGED_FOUNDATIONS}" ./foundations
 sha256sum "${ARTIFACT}" > "${ARTIFACT}.sha256"
 
 echo "Built ${ARTIFACT}"

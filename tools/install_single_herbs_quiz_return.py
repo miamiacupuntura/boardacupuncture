@@ -27,12 +27,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 5),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 6),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=[1-4])"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=[1-5])"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -50,7 +50,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=5"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=6"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -62,7 +62,7 @@ def update_static_navigation(guide, installed):
         if ORIGIN_TAG in original:
             continue
         updated, prior = re.subn(
-            rb'<script defer src="herbology-quiz-origin\.js\?v=[1-4]"></script>',
+            rb'<script defer src="herbology-quiz-origin\.js\?v=[1-5]"></script>',
             ORIGIN_TAG, original, count=1
         )
         if not prior:
@@ -93,6 +93,23 @@ def update_static_navigation(guide, installed):
             installed[path] = original
 
 
+def update_foundations_navigation(guide, installed):
+    tag = ORIGIN_TAG.replace(b'src="', b'src="../comparisons/', 1)
+    for path in (guide / 'foundations').glob('*.html'):
+        original = path.read_bytes()
+        if tag in original:
+            continue
+        updated, prior = re.subn(
+            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=[1-5]"></script>',
+            tag, original, count=1,
+        )
+        if not prior:
+            updated = re.sub(rb'</head\s*>', lambda end: tag + b'\n' + end.group(), original, count=1, flags=re.I)
+        if updated != original:
+            replace(path, updated)
+            installed[path] = original
+
+
 def install(args):
     guide = args.guide.resolve(strict=True)
     if not (args.moodle / 'blocks/menu/herbology-board.php').is_file():
@@ -118,6 +135,7 @@ def install(args):
             replace(path, content)
             installed[path] = old
         update_static_navigation(guide, installed)
+        update_foundations_navigation(guide, installed)
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError):
         for path, old in reversed(installed.items()):
@@ -126,7 +144,7 @@ def install(args):
             else:
                 replace(path, old)
         raise
-    print('Instalado. Los cuestionarios de Herbology conservan su página de origen.')
+    print('Instalado. Navegación de Foundations y Herbology actualizada.')
 
 def replace(path, content):
     with TemporaryDirectory(prefix='.single-herbs-quiz-', dir=path.parent) as temp:
@@ -144,9 +162,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--moodle', type=Path, default=Path('/var/www/html/moodle'))
     parser.add_argument('--guide', type=Path, default=Path('/var/www/acupuncturetests-study-guide/current'))
-    parser.add_argument('--source-url', required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--source-url')
+    mode.add_argument('--prepare-foundations', type=Path,
+                      help='Add navigation to a staged copy of the static Foundations pages.')
     args = parser.parse_args()
     try:
-        install(args)
+        if args.prepare_foundations:
+            update_foundations_navigation(args.prepare_foundations, {})
+        else:
+            install(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         raise SystemExit(f'No se pudo instalar el regreso de Single Herbs Quiz. {error}') from error

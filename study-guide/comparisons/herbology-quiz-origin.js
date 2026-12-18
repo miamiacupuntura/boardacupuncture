@@ -4,6 +4,14 @@
     const key = 'quizreturn';
     const board = '/blocks/menu/herbology-board.php';
     const guide = '/blocks/myprogress/study-guide.php';
+    const player = '/blocks/myprogress/foundations-exam-one.php';
+    const foundationArticle = /\/study-guide\/foundations\/[^/]+\.html$/;
+    const isFoundationGuide = url => url?.origin === page.origin && url.pathname.endsWith(guide)
+        && url.searchParams.get('area') === 'foundations' && url.searchParams.get('view') !== 'construction';
+    const isFoundationPlayer = url => url?.origin === page.origin && url.pathname.endsWith(player);
+    const isFoundation = url => isFoundationGuide(url) || isFoundationPlayer(url)
+        || (url?.origin === page.origin && foundationArticle.test(url.pathname));
+    const foundations = isFoundation(page);
     const formulaPractice = /\/study-guide\/comparisons\/formula-practice(?:-es)?\.html$/.test(page.pathname);
     const modificationsPractice = formulaPractice && page.searchParams.get('scope') === 'modifications';
     const staticActivity = /\/study-guide\/comparisons\/(?:single-herb-practice|formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|formula-modifications?(?:-practice|-quiz)?|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$/;
@@ -12,14 +20,25 @@
     const isLibrary = url => url?.origin === page.origin && url.pathname.endsWith(guide)
         && url.searchParams.get('area') === 'herbology';
     const isActivity = url => url?.origin === page.origin
-        && (isBoard(url) || staticActivity.test(url.pathname) || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
+        && (isFoundation(url) || isBoard(url) || staticActivity.test(url.pathname) || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
     const localPath = url => url.pathname + url.search + url.hash;
     const tracks = new Map([
         ['herbs', 'practice'], ['formulas', 'practice'], ['domains', 'practice'],
         ['quiz', 'quiz'], ['formula_modifications', 'quiz'], ['clinical_cases', 'quiz'], ['clinicalcases', 'quiz'],
         ['mock', 'mock'], ['exams', 'exams'], ['simulation', 'simulation'],
     ]);
+    const foundationViews = new Map([
+        ['practice', 'practice'], ['flashcards', 'practice'], ['quiz', 'quiz'], ['matching', 'quiz'],
+        ['response', 'quiz'], ['patterns', 'quiz'], ['pathology', 'quiz'], ['mock', 'mock'],
+        ['exams', 'exams'], ['simulation', 'simulation'],
+    ]);
     const sectionFor = url => {
+        if (isFoundationGuide(url)) return foundationViews.get(url.searchParams.get('view')) || 'guide';
+        if (isFoundationPlayer(url)) {
+            if (url.searchParams.has('mock')) return 'mock';
+            return url.searchParams.get('simulation') === '1' ? 'simulation' : 'exams';
+        }
+        if (isFoundation(url)) return /(?:flashcards|case-histories)(?:-es)?\.html$/.test(url.pathname) ? 'practice' : 'guide';
         if (isLibrary(url)) return 'guide';
         if (isBoard(url)) {
             const track = (url.searchParams.get('track') || '').toLowerCase().replace(/-/g, '_');
@@ -49,7 +68,9 @@
             && /^formula[ _-]?modifications$/.test(url.searchParams.get('track') || '');
         const formulaGuide = formulaPractice && url.origin === page.origin
             && /\/study-guide\/comparisons\/formula-navigator(?:-es)?\.html$/.test(url.pathname);
-        if (!sectionFor(url) && !modificationsLauncher && !formulaGuide) return null;
+        const dashboard = foundations && url.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
+        if (foundations ? !isFoundation(url) && !dashboard
+            : isFoundation(url) || (!sectionFor(url) && !modificationsLauncher && !formulaGuide)) return null;
         url.searchParams.delete('sesskey');
         return url;
     };
@@ -68,24 +89,31 @@
     toolbar.className = 'herbology-navigation';
     const nav = document.createElement('nav');
     nav.className = 'herbology-navigation__links';
-    nav.setAttribute('aria-label', spanish ? 'Navegación de Herbology' : 'Herbology navigation');
+    const subject = foundations ? 'Foundations' : 'Herbology';
+    nav.setAttribute('aria-label', spanish ? `Navegación de ${subject}` : `${subject} navigation`);
     const sections = [
-        ['guide', 'Study Guide', 'Guía de estudio', guide, {area: 'herbology', view: 'library'}],
-        ['practice', 'Practice', 'Práctica', board, {track: 'herbs'}],
-        ['quiz', 'Quiz', 'Cuestionarios', board, {track: 'quiz'}],
-        ['mock', 'Mock Exam', 'Simulacros', board, {track: 'mock'}],
-        ['exams', 'Exams', 'Exámenes', board, {track: 'exams'}],
-        ['simulation', 'Simulation', 'Simulación', board, {track: 'simulation'}],
+        ['guide', 'Study Guide', 'Guía de estudio', 'library', 'library'],
+        ['practice', 'Practice', 'Práctica', 'practice', 'herbs'],
+        ['quiz', 'Quiz', 'Cuestionarios', 'quiz', 'quiz'],
+        ['mock', 'Mock Exam', 'Simulacros', 'mock', 'mock'],
+        ['exams', 'Exams', 'Exámenes', 'exams', 'exams'],
+        ['simulation', 'Simulation', 'Simulación', 'simulation', 'simulation'],
     ];
     if (currentSection) {
-        for (const [id, en, es, path, parameters] of sections) {
+        for (const [id, en, es, foundationView, herbologyTrack] of sections) {
             const link = document.createElement('a');
-            const url = new URL(subdirectory + path, page.origin);
-            for (const [name, value] of Object.entries(parameters)) url.searchParams.set(name, value);
+            const studyGuide = foundations || id === 'guide';
+            const url = new URL(subdirectory + (studyGuide ? guide : board), page.origin);
+            if (studyGuide) {
+                url.searchParams.set('area', subject.toLowerCase());
+                url.searchParams.set('view', foundationView);
+            } else {
+                url.searchParams.set('track', herbologyTrack);
+            }
             if (spanish) url.searchParams.set('lang', 'es');
             if (id === currentSection) {
                 link.setAttribute('aria-current', 'location');
-            } else if (id !== 'guide') {
+            } else if (id !== 'guide' || foundations) {
                 url.searchParams.set(key, localPath(source));
             }
             link.href = url.href;
@@ -107,7 +135,7 @@
     const remember = (topic, url) => {
         if (!topic || !url) return;
         try {
-            sessionStorage.setItem(`herbology-quiz-origin:${topic}`, localPath(url));
+            sessionStorage.setItem(`${subject.toLowerCase()}-quiz-origin:${topic}`, localPath(url));
         } catch (_) {
             // The link already carries the origin if browser storage is unavailable.
         }
@@ -115,7 +143,7 @@
     const remembered = topic => {
         if (!topic) return null;
         try {
-            return allowedOrigin(sessionStorage.getItem(`herbology-quiz-origin:${topic}`));
+            return allowedOrigin(sessionStorage.getItem(`${subject.toLowerCase()}-quiz-origin:${topic}`));
         } catch (_) {
             return null;
         }
@@ -134,13 +162,38 @@
             control.href = destination.href;
         }
     }
+    const languageControl = link => link.matches('[data-practice-language],[hreflang]')
+        || /^(english|espanol)$/.test(normalize(link.textContent));
+
+    if (foundations) {
+        for (const link of main.querySelectorAll('a[href]')) {
+            if (toolbar.contains(link) || languageControl(link) || link.textContent.trim().startsWith('←')) continue;
+            const destination = new URL(link.href, page);
+            if (!isFoundation(destination) ||
+                    (destination.pathname === page.pathname && destination.search === page.search)) continue;
+            destination.searchParams.set(key, localPath(source));
+            link.href = destination.href;
+            if (isFoundationPlayer(destination)
+                    || (destination.searchParams.has('exam') && /^(linear|adaptive)$/.test(destination.searchParams.get('mode')))) {
+                link.addEventListener('click', () => remember(`player-${sectionFor(destination)}`, source), {capture: true});
+            }
+        }
+        if (currentSection === 'mock' && isFoundationGuide(page)) {
+            main.addEventListener('submit', event => {
+                const action = new URL(event.target.action, page);
+                if (isFoundationGuide(action)) remember('player-mock', source);
+            }, {capture: true});
+        }
+    }
     if (!isActivity(page) && !isTargetActivity(page)) {
         if (currentSection) attachStyles();
         return;
     }
 
-    const topic = (modificationsPractice ? 'formula-modifications' : topicFromUrl(page)) || (!isMenu(page)
-        ? topicFromText(main.querySelector('h1, h2')?.textContent || '') : null);
+    const playing = isFoundationPlayer(page);
+    const topic = foundations ? (playing ? `player-${currentSection}` : null)
+        : (modificationsPractice ? 'formula-modifications' : topicFromUrl(page)) || (!isMenu(page)
+            ? topicFromText(main.querySelector('h1, h2')?.textContent || '') : null);
     const explicit = allowedOrigin(page.searchParams.get(key));
     const fromRedirect = isActivity(referrer) || isTargetActivity(referrer)
         ? allowedOrigin(referrer.searchParams.get(key)) : null;
@@ -149,13 +202,17 @@
         && page.searchParams.has('chapter');
     const standaloneFormula = formulaPractice && !page.searchParams.has('from') && !modificationsPractice;
     const fallback = standaloneFormula ? new URL(spanish ? 'formula-navigator-es.html' : 'formula-navigator.html', page)
-        : new URL(isHerbCategory ? board + '?track=quiz&quizsection=herbs'
-            : guide + '?area=herbology&view=library', page.origin);
+        : new URL(subdirectory + (isHerbCategory ? board + '?track=quiz&quizsection=herbs'
+            : guide + '?area=' + subject.toLowerCase() + '&view=' + (playing ? currentSection : 'library')), page.origin);
     if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
     const heading = main.querySelector('h1, h2')?.textContent || document.title;
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
-    const previousPage = formulaPractice ? direct || fromRedirect : fromRedirect || direct;
-    const origin = explicit || previousPage || remembered(topic) || (isHerbologyQuiz ? fallback : null);
+    const rootGuide = isFoundationGuide(page) && ['library', null, ''].includes(page.searchParams.get('view'));
+    const previousPage = foundations
+        ? (isFoundationPlayer(referrer) ? fromRedirect : direct || fromRedirect)
+        : (formulaPractice ? direct || fromRedirect : fromRedirect || direct);
+    const origin = explicit || (rootGuide && isFoundation(referrer) ? null : previousPage)
+        || remembered(topic) || (isHerbologyQuiz && !rootGuide ? fallback : null);
     if (!origin || localPath(origin) === localPath(page)) {
         if (currentSection) attachStyles();
         return;
@@ -166,6 +223,17 @@
     if (!explicit) {
         page.searchParams.set(key, localPath(origin));
         history.replaceState(history.state, '', page);
+        if (foundations && localPath(page).length <= 3500) {
+            const previousSource = localPath(source);
+            source.searchParams.set(key, localPath(origin));
+            for (const link of main.querySelectorAll('a[href]')) {
+                const destination = new URL(link.href, page);
+                if (isFoundation(destination) && destination.searchParams.get(key) === previousSource) {
+                    destination.searchParams.set(key, localPath(source));
+                    link.href = destination.href;
+                }
+            }
+        }
     }
 
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
@@ -192,7 +260,7 @@
     else main.prepend(primary);
 
     const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
-        control !== primary && topic && (backLabel.test(normalize(control.textContent))
+        control !== primary && !foundations && topic && (backLabel.test(normalize(control.textContent))
             || (control.matches('a[href]') && isLibrary(new URL(control.href, page)))));
     for (const back of existing) {
         if (back.matches('a')) {
@@ -222,8 +290,7 @@
         }
     }
     for (const link of languageLinks) {
-        if (link === primary || existing.includes(link) || !(link.matches('[data-practice-language],[hreflang]') ||
-                /^(english|espanol)$/.test(normalize(link.textContent)))) continue;
+        if (link === primary || existing.includes(link) || !languageControl(link)) continue;
         const destination = destinationFromLink(link);
         if (destination) {
             if (modificationsPractice) {
