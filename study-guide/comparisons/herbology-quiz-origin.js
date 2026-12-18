@@ -322,7 +322,7 @@
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
     const activityToolbar = ['practice', 'quiz', 'mock'].includes(currentSection);
-    if (guideHome || activityToolbar) {
+    if (guideHome || activityToolbar || isFoundationGuide(page)) {
         const targetLanguage = spanish ? 'en' : 'es';
         const languageLabel = spanish ? 'English' : 'Español';
         const nativeLanguage = pointActivity ? document.querySelector('#language-toggle')
@@ -428,9 +428,41 @@
         };
         document.addEventListener('chapterlanguagechange', event => updateChapterLanguage(event.detail.language === 'es'));
     }
-    if (guideHome) {
-        const guideControls = main.querySelector('.foundations-library__nav, .module-library__nav, .subject-study-guide__top-actions');
-        if (guideControls && !guideControls.children.length) guideControls.remove();
+    if (currentSection) {
+        const navigationTarget = href => {
+            const target = new URL(href, page);
+            target.searchParams.delete(key);
+            target.searchParams.delete('lang');
+            if (target.pathname.endsWith(guide) && target.searchParams.get('view') === 'library') {
+                target.searchParams.delete('view');
+            }
+            target.searchParams.sort();
+            return target.href;
+        };
+        const toolbarTargets = new Set([...toolbar.querySelectorAll('a[href]')].map(link => navigationTarget(link.href)));
+        const legacyNavSelector = '.foundations-library__nav, .foundations-quiz__actions, .foundations-mock__nav, '
+            + '.module-library__nav, .subject-study-guide__top-actions, .misc-practice__actions';
+        const legacyNavs = [...main.querySelectorAll(legacyNavSelector)];
+        if (isFoundationPlayer(page)) {
+            legacyNavs.push(...main.querySelectorAll('nav.d-flex.justify-content-between'));
+        }
+        const oldLinks = [...legacyNavs.flatMap(container => [...container.querySelectorAll('a[href]')]),
+            ...document.querySelectorAll('.comparison-topbar a[href]:not(.comparison-brand)')];
+        for (const link of main.querySelectorAll('a[href]')) {
+            const destination = new URL(link.href, page);
+            if ((isFoundationGuide(destination) || isLibrary(destination) || moduleGuide(destination))
+                    && (backLabel.test(normalize(link.textContent)) || link.matches('.hero-back, .back-button'))) {
+                oldLinks.push(link);
+            }
+        }
+        for (const link of oldLinks) {
+            if (toolbar.contains(link)) continue;
+            const target = new URL(link.href, page);
+            if (toolbarTargets.has(navigationTarget(target.href)) || isDashboard(target)) link.remove();
+        }
+        for (const container of legacyNavs) {
+            if (!container.children.length) container.remove();
+        }
     }
 
     const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
