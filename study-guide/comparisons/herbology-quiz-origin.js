@@ -192,9 +192,9 @@
         ['summary', 'Summary', 'Resumen'],
         ['practice', 'Flash Card', 'Flash Card', 'practice', 'herbs'],
         ['quiz', 'Quiz', 'Cuestionarios', 'quiz', 'quiz'],
+        ['exams', 'Classic Exam', 'Examen clásico', 'exams', 'exams'],
         ['mock', 'Mock Exam', 'Simulacros', 'mock', 'mock'],
-        ['exams', 'Exams', 'Exámenes', 'exams', 'exams'],
-        ['simulation', 'Simulation', 'Simulación', 'simulation', 'simulation'],
+        ['simulation', 'Simulation Exam', 'Examen de simulación', 'simulation', 'simulation'],
     ];
     const readingSections = new Map([
         ['guide', ['board-lecture', 'main']],
@@ -210,6 +210,7 @@
     guideUrl.searchParams.set('view', 'library');
     if (spanish) guideUrl.searchParams.set('lang', 'es');
     const sectionTargets = new Map();
+    const activityLinks = [];
     let moduleSections = null;
     if (moduleArea) {
         const storageKey = `board-guide-sections:${moduleArea}`;
@@ -239,6 +240,7 @@
                 target.hash = readingHash(id);
                 if (guideHome) {
                     sectionTargets.set(target.hash, link);
+                    if (studyModule) sectionTargets.set(`#${readingSections.get(id)[0]}`, link);
                     link.href = target.hash;
                 } else {
                     link.href = target.href;
@@ -285,6 +287,7 @@
                 link.setAttribute('aria-current', 'location');
             } else {
                 url.searchParams.set(key, localPath(source));
+                if (guideHome) activityLinks.push(link);
             }
             link.href = url.href;
             nav.append(link);
@@ -558,7 +561,19 @@
         nav.append(guideLanguage);
         if (guideHome) {
             const highlight = () => {
-                const active = sectionTargets.get(location.hash) || nav.firstElementChild;
+                const tab = sectionTargets.get(location.hash);
+                const active = tab || nav.firstElementChild;
+                if (studyModule && tab && tab.hash !== location.hash) {
+                    history.replaceState(history.state, '', tab.hash);
+                    document.getElementById(tab.hash.slice(1))?.scrollIntoView();
+                }
+                const launcher = new URL(source);
+                launcher.hash = location.hash;
+                for (const activity of activityLinks) {
+                    const target = new URL(activity.href);
+                    target.searchParams.set(key, localPath(launcher));
+                    activity.href = target.href;
+                }
                 nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
                 active.setAttribute('aria-current', 'location');
                 if (guideLanguage.matches('a')) {
