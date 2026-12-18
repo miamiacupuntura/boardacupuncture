@@ -15,7 +15,7 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
     $guideparams = ['area' => $area];
     $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
     $labels = [
-        'guide' => 'Study Guide',
+        'guide' => 'Dash Board',
         'practice' => 'Flash Card',
         'quiz' => 'Quiz',
         'exams' => 'Exams',

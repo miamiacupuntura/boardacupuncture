@@ -9,6 +9,7 @@
     const labels = {
         'study guide': 'guide',
         'guía de estudio': 'guide',
+        'dash board': 'guide',
         'flash card': 'practice',
         quiz: 'quiz',
         cuestionarios: 'quiz',
@@ -52,8 +53,10 @@
         return null;
     };
     for (const guide of guides) {
+        const configuration = configurations[guideArea(guide)];
+        if (configuration?.guide) guide.textContent = configuration.guide.label;
         const practice = findStack(guide, ['guide', 'practice'])?.buttons.practice;
-        const config = configurations[guideArea(guide)]?.practice;
+        const config = configuration?.practice;
         if (practice && config) {
             practice.textContent = config.label;
             if (config.url && practice.matches('a[href]:not([aria-disabled="true"])')) {
@@ -111,7 +114,7 @@
     }
 
     const navigation = [
-        ['guide', 'Study Guide', 'Guía de estudio'],
+        ['guide', configurations.herbology?.guide?.label || 'Dash Board'],
         ['practice', configurations.herbology?.practice?.label || 'Flash Card'],
         ['quiz', 'Quiz', 'Cuestionarios'],
         ['exams', 'Exams', 'Exámenes'],
