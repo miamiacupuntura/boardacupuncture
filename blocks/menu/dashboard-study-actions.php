@@ -47,6 +47,9 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
     }
 
     if ($area === 'foundations') {
+        $urls['lecture'] = new moodle_url($guidepath, $guideparams + [
+            'view' => 'introduction', 'quizreturn' => $returnurl('lecture'),
+        ]);
         foreach (['practice', 'quiz', 'mock', 'exams', 'simulation'] as $view) {
             $urls[$view] ??= new moodle_url($guidepath, $guideparams + [
                 'view' => $view, 'quizreturn' => $returnurl($view),

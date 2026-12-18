@@ -14,6 +14,7 @@ FILES = {
     'blocks/menu/dashboard-study-actions.php': b'function block_menu_dashboard_study_links',
     'blocks/menu/live-dashboard-study-actions.php': b'function block_menu_extend_live_dashboard',
     'blocks/menu/live-dashboard-study-actions.js': b'data-live-dashboard-study-actions',
+    'blocks/myprogress/foundations-study-library.php': b'data-foundations-lectures',
     'blocks/myprogress/foundations-assessment-formats.php': b'foundations-exams__exam-details',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
     'study-guide/comparisons/herbology-quiz-origin.js': b'herbologyQuizOrigin',
@@ -32,12 +33,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 36),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 37),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-5]))"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-6]))"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -55,7 +56,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=36"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=37"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -157,7 +158,6 @@ def install(args):
         comparison_en = ('Zang Fu Patterns · CAM and Maciocia (FCM)'.encode(), b'CAM Vs. Maciocia')
         comparison_es = ('Patrones Zang Fu · CAM y Maciocia (FCM)'.encode(), b'CAM Vs. Maciocia')
         labels = {
-            libraries / 'foundations-study-library.php': (flash_card, comparison_en, comparison_es),
             libraries / 'subject-study-library.php': (flash_card,),
             guide / 'foundations/zang-fu-cam-fcm-comparison.html': (comparison_en,),
             guide / 'foundations/zang-fu-cam-fcm-comparison-es.html': (comparison_es,),

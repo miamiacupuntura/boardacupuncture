@@ -40,7 +40,8 @@ $title = match (true) {
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
-$introductionurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$lectureurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$introductionurl = clone $lectureurl;
 $introductionurl->param('section', 'general-theory');
 $zangfutheoryurl = clone $introductionurl;
 $zangfutheoryurl->param('section', 'internal-organ-functions');
@@ -665,6 +666,18 @@ if ($selectedgroups) {
     $params['section'] = $theorysection;
 }
 
+$lectureindex = $introduction && !$selectedgroups;
+if ($lectureindex) {
+    $title = $spanish ? 'Lecciones de Foundations' : 'Foundations Lectures';
+    $lecturetitles = [];
+    foreach ($theorylinks as [$label, , $url]) {
+        $lecturetitles[$url->get_param('section')] = $spanish ? $label : $label . ' Lecture';
+    }
+    foreach ($groups as $index => $group) {
+        $groups[$index]['title'] = $lecturetitles[$group['id']] ?? $group['title'];
+    }
+}
+
 $practiceindex = $practice && !$selectedgroups;
 if ($landing || $practiceindex) {
     $links = [];
@@ -675,7 +688,11 @@ if ($landing || $practiceindex) {
     }
     if ($landing) {
         $groups[0]['links'] = array_map(
-            static fn(array $link): array => [$link[0] . ' Lecture', $link[1], $link[2]],
+            static function (array $link) use ($lectureurl): array {
+                $target = clone $lectureurl;
+                $target->set_anchor($link[2]->get_param('section'));
+                return [$link[0] . ' Lecture', $link[1], $target];
+            },
             $theorylinks
         );
         $groups[1]['id'] = 'practice-by-flash-card';
@@ -936,6 +953,8 @@ echo $OUTPUT->header();
 .foundations-library__nav a{display:inline-block;padding:.55rem .75rem;background:white;font-weight:700}
 .foundations-library__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:42rem}
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
+.foundations-library__grid--lecture{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));max-width:none;align-items:start}
+.foundations-library__grid--lecture h3{scroll-margin-top:5rem}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 #internal-organ-functions{scroll-margin-top:5rem}
 #causes-of-disease{scroll-margin-top:5rem}
@@ -1142,7 +1161,9 @@ echo $OUTPUT->header();
         </section>
     <?php endif; ?>
     <?php if ($groups): ?>
-    <div class="foundations-library__grid<?php echo $landing ? ' foundations-library__grid--landing' : ''; ?>">
+    <div class="foundations-library__grid<?php
+        echo $landing ? ' foundations-library__grid--landing' : ($lectureindex ? ' foundations-library__grid--lecture' : '');
+    ?>"<?php echo $lectureindex ? ' data-foundations-lectures' : ''; ?>>
         <?php foreach ($groups as $index => $group): ?>
             <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
             <?php if ($selectedgroups || $practiceindex): ?>
@@ -1150,7 +1171,13 @@ echo $OUTPUT->header();
                          aria-labelledby="foundations-library-title">
             <?php else: ?>
                 <section class="foundations-library__group" aria-labelledby="<?php echo s($headingid); ?>">
-                    <h3 id="<?php echo s($headingid); ?>"><?php echo s($group['title']); ?></h3>
+                    <h3 id="<?php echo s($headingid); ?>">
+                        <?php if ($landing && $index === 0): ?>
+                            <a href="<?php echo $lectureurl->out(); ?>"><?php echo $spanish ? 'Lección' : 'Lecture'; ?></a>
+                        <?php else: ?>
+                            <?php echo s($group['title']); ?>
+                        <?php endif; ?>
+                    </h3>
             <?php endif; ?>
                 <?php if (!$group['links'] && ($group['showemptystatus'] ?? true)): ?>
                     <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>

@@ -193,6 +193,7 @@
     source.searchParams.delete('sesskey');
     if (localPath(source).length > 3500) source.searchParams.delete(key);
     const currentSection = sectionFor(page);
+    const lectureIndex = main.querySelector('[data-foundations-lectures]');
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
     const subdirectory = assets.pathname.split('/study-guide/comparisons/')[0];
@@ -255,7 +256,14 @@
             if (readingSections.has(id)) {
                 const target = new URL(guideUrl);
                 target.hash = readingHash(id);
-                if (guideHome) {
+                if (foundations && id === 'guide') {
+                    target.searchParams.set('view', 'introduction');
+                    target.hash = '';
+                    if (!lectureIndex) target.searchParams.set(key, localPath(source));
+                    link.href = lectureIndex ? source.href : target.href;
+                    if (guideHome) sectionTargets.set(readingHash(id), link);
+                    else if (id === currentSection) link.setAttribute('aria-current', 'location');
+                } else if (guideHome) {
                     sectionTargets.set(target.hash, link);
                     if (studyModule) sectionTargets.set(`#${readingSections.get(id)[0]}`, link);
                     link.href = target.hash;
@@ -400,7 +408,10 @@
             const destination = new URL(link.href, page);
             if ((!isFoundation(destination) && !moodleActivity(destination)) ||
                     (destination.pathname === page.pathname && destination.search === page.search)) continue;
-            destination.searchParams.set(key, localPath(source));
+            const launcher = new URL(source);
+            const lectureTopic = lectureIndex?.contains(link) && link.closest('section[aria-labelledby]');
+            if (lectureTopic) launcher.hash = lectureTopic.getAttribute('aria-labelledby');
+            destination.searchParams.set(key, localPath(launcher));
             link.href = destination.href;
             if (isFoundationPlayer(destination)
                     || (destination.searchParams.has('exam') && /^(linear|adaptive)$/.test(destination.searchParams.get('mode')))) {
@@ -507,7 +518,8 @@
             for (const [match, english, translated] of sectionLabels) {
                 const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
                 if (heading) {
-                    heading.textContent = spanish ? translated : english;
+                    const label = heading.querySelector('a') || heading;
+                    label.textContent = spanish ? translated : english;
                     shortcutTargets.set(english, heading);
                 }
             }
@@ -542,8 +554,8 @@
             if (!target.id) target.id = hash.slice(1);
             if (target.id !== hash.slice(1)) {
                 const tab = sectionTargets.get(hash);
-                tab.href = `#${target.id}`;
-                sectionTargets.set(tab.hash, tab);
+                if (!foundations || id !== 'guide') tab.href = `#${target.id}`;
+                sectionTargets.set(`#${target.id}`, tab);
             }
             if (page.hash !== hash) continue;
             if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
@@ -595,6 +607,7 @@
         guideLanguage.lang = targetLanguage;
         if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
+        if (lectureIndex && guideLanguage.matches('a[href]')) guideLanguage.hash = page.hash;
         nav.append(guideLanguage);
         if (guideHome) {
             const highlight = () => {
