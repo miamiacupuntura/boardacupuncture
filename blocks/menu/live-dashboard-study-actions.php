@@ -27,13 +27,13 @@ function block_menu_extend_live_dashboard(stdClass $content): stdClass {
         }
     }
     $actions = [];
-    foreach (['foundations', 'pointlocation', 'biomedicine', 'cleanneedle'] as $area) {
+    foreach (['foundations', 'pointlocation', 'herbology', 'biomedicine', 'cleanneedle'] as $area) {
         [$labels, $urls] = block_menu_dashboard_study_links($area, $area === 'foundations' ? $courses : []);
         foreach ($labels as $key => $label) {
             $actions[$area][$key] = ['label' => $label, 'url' => isset($urls[$key]) ? $urls[$key]->out(false) : null];
         }
     }
-    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 2]);
+    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 3]);
     $content->text .= '<span hidden data-live-dashboard-study-actions="' . s(json_encode($actions)) . '"></span>'
         . '<script defer src="' . $script->out() . '"></script>';
     return $content;

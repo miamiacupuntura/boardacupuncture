@@ -19,7 +19,7 @@
     };
     const identify = node => {
         const text = normalize(node.textContent);
-        if (text.endsWith(' practice')) {
+        if (text.endsWith(' practice') || text.endsWith(' flash card')) {
             return 'practice';
         }
         return labels[text.replace(/^[^a-z]+/, '')];
@@ -45,6 +45,14 @@
         }
         return null;
     };
+    for (const guide of guides) {
+        const practice = findStack(guide, ['guide', 'practice'])?.buttons.practice;
+        const label = configurations[guideArea(guide)]?.practice.label;
+        if (practice && label) {
+            practice.textContent = label;
+        }
+    }
+
     const herbology = guides.find(guide => guideArea(guide) === 'herbology');
     const keys = ['guide', 'practice', 'quiz', 'exams', 'mock', 'simulation', 'history', 'audio', 'score', 'tools'];
     const template = herbology && findStack(herbology, keys);
@@ -54,7 +62,7 @@
 
     for (const guide of guides) {
         const area = guideArea(guide);
-        if (!Object.hasOwn(configurations, area)) {
+        if (area === 'herbology' || !Object.hasOwn(configurations, area)) {
             continue;
         }
         const stack = findStack(guide, ['guide', 'practice', 'simulation']);
