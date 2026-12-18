@@ -160,7 +160,7 @@
             button.href = destinationFor(href, area, key, card);
         }
         if (area === 'foundations') {
-            for (const section of ['lecture', 'comparison']) {
+            for (const section of ['lecture', 'comparison', 'summary']) {
                 const shortcut = guide.parentElement.querySelector(`a[data-board-section-shortcut="${section}"]`);
                 const target = configuration[section]?.url;
                 if (shortcut && target) shortcut.href = destinationFor(target, area, section, card);

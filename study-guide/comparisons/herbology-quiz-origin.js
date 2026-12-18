@@ -193,8 +193,9 @@
     source.searchParams.delete('sesskey');
     if (localPath(source).length > 3500) source.searchParams.delete(key);
     const currentSection = sectionFor(page);
-    const lectureIndex = main.querySelector('[data-foundations-lectures]');
-    const comparisonIndex = isFoundationGuide(page) && page.searchParams.get('view') === 'comparison';
+    const studyIndex = main.querySelector('[data-foundations-lectures], [data-foundations-summaries]');
+    const pageView = page.searchParams.get('view');
+    const comparisonIndex = isFoundationGuide(page) && pageView === 'comparison';
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
     const subdirectory = assets.pathname.split('/study-guide/comparisons/')[0];
@@ -219,6 +220,7 @@
         ['comparison', ['board-comparison', 'comparison']],
         ['summary', ['board-summary', 'secondary']],
     ]);
+    const foundationReadingViews = {guide: 'introduction', comparison: 'comparison', summary: 'secondary'};
     const readingHash = id => {
         const [anchor, modulePanel] = readingSections.get(id);
         return moduleArea ? `#module-library-${modulePanel}` : `#${anchor}`;
@@ -257,10 +259,10 @@
             if (readingSections.has(id)) {
                 const target = new URL(guideUrl);
                 target.hash = readingHash(id);
-                if (foundations && (id === 'guide' || id === 'comparison')) {
-                    const lecture = id === 'guide';
-                    const currentIndex = lecture ? lectureIndex : comparisonIndex;
-                    target.searchParams.set('view', lecture ? 'introduction' : 'comparison');
+                if (foundations) {
+                    const view = foundationReadingViews[id];
+                    const currentIndex = view === pageView && (studyIndex || comparisonIndex);
+                    target.searchParams.set('view', view);
                     target.hash = '';
                     if (!currentIndex) target.searchParams.set(key, localPath(source));
                     link.href = currentIndex ? source.href : target.href;
@@ -412,8 +414,8 @@
             if ((!isFoundation(destination) && !moodleActivity(destination)) ||
                     (destination.pathname === page.pathname && destination.search === page.search)) continue;
             const launcher = new URL(source);
-            const lectureTopic = lectureIndex?.contains(link) && link.closest('section[aria-labelledby]');
-            if (lectureTopic) launcher.hash = lectureTopic.getAttribute('aria-labelledby');
+            const topic = studyIndex?.contains(link) && link.closest('section[aria-labelledby]');
+            if (topic) launcher.hash = topic.getAttribute('aria-labelledby');
             destination.searchParams.set(key, localPath(launcher));
             link.href = destination.href;
             if (isFoundationPlayer(destination)
@@ -557,7 +559,7 @@
             if (!target.id) target.id = hash.slice(1);
             if (target.id !== hash.slice(1)) {
                 const tab = sectionTargets.get(hash);
-                if (!foundations || id === 'summary') tab.href = `#${target.id}`;
+                if (!foundations) tab.href = `#${target.id}`;
                 sectionTargets.set(`#${target.id}`, tab);
             }
             if (page.hash !== hash) continue;
@@ -571,6 +573,13 @@
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
     const chapterGuideLink = chapterHeader?.querySelector('a.guide-brand[href]');
     const chapterGuide = chapterGuideLink ? new URL(chapterGuideLink.href, page) : null;
+    if (isFoundationGuide(chapterGuide) && chapterGuide.searchParams.get('view') === 'secondary') {
+        const section = chapterGuide.searchParams.get('section');
+        if (section) {
+            chapterGuide.searchParams.delete('section');
+            chapterGuide.hash = section;
+        }
+    }
     const legacyNavSelector = '.foundations-library__nav, .foundations-quiz__actions, .foundations-mock__nav, '
         + '.foundations-exams__nav, .foundations-audio__nav, .module-library__nav, .subject-study-guide__top-actions, '
         + '.misc-practice__actions, .single-herbs-guide__actions';
@@ -610,7 +619,7 @@
         guideLanguage.lang = targetLanguage;
         if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
-        if ((lectureIndex || comparisonIndex) && guideLanguage.matches('a[href]')) {
+        if ((studyIndex || comparisonIndex) && guideLanguage.matches('a[href]')) {
             const syncLanguageSection = () => { guideLanguage.hash = location.hash; };
             syncLanguageSection();
             window.addEventListener('hashchange', syncLanguageSection);

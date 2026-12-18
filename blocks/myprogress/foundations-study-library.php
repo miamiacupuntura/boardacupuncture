@@ -45,6 +45,8 @@ $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'librar
 $lectureurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
 $comparisonparams = array_replace($params, ['view' => 'comparison']);
 $comparisonurl = new moodle_url($route, $comparisonparams);
+$summaryparams = array_replace($params, ['view' => 'secondary']);
+$summaryurl = new moodle_url($route, $summaryparams);
 $camurl = new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html");
 $introductionurl = clone $lectureurl;
 $introductionurl->param('section', 'general-theory');
@@ -783,6 +785,7 @@ if ($summaries) {
     ];
 }
 
+$summaryindex = false;
 if ($landing) {
     $comparisonindex = array_search($spanish ? 'Comparaciones' : 'Comparison', array_column($groups, 'title'), true);
     if ($comparisonindex !== false) {
@@ -801,9 +804,7 @@ if ($landing) {
     $secondarylinks = [];
     foreach ($theorylinks as [$label, $description, $url]) {
         $section = $url->get_param('section');
-        $secondarylinks[$section] = [$label . ' Summary', $description, new moodle_url($route, [
-            'area' => 'foundations', 'view' => 'secondary', 'lang' => $language, 'section' => $section,
-        ])];
+        $secondarylinks[$section] = [$label . ' Summary', $description, new moodle_url($route, $summaryparams, $section)];
     }
     $groups[$secondaryindex]['links'] = array_merge(array_values($secondarylinks), $groups[$secondaryindex]['links']);
     if ($view === 'secondary') {
@@ -811,137 +812,141 @@ if ($landing) {
         $params['view'] = 'secondary';
         $libraryurl->set_anchor('secondary-study-guide');
         $section = optional_param('section', '', PARAM_ALPHANUMEXT);
+        $summarychapters = [
+            'general-theory' => [[
+                $spanish ? 'Yin y Yang Summary' : 'Yin and Yang Summary',
+                $spanish ? 'Ciclo, trigramas y cinco relaciones de Yin y Yang'
+                    : 'Cycle, trigrams and five Yin–Yang relationships',
+                new moodle_url("/study-guide/foundations/yin-yang-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Los Cinco Elementos Summary' : 'Five Elements Summary',
+                $spanish ? 'Direcciones, ciclos de Sheng y Ke, y patrones de Madera'
+                    : 'Directions, Sheng and Ke cycles, and Wood patterns',
+                new moodle_url("/study-guide/foundations/five-elements-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Las Sustancias Vitales Summary' : 'The Vital Substances Summary',
+                $spanish ? 'Diagramas de Esencia, Qi, Sangre, Líquidos Orgánicos y Shen'
+                    : 'Diagrams of Essence, Qi, Blood, Body Fluids and Shen',
+                new moodle_url("/study-guide/foundations/vital-substances-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'La Transformación del Qi Summary' : 'Qi Transformation Summary',
+                $spanish ? 'Diagramas de Ming Men, Yuan Qi y los movimientos del Qi'
+                    : 'Diagrams of Ming Men, Yuan Qi and Qi movement',
+                new moodle_url("/study-guide/foundations/qi-transformation-summary{$suffix}.html"),
+            ]],
+            'internal-organ-functions' => [[
+                $spanish ? 'Órganos Zang Fu Summary' : 'Zang Fu Organs Summary',
+                $spanish ? 'Funciones, parejas por elemento y analogía de los funcionarios'
+                    : 'Functions, element pairs and the classical officials',
+                new moodle_url("/study-guide/foundations/zang-fu-organs-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Relaciones entre los órganos Yin Summary' : 'Relationships Between the Yin Organs Summary',
+                $spanish ? 'Diez pares de órganos Yin' : 'Ten Yin organ pairs',
+                new moodle_url("/study-guide/foundations/yin-organ-relationships-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Órganos Yang extraordinarios Summary' : 'Extraordinary Yang Organs Summary',
+                $spanish ? 'Los seis órganos, el útero, el ciclo menstrual y la Médula'
+                    : 'The six organs, the Uterus, the menstrual cycle and Marrow',
+                new moodle_url("/study-guide/foundations/extraordinary-yang-organs-summary{$suffix}.html"),
+            ]],
+            'causes-of-disease' => [[
+                $spanish ? 'Causas de la enfermedad Summary' : 'Causes of Disease Summary',
+                $spanish ? 'Causas, emociones, factores climáticos y patrones'
+                    : 'Causes, emotions, climatic factors and patterns',
+                new moodle_url("/study-guide/foundations/causes-of-disease-summary{$suffix}.html"),
+            ]],
+            'diagnostic-foundations' => [[
+                $spanish ? 'Observación Summary' : 'Observation Summary',
+                $spanish ? 'Mapas del rostro, el ojo y la lengua, y variaciones de la lengua'
+                    : 'Maps of the face, eye and tongue, and variations of the tongue',
+                new moodle_url("/study-guide/foundations/diagnosis-by-observation-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Escucha y olfacción Summary' : 'Hearing and Smelling Summary',
+                $spanish ? 'Gráficos de sonidos, olores y los Cinco Elementos'
+                    : 'Diagrams of sounds, odours and the Five Elements',
+                new moodle_url("/study-guide/foundations/diagnosis-by-hearing-and-smelling-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Interrogatorio Summary' : 'Interrogation Summary',
+                $spanish ? 'Diagramas de las preguntas y los patrones según los síntomas'
+                    : 'Diagrams of interview topics and symptom patterns',
+                new moodle_url("/study-guide/foundations/diagnosis-by-interrogation-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Palpación Summary' : 'Palpation Summary',
+                $spanish ? 'Muñecas, profundidades, cualidades del pulso y palpación regional'
+                    : 'Wrist maps, depths, pulse qualities and regional palpation',
+                new moodle_url("/study-guide/foundations/diagnosis-by-palpation-summary{$suffix}.html"),
+            ]],
+            'pattern-identification' => [[
+                $spanish ? 'Ocho Principios Summary' : 'Eight Principles Summary',
+                $spanish ? 'Nueve métodos del manual, cuatro pares y patrones combinados'
+                    : 'Nine methods in the handbook, four pairs, and mixed patterns',
+                new moodle_url("/study-guide/foundations/eight-principles-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Qi, Sangre y Líquidos Corporales Summary' : 'Qi, Blood, and Body Fluids Summary',
+                $spanish ? 'Diagramas de Qi, Sangre, edema y Flema'
+                    : 'Diagrams of Qi, Blood, oedema, and Phlegm',
+                new moodle_url("/study-guide/foundations/patterns-of-qi-blood-and-body-fluids-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación Zang Fu Summary' : 'Zang Fu Differentiation Summary',
+                $spanish ? 'Gráficos de patrones por órgano y patrones combinados'
+                    : 'Diagrams of organ patterns and combined patterns',
+                new moodle_url("/study-guide/foundations/zang-fu-differentiation-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación por factores patógenos Summary' : 'Pathogenic Factors Differentiation Summary',
+                $spanish ? 'Gráficos de los seis factores y sus signos distintivos'
+                    : 'Diagrams of the six factors and their distinguishing signs',
+                new moodle_url("/study-guide/foundations/pathogenic-factors-patterns-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación por los Cinco Elementos Summary' : 'Five Elements Differentiation Summary',
+                $spanish ? 'Ciclos, generación insuficiente, dominación excesiva y contradominación'
+                    : 'Cycles, failed generation, overacting, and insulting',
+                new moodle_url("/study-guide/foundations/five-elements-patterns-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación por canales Summary' : 'Channel Differentiation Summary',
+                $spanish ? 'Diagramas de canales principales, Luo, vasos extraordinarios y tendinomusculares'
+                    : 'Diagrams of primary channels, Luo, extraordinary vessels, and sinew channels',
+                new moodle_url("/study-guide/foundations/channel-differentiation-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación Shang Han Lun Summary' : 'Shang Han Lun Differentiation Summary',
+                $spanish ? 'Diagramas de las Seis Etapas y sus patrones'
+                    : 'Diagrams of the Six Stages and their patterns',
+                new moodle_url("/study-guide/foundations/six-stages-patterns-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación Wen Bing Lun Summary' : 'Wen Bing Lun Differentiation Summary',
+                $spanish ? 'Diagramas de los Cuatro Niveles y sus patrones'
+                    : 'Diagrams of the Four Levels and their patterns',
+                new moodle_url("/study-guide/foundations/four-levels-patterns-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Diferenciación por los Tres Jiao Summary' : 'Three Burners Differentiation Summary',
+                $spanish ? 'Diagramas de los tres Jiaos, Humedad-Calor y los tres métodos'
+                    : 'Diagrams of the Three Burners, Damp-Heat, and the three methods',
+                new moodle_url("/study-guide/foundations/three-burners-patterns-summary{$suffix}.html"),
+            ], [
+                $spanish ? 'Enfermedades y patrones de MTC Summary' : 'TCM Diseases and Patterns Summary',
+                $spanish ? 'Diagramas de diferenciación para 22 síntomas según WEB'
+                    : 'Differentiation diagrams for 22 symptoms from WEB',
+                new moodle_url("/study-guide/foundations/tcm-diseases-and-patterns-summary{$suffix}.html"),
+            ]],
+            'treatment-principles' => [[
+                $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
+                $spanish ? 'Diagramas de la secuencia, Ben y Biao, Zheng Qi y Xie Qi'
+                    : 'Diagrams of the sequence, Ben and Biao, Zheng Qi and Xie Qi',
+                new moodle_url("/study-guide/foundations/principles-of-treatment-summary{$suffix}.html"),
+            ]],
+        ];
         if (isset($secondarylinks[$section])) {
             $title = $secondarylinks[$section][0];
             $params['section'] = $section;
-            $summarychapters = match ($section) {
-                'general-theory' => [[
-                    $spanish ? 'Yin y Yang Summary' : 'Yin and Yang Summary',
-                    $spanish ? 'Ciclo, trigramas y cinco relaciones de Yin y Yang'
-                        : 'Cycle, trigrams and five Yin–Yang relationships',
-                    new moodle_url("/study-guide/foundations/yin-yang-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Los Cinco Elementos Summary' : 'Five Elements Summary',
-                    $spanish ? 'Direcciones, ciclos de Sheng y Ke, y patrones de Madera'
-                        : 'Directions, Sheng and Ke cycles, and Wood patterns',
-                    new moodle_url("/study-guide/foundations/five-elements-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Las Sustancias Vitales Summary' : 'The Vital Substances Summary',
-                    $spanish ? 'Diagramas de Esencia, Qi, Sangre, Líquidos Orgánicos y Shen'
-                        : 'Diagrams of Essence, Qi, Blood, Body Fluids and Shen',
-                    new moodle_url("/study-guide/foundations/vital-substances-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'La Transformación del Qi Summary' : 'Qi Transformation Summary',
-                    $spanish ? 'Diagramas de Ming Men, Yuan Qi y los movimientos del Qi'
-                        : 'Diagrams of Ming Men, Yuan Qi and Qi movement',
-                    new moodle_url("/study-guide/foundations/qi-transformation-summary{$suffix}.html"),
-                ]],
-                'internal-organ-functions' => [[
-                    $spanish ? 'Órganos Zang Fu Summary' : 'Zang Fu Organs Summary',
-                    $spanish ? 'Funciones, parejas por elemento y analogía de los funcionarios'
-                        : 'Functions, element pairs and the classical officials',
-                    new moodle_url("/study-guide/foundations/zang-fu-organs-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Relaciones entre los órganos Yin Summary' : 'Relationships Between the Yin Organs Summary',
-                    $spanish ? 'Diez pares de órganos Yin' : 'Ten Yin organ pairs',
-                    new moodle_url("/study-guide/foundations/yin-organ-relationships-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Órganos Yang extraordinarios Summary' : 'Extraordinary Yang Organs Summary',
-                    $spanish ? 'Los seis órganos, el útero, el ciclo menstrual y la Médula'
-                        : 'The six organs, the Uterus, the menstrual cycle and Marrow',
-                    new moodle_url("/study-guide/foundations/extraordinary-yang-organs-summary{$suffix}.html"),
-                ]],
-                'causes-of-disease' => [[
-                    $spanish ? 'Causas de la enfermedad Summary' : 'Causes of Disease Summary',
-                    $spanish ? 'Causas, emociones, factores climáticos y patrones'
-                        : 'Causes, emotions, climatic factors and patterns',
-                    new moodle_url("/study-guide/foundations/causes-of-disease-summary{$suffix}.html"),
-                ]],
-                'diagnostic-foundations' => [[
-                    $spanish ? 'Observación Summary' : 'Observation Summary',
-                    $spanish ? 'Mapas del rostro, el ojo y la lengua, y variaciones de la lengua'
-                        : 'Maps of the face, eye and tongue, and variations of the tongue',
-                    new moodle_url("/study-guide/foundations/diagnosis-by-observation-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Escucha y olfacción Summary' : 'Hearing and Smelling Summary',
-                    $spanish ? 'Gráficos de sonidos, olores y los Cinco Elementos'
-                        : 'Diagrams of sounds, odours and the Five Elements',
-                    new moodle_url("/study-guide/foundations/diagnosis-by-hearing-and-smelling-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Interrogatorio Summary' : 'Interrogation Summary',
-                    $spanish ? 'Diagramas de las preguntas y los patrones según los síntomas'
-                        : 'Diagrams of interview topics and symptom patterns',
-                    new moodle_url("/study-guide/foundations/diagnosis-by-interrogation-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Palpación Summary' : 'Palpation Summary',
-                    $spanish ? 'Muñecas, profundidades, cualidades del pulso y palpación regional'
-                        : 'Wrist maps, depths, pulse qualities and regional palpation',
-                    new moodle_url("/study-guide/foundations/diagnosis-by-palpation-summary{$suffix}.html"),
-                ]],
-                'pattern-identification' => [[
-                    $spanish ? 'Ocho Principios Summary' : 'Eight Principles Summary',
-                    $spanish ? 'Nueve métodos del manual, cuatro pares y patrones combinados'
-                        : 'Nine methods in the handbook, four pairs, and mixed patterns',
-                    new moodle_url("/study-guide/foundations/eight-principles-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Qi, Sangre y Líquidos Corporales Summary' : 'Qi, Blood, and Body Fluids Summary',
-                    $spanish ? 'Diagramas de Qi, Sangre, edema y Flema'
-                        : 'Diagrams of Qi, Blood, oedema, and Phlegm',
-                    new moodle_url("/study-guide/foundations/patterns-of-qi-blood-and-body-fluids-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación Zang Fu Summary' : 'Zang Fu Differentiation Summary',
-                    $spanish ? 'Gráficos de patrones por órgano y patrones combinados'
-                        : 'Diagrams of organ patterns and combined patterns',
-                    new moodle_url("/study-guide/foundations/zang-fu-differentiation-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación por factores patógenos Summary' : 'Pathogenic Factors Differentiation Summary',
-                    $spanish ? 'Gráficos de los seis factores y sus signos distintivos'
-                        : 'Diagrams of the six factors and their distinguishing signs',
-                    new moodle_url("/study-guide/foundations/pathogenic-factors-patterns-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación por los Cinco Elementos Summary' : 'Five Elements Differentiation Summary',
-                    $spanish ? 'Ciclos, generación insuficiente, dominación excesiva y contradominación'
-                        : 'Cycles, failed generation, overacting, and insulting',
-                    new moodle_url("/study-guide/foundations/five-elements-patterns-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación por canales Summary' : 'Channel Differentiation Summary',
-                    $spanish ? 'Diagramas de canales principales, Luo, vasos extraordinarios y tendinomusculares'
-                        : 'Diagrams of primary channels, Luo, extraordinary vessels, and sinew channels',
-                    new moodle_url("/study-guide/foundations/channel-differentiation-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación Shang Han Lun Summary' : 'Shang Han Lun Differentiation Summary',
-                    $spanish ? 'Diagramas de las Seis Etapas y sus patrones'
-                        : 'Diagrams of the Six Stages and their patterns',
-                    new moodle_url("/study-guide/foundations/six-stages-patterns-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación Wen Bing Lun Summary' : 'Wen Bing Lun Differentiation Summary',
-                    $spanish ? 'Diagramas de los Cuatro Niveles y sus patrones'
-                        : 'Diagrams of the Four Levels and their patterns',
-                    new moodle_url("/study-guide/foundations/four-levels-patterns-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Diferenciación por los Tres Jiao Summary' : 'Three Burners Differentiation Summary',
-                    $spanish ? 'Diagramas de los tres Jiaos, Humedad-Calor y los tres métodos'
-                        : 'Diagrams of the Three Burners, Damp-Heat, and the three methods',
-                    new moodle_url("/study-guide/foundations/three-burners-patterns-summary{$suffix}.html"),
-                ], [
-                    $spanish ? 'Enfermedades y patrones de MTC Summary' : 'TCM Diseases and Patterns Summary',
-                    $spanish ? 'Diagramas de diferenciación para 22 síntomas según WEB'
-                        : 'Differentiation diagrams for 22 symptoms from WEB',
-                    new moodle_url("/study-guide/foundations/tcm-diseases-and-patterns-summary{$suffix}.html"),
-                ]],
-                'treatment-principles' => [[
-                    $spanish ? 'Secuencia de tratamiento Summary' : 'Treatment Sequence Summary',
-                    $spanish ? 'Diagramas de la secuencia, Ben y Biao, Zheng Qi y Xie Qi'
-                        : 'Diagrams of the sequence, Ben and Biao, Zheng Qi and Xie Qi',
-                    new moodle_url("/study-guide/foundations/principles-of-treatment-summary{$suffix}.html"),
-                ]],
-                default => [],
-            };
-            $groups = $summarychapters ? [['title' => $title, 'id' => $section, 'links' => $summarychapters]] : [];
+            $chapters = $summarychapters[$section] ?? [];
+            $groups = $chapters ? [['title' => $title, 'id' => $section, 'links' => $chapters]] : [];
             $selectedgroups = $groups;
         } else {
-            $title = $groups[$secondaryindex]['title'];
-            $groups = [$groups[$secondaryindex]];
+            $summaryindex = true;
+            $title = $spanish ? 'Resúmenes de Foundations' : 'Foundations Summaries';
+            $groups = [];
+            foreach ($secondarylinks as $id => [$label]) {
+                $groups[] = ['title' => $label, 'id' => $id, 'links' => $summarychapters[$id] ?? []];
+            }
         }
     }
 }
@@ -965,8 +970,8 @@ echo $OUTPUT->header();
 .foundations-library__nav a{display:inline-block;padding:.55rem .75rem;background:white;font-weight:700}
 .foundations-library__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:42rem}
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
-.foundations-library__grid--lecture{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));max-width:none;align-items:start}
-.foundations-library__grid--lecture h3{scroll-margin-top:5rem}
+.foundations-library__grid--topics{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));max-width:none;align-items:start}
+.foundations-library__grid--topics h3{scroll-margin-top:5rem}
 .foundations-library__lecture-stack{display:grid;gap:12px;min-width:0}
 .foundations-comparison__section,.foundations-comparison__section h4{scroll-margin-top:5rem}
 .foundations-comparison__section + .foundations-comparison__section{margin-top:22px}
@@ -1207,8 +1212,8 @@ echo $OUTPUT->header();
     <?php endif; ?>
     <?php if ($groups): ?>
     <div class="foundations-library__grid<?php
-        echo $landing ? ' foundations-library__grid--landing' : ($lectureindex ? ' foundations-library__grid--lecture' : '');
-    ?>"<?php echo $lectureindex ? ' data-foundations-lectures' : ''; ?>>
+        echo $landing ? ' foundations-library__grid--landing' : (($lectureindex || $summaryindex) ? ' foundations-library__grid--topics' : '');
+    ?>"<?php echo $lectureindex ? ' data-foundations-lectures' : ''; ?><?php echo $summaryindex ? ' data-foundations-summaries' : ''; ?>>
         <?php foreach ($groups as $index => $group): ?>
             <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
             <?php if ($lectureindex && $headingid === 'diagnostic-foundations'): ?>
@@ -1224,13 +1229,21 @@ echo $OUTPUT->header();
                             <a href="<?php echo $lectureurl->out(); ?>"><?php echo $spanish ? 'Lección' : 'Lecture'; ?></a>
                         <?php elseif ($landing && $headingid === 'comparison'): ?>
                             <a href="<?php echo $comparisonurl->out(); ?>"><?php echo $spanish ? 'Comparación' : 'Comparison'; ?></a>
+                        <?php elseif ($landing && $headingid === 'secondary-study-guide'): ?>
+                            <a href="<?php echo $summaryurl->out(); ?>"><?php echo $spanish ? 'Resumen' : 'Summary'; ?></a>
                         <?php else: ?>
                             <?php echo s($group['title']); ?>
                         <?php endif; ?>
                     </h3>
             <?php endif; ?>
                 <?php if (!$group['links'] && ($group['showemptystatus'] ?? true)): ?>
-                    <p class="foundations-library__status"><?php echo $spanish ? 'Pendiente de contenido' : 'Content pending'; ?></p>
+                    <p class="foundations-library__status"><?php
+                        if ($summaryindex) {
+                            echo $spanish ? 'Aún no hay resúmenes publicados para este tema.' : 'No summaries have been published for this topic yet.';
+                        } else {
+                            echo $spanish ? 'Pendiente de contenido' : 'Content pending';
+                        }
+                    ?></p>
                 <?php elseif ($group['links']): ?>
                     <ul>
                         <?php foreach ($group['links'] as [$label, $description, $url]): ?>
