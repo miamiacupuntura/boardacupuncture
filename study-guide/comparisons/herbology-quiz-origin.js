@@ -384,11 +384,16 @@
         titleBar.textContent = `${moduleTitle} Dash Board`;
         toolbar.before(titleBar);
         const sectionLabels = [
-            [/^(?:main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
-            [/^(?:secondary study guide|guia de estudio complementaria|guia secundaria de estudio)$/, 'Summary', 'Resumen'],
+            [/^(?:lecture|leccion|main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
+            [/^(?:comparisons?|comparacion(?:es)?)$/, 'Comparison', 'Comparación'],
+            [/^(?:summary|resumen|secondary study guide|guia de estudio complementaria|guia secundaria de estudio)$/, 'Summary', 'Resumen'],
             [/^(?:exams|examenes)$/, 'Classic Exam', 'Examen clásico'],
             [/^(?:simulation|simulacion|simulaciones)$/, 'Simulation Exam', 'Examen de simulación'],
         ];
+        const shortcutIds = new Map([
+            ['Lecture', 'board-lecture'], ['Comparison', 'board-comparison'], ['Summary', 'board-summary'],
+        ]);
+        const shortcutTargets = new Map();
         if (isLibrary(page)) {
             const herbologyLabels = [...sectionLabels,
                 [/^(?:herbology practice|practica de herbologia)$/, 'Flash Card', 'Flash Card']];
@@ -402,6 +407,8 @@
                     if (!control.matches('a[href]')) continue;
                     const destination = new URL(control.href, page);
                     if (!isHerbAudio(destination) && !isBoard(destination)) continue;
+                } else if (!shortcutTargets.has(label[1])) {
+                    shortcutTargets.set(label[1], node.parentElement.closest('h2, h3, h4, [role="heading"]') || node.parentElement);
                 }
                 node.data = node.data.replace(node.data.trim(), label[spanish ? 2 : 1]);
             }
@@ -409,9 +416,25 @@
             const headings = [...main.querySelectorAll('h2, h3, h4')];
             for (const [match, english, translated] of sectionLabels) {
                 const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
-                if (heading) heading.textContent = spanish ? translated : english;
+                if (heading) {
+                    heading.textContent = spanish ? translated : english;
+                    shortcutTargets.set(english, heading);
+                }
             }
         }
+        const shortcuts = document.createDocumentFragment();
+        for (const [, english, translated] of sectionLabels) {
+            const heading = shortcutTargets.get(english);
+            const id = shortcutIds.get(english);
+            if (!id || !heading) continue;
+            if (!heading.id) heading.id = id;
+            if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+            const link = document.createElement('a');
+            link.href = `#${encodeURIComponent(heading.id)}`;
+            link.textContent = spanish ? translated : english;
+            shortcuts.append(link);
+        }
+        nav.prepend(shortcuts);
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
     const chapterGuideLink = chapterHeader?.querySelector('a.guide-brand[href]');
