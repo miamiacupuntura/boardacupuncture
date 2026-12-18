@@ -387,6 +387,8 @@
         const sectionLabels = [
             [/^(?:main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
             [/^(?:secondary study guide|guia de estudio complementaria|guia secundaria de estudio)$/, 'Summary', 'Resumen'],
+            [/^(?:exams|examenes)$/, 'Classic Exam', 'Examen clásico'],
+            [/^(?:simulation|simulacion|simulaciones)$/, 'Simulation Exam', 'Examen de simulación'],
         ];
         for (const [match, english, translated] of sectionLabels) {
             const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
