@@ -377,10 +377,11 @@
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
-    if (guideHome && isFoundationGuide(page)) {
+    if (guideHome) {
+        const moduleTitle = studyModule?.[0] || (foundations ? 'Foundation' : 'Herbology');
         const titleBar = document.createElement('h2');
-        titleBar.className = 'foundations-dashboard-title-bar';
-        titleBar.textContent = 'Foundation Dash Board';
+        titleBar.className = 'board-dashboard-title-bar';
+        titleBar.textContent = `${moduleTitle} Dash Board`;
         toolbar.before(titleBar);
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
@@ -592,7 +593,7 @@
     function attachStyles() {
         const stylesheet = document.createElement('link');
         stylesheet.rel = 'stylesheet';
-        stylesheet.href = new URL('herbology-quiz-origin.css?v=5', assets).href;
+        stylesheet.href = new URL('herbology-quiz-origin.css?v=6', assets).href;
         document.head.append(stylesheet);
     }
 
