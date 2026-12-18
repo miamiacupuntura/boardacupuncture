@@ -25,12 +25,16 @@ $modules = [
         'exam' => 36,
         'simulation' => 42,
         'notes' => $courseurl(91),
+        'games' => 84,
+        'notescourse' => 91,
     ],
     'cleanneedle' => [
         'title' => $label('Clean Needle Techniques', 'Técnicas de aguja limpia'),
         'exam' => 113,
         'simulation' => 118,
         'notes' => new moodle_url('/blocks/menu/clean-needle-exam-key.php'),
+        'games' => 119,
+        'notescourse' => 120,
     ],
 ];
 $module = $modules[$areaid];
@@ -101,11 +105,65 @@ if ($areaid === 'pointlocation') {
     ];
 }
 
+if (isset($module['games'])) {
+    $activities = ['practice' => [], 'quiz' => [], 'mock' => []];
+    $activitytypes = ['quiz', 'scorm', 'h5pactivity', 'hvp', 'lesson', 'game', 'flashcard', 'hotpot', 'jclic'];
+    $matchactivity = static function(string $name): ?string {
+        $patterns = [
+            'mock' => '/\b(?:mocks?|practice[\s-]+exams?|simulacros?)\b/iu',
+            'quiz' => '/\b(?:quiz(?:zes)?|cuestionarios?|quick[\s-]+checks?|self[\s-]+checks?)\b/iu',
+            'practice' => '/\b(?:practice|prácticas?|practicas?|flash[\s-]*cards?|tarjetas?|repaso|games?|juegos?)\b/iu',
+        ];
+        foreach ($patterns as $group => $pattern) {
+            if (preg_match($pattern, $name)) {
+                return $group;
+            }
+        }
+        return null;
+    };
+    $plaintext = static fn(string $name): string => trim(html_entity_decode(strip_tags($name), ENT_QUOTES, 'UTF-8'));
+
+    $courseids = [$module['exam'], $module['simulation'], $module['games'], $module['notescourse']];
+    foreach ($DB->get_records_list('course', 'id', $courseids) as $course) {
+        if (!$course->visible || !can_access_course($course, null, '', true)) {
+            continue;
+        }
+        $modinfo = get_fast_modinfo($course);
+        foreach ($modinfo->get_cms() as $cm) {
+            if (!$cm->visible || !$cm->uservisible || !$cm->is_visible_on_course_page() || !$cm->url) {
+                continue;
+            }
+            $interactive = in_array($cm->modname, $activitytypes, true);
+            if (!$interactive && !in_array($cm->modname, ['page', 'url'], true)) {
+                continue;
+            }
+            $name = $plaintext($cm->get_formatted_name());
+            $group = $matchactivity($name);
+            if ($group === null && $interactive) {
+                $section = $cm->get_section_info();
+                $group = $matchactivity($plaintext($section->name ?? ''));
+                if ($group === null && ((int)$course->id === $module['games'] ||
+                        in_array($cm->modname, ['game', 'flashcard'], true))) {
+                    $group = 'practice';
+                }
+            }
+            if ($group !== null) {
+                $activities[$group][] = [$name, '', $cm->url];
+            }
+        }
+    }
+    $practice = $activities['practice'];
+    $quiz = $activities['quiz'];
+    $mock = $activities['mock'];
+}
+
 $groups = [
     'main' => [$label('Main Study Guide', 'Guía principal'), $main],
     'comparison' => [$label('Comparison', 'Comparaciones'), $comparison],
     'secondary' => [$label('Secondary Study Guide', 'Guía de estudio complementaria'), $secondary],
-    'practice' => [$label('Practice by Flash Card', 'Práctica con tarjetas'), $practice],
+    'practice' => [$areaid === 'pointlocation'
+        ? $label('Practice by Flash Card', 'Práctica con tarjetas')
+        : $label('Practice', 'Práctica'), $practice],
     'quiz' => [$label('Quiz', 'Cuestionarios'), $quiz],
     'mock' => [$label('Mock Exam', 'Simulacros de examen'), $mock],
     'exams' => [$label('Exams', 'Exámenes'), [
