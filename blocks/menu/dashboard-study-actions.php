@@ -14,16 +14,9 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
     $guidepath = '/blocks/myprogress/study-guide.php';
     $guideparams = ['area' => $area];
     $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
-    $practice = [
-        'foundations' => 'Foundation Flash Card',
-        'pointlocation' => 'Acupuncture Flash Card',
-        'herbology' => 'Herbology Flash Card',
-        'biomedicine' => 'Biomedicine Flash Card',
-        'cleanneedle' => 'CNT Flash Card',
-    ];
     $labels = [
         'guide' => 'Study Guide',
-        'practice' => $practice[$area],
+        'practice' => 'Flash Card',
         'quiz' => 'Quiz',
         'exams' => 'Exams',
         'mock' => 'Mock Exam',

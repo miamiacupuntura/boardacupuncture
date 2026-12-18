@@ -9,6 +9,7 @@
     const labels = {
         'study guide': 'guide',
         'guía de estudio': 'guide',
+        'flash card': 'practice',
         quiz: 'quiz',
         cuestionarios: 'quiz',
         exams: 'exams',
@@ -111,7 +112,7 @@
 
     const navigation = [
         ['guide', 'Study Guide', 'Guía de estudio'],
-        ['practice', configurations.herbology?.practice?.label || 'Herbology Flash Card', 'Tarjetas de Herbología'],
+        ['practice', configurations.herbology?.practice?.label || 'Flash Card'],
         ['quiz', 'Quiz', 'Cuestionarios'],
         ['exams', 'Exams', 'Exámenes'],
         ['mock', 'Mock Exam', 'Simulacros'],
@@ -139,7 +140,7 @@
                 duplicate.remove();
             }
         }
-        original.textContent = spanish ? translated : english;
+        original.textContent = spanish && translated ? translated : english;
         if (available) {
             const target = new URL(original.href);
             if (target.origin === current.origin) {
