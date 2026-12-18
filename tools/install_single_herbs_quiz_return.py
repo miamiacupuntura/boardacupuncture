@@ -11,6 +11,10 @@ from urllib.request import urlopen
 
 
 FILES = {
+    'blocks/menu/dashboard-study-actions.php': b'function block_menu_dashboard_study_links',
+    'blocks/menu/live-dashboard-study-actions.php': b'function block_menu_extend_live_dashboard',
+    'blocks/menu/live-dashboard-study-actions.js': b'data-live-dashboard-study-actions',
+    'blocks/myprogress/foundations-assessment-formats.php': b'foundations-exams__exam-details',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
     'study-guide/comparisons/herbology-quiz-origin.js': b'herbologyQuizOrigin',
     'study-guide/comparisons/herbology-quiz-origin.css': b'.herbology-quiz-back',
@@ -28,12 +32,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 35),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 36),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-4]))"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-9]|2[0-9]|3[0-5]))"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -51,7 +55,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=35"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=36"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -144,7 +148,7 @@ def install(args):
                 known in old for known in (b'single-herb-practice-destination', b'id="single-herb-quiz"')
             ):
                 raise ValueError(f'{path.name} tiene una versión distinta del enlace antiguo.')
-            replace(path, content)
+            replace(path, content, lint_php=path.suffix == '.php')
             installed[path] = old
         update_static_navigation(guide, installed)
         update_chapter_navigation(guide, installed, include_point_location=True)
@@ -167,10 +171,12 @@ def install(args):
         raise
     print('Instalado. Navegación de los módulos actualizada.')
 
-def replace(path, content):
+def replace(path, content, lint_php=False):
     with TemporaryDirectory(prefix='.single-herbs-quiz-', dir=path.parent) as temp:
         draft = Path(temp) / path.name
         draft.write_bytes(content)
+        if lint_php:
+            subprocess.run(['php', '-l', str(draft)], check=True)
         draft.chmod(0o644)
         if path.exists():
             old = path.stat()

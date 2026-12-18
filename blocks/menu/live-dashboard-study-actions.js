@@ -19,7 +19,6 @@
         'examen clásico': 'exams',
         'mock exam': 'mock',
         simulacros: 'mock',
-        simulacros: 'mock',
         simulation: 'simulation',
         simulación: 'simulation',
         'simulation exam': 'simulation',
@@ -40,6 +39,22 @@
         const parent = node.parentElement.closest('a, button');
         return identify(node) && !container.contains(parent) && !node.querySelector('a, button');
     });
+    const current = new URL(location.href);
+    const spanish = (current.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
+    const availableLink = button => button?.matches('a[href]:not([href="#"]):not([aria-disabled="true"])');
+    const destinationFor = (href, area, section, card) => {
+        const target = new URL(href, current);
+        if (target.origin !== current.origin) return target.href;
+        const launcher = new URL(current);
+        launcher.searchParams.set('level', 'board');
+        launcher.searchParams.set('boardarea', area);
+        launcher.searchParams.set('boardsection', section);
+        launcher.searchParams.delete('sesskey');
+        launcher.hash = card.id;
+        target.searchParams.set('quizreturn', launcher.pathname + launcher.search + launcher.hash);
+        if (spanish) target.searchParams.set('lang', 'es');
+        return target.href;
+    };
     const guides = Array.from(root.querySelectorAll('a[href]')).filter(node => identify(node) === 'guide');
     const guideArea = link => {
         const url = new URL(link.href);
@@ -120,11 +135,29 @@
     }
 
     for (const guide of guides) {
-        const configuration = configurations[guideArea(guide)];
+        const area = guideArea(guide);
+        const configuration = configurations[area];
         if (!configuration) continue;
-        for (const key of ['exams', 'simulation']) {
-            const button = findStack(guide, ['guide', key])?.buttons[key];
-            if (button && configuration[key]) button.textContent = configuration[key].label;
+        const card = guide.closest('article, [id^="board-level-"]') || guide.parentElement.parentElement;
+        if (!card.id) card.id = `board-level-${area}`;
+        guide.href = destinationFor(guide.href, area, 'guide', card);
+        for (const key of ['practice', 'quiz', 'exams', 'mock', 'simulation']) {
+            const original = findStack(guide, ['guide', key])?.buttons[key];
+            const action = configuration[key];
+            if (!original || !action) continue;
+            let button = original;
+            if (!availableLink(original) && action.url) {
+                button = document.createElement('a');
+                button.className = original.className;
+                button.classList.remove('board-hub__action--pending');
+                button.style.cssText = original.style.cssText;
+                button.href = action.url;
+                original.replaceWith(button);
+            }
+            button.textContent = action.label;
+            if (!availableLink(button)) continue;
+            const href = area === 'foundations' && key === 'mock' && action.url ? action.url : button.href;
+            button.href = destinationFor(href, area, key, card);
         }
         if (guide.parentElement.querySelector('[data-board-section-shortcut]')) continue;
 
@@ -137,7 +170,7 @@
             link.removeAttribute('aria-label');
             link.classList.remove('study-guide-dashboard-link');
             link.dataset.boardSectionShortcut = section;
-            link.href = action.url;
+            link.href = destinationFor(action.url, area, section, card);
             link.textContent = action.label;
             shortcuts.append(link);
         }
@@ -157,16 +190,13 @@
     const review = herbology && findStack(herbology, navigation.map(([key]) => key));
     if (!review || review.container.dataset.reviewNavigation) return;
 
-    const current = new URL(location.href);
-    const spanish = (current.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
-    const card = review.container.closest('article') || review.container.parentElement;
-    if (!card.id) card.id = 'chinese-herbology-review';
+    const card = review.container.closest('article, [id^="board-level-"]') || review.container.parentElement;
+    if (!card.id) card.id = 'board-level-herbology';
     const cardUrl = new URL(current);
     cardUrl.searchParams.set('level', 'board');
     cardUrl.searchParams.delete('sesskey');
     cardUrl.hash = card.id;
     const reviewControls = controls(review.container);
-    const availableLink = control => control.matches('a[href]:not([href="#"]):not([aria-disabled="true"])');
     let classicExam;
     for (const [key, english, translated] of navigation) {
         const matches = reviewControls.filter(control => identify(control) === key);
@@ -183,13 +213,8 @@
             original.before(classicExam);
             positionActions([...original.parentElement.children].filter(button => identify(button) || button.dataset.boardSectionShortcut));
         }
-        if (available) {
-            const target = new URL(original.href);
-            if (target.origin === current.origin) {
-                target.searchParams.set('quizreturn', cardUrl.pathname + cardUrl.search + cardUrl.hash);
-                if (spanish) target.searchParams.set('lang', 'es');
-                original.href = target.href;
-            }
+        if (available && key !== 'guide') {
+            original.href = destinationFor(original.href, 'herbology', key, card);
         }
     }
 

@@ -26,6 +26,7 @@
     const isFoundation = url => isFoundationGuide(url) || isFoundationPlayer(url)
         || (url?.origin === page.origin && foundationArticle.test(url.pathname));
     const referrer = document.referrer ? new URL(document.referrer) : null;
+    const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
     const moduleNames = new Map([
         ['pointlocation', ['Acupuncture', 'Acupuntura']],
         ['biomedicine', ['Biomedicine', 'Biomedicina']],
@@ -68,24 +69,38 @@
     const isMenu = url => isBoard(url) && url.searchParams.get('track') === 'quiz';
     const isLibrary = url => url?.origin === page.origin && url.pathname.endsWith(guide)
         && url.searchParams.get('area') === 'herbology';
+    const dashboardArea = url => {
+        if (!isDashboard(url) || url.searchParams.get('level') !== 'board') return null;
+        const area = url.searchParams.get('boardarea');
+        return area === 'foundations' || area === 'herbology' || moduleNames.has(area) ? area : null;
+    };
+    const launcherSection = url => {
+        const section = url?.searchParams.get('boardsection');
+        return ['practice', 'quiz', 'exams', 'mock', 'simulation'].includes(section) ? section : null;
+    };
+    const examSection = url => {
+        const section = launcherSection(url) || (url && moduleSection(url));
+        return ['exams', 'simulation'].includes(section) ? section : null;
+    };
     const activityLauncher = [parseOrigin(page.searchParams.get(key)),
         parseOrigin(referrer?.searchParams.get(key)), referrer].find(url =>
-        (moduleGuide(url) && moduleSection(url)) || pointChapter(url) || isFoundationGuide(url) || isBoard(url) || isLibrary(url));
-    const moduleCourse = moodleCourse(page) && moduleGuide(activityLauncher)
-        && ['exams', 'simulation'].includes(moduleSection(activityLauncher));
-    const launchedMoodle = moduleCourse || (moodleActivity(page) && Boolean(activityLauncher));
+        (moduleGuide(url) && (moduleSection(url) || examSection(url))) || (dashboardArea(url) && launcherSection(url))
+        || pointChapter(url) || isFoundationGuide(url) || isBoard(url) || isLibrary(url));
+    const launcherArea = dashboardArea(activityLauncher);
+    const boardCourse = moodleCourse(page) && (moduleGuide(activityLauncher) || launcherArea) && examSection(activityLauncher);
+    const launchedMoodle = boardCourse || (moodleActivity(page) && Boolean(activityLauncher));
     const isPointChapter = pointChapter(page);
     if (moodleActivity(page) && !launchedMoodle) return;
-    const foundations = isFoundation(page) || (launchedMoodle && isFoundationGuide(activityLauncher));
+    const foundations = isFoundation(page) || (launchedMoodle && (isFoundationGuide(activityLauncher) || launcherArea === 'foundations'));
     const moduleArea = studyModule ? page.searchParams.get('area') : isPointChapter || (launchedMoodle && pointChapter(activityLauncher))
         ? 'pointlocation'
-        : launchedMoodle && moduleGuide(activityLauncher) ? activityLauncher.searchParams.get('area') : null;
+        : launchedMoodle && moduleGuide(activityLauncher) ? activityLauncher.searchParams.get('area')
+        : launchedMoodle && moduleNames.has(launcherArea) ? launcherArea : null;
     const isActivity = url => url?.origin === page.origin
         && (isFoundation(url) || isLibrary(url) || moduleGuide(url) || isBoard(url) || staticActivity.test(url.pathname)
             || isHerbReference(url) || isHerbAudio(url)
-            || moodleActivity(url) || pointChapter(url) || (url === page && moduleCourse));
+            || moodleActivity(url) || pointChapter(url) || (url === page && boardCourse));
     const localPath = url => url.pathname + url.search + url.hash;
-    const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
     const tracks = new Map([
         ['herbs', 'practice'], ['formulas', 'practice'], ['domains', 'practice'],
         ['quiz', 'quiz'], ['formula_modifications', 'quiz'], ['clinical_cases', 'quiz'], ['clinicalcases', 'quiz'],
@@ -99,7 +114,8 @@
     ]);
     const sectionFor = url => {
         if (url === page && launchedMoodle) {
-            const section = moduleSection(activityLauncher) || sectionFor(activityLauncher);
+            const section = examSection(activityLauncher) || moduleSection(activityLauncher)
+                || (launcherArea && launcherSection(activityLauncher)) || sectionFor(activityLauncher);
             return section || 'quiz';
         }
         if (pointChapter(url)) {
@@ -210,7 +226,8 @@
     guideUrl.searchParams.set('view', 'library');
     if (spanish) guideUrl.searchParams.set('lang', 'es');
     const sectionTargets = new Map();
-    const activityLinks = [];
+    const activityLinks = new Map();
+    let availabilityMessage;
     let moduleSections = null;
     if (moduleArea) {
         const storageKey = `board-guide-sections:${moduleArea}`;
@@ -257,7 +274,18 @@
                     unavailable.setAttribute('role', 'link');
                     unavailable.setAttribute('aria-disabled', 'true');
                     unavailable.textContent = link.textContent;
+                    if (studyModule) sectionTargets.set(`#module-library-${id}`, unavailable);
                     nav.append(unavailable);
+                    continue;
+                }
+                const course = panel?.querySelector('a[href*="/course/view.php"]');
+                const examLink = studyModule && ['exams', 'simulation'].includes(id) && course
+                    ? new URL(course.href) : null;
+                if (examLink && moodleCourse(examLink)) {
+                    if (spanish) examLink.searchParams.set('lang', 'es');
+                    link.href = examLink.href;
+                    activityLinks.set(link, id);
+                    nav.append(link);
                     continue;
                 }
                 const url = studyModule ? new URL(page) : new URL(subdirectory + guide, page.origin);
@@ -287,7 +315,7 @@
                 link.setAttribute('aria-current', 'location');
             } else {
                 url.searchParams.set(key, localPath(source));
-                if (guideHome) activityLinks.push(link);
+                if (guideHome) activityLinks.set(link, null);
             }
             link.href = url.href;
             nav.append(link);
@@ -296,14 +324,14 @@
         main.prepend(toolbar);
     }
 
-    if (studyModule || isPointChapter || moduleCourse) {
+    if (studyModule || isPointChapter || boardCourse) {
         for (const link of main.querySelectorAll('a[href]')) {
             const destination = new URL(link.href, page);
             const section = link.closest('[data-section]')?.dataset.section || currentSection;
             const examCourse = studyModule && moodleCourse(destination) && ['exams', 'simulation'].includes(section);
             if (!moodleActivity(destination) && !pointChapter(destination) && !examCourse) continue;
             if (!section) continue;
-            const launcher = new URL(moduleCourse ? activityLauncher : source);
+            const launcher = new URL(boardCourse ? activityLauncher : source);
             if (studyModule) {
                 const reading = section === 'main' ? 'guide' : section === 'secondary' ? 'summary' : section;
                 launcher.hash = readingSections.has(reading) ? readingHash(reading) : `module-library-${section}`;
@@ -341,8 +369,17 @@
     if (isLibrary(page) || isBoard(page)) {
         for (const control of main.querySelectorAll('a[href], button, [role="button"]')) {
             if (toolbar.contains(control)) continue;
-            const destination = control.matches('a[href]') ? new URL(control.href, page) : null;
+            let destination = control.matches('a[href]') ? new URL(control.href, page) : null;
             const title = normalize(control.textContent);
+            if (isMenu(page) && !page.searchParams.has('quizsection') && isMenu(destination)) {
+                const quizSection = destination.searchParams.get('quizsection');
+                const quizPages = {herbs: 'single-herb-practice', formulas: 'formula-practice'};
+                if (Object.hasOwn(quizPages, quizSection)) {
+                    const suffix = spanish ? '-es' : '';
+                    destination = new URL(subdirectory + `/study-guide/comparisons/${quizPages[quizSection]}${suffix}.html`, page.origin);
+                    if (quizSection === 'formulas') destination.searchParams.set('from', 'library');
+                }
+            }
             const topic = topicFromUrl(destination) || topicFromText(title);
             if (!card.test(title) && !isTargetActivity(destination)
                     && !(isBoard(page) && (moodleActivity(destination)
@@ -563,19 +600,30 @@
             const highlight = () => {
                 const tab = sectionTargets.get(location.hash);
                 const active = tab || nav.firstElementChild;
-                if (studyModule && tab && tab.hash !== location.hash) {
+                if (studyModule && tab?.matches('a[href]') && tab.hash !== location.hash) {
                     history.replaceState(history.state, '', tab.hash);
                     document.getElementById(tab.hash.slice(1))?.scrollIntoView();
                 }
                 const launcher = new URL(source);
                 launcher.hash = location.hash;
-                for (const activity of activityLinks) {
+                for (const [activity, section] of activityLinks) {
+                    const origin = new URL(launcher);
+                    if (section) origin.searchParams.set('boardsection', section);
                     const target = new URL(activity.href);
-                    target.searchParams.set(key, localPath(launcher));
+                    target.searchParams.set(key, localPath(origin));
                     activity.href = target.href;
                 }
                 nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
                 active.setAttribute('aria-current', 'location');
+                availabilityMessage?.remove();
+                if (active.matches('[aria-disabled="true"]')) {
+                    availabilityMessage = document.createElement('p');
+                    availabilityMessage.setAttribute('role', 'status');
+                    availabilityMessage.textContent = spanish
+                        ? `No hay actividades de ${active.textContent} disponibles para este módulo.`
+                        : `No ${active.textContent} activities are available for this module.`;
+                    toolbar.after(availabilityMessage);
+                }
                 if (guideLanguage.matches('a')) {
                     const alternate = new URL(guideLanguage.href);
                     alternate.hash = location.hash;
@@ -598,7 +646,9 @@
         moduleFallback.search = new URLSearchParams({area: moduleArea, view: 'library', lang: spanish ? 'es' : 'en'});
         moduleFallback.hash = readingSections.has(currentSection) ? readingHash(currentSection) : `module-library-${currentSection}`;
     }
-    const origin = guideHome ? (isDashboard(explicit) ? explicit : new URL(subdirectory + '/my/?level=board', page.origin))
+    const dashboard = new URL(subdirectory + '/my/?level=board', page.origin);
+    dashboard.hash = `board-level-${guideUrl.searchParams.get('area')}`;
+    const origin = guideHome ? (isDashboard(explicit) ? explicit : dashboard)
         : explicit || (launchedMoodle && allowedOrigin(localPath(activityLauncher)))
             || previousPage || remembered(topic) || moduleFallback
             || (isFoundationGuide(chapterGuide) ? chapterGuide : null) || (isHerbologyQuiz ? fallback : null);
@@ -647,7 +697,10 @@
     // The same link stays above the activity controls on Moodle and standalone quizzes.
     attachStyles();
     primary.className = 'herbology-quiz-back';
-    primary.href = origin.href;
+    const backDestination = new URL(origin);
+    backDestination.searchParams.delete('boardarea');
+    backDestination.searchParams.delete('boardsection');
+    primary.href = backDestination.href;
     primary.textContent = label;
     primary.dataset.herbologyQuizOrigin = '';
     if (currentSection) toolbar.prepend(primary);
@@ -749,7 +802,7 @@
             if (back.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            location.assign(origin);
+            location.assign(backDestination);
         }, {capture: true});
     }
     function attachStyles() {

@@ -12,8 +12,13 @@ defined('MOODLE_INTERNAL') || die();
  */
 function block_menu_dashboard_study_links(string $area, array $courses): array {
     $guidepath = '/blocks/myprogress/study-guide.php';
-    $guideparams = ['area' => $area];
     $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
+    $languageparams = $spanish ? ['lang' => 'es'] : [];
+    $guideparams = ['area' => $area] + $languageparams;
+    $dashboardparams = ['level' => 'board', 'boardarea' => $area] + $languageparams;
+    $cardid = 'board-level-' . $area;
+    $returnurl = static fn(string $section): string =>
+        (new moodle_url('/my/', $dashboardparams + ['boardsection' => $section], $cardid))->out(false);
     $labels = [
         'guide' => 'Dash Board',
         'lecture' => $spanish ? 'Lección' : 'Lecture',
@@ -35,26 +40,39 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
     }
     foreach (['exams', 'simulation'] as $resource) {
         if (!empty($courses[$resource])) {
-            $urls[$resource] = new moodle_url('/course/view.php', ['id' => $courses[$resource]]);
+            $urls[$resource] = new moodle_url('/course/view.php', [
+                'id' => $courses[$resource], 'quizreturn' => $returnurl($resource),
+            ] + $languageparams);
         }
     }
 
     if ($area === 'foundations') {
-        $urls['practice'] = new moodle_url($guidepath, $guideparams + ['view' => 'practice']);
-        $urls['quiz'] = new moodle_url($guidepath, $guideparams + ['view' => 'quiz']);
-        $urls['mock'] = new moodle_url('/study-guide/foundations/case-histories' . ($spanish ? '-es' : '') . '.html');
+        foreach (['practice', 'quiz', 'mock', 'exams', 'simulation'] as $view) {
+            $urls[$view] ??= new moodle_url($guidepath, $guideparams + [
+                'view' => $view, 'quizreturn' => $returnurl($view),
+            ]);
+        }
         $urls['tools'] = new moodle_url($guidepath, $guideparams + ['view' => 'zangfutips']);
         if (!empty($courses['exams'])) {
             $urls['history'] = new moodle_url('/blocks/menu/foundations-exam-history.php');
         }
     }
+    if (in_array($area, ['pointlocation', 'biomedicine', 'cleanneedle'], true)) {
+        foreach (['practice', 'quiz', 'mock'] as $section) {
+            $urls[$section] = new moodle_url($guidepath, $guideparams, 'module-library-' . $section);
+        }
+    }
     if ($area === 'pointlocation') {
-        $urls['practice'] = new moodle_url($guidepath, $guideparams, 'module-library-practice');
         $urls['tools'] = new moodle_url('/blocks/myprogress/point-location-reference.php');
     }
     if ($area === 'herbology') {
         $urls['practice'] = new moodle_url('/study-guide/comparisons/herb-comparison-bank' . ($spanish ? '-es' : '') . '.html',
-            ['mode' => 'flashcards']);
+            ['mode' => 'flashcards', 'quizreturn' => $returnurl('practice')]);
+        foreach (['quiz', 'mock', 'exams', 'simulation'] as $track) {
+            $urls[$track] ??= new moodle_url('/blocks/menu/herbology-board.php', [
+                'track' => $track, 'quizreturn' => $returnurl($track),
+            ] + $languageparams);
+        }
         foreach (['audio' => 'herbology-audio-review.php', 'score' => 'study-score.php'] as $resource => $file) {
             if (is_readable(__DIR__ . '/../myprogress/' . $file)) {
                 $urls[$resource] = new moodle_url('/blocks/myprogress/' . $file);
@@ -75,7 +93,8 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
  */
 function block_menu_dashboard_study_actions(string $area, string $subject, array $courses): string {
     [$labels, $urls] = block_menu_dashboard_study_links($area, $courses);
-    $html = '<nav class="board-hub__study-actions" aria-label="' . s($subject . ' study actions') . '">';
+    $html = '<nav class="board-hub__study-actions" id="board-level-' . s($area)
+        . '" aria-label="' . s($subject . ' study actions') . '">';
     foreach ($labels as $id => $label) {
         $class = 'board-hub__action board-hub__action--' . $id;
         if ($id === 'guide') {

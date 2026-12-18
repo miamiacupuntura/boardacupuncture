@@ -87,10 +87,11 @@ echo $OUTPUT->header();
 .foundations-exams__panel h2{font-size:1.35rem;margin:0 0 12px}
 .foundations-exams__panel p{margin:0}
 .foundations-exams__panel .foundations-exams__empty{margin-top:10px;color:#48637a;font-size:.9rem}
-.foundations-exams__picker{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.foundations-exams__picker{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+.foundations-exams__picker li{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.foundations-exams__exam-details{min-width:7rem}
 .foundations-exams__picker a{border:1px solid #b9ccdd;border-radius:7px;padding:6px 12px;font-weight:700}
 .foundations-exams__picker a[aria-current]{background:#087d75;border-color:#087d75;color:#fff}
-.foundations-exams__panel .foundations-exams__hint{margin-bottom:14px;color:#48637a}
 .foundations-exams__reference{margin-top:12px;padding:10px 12px;border:1px solid #c5d6e6;border-radius:8px}
 .foundations-exams__reference summary{cursor:pointer;font-weight:700}
 .foundations-exams__table{overflow-x:auto;margin-top:10px}
@@ -130,24 +131,36 @@ echo $OUTPUT->header();
             <?php endif; ?>
         <?php else: ?>
             <?php if ($publishedexams): ?>
-                <nav class="foundations-exams__picker" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
+                <ul class="foundations-exams__picker" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
                     <?php foreach ($publishedexams as $number): ?>
-                        <a href="<?php echo (new moodle_url($examsurl, ['exam' => $number]))->out(); ?>"<?php
-                            echo $number === $selectedexam ? ' aria-current="page"' : ''; ?>><?php
-                            echo s($spanish ? "Examen $number" : "Exam $number"); ?></a>
+                        <?php $examlabel = $spanish ? "Examen $number" : "Exam $number"; ?>
+                        <li>
+                            <a class="foundations-exams__exam-details" href="<?php
+                                echo (new moodle_url($examsurl, ['exam' => $number]))->out(); ?>"<?php
+                                echo $number === $selectedexam ? ' aria-current="page"' : ''; ?>><?php echo s($examlabel); ?></a>
+                            <?php foreach (['linear', 'adaptive'] as $id): ?>
+                                <?php
+                                if (!isset($modes[$id])) {
+                                    continue;
+                                }
+                                [$label, $description] = $modes[$id];
+                                $params = ['lang' => $language, 'exam' => $number]
+                                    + ($simulation ? ['simulation' => 1] : [])
+                                    + ($id === 'adaptive' ? ['mode' => 'adaptive'] : []);
+                                ?>
+                                <a href="<?php echo (new moodle_url($examplayer, $params))->out(); ?>"
+                                   aria-label="<?php echo s("$examlabel · $label"); ?>"
+                                   title="<?php echo s($description); ?>"><?php echo s($label); ?></a>
+                            <?php endforeach; ?>
+                        </li>
                     <?php endforeach; ?>
-                </nav>
-                <p class="foundations-exams__hint"><?php echo s($spanish
-                    ? "Elige una modalidad para el Examen $selectedexam." : "Choose a mode for Exam $selectedexam."); ?></p>
+                </ul>
             <?php endif; ?>
             <ul class="foundations-exams__formats">
                 <?php foreach ($modes as $id => [$label, $description, $url]): ?>
-                    <?php if (in_array($id, ['linear', 'adaptive'], true)):
-                        if (!$selectedexam) {
-                            continue;
-                        }
-                        $url = new moodle_url($url, ['exam' => $selectedexam]);
-                    endif; ?>
+                    <?php if (in_array($id, ['linear', 'adaptive'], true)) {
+                        continue;
+                    } ?>
                     <li>
                         <a class="foundations-exams__card<?php echo $id === 'adaptive' ? ' foundations-exams__card--adaptive' : ''; ?>"
                            href="<?php echo $url->out(); ?>">

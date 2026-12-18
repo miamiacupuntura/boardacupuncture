@@ -20,20 +20,28 @@ function block_menu_extend_live_dashboard(stdClass $content): stdClass {
         return $content;
     }
 
-    $courses = [];
-    foreach (['exams' => 30, 'simulation' => 43] as $resource => $courseid) {
-        if ($DB->record_exists('course', ['id' => $courseid, 'visible' => 1])) {
-            $courses[$resource] = $courseid;
-        }
-    }
+    $examcourses = [
+        'foundations' => ['exams' => 30, 'simulation' => 43],
+        'pointlocation' => ['exams' => 34, 'simulation' => 40],
+        'herbology' => ['simulation' => 41],
+        'biomedicine' => ['exams' => 36, 'simulation' => 42],
+        'cleanneedle' => ['exams' => 113, 'simulation' => 118],
+    ];
     $actions = [];
-    foreach (['foundations', 'pointlocation', 'herbology', 'biomedicine', 'cleanneedle'] as $area) {
-        [$labels, $urls] = block_menu_dashboard_study_links($area, $area === 'foundations' ? $courses : []);
+    foreach ($examcourses as $area => $courseids) {
+        $courses = [];
+        foreach ($courseids as $resource => $courseid) {
+            $course = $DB->get_record('course', ['id' => $courseid, 'visible' => 1]);
+            if ($course && can_access_course($course, null, '', true)) {
+                $courses[$resource] = $courseid;
+            }
+        }
+        [$labels, $urls] = block_menu_dashboard_study_links($area, $courses);
         foreach ($labels as $key => $label) {
             $actions[$area][$key] = ['label' => $label, 'url' => isset($urls[$key]) ? $urls[$key]->out(false) : null];
         }
     }
-    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 11]);
+    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 12]);
     $content->text .= '<span hidden data-live-dashboard-study-actions="' . s(json_encode($actions)) . '"></span>'
         . '<script defer src="' . $script->out() . '"></script>';
     return $content;
