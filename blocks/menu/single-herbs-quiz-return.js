@@ -7,7 +7,7 @@
     const isHerbsQuiz = url => isBoard(url) && url.searchParams.get('track') === 'quiz'
         && url.searchParams.get('quizsection') === 'herbs';
     const isSelector = url => isHerbsQuiz(url) && !url.hash
-        && [...url.searchParams.keys()].every(key => ['track', 'quizsection', 'lang', 'from'].includes(key));
+        && [...url.searchParams.keys()].every(key => ['track', 'quizsection', 'lang', 'from', 'quizreturn'].includes(key));
     if (!main) {
         return;
     }
@@ -53,6 +53,7 @@
             const suffix = spanish ? '-es' : '';
             const activity = new URL(prefix + '/study-guide/comparisons/single-herb-practice' + suffix + '.html', page.origin);
             activity.searchParams.set('chapter', chapter);
+            activity.searchParams.set('quizreturn', page.pathname + page.search + page.hash);
             if (control.matches('a')) {
                 control.href = activity.href;
             }
@@ -71,11 +72,7 @@
             const quiz = document.createElement('section');
             quiz.id = 'single-herb-quiz';
             quiz.setAttribute('aria-live', 'polite');
-            const selector = new URL(page.pathname, page.origin);
-            selector.searchParams.set('track', 'quiz');
-            selector.searchParams.set('quizsection', 'herbs');
-            if (spanish) selector.searchParams.set('lang', 'es');
-            quiz.dataset.returnUrl = selector.href;
+            quiz.dataset.returnUrl = page.href;
             wrapper.append(quiz);
             launch.replaceWith(wrapper);
 
@@ -89,7 +86,7 @@
         }
         return;
     }
-    if (!isSelector(referrer) || main.querySelector('[data-single-herbs-quiz-return]')) {
+    if (!isSelector(referrer) || main.querySelector('[data-single-herbs-quiz-return],[data-herbology-quiz-origin]')) {
         return;
     }
     if (!isBoard(page) && !page.pathname.includes('/mod/quiz/')) {

@@ -2,6 +2,7 @@
 """Install the return link used by the Single Herbs Quiz and its existing practice alias."""
 import argparse
 import os
+import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +11,7 @@ from urllib.request import urlopen
 
 FILES = {
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
+    'study-guide/comparisons/herbology-quiz-origin.js': b'herbologyQuizOrigin',
     'study-guide/comparisons/single-herb-practice.html': b'single-herb-quiz.js',
     'study-guide/comparisons/single-herb-practice-es.html': b'single-herb-quiz.js',
     'study-guide/comparisons/single-herb-quiz.js': b'herb-comparison-bank-data.json',
@@ -20,17 +22,64 @@ FILES = {
 REGISTER = r'''
 define('CLI_SCRIPT', true);
 require getcwd() . '/config.php';
-$tag = '<script defer src="' . (new moodle_url('/blocks/menu/single-herbs-quiz-return.js', ['v' => 4]))->out()
-    . '"></script>';
+$script = static function(string $path, int $version): string {
+    return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
+};
+$tags = [
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 1),
+    $script('/blocks/menu/single-herbs-quiz-return.js', 5),
+];
 $head = (string)($CFG->additionalhtmlhead ?? '');
-$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[123]"></script>~', '', $head);
-if (!str_contains($updated, $tag)) {
-    $updated = rtrim($updated) . PHP_EOL . $tag;
+$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[1-4]"></script>~', '', $head);
+foreach ($tags as $tag) {
+    if (!str_contains($updated, $tag)) {
+        $updated = rtrim($updated) . PHP_EOL . $tag;
+    }
 }
 if ($updated !== $head && !set_config('additionalhtmlhead', $updated)) {
     throw new RuntimeException('No se pudo activar el enlace de regreso de Single Herbs Quiz.');
 }
 '''
+
+
+STATIC_ACTIVITY = re.compile(
+    r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?|'
+    r'miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$'
+)
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=1"></script>'
+
+
+def update_static_navigation(guide, installed):
+    directory = guide / 'comparisons'
+    for path in directory.glob('*.html'):
+        if not STATIC_ACTIVITY.fullmatch(path.name):
+            continue
+        original = path.read_bytes()
+        if ORIGIN_TAG in original or b'</head>' not in original:
+            continue
+        replace(path, original.replace(b'</head>', ORIGIN_TAG + b'\n</head>', 1))
+        installed[path] = original
+
+    redirect = directory / 'formula-modifications-redirect.js'
+    if redirect.is_file():
+        original = redirect.read_bytes()
+        if b"searchParams.get('quizreturn')" not in original:
+            anchor = b'  destination.hash = incoming.hash;'
+            if anchor not in original:
+                raise ValueError('No se reconoció el redireccionamiento de modificaciones de fórmulas.')
+            code = (b"  const returnPath = incoming.searchParams.get('quizreturn');\n"
+                    b"  if (returnPath) destination.searchParams.set('quizreturn', returnPath);\n")
+            replace(redirect, original.replace(anchor, code + anchor, 1))
+            installed[redirect] = original
+    for name in ('formula-modifications.html', 'formula-modifications-es.html'):
+        path = directory / name
+        if not path.is_file():
+            continue
+        original = path.read_bytes()
+        updated = original.replace(b'formula-modifications-redirect.js?v=1', b'formula-modifications-redirect.js?v=2')
+        if updated != original:
+            replace(path, updated)
+            installed[path] = original
 
 
 def install(args):
@@ -57,6 +106,7 @@ def install(args):
                 raise ValueError(f'{path.name} tiene una versión distinta del enlace antiguo.')
             replace(path, content)
             installed[path] = old
+        update_static_navigation(guide, installed)
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError):
         for path, old in reversed(installed.items()):
@@ -65,7 +115,7 @@ def install(args):
             else:
                 replace(path, old)
         raise
-    print('Instalado. Las categorías de Single Herbs Quiz abren su actividad con enlace de regreso.')
+    print('Instalado. Los cuestionarios de Herbology conservan su página de origen.')
 
 def replace(path, content):
     with TemporaryDirectory(prefix='.single-herbs-quiz-', dir=path.parent) as temp:

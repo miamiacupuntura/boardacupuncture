@@ -60,6 +60,7 @@ for required in \
     single-herb-practice-redirect.js \
     single-herb-quiz.js \
     single-herb-quiz.css \
+    herbology-quiz-origin.js \
     name-traps.html \
     name-traps-es.html \
     herb-families.html \
