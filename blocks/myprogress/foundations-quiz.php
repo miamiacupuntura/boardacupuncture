@@ -3,15 +3,23 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$matching = $view === 'matching';
-$multipleresponse = $view === 'response';
-$title = match ($view) {
+$formats = [
+    'quiz' => $spanish ? 'Opción múltiple' : 'Multiple Choice',
     'matching' => $spanish ? 'Emparejamiento por tema' : 'Matching by Topic',
     'response' => $spanish ? 'Respuesta múltiple' : 'Multiple Response',
-    default => $spanish ? 'Opción múltiple' : 'Multiple Choice',
-};
+];
+if ($view === 'quiz') {
+    $requestedformat = optional_param('format', '', PARAM_ALPHA);
+    if (isset($formats[$requestedformat])) {
+        $view = $requestedformat;
+    }
+}
+$matching = $view === 'matching';
+$multipleresponse = $view === 'response';
+$title = $spanish ? 'Cuestionarios de Foundations' : 'Foundations Quiz';
 $route = '/blocks/myprogress/study-guide.php';
-$params = ['area' => 'foundations', 'view' => $view, 'lang' => $language];
+$baseparams = ['area' => 'foundations', 'view' => 'quiz', 'lang' => $language];
+$params = $view === 'quiz' ? $baseparams : $baseparams + ['format' => $view];
 $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language]);
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $pageurl = new moodle_url($route, $params);
@@ -244,8 +252,10 @@ echo $OUTPUT->header();
 .foundations-quiz__header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;
     border-top:5px solid var(--teal);background:#f4faf9}
 .foundations-quiz__header h2{margin:0;font-size:clamp(1.5rem,4vw,2rem)}
-.foundations-quiz__actions,.foundations-quiz__choices{display:flex;flex-wrap:wrap;gap:8px}
-.foundations-quiz__actions a,.foundations-quiz button{display:inline-flex;align-items:center;justify-content:center;
+.foundations-quiz__actions,.foundations-quiz__choices,.foundations-quiz__formats{display:flex;flex-wrap:wrap;gap:8px}
+.foundations-quiz__formats{margin-bottom:16px}
+.foundations-quiz__formats a[aria-current="true"]{border-color:var(--teal);background:var(--teal);color:#fff}
+.foundations-quiz__actions a,.foundations-quiz__formats a,.foundations-quiz button{display:inline-flex;align-items:center;justify-content:center;
     min-height:42px;padding:8px 13px;border:1px solid #b7cbd6;border-radius:8px;background:#fff;color:var(--ink);
     font:inherit;font-weight:700;text-decoration:none}
 .foundations-quiz [aria-pressed]{min-width:58px;border-radius:999px}
@@ -296,6 +306,16 @@ echo $OUTPUT->header();
         </nav>
     </header>
 
+    <nav class="foundations-quiz__formats" data-quiz-formats
+         aria-label="<?php echo $spanish ? 'Formato del quiz' : 'Quiz format'; ?>">
+        <?php foreach ($formats as $format => $label): ?>
+            <?php $formaturl = new moodle_url($route, $format === 'quiz' ? $baseparams : $baseparams + ['format' => $format]); ?>
+            <a href="<?php echo $formaturl->out(); ?>" data-quiz-format="<?php echo s($format); ?>"<?php
+                echo $format === $view ? ' aria-current="true"' : ''; ?>><?php echo s($label); ?></a>
+        <?php endforeach; ?>
+    </nav>
+
+    <div data-quiz-format-content="<?php echo s($view); ?>">
     <?php if ($canimport): ?>
         <details class="foundations-quiz__panel foundations-quiz__import"<?php if (!$bank || $importerror) { echo ' open'; } ?>>
             <summary><?php echo $spanish ? 'Cargar banco de preguntas' : 'Upload Question Bank'; ?></summary>
@@ -426,275 +446,10 @@ echo $OUTPUT->header();
             echo json_encode(['bank' => $bank, 'copy' => $copy, 'matching' => $matching, 'multipleResponse' => $multipleresponse],
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
         ?></script>
-        <script>
-        (() => {
-            const root = document.querySelector('.foundations-quiz');
-            const {bank, copy, matching, multipleResponse} = JSON.parse(root.querySelector('#foundations-quiz-data').textContent);
-            const fullBank = bank.filter(group => !group.practice).flatMap(group => group.questions);
-            const setup = root.querySelector('[data-quiz-setup]');
-            const session = root.querySelector('[data-quiz-session]');
-            const results = root.querySelector('[data-quiz-results]');
-            const groupField = root.querySelector('[data-quiz-group-field]');
-            const groups = root.querySelector('[data-quiz-group]');
-            const topics = [...root.querySelectorAll('[data-quiz-focus]')];
-            const sizes = [...root.querySelectorAll('[data-quiz-size]')];
-            const fixedSizes = sizes.filter(button => button.dataset.quizSize !== 'max').map(button => Number(button.dataset.quizSize));
-            const feedbackModes = [...root.querySelectorAll('[data-quiz-feedback-mode]')];
-            const start = root.querySelector('[data-quiz-start]');
-            const finish = root.querySelector('[data-quiz-finish]');
-            const finishLabel = finish.textContent;
-            const questionList = root.querySelector('[data-quiz-questions]');
-            const template = root.querySelector('[data-quiz-card]');
-            const progress = root.querySelector('[data-quiz-progress]');
-            let focus = 'all';
-            let size = matching ? '5' : '25';
-            let feedbackMode = 'end';
-            let active = [];
 
-            function selectedBank() {
-                const selected = focus === 'all' ? 'all' : groups.value;
-                return selected === 'all' ? fullBank : bank[Number(selected)].questions;
-            }
-
-            function sessionSize(available) {
-                const limit = Math.min(available, fixedSizes.at(-1));
-                const requested = size === 'max' ? limit : Math.min(limit, Number(size));
-                if (matching && limit >= fixedSizes[0]) {
-                    return fixedSizes.filter(quantity => quantity <= requested).at(-1);
-                }
-                return requested;
-            }
-
-            function updateFilters() {
-                const available = selectedBank().length;
-                const limit = Math.min(available, fixedSizes.at(-1));
-                const selected = sessionSize(available);
-                groupField.hidden = focus === 'all';
-                topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quizFocus === focus)));
-                for (const button of sizes) {
-                    const dynamic = button.dataset.quizSize === 'max';
-                    const value = dynamic ? limit : Number(button.dataset.quizSize);
-                    if (dynamic) {
-                        button.hidden = matching ? limit >= fixedSizes[0] : fixedSizes.includes(limit);
-                        button.textContent = limit;
-                    }
-                    button.disabled = value > limit || button.hidden;
-                    button.setAttribute('aria-pressed', String(!button.disabled && value === selected));
-                }
-                root.querySelector('[data-quiz-available]').textContent = available === 1
-                    ? copy.availableOne : copy.available.replace('{count}', available);
-            }
-
-            function isAnswered(card) {
-                return matching ? [...card.querySelectorAll('select')].every(select => select.value !== '')
-                    : card.querySelector('input:checked') !== null;
-            }
-
-            function updateProgress() {
-                const answered = [...questionList.children].filter(isAnswered).length;
-                progress.textContent = copy.progress.replace('{answered}', answered).replace('{total}', active.length);
-            }
-
-            function showAnswerFeedback(card, matches, correction) {
-                const feedback = card.querySelector('p.foundations-quiz__feedback');
-                feedback.textContent = matches ? copy.correct : correction;
-                feedback.dataset.result = matches ? 'correct' : 'incorrect';
-                feedback.hidden = false;
-                return feedback;
-            }
-
-            function gradeExercise(card, [, options, key, , , explanation]) {
-                const answered = isAnswered(card);
-                card.querySelector('fieldset').disabled = true;
-                card.querySelector('[data-quiz-check]').hidden = true;
-
-                if (!matching) {
-                    const choices = [...card.querySelectorAll('input:checked')].map(input => Number(input.value));
-                    const keys = multipleResponse ? key : [key];
-                    const correct = choices.length === keys.length && choices.every(choice => keys.includes(choice));
-                    const correction = multipleResponse ? copy.incorrectMultiple + '\n' + keys.map(i => '• ' + options[i]).join('\n')
-                        : copy.incorrect.replace('{answer}', options[key]);
-                    if (explanation) {
-                        const detail = card.querySelector('.foundations-quiz__explanation');
-                        detail.textContent = explanation;
-                        detail.hidden = false;
-                    }
-                    return {answered, correct, feedback: showAnswerFeedback(card, correct, correction)};
-                }
-
-                let pairsCorrect = 0;
-                const picks = card.querySelectorAll('select');
-                const rows = card.querySelectorAll('.foundations-quiz__pair .foundations-quiz__feedback');
-                for (const [position, [, answer]] of options.entries()) {
-                    const matches = picks[position].value === answer;
-                    pairsCorrect += Number(matches);
-                    rows[position].textContent = matches ? copy.correct : copy.incorrect.replace('{answer}', answer);
-                    rows[position].dataset.result = matches ? 'correct' : 'incorrect';
-                    rows[position].hidden = false;
-                }
-
-                const feedback = card.querySelector('p.foundations-quiz__feedback');
-                const summary = copy.matches.replace('{correct}', pairsCorrect).replace('{total}', options.length);
-                feedback.textContent = key ? summary + '\n' + key : summary;
-                feedback.hidden = false;
-                return {answered, correct: pairsCorrect === options.length, feedback};
-            }
-
-            function shuffled(items) {
-                const result = [...items];
-                for (let i = result.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [result[i], result[j]] = [result[j], result[i]];
-                }
-                return result;
-            }
-
-            function renderPairs(container, pairs) {
-                const choices = shuffled(new Set(pairs.map(([, answer]) => answer)));
-                for (const [prompt] of pairs) {
-                    const row = document.createElement('label');
-                    const text = document.createElement('span');
-                    const select = document.createElement('select');
-                    const feedback = document.createElement('span');
-                    row.className = 'foundations-quiz__pair';
-                    text.className = 'foundations-quiz__pair-text';
-                    text.textContent = prompt;
-                    select.append(new Option(copy.choose, ''));
-                    for (const answer of choices) {
-                        select.append(new Option(answer, answer));
-                    }
-                    feedback.className = 'foundations-quiz__feedback';
-                    feedback.hidden = true;
-                    row.append(text, select, feedback);
-                    container.append(row);
-                }
-            }
-
-            function startQuiz() {
-                const selected = selectedBank();
-                active = shuffled(selected).slice(0, sessionSize(selected.length));
-
-                questionList.replaceChildren();
-                for (const [index, [prompt, options, , topic, details, explanation, questionLanguage]] of active.entries()) {
-                    const card = template.content.cloneNode(true);
-                    const heading = card.querySelector('h3');
-                    const optionsGroup = card.querySelector('fieldset');
-                    heading.id = 'foundations-quiz-question-' + index;
-                    const topicLabel = card.querySelector('[data-question-topic]');
-                    const caseDetails = card.querySelector('[data-question-case]');
-                    const section = card.querySelector('section');
-                    section.setAttribute('aria-labelledby', heading.id);
-                    if (questionLanguage) {
-                        section.lang = questionLanguage;
-                    }
-                    section.dataset.quizIndex = index;
-                    heading.textContent = topic ? prompt : (index + 1) + '. ' + prompt;
-                    if (topic) {
-                        topicLabel.textContent = (index + 1) + '. ' + topic;
-                        topicLabel.hidden = false;
-                    }
-                    if (details) {
-                        caseDetails.id = heading.id + '-details';
-                        caseDetails.textContent = details;
-                        caseDetails.hidden = false;
-                        optionsGroup.setAttribute('aria-describedby', caseDetails.id);
-                    }
-                    if (multipleResponse) {
-                        const instruction = card.querySelector('[data-question-instruction]');
-                        instruction.id = heading.id + '-instruction';
-                        optionsGroup.setAttribute('aria-describedby', details ? caseDetails.id + ' ' + instruction.id : instruction.id);
-                    }
-                    optionsGroup.setAttribute('aria-labelledby', heading.id);
-                    section.querySelector('[data-quiz-check]').hidden = feedbackMode !== 'immediate';
-                    if (matching) {
-                        renderPairs(optionsGroup, options);
-                    } else {
-                        for (const [position, option] of options.entries()) {
-                            const label = document.createElement('label');
-                            label.className = 'foundations-quiz__option';
-                            const input = document.createElement('input');
-                            input.type = multipleResponse ? 'checkbox' : 'radio';
-                            input.name = heading.id;
-                            input.value = position;
-                            label.append(input, explanation ? 'ABCD'[position] + '. ' + option : option);
-                            optionsGroup.append(label);
-                        }
-                    }
-                    questionList.append(card);
-                }
-
-                setup.hidden = true;
-                results.hidden = true;
-                session.hidden = false;
-                finish.hidden = false;
-                finish.textContent = matching && feedbackMode === 'immediate' ? finish.dataset.finishMatching : finishLabel;
-                updateProgress();
-                questionList.querySelector('section').focus();
-            }
-
-            topics.forEach(button => button.addEventListener('click', () => {
-                focus = button.dataset.quizFocus;
-                updateFilters();
-            }));
-            sizes.forEach(button => button.addEventListener('click', () => {
-                size = button.dataset.quizSize;
-                updateFilters();
-            }));
-            feedbackModes.forEach(button => button.addEventListener('click', () => {
-                feedbackMode = button.dataset.quizFeedbackMode;
-                for (const choice of feedbackModes) {
-                    choice.setAttribute('aria-pressed', String(choice === button));
-                }
-            }));
-            groups.addEventListener('change', updateFilters);
-            start.addEventListener('click', startQuiz);
-            root.querySelector('[data-quiz-repeat]').addEventListener('click', startQuiz);
-            root.querySelector('[data-quiz-change]').addEventListener('click', () => {
-                session.hidden = true;
-                results.hidden = true;
-                setup.hidden = false;
-                start.focus();
-            });
-            questionList.addEventListener('change', event => {
-                updateProgress();
-                if (feedbackMode === 'immediate') {
-                    const card = event.target.closest('[data-quiz-index]');
-                    card.querySelector('[data-quiz-check]').disabled = !isAnswered(card);
-                }
-            });
-            questionList.addEventListener('click', event => {
-                const check = event.target.closest('[data-quiz-check]');
-                if (!check) {
-                    return;
-                }
-                const card = check.closest('[data-quiz-index]');
-                gradeExercise(card, active[Number(card.dataset.quizIndex)]).feedback.focus();
-            });
-
-            session.addEventListener('submit', event => {
-                event.preventDefault();
-                if (finish.hidden) {
-                    return;
-                }
-                let score = 0;
-                let unanswered = 0;
-                for (const [index, card] of [...questionList.children].entries()) {
-                    const {answered, correct} = gradeExercise(card, active[index]);
-                    score += Number(correct);
-                    unanswered += Number(!answered);
-                }
-                root.querySelector('[data-quiz-score]').textContent = copy.result.replace('{correct}', score)
-                    .replace('{total}', active.length).replace('{percent}', Math.round(score / active.length * 100));
-                root.querySelector('[data-quiz-unanswered]').textContent = copy.unanswered.replace('{count}', unanswered);
-                finish.hidden = true;
-                results.hidden = false;
-                root.querySelector('#foundations-quiz-results-title').focus();
-            });
-
-            updateFilters();
-        })();
-        </script>
     <?php endif; ?>
+    </div>
 </main>
+<script defer src="<?php echo (new moodle_url('/blocks/myprogress/foundations-quiz.js', ['v' => 1]))->out(); ?>"></script>
 <?php
 echo $OUTPUT->footer();

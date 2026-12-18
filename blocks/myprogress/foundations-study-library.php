@@ -47,6 +47,8 @@ $comparisonparams = array_replace($params, ['view' => 'comparison']);
 $comparisonurl = new moodle_url($route, $comparisonparams);
 $summaryparams = array_replace($params, ['view' => 'secondary']);
 $summaryurl = new moodle_url($route, $summaryparams);
+$quizparams = array_replace($params, ['view' => 'quiz']);
+$quizurl = new moodle_url($route, $quizparams);
 $camurl = new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html");
 $introductionurl = clone $lectureurl;
 $introductionurl->param('section', 'general-theory');
@@ -142,6 +144,7 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Cuestionarios' : 'Quiz',
+        'id' => 'foundations-quiz',
         'links' => [
             [
                 $spanish ? 'Opción múltiple' : 'Multiple Choice',
@@ -151,12 +154,12 @@ $groups = [
             [
                 $spanish ? 'Emparejamiento' : 'Matching',
                 '',
-                new moodle_url($route, array_replace($params, ['view' => 'matching'])),
+                new moodle_url($route, $quizparams + ['format' => 'matching']),
             ],
             [
                 $spanish ? 'Respuesta múltiple' : 'Multiple Response',
                 '',
-                new moodle_url($route, array_replace($params, ['view' => 'response'])),
+                new moodle_url($route, $quizparams + ['format' => 'response']),
             ],
         ],
     ],
@@ -1313,6 +1316,8 @@ echo $OUTPUT->header();
                             <a href="<?php echo $practiceurl->out(); ?>"><?php echo $spanish ? 'Tarjetas de estudio' : 'Flash Card'; ?></a>
                         <?php elseif ($landing && $headingid === 'comparison'): ?>
                             <a href="<?php echo $comparisonurl->out(); ?>"><?php echo $spanish ? 'Comparación' : 'Comparison'; ?></a>
+                        <?php elseif ($landing && $headingid === 'foundations-quiz'): ?>
+                            <a href="<?php echo $quizurl->out(); ?>"><?php echo $spanish ? 'Cuestionarios' : 'Quiz'; ?></a>
                         <?php elseif ($landing && $headingid === 'secondary-study-guide'): ?>
                             <a href="<?php echo $summaryurl->out(); ?>"><?php echo $spanish ? 'Resumen' : 'Summary'; ?></a>
                         <?php else: ?>

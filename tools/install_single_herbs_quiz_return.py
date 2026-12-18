@@ -26,6 +26,8 @@ FILES = {
     FLASHCARD_CATALOG: b'"yin-yang"',
     'study-guide/foundations/foundations-four-seas.js': b'data-foundations-four-seas',
     **FOUR_SEAS_ASSETS,
+    'blocks/myprogress/foundations-quiz.php': b'data-quiz-format-content',
+    'blocks/myprogress/foundations-quiz.js': b'initializeFoundationsQuiz',
     'blocks/myprogress/foundations-assessment-formats.php': b'foundations-exams__exam-details',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
     'study-guide/foundations/zang-fu-comparison.js': b'data-foundations-cam',

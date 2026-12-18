@@ -1242,6 +1242,7 @@ def install(args):
             (QUIZ_IMPORT, b'block_myprogress_import_foundations_quiz'),
             (QUIZ_EDITORIAL, b'block_myprogress_format_foundations_question'),
             (QUIZ, b'foundations-quiz-title'),
+            ('blocks/myprogress/foundations-quiz.js', b'initializeFoundationsQuiz'),
             (FOUNDATIONS_MOCK, b'foundations-mock-title'),
             (FOUNDATIONS_FORMATS, b'foundations-exams--simulation'),
             (FOUNDATIONS_EXAMS, b'foundations-assessment-formats.php'),
