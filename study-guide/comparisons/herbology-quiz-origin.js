@@ -20,7 +20,8 @@
     const isLibrary = url => url?.origin === page.origin && url.pathname.endsWith(guide)
         && url.searchParams.get('area') === 'herbology';
     const isActivity = url => url?.origin === page.origin
-        && (isFoundation(url) || isBoard(url) || staticActivity.test(url.pathname) || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
+        && (isFoundation(url) || isLibrary(url) || isBoard(url) || staticActivity.test(url.pathname)
+            || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
     const localPath = url => url.pathname + url.search + url.hash;
     const tracks = new Map([
         ['herbs', 'practice'], ['formulas', 'practice'], ['domains', 'practice'],
@@ -70,13 +71,12 @@
             && /\/study-guide\/comparisons\/formula-navigator(?:-es)?\.html$/.test(url.pathname);
         const dashboard = foundations && url.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
         if (foundations ? !isFoundation(url) && !dashboard
-            : isFoundation(url) || (!sectionFor(url) && !modificationsLauncher && !formulaGuide)) return null;
+            : isFoundation(url) || (!sectionFor(url) && !dashboard && !modificationsLauncher && !formulaGuide)) return null;
         url.searchParams.delete('sesskey');
         return url;
     };
     const referrer = document.referrer ? new URL(document.referrer) : null;
     const spanish = (page.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
-    const label = spanish ? '← Volver a la página anterior' : '← Back to previous page';
     const main = document.querySelector('main,[role="main"],#region-main');
     if (!main) return;
 
@@ -207,12 +207,15 @@
     if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
     const heading = main.querySelector('h1, h2')?.textContent || document.title;
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
-    const rootGuide = isFoundationGuide(page) && ['library', null, ''].includes(page.searchParams.get('view'));
+    const guideHome = (isFoundationGuide(page) || isLibrary(page))
+        && ['library', null, ''].includes(page.searchParams.get('view'));
+    const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
+        : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
     const previousPage = foundations
         ? (isFoundationPlayer(referrer) ? fromRedirect : direct || fromRedirect)
-        : (formulaPractice ? direct || fromRedirect : fromRedirect || direct);
-    const origin = explicit || (rootGuide && isFoundation(referrer) ? null : previousPage)
-        || remembered(topic) || (isHerbologyQuiz && !rootGuide ? fallback : null);
+        : (formulaPractice || isLibrary(referrer) ? direct || fromRedirect : fromRedirect || direct);
+    const origin = guideHome ? new URL(subdirectory + '/my/?level=board', page.origin)
+        : explicit || previousPage || remembered(topic) || (isHerbologyQuiz ? fallback : null);
     if (!origin || localPath(origin) === localPath(page)) {
         if (currentSection) attachStyles();
         return;
@@ -220,7 +223,7 @@
     remember(topic, origin);
 
     // Keep the origin when Moodle goes from the launcher to the attempt or review.
-    if (!explicit) {
+    if (!explicit && !guideHome) {
         page.searchParams.set(key, localPath(origin));
         history.replaceState(history.state, '', page);
         if (foundations && localPath(page).length <= 3500) {
