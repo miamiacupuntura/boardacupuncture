@@ -162,7 +162,7 @@ $groups = [
     'comparison' => [$label('Comparison', 'Comparaciones'), $comparison],
     'secondary' => [$label('Secondary Study Guide', 'Guía de estudio complementaria'), $secondary],
     'practice' => [$areaid === 'pointlocation'
-        ? $label('Practice by Flash Card', 'Práctica con tarjetas')
+        ? $label('Flash Card', 'Práctica con tarjetas')
         : $label('Practice', 'Práctica'), $practice],
     'quiz' => [$label('Quiz', 'Cuestionarios'), $quiz],
     'mock' => [$label('Mock Exam', 'Simulacros de examen'), $mock],

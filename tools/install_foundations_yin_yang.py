@@ -136,7 +136,7 @@ SECONDARY_SUMMARY_IMAGES = (
 )
 SUBJECT_STUDY_GUIDES = 'Board Study Guides'
 FOUNDATION_THEORY_LABEL = 'General Theory'
-FOUNDATION_PRACTICE_LABEL = 'Practice by Flash Card'
+FOUNDATION_PRACTICE_LABEL = 'Flash Card'
 ZANG_FU_THEORY_LINK = 'Zang Fu Theory'
 ETIOLOGY_LINK = 'Ethiology'
 DIAGNOSTIC_METHODS_LINK = 'Diagnostic Methods'
@@ -149,7 +149,7 @@ CASE_HISTORIES_PAGES = tuple(
 )
 PRACTICE_GROUP = re.compile(
     r"(?ms)^    \[\n        'title' => \$spanish \? 'Práctica(?: con tarjetas| de Foundations)?' : "
-    r"'(?:Practice by Flash Card|Practice|Foundation Practice)',\n.*?^    \],"
+    r"'(?:Flash Card|Practice by Flash Card|Practice|Foundation Practice)',\n.*?^    \],"
 )
 LANDING_LINK = re.compile(r"(?ms)^            \[\n.*?^            \],\n")
 MOCK_EXAM_GROUP = re.compile(
@@ -1333,18 +1333,19 @@ def install(args):
         if args.lesson == FOUNDATION_THEORY_LABEL:
             labels = (
                 (("$introduction => $spanish ? 'Introducción' : 'Introduction'", "$introduction => $spanish ? 'Teoría fundamental' : 'Foundation Theory'"),
-                 "$introduction => $spanish ? 'Teoría general' : 'General Theory'", 1),
+                 "$introduction => $spanish ? 'Teoría general' : 'General Theory'", (1,)),
                 (("                $spanish ? 'Introducción' : 'Introduction',",
                   "                $spanish ? 'Teoría fundamental' : 'Foundation Theory',"),
-                 "                $spanish ? 'Teoría general' : 'General Theory',", 1),
+                 "                $spanish ? 'Teoría general' : 'General Theory',", (1,)),
             )
         else:
             labels = (
-                (("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'"),
-                 "'Práctica con tarjetas' : 'Practice by Flash Card'", 1),
-                (("'Práctica de introducción' : 'Introduction Practice'",), "'Tarjetas de estudio' : 'Flash Cards'", 1),
+                (("'Práctica de Foundations' : 'Foundation Practice'", "'Práctica' : 'Practice'",
+                  "'Práctica con tarjetas' : 'Practice by Flash Card'"),
+                 "'Práctica con tarjetas' : 'Flash Card'", (1, 2)),
+                (("'Práctica de introducción' : 'Introduction Practice'",), "'Tarjetas de estudio' : 'Flash Cards'", (1,)),
                 (("'Elige un capítulo en Práctica de introducción.' : 'Choose a chapter in Introduction Practice.'",),
-                 "'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'", 1),
+                 "'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'", (1,)),
             )
             labels = [
                 (tuple("$spanish ? " + label for label in old), "$spanish ? " + new, expected)
@@ -1354,10 +1355,12 @@ def install(args):
         for old, new, expected in labels:
             old_labels = [label.encode('utf-8') for label in old]
             new_label = new.encode('utf-8')
-            if sum(current.count(label) for label in old_labels) + current.count(new_label) != expected:
+            if sum(current.count(label) for label in old_labels) + current.count(new_label) not in expected:
                 raise ValueError(f'No se identificaron los textos de {args.lesson} en la biblioteca.')
             for old_label in old_labels:
                 renamed = renamed.replace(old_label, new_label)
+        if args.lesson == FOUNDATION_PRACTICE_LABEL:
+            renamed = renamed.replace(b'Practice by Flash Card', b'Flash Card')
         if renamed != current:
             changes[library] = renamed
             navigation[library] = current
@@ -1631,7 +1634,7 @@ if __name__ == '__main__':
     scope.add_argument('--foundation-theory-label', dest='lesson', action='store_const', const=FOUNDATION_THEORY_LABEL,
                        help='Actualiza el acceso de la guía principal a General Theory.')
     scope.add_argument('--foundation-practice-label', dest='lesson', action='store_const', const=FOUNDATION_PRACTICE_LABEL,
-                       help='Actualiza el encabezado de Práctica a Practice by Flash Card.')
+                       help='Actualiza el encabezado de Práctica a Flash Card.')
     scope.add_argument('--zang-fu-theory-link', dest='lesson', action='store_const', const=ZANG_FU_THEORY_LINK,
                        help='Añade el acceso a las funciones de los órganos internos en la guía principal.')
     scope.add_argument('--etiology-link', dest='lesson', action='store_const', const=ETIOLOGY_LINK,

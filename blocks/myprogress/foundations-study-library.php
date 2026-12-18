@@ -102,7 +102,7 @@ $groups = [
         ],
     ],
     [
-        'title' => $spanish ? 'Práctica con tarjetas' : 'Practice by Flash Card',
+        'title' => $spanish ? 'Práctica con tarjetas' : 'Flash Card',
         'links' => [
             [
                 $practicetitle,
@@ -226,7 +226,7 @@ $groups = [
                 $spanish ? 'Guía principal' : 'Main Study Guide',
                 $spanish ? 'Comparaciones' : 'Comparison',
                 $spanish ? 'Guía de estudio complementaria' : 'Secondary Study Guide',
-                $spanish ? 'Práctica con tarjetas' : 'Practice by Flash Card',
+                $spanish ? 'Práctica con tarjetas' : 'Flash Card',
                 $spanish ? 'Cuestionarios' : 'Quiz',
                 $spanish ? 'Exámenes de práctica' : 'Mock Exam',
                 $spanish ? 'Exámenes' : 'Exams',
@@ -1021,7 +1021,7 @@ echo $OUTPUT->header();
                 $practicehomeurl->set_anchor('practice-by-flash-card');
                 ?>
                 <a href="<?php echo $practicehomeurl->out(); ?>"><?php
-                    echo $spanish ? '← Práctica con tarjetas' : '← Practice by Flash Card'; ?></a>
+                    echo $spanish ? '← Práctica con tarjetas' : '← Flash Card'; ?></a>
             <?php elseif (!$landing): ?>
                 <a href="<?php echo $libraryurl->out(); ?>"><?php echo $spanish ? '← Guía de estudio' : '← Study Guide'; ?></a>
             <?php endif; ?>

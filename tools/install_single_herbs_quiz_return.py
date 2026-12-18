@@ -148,6 +148,15 @@ def install(args):
             installed[path] = old
         update_static_navigation(guide, installed)
         update_chapter_navigation(guide, installed, include_point_location=True)
+        for name in ('foundations-study-library.php', 'subject-study-library.php'):
+            library = args.moodle / 'blocks/myprogress' / name
+            if not library.is_file():
+                continue
+            original = library.read_bytes()
+            updated = original.replace(b'Practice by Flash Card', b'Flash Card')
+            if updated != original:
+                replace(library, updated)
+                installed[library] = original
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError):
         for path, old in reversed(installed.items()):
