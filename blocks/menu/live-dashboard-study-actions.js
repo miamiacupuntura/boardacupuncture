@@ -15,10 +15,14 @@
         cuestionarios: 'quiz',
         exams: 'exams',
         exámenes: 'exams',
+        'classic exam': 'exams',
+        'examen clásico': 'exams',
         'mock exam': 'mock',
         simulacros: 'mock',
         simulation: 'simulation',
         simulación: 'simulation',
+        'simulation exam': 'simulation',
+        'examen de simulación': 'simulation',
         'exam history': 'history',
         'audio review': 'audio',
         'my study score': 'score',
@@ -116,7 +120,12 @@
 
     for (const guide of guides) {
         const configuration = configurations[guideArea(guide)];
-        if (!configuration || guide.parentElement.querySelector('[data-board-section-shortcut]')) continue;
+        if (!configuration) continue;
+        for (const key of ['exams', 'simulation']) {
+            const button = findStack(guide, ['guide', key])?.buttons[key];
+            if (button && configuration[key]) button.textContent = configuration[key].label;
+        }
+        if (guide.parentElement.querySelector('[data-board-section-shortcut]')) continue;
 
         const shortcuts = document.createDocumentFragment();
         for (const section of ['lecture', 'comparison', 'summary']) {
@@ -140,9 +149,9 @@
         ['guide', configurations.herbology?.guide?.label || 'Dash Board'],
         ['practice', configurations.herbology?.practice?.label || 'Flash Card'],
         ['quiz', 'Quiz', 'Cuestionarios'],
-        ['exams', 'Exams', 'Exámenes'],
+        ['exams', configurations.herbology?.exams?.label || 'Classic Exam'],
         ['mock', 'Mock Exam', 'Simulacros'],
-        ['simulation', 'Simulation', 'Simulación'],
+        ['simulation', configurations.herbology?.simulation?.label || 'Simulation Exam'],
     ];
     const review = herbology && findStack(herbology, navigation.map(([key]) => key));
     if (!review || review.container.dataset.reviewNavigation) return;
