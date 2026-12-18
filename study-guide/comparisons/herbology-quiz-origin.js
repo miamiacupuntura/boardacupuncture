@@ -383,16 +383,34 @@
         titleBar.className = 'board-dashboard-title-bar';
         titleBar.textContent = `${moduleTitle} Dash Board`;
         toolbar.before(titleBar);
-        const headings = [...main.querySelectorAll('h2, h3, h4')];
         const sectionLabels = [
             [/^(?:main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
             [/^(?:secondary study guide|guia de estudio complementaria|guia secundaria de estudio)$/, 'Summary', 'Resumen'],
             [/^(?:exams|examenes)$/, 'Classic Exam', 'Examen clásico'],
             [/^(?:simulation|simulacion|simulaciones)$/, 'Simulation Exam', 'Examen de simulación'],
         ];
-        for (const [match, english, translated] of sectionLabels) {
-            const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
-            if (heading) heading.textContent = spanish ? translated : english;
+        if (isLibrary(page)) {
+            const herbologyLabels = [...sectionLabels,
+                [/^(?:herbology practice|practica de herbologia)$/, 'Flash Card', 'Flash Card']];
+            const textNodes = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+            while (textNodes.nextNode()) {
+                const node = textNodes.currentNode;
+                const label = herbologyLabels.find(([match]) => match.test(normalize(node.data)));
+                if (!label || node.parentElement.closest('script, style, select, textarea, .herbology-navigation')) continue;
+                const control = node.parentElement.closest('a, button, [role="button"]');
+                if (control) {
+                    if (!control.matches('a[href]')) continue;
+                    const destination = new URL(control.href, page);
+                    if (!isHerbAudio(destination) && !isBoard(destination)) continue;
+                }
+                node.data = node.data.replace(node.data.trim(), label[spanish ? 2 : 1]);
+            }
+        } else {
+            const headings = [...main.querySelectorAll('h2, h3, h4')];
+            for (const [match, english, translated] of sectionLabels) {
+                const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
+                if (heading) heading.textContent = spanish ? translated : english;
+            }
         }
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
