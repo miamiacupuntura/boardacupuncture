@@ -385,6 +385,8 @@
         let libraryTitle = null;
         if (foundations) {
             libraryTitle = main.querySelector('#foundations-library-title');
+        } else if (studyModule) {
+            libraryTitle = main.querySelector('#module-library-title');
         } else if (isLibrary(page)) {
             const herbologyTitle = /^(?:(?:chinese )?herbology(?: study guide| dash ?board| comprehensive review)?|(?:guia de estudio de )?herbologia(?: china)?)$/;
             libraryTitle = [...main.querySelectorAll('h1, h2, h3')].find(candidate =>
