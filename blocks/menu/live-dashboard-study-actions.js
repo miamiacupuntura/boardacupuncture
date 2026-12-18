@@ -19,6 +19,7 @@
         'examen clásico': 'exams',
         'mock exam': 'mock',
         simulacros: 'mock',
+        simulacros: 'mock',
         simulation: 'simulation',
         simulación: 'simulation',
         'simulation exam': 'simulation',
@@ -166,6 +167,7 @@
     cardUrl.hash = card.id;
     const reviewControls = controls(review.container);
     const availableLink = control => control.matches('a[href]:not([href="#"]):not([aria-disabled="true"])');
+    let classicExam;
     for (const [key, english, translated] of navigation) {
         const matches = reviewControls.filter(control => identify(control) === key);
         const original = matches.find(availableLink) || review.buttons[key];
@@ -176,6 +178,11 @@
             }
         }
         original.textContent = spanish && translated ? translated : english;
+        if (key === 'exams') classicExam = original;
+        if (key === 'mock' && classicExam?.parentElement === original.parentElement) {
+            original.before(classicExam);
+            positionActions([...original.parentElement.children].filter(button => identify(button) || button.dataset.boardSectionShortcut));
+        }
         if (available) {
             const target = new URL(original.href);
             if (target.origin === current.origin) {
