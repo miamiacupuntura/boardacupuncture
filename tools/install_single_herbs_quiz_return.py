@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from html import escape
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
@@ -27,12 +28,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 15),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 16),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-4]))"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-5]))"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -50,26 +51,20 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=15"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=16"></script>'
 
 
 def update_static_navigation(guide, installed):
     directory = guide / 'comparisons'
     for path in directory.glob('*.html'):
-        if not STATIC_ACTIVITY.fullmatch(path.name):
-            continue
         original = path.read_bytes()
-        if ORIGIN_TAG in original:
+        if b'comparison-topbar' not in original and not STATIC_ACTIVITY.fullmatch(path.name):
             continue
-        updated, prior = re.subn(
-            rb'<script defer src="herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-4])"></script>',
-            ORIGIN_TAG, original, count=1
-        )
-        if not prior:
-            updated = re.sub(rb'</head\s*>', lambda end: ORIGIN_TAG + b'\n' + end.group(), original, count=1, flags=re.I)
-        if updated != original:
-            replace(path, updated)
-            installed[path] = original
+        update_navigation_tag(path, original, reference_tag(path, ORIGIN_TAG), installed)
+    tag = ORIGIN_TAG.replace(b'src="', b'src="../comparisons/', 1)
+    for path in (guide / 'guidelines').glob('chinese-herbal-medicine*.html'):
+        original = path.read_bytes()
+        update_navigation_tag(path, original, reference_tag(path, tag), installed)
 
     redirect = directory / 'formula-modifications-redirect.js'
     if redirect.is_file():
@@ -103,17 +98,28 @@ def update_chapter_navigation(guide, installed, include_point_location=False):
         )
     for path in pages:
         original = path.read_bytes()
-        if tag in original:
-            continue
-        updated, prior = re.subn(
-            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|1[0-4])"></script>',
-            tag, original, count=1,
-        )
+        update_navigation_tag(path, original, tag, installed)
+
+
+def reference_tag(path, tag):
+    alternate = path.with_name(
+        path.stem[:-3] + '.html' if path.stem.endswith('-es') else path.stem + '-es.html'
+    )
+    if not alternate.is_file():
+        return tag
+    attribute = f' data-herbology-alternate="{escape(alternate.name, quote=True)}"'.encode()
+    return tag.replace(b'></script>', attribute + b'></script>', 1)
+
+
+def update_navigation_tag(path, original, tag, installed):
+    if tag not in original:
+        previous_tag = re.escape(tag.split(b'?v=', 1)[0]) + rb'\?v=\d+"(?: data-herbology-alternate="[^"]*")?></script>'
+        updated, prior = re.subn(previous_tag, lambda match: tag, original, count=1)
         if not prior:
             updated = re.sub(rb'</head\s*>', lambda end: tag + b'\n' + end.group(), original, count=1, flags=re.I)
         if updated != original:
             replace(path, updated)
-            installed[path] = original
+            installed.setdefault(path, original)
 
 
 def install(args):

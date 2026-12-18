@@ -1,6 +1,19 @@
-(() => {
+(function initialize(script, ready = false) {
     const page = new URL(location.href);
-    const assets = new URL('.', document.currentScript.src);
+    const moodleHerbPages = [
+        'single-herbs-study-guide', 'single-herbs-list', 'single-herbs-dui-yao-reference',
+        'formulas-study-guide', 'formula-chief-herbs-map', 'formula-composition', 'formula-ingredient-hierarchy',
+        'formula-list', 'formula-tongue-pulse', 'herb-formula-category-map', 'herbs-category-comparison',
+        'common-herbal-combinations', 'safety-library', 'herbology-audio-review',
+    ];
+    const isHerbMoodleResource = url => url?.origin === page.origin
+        && moodleHerbPages.includes(/\/blocks\/myprogress\/([^/]+)\.php$/.exec(url.pathname)?.[1]);
+    if (!ready && script.defer && isHerbMoodleResource(page) && document.readyState !== 'complete') {
+        document.addEventListener('DOMContentLoaded', () => initialize(script, true), {once: true});
+        return;
+    }
+
+    const assets = new URL('.', script.src);
     const key = 'quizreturn';
     const board = '/blocks/menu/herbology-board.php';
     const guide = '/blocks/myprogress/study-guide.php';
@@ -39,6 +52,13 @@
     const formulaPractice = /\/study-guide\/comparisons\/formula-practice(?:-es)?\.html$/.test(page.pathname);
     const modificationsPractice = formulaPractice && page.searchParams.get('scope') === 'modifications';
     const staticActivity = /\/study-guide\/comparisons\/(?:single-herb-practice|formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|formula-modifications?(?:-practice|-quiz)?|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$/;
+    const herbComparison = /\/study-guide\/comparisons\/(?:[^/]+\.html)?$/;
+    const herbGuideline = /\/study-guide\/guidelines\/chinese-herbal-medicine(?:-cards)?(?:-es)?\.html$/;
+    const isHerbReference = url => url?.origin === page.origin
+        && !staticActivity.test(url.pathname)
+        && (herbComparison.test(url.pathname) || herbGuideline.test(url.pathname) || isHerbMoodleResource(url));
+    const isHerbAudio = url => url?.origin === page.origin
+        && url.pathname.endsWith('/blocks/myprogress/herbology-audio-review.php');
     const isBoard = url => url?.origin === page.origin && url.pathname.endsWith(board);
     const isMenu = url => isBoard(url) && url.searchParams.get('track') === 'quiz';
     const isLibrary = url => url?.origin === page.origin && url.pathname.endsWith(guide)
@@ -56,6 +76,7 @@
         : launchedMoodle && moduleGuide(activityLauncher) ? activityLauncher.searchParams.get('area') : null;
     const isActivity = url => url?.origin === page.origin
         && (isFoundation(url) || isLibrary(url) || moduleGuide(url) || isBoard(url) || staticActivity.test(url.pathname)
+            || isHerbReference(url) || isHerbAudio(url)
             || moodleActivity(url) || pointChapter(url));
     const localPath = url => url.pathname + url.search + url.hash;
     const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
@@ -92,6 +113,12 @@
         if (url?.origin === page.origin && staticActivity.test(url.pathname)) {
             const launcher = url === page && activityLauncher;
             return launcher && sectionFor(launcher) === 'practice' ? 'practice' : 'quiz';
+        }
+        if (isHerbReference(url) || isHerbAudio(url)) {
+            if (/\/herb-comparison-bank(?:-es)?\.html$/.test(url.pathname)) {
+                return url.searchParams.get('mode') === 'flashcards' ? 'practice' : 'quiz';
+            }
+            return 'guide';
         }
         return null;
     };
@@ -313,9 +340,24 @@
     const isHerbCategory = /\/single-herb-practice(?:-es)?\.html$/.test(page.pathname)
         && page.searchParams.has('chapter');
     const standaloneFormula = formulaPractice && !page.searchParams.has('from') && !modificationsPractice;
+    const referenceHeader = isHerbReference(page) ? document.querySelector('.comparison-topbar, .guide-topbar, .guideline-topbar') : null;
+    const resourceLinks = isHerbReference(page) ? [...main.querySelectorAll('a[href]'),
+        ...(referenceHeader?.querySelectorAll('a[href]') || [])] : [];
+    const audioReturn = resourceLinks.find(link => isHerbAudio(new URL(link.href, page))
+        && (link.id === 'herbology-audio-reference-return'
+            || /^(?:back to audio|volver al audio|regresar al audio|volver al repaso en audio)$/.test(normalize(link.textContent))));
+    const listLink = /\/(?:single-herbs|formulas)-study-guide\.php$/.test(page.pathname) && resourceLinks.find(link =>
+        /^(?:single herbs list|formula list|lista de hierbas individuales|lista de formulas)$/.test(normalize(link.textContent))
+        && new URL(link.href, page).origin === page.origin);
+    const referenceBack = audioReturn || [...(referenceHeader?.querySelectorAll('a[href]') || [])].find(link => {
+        if (languageControl(link) || !/^(?:←|‹|«)/.test(link.textContent.trim())) return false;
+        const target = new URL(link.href, page);
+        return isHerbReference(target) || isHerbAudio(target) || isLibrary(target) || isBoard(target);
+    });
     const activityBackLink = staticActivity.test(page.pathname)
         ? document.querySelector('.comparison-topbar a[data-history-back][href]') : null;
-    const activityBackTarget = activityBackLink ? new URL(activityBackLink.href, page) : null;
+    const fallbackLink = referenceBack || activityBackLink;
+    const activityBackTarget = fallbackLink ? new URL(fallbackLink.href, page) : null;
     const fallback = activityBackTarget?.origin === page.origin ? activityBackTarget
         : standaloneFormula ? new URL(spanish ? 'formula-navigator-es.html' : 'formula-navigator.html', page)
         : new URL(subdirectory + (isHerbCategory ? board + '?track=quiz&quizsection=herbs'
@@ -330,14 +372,14 @@
     const chapterGuide = chapterGuideLink ? new URL(chapterGuideLink.href, page) : null;
     const legacyNavSelector = '.foundations-library__nav, .foundations-quiz__actions, .foundations-mock__nav, '
         + '.foundations-exams__nav, .foundations-audio__nav, .module-library__nav, .subject-study-guide__top-actions, '
-        + '.misc-practice__actions';
+        + '.misc-practice__actions, .single-herbs-guide__actions';
     const legacyNavs = [...main.querySelectorAll(legacyNavSelector)];
     if (currentSection) {
         const targetLanguage = spanish ? 'en' : 'es';
         const languageLabel = spanish ? 'English' : 'Español';
         const nativeLanguage = pointActivity ? document.querySelector('#language-toggle')
             : [...main.querySelectorAll('a[href]'),
-                ...document.querySelectorAll('.guide-topbar a[href], .comparison-topbar a[href]')].find(link => {
+                ...document.querySelectorAll('.guide-topbar a[href], .comparison-topbar a[href], .guideline-topbar a[href]')].find(link => {
             if (toolbar.contains(link) || !languageControl(link)) return false;
             const target = new URL(link.href, page);
             if (target.origin !== page.origin) return false;
@@ -345,15 +387,24 @@
                 return target.searchParams.get('lang') === targetLanguage
                     || normalize(link.textContent) === normalize(languageLabel);
             }
-            return (staticActivity.test(page.pathname) || foundationArticle.test(page.pathname))
+            return (staticActivity.test(page.pathname) || foundationArticle.test(page.pathname) || isHerbReference(page))
                 && target.pathname.replace(/-es\.html$/, '.html') === page.pathname.replace(/-es\.html$/, '.html');
         });
-        const guideLanguage = nativeLanguage || document.createElement('a');
+        const staticReference = isHerbReference(page) && !isHerbMoodleResource(page);
+        const alternatePage = staticReference ? script.dataset.herbologyAlternate : null;
+        const unavailable = staticReference && !nativeLanguage && !alternatePage;
+        const guideLanguage = nativeLanguage || document.createElement(unavailable ? 'span' : 'a');
         if (!nativeLanguage) {
-            const target = new URL(source);
-            target.searchParams.set('lang', targetLanguage);
-            guideLanguage.href = target.href;
             guideLanguage.textContent = languageLabel;
+            if (unavailable) {
+                guideLanguage.setAttribute('aria-disabled', 'true');
+            } else {
+                const target = new URL(alternatePage || source, page);
+                target.search = source.search;
+                target.hash = source.hash;
+                target.searchParams.set('lang', targetLanguage);
+                guideLanguage.href = target.href;
+            }
         }
         guideLanguage.lang = targetLanguage;
         if (pointActivity) guideLanguage.classList.remove('language-toggle');
@@ -362,9 +413,11 @@
     }
     const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
-    const previousPage = foundations
+    const previousPage = isHerbReference(page) && isHerbAudio(direct) && isHerbAudio(activityBackTarget)
+        ? new URL(activityBackTarget.hash, direct)
+        : foundations
         ? (isFoundationPlayer(referrer) ? fromRedirect : direct || fromRedirect)
-        : (formulaPractice || isLibrary(referrer) ? direct || fromRedirect : fromRedirect || direct);
+        : (formulaPractice || isLibrary(referrer) || isHerbReference(page) ? direct || fromRedirect : fromRedirect || direct);
     const moduleFallback = moduleArea && new URL(subdirectory + guide, page.origin);
     if (moduleFallback) {
         moduleFallback.search = new URLSearchParams({area: moduleArea, view: 'library', lang: spanish ? 'es' : 'en'});
@@ -469,7 +522,16 @@
             legacyNavs.push(...main.querySelectorAll('nav.d-flex.justify-content-between'));
         }
         const oldLinks = [...legacyNavs.flatMap(container => [...container.querySelectorAll('a[href]')]),
-            ...document.querySelectorAll('.comparison-topbar a[href]:not(.comparison-brand)')];
+            ...document.querySelectorAll('.comparison-topbar a[href]:not(.comparison-brand), .guideline-topbar a[href]'),
+            ...(referenceHeader?.querySelectorAll('a[href]') || [])];
+        if (audioReturn) oldLinks.push(audioReturn);
+        if (isHerbMoodleResource(page)) {
+            for (const link of resourceLinks) {
+                const target = new URL(link.href, page);
+                if (isLibrary(target) && /^(?:main study guide|guia principal de estudio|guia de estudio principal|chinese herbology|herbologia china)$/
+                        .test(normalize(link.textContent))) oldLinks.push(link);
+            }
+        }
         for (const link of main.querySelectorAll('a[href]')) {
             const destination = new URL(link.href, page);
             if ((isFoundationGuide(destination) || isLibrary(destination) || moduleGuide(destination))
@@ -482,6 +544,11 @@
             const target = new URL(link.href, page);
             if (toolbarTargets.has(navigationTarget(target.href)) || isDashboard(target) || link === activityBackLink) link.remove();
         }
+        if (audioReturn?.isConnected) toolbar.append(audioReturn);
+        if (listLink?.isConnected) toolbar.append(listLink);
+        if (referenceHeader && !referenceHeader.textContent.trim() && !referenceHeader.querySelector('a, button')) {
+            referenceHeader.remove();
+        }
         for (const container of legacyNavs) {
             if (!container.children.length) container.remove();
         }
@@ -491,7 +558,7 @@
     }
 
     const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
-        control !== primary && !foundations && topic && (backLabel.test(normalize(control.textContent))
+        !toolbar.contains(control) && control !== primary && !foundations && topic && (backLabel.test(normalize(control.textContent))
             || (control.matches('a[href]') && isLibrary(new URL(control.href, page)))));
     for (const back of existing) {
         if (back.matches('a')) {
@@ -522,14 +589,20 @@
     }
     for (const link of languageLinks) {
         if (link === primary || existing.includes(link) || !languageControl(link)) continue;
-        const destination = link.classList.contains('board-navigation-language') && link.getAttribute('href') !== '#'
-            ? new URL(link.href, page) : destinationFromLink(link);
-        if (destination) {
+        const inToolbar = link.classList.contains('board-navigation-language');
+        const preserveReturn = () => {
+            const destination = inToolbar && link.getAttribute('href') !== '#'
+                ? new URL(link.href, page) : destinationFromLink(link);
+            if (!destination || destination.searchParams.get(key) === localPath(origin)) return;
             if (modificationsPractice) {
                 destination.searchParams.set('scope', 'modifications');
             }
             destination.searchParams.set(key, localPath(origin));
             link.href = destination.href;
+        };
+        preserveReturn();
+        if (inToolbar && isHerbReference(page)) {
+            new MutationObserver(preserveReturn).observe(link, {attributes: true, attributeFilter: ['href']});
         }
     }
-})();
+})(document.currentScript);
