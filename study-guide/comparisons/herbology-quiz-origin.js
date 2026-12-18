@@ -11,6 +11,20 @@
     const isActivity = url => url?.origin === page.origin
         && (isBoard(url) || staticActivity.test(url.pathname) || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
     const localPath = url => url.pathname + url.search + url.hash;
+    const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    const topicFromText = text => {
+        const topic = normalize(text);
+        if (/\bdui\s*yao\b/.test(topic)) return 'dui-yao';
+        if (/\b(formula\s*modifications?|modificaciones? de formulas)\b/.test(topic)) return 'formula-modifications';
+        return null;
+    };
+    const topicFromUrl = url => {
+        if (url?.origin !== page.origin) return null;
+        return topicFromText([
+            url.pathname, ...['track', 'quizsection', 'quiztype', 'section'].map(name => url.searchParams.get(name)),
+        ].join(' '));
+    };
     const allowedOrigin = raw => {
         if (!raw || raw.length > 4096 || !raw.startsWith('/') || raw.startsWith('//')) return null;
         const url = new URL(raw, page.origin);
@@ -27,25 +41,51 @@
         return isActivity(dest) && localPath(dest) !== localPath(page) ? dest : null;
     }
 
-    const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, ' ').trim();
     const card = /^(single herbs quiz|formula quiz|dui yao quiz|formula modifications quiz|miscellaneous quiz|clinical cases|cuestionario de hierbas individuales|cuestionario de formulas|cuestionario de dui yao|cuestionario de modificaciones de formulas|cuestionario de temas variados|casos clinicos)( |$)/;
+    const isTargetActivity = url => Boolean(topicFromUrl(url))
+        && (isBoard(url) || url.pathname.includes('/study-guide/comparisons/'));
+    const remember = (topic, url) => {
+        if (!topic || !url) return;
+        try {
+            sessionStorage.setItem(`herbology-quiz-origin:${topic}`, localPath(url));
+        } catch (_) {
+            // The link already carries the origin if browser storage is unavailable.
+        }
+    };
+    const remembered = topic => {
+        if (!topic) return null;
+        try {
+            return allowedOrigin(sessionStorage.getItem(`herbology-quiz-origin:${topic}`));
+        } catch (_) {
+            return null;
+        }
+    };
     if (isLibrary(page) || isMenu(page)) {
-        for (const link of main.querySelectorAll('a[href]')) {
-            if (!card.test(normalize(link.textContent))) continue;
-            const destination = destinationFromLink(link);
-            if (!destination) continue;
+        for (const control of main.querySelectorAll('a[href], button, [role="button"]')) {
+            const destination = control.matches('a[href]') ? new URL(control.href, page) : null;
+            const title = normalize(control.textContent);
+            const topic = topicFromUrl(destination) || topicFromText(title);
+            if (!card.test(title) && !isTargetActivity(destination)) continue;
+            if (topic) control.addEventListener('click', () => remember(topic, page), {capture: true});
+            if (!destination || (!isActivity(destination) && !isTargetActivity(destination))
+                    || localPath(destination) === localPath(page)) continue;
             destination.searchParams.set(key, localPath(page));
-            link.href = destination.href;
+            control.href = destination.href;
         }
     }
-    if (!isActivity(page)) return;
+    if (!isActivity(page) && !isTargetActivity(page)) return;
 
+    const topic = topicFromUrl(page) || (!isMenu(page)
+        ? topicFromText(main.querySelector('h1, h2')?.textContent || '') : null);
     const explicit = allowedOrigin(page.searchParams.get(key));
-    const fromRedirect = isActivity(referrer) ? allowedOrigin(referrer.searchParams.get(key)) : null;
-    const direct = referrer && allowedOrigin(localPath(referrer));
-    const origin = explicit || fromRedirect || (referrer?.origin === page.origin ? direct : null);
+    const fromRedirect = isActivity(referrer) || isTargetActivity(referrer)
+        ? allowedOrigin(referrer.searchParams.get(key)) : null;
+    const direct = referrer?.origin === page.origin ? allowedOrigin(localPath(referrer)) : null;
+    const library = new URL(guide + '?area=herbology&view=library', page.origin);
+    if (spanish) library.searchParams.set('lang', 'es');
+    const origin = explicit || fromRedirect || direct || remembered(topic) || (topic ? library : null);
     if (!origin || localPath(origin) === localPath(page)) return;
+    remember(topic, origin);
 
     // Keep the origin when Moodle goes from the launcher to the attempt or review.
     if (!explicit) {
@@ -53,20 +93,39 @@
         history.replaceState(history.state, '', page);
     }
 
-    const previous = main.querySelector('.quiz-back');
-    const back = previous || document.createElement('a');
-    back.href = origin.href;
-    back.textContent = label;
-    back.dataset.herbologyQuizOrigin = '';
-    if (!previous) {
+    const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
+    const controls = [...main.querySelectorAll('a[href], button, [role="button"]')];
+    const existing = controls.filter(control => control.matches('.quiz-back,[data-herbology-quiz-origin]')
+        || (topic && (backLabel.test(normalize(control.textContent)) ||
+            (control.matches('a[href]') && isLibrary(new URL(control.href, page))))));
+    if (!existing.length) {
+        const back = document.createElement('a');
         back.className = 'comparison-back btn btn-outline-secondary mb-3';
         const header = main.querySelector('h1, h2');
         if (header) header.before(back);
         else main.prepend(back);
+        existing.push(back);
+    }
+    for (const back of existing) {
+        if (back.matches('a')) {
+            back.href = origin.href;
+        } else if (back.matches('button')) {
+            back.type = 'button';
+        }
+        back.textContent = label;
+        back.dataset.herbologyQuizOrigin = '';
+        if (topic) {
+            back.addEventListener('click', event => {
+                if (back.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                location.assign(origin);
+            }, {capture: true});
+        }
     }
     // Language switches and another page of the same activity keep the original launcher.
     for (const link of main.querySelectorAll('a[href]')) {
-        if (link === back || !(link.matches('[data-practice-language],[hreflang]') ||
+        if (existing.includes(link) || !(link.matches('[data-practice-language],[hreflang]') ||
                 /^(english|espanol)$/.test(normalize(link.textContent)))) continue;
         const destination = destinationFromLink(link);
         if (destination) {

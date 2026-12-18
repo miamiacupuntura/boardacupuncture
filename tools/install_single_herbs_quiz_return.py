@@ -26,11 +26,14 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 1),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 2),
     $script('/blocks/menu/single-herbs-quiz-return.js', 5),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
-$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[1-4]"></script>~', '', $head);
+$updated = preg_replace(
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-4]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=1)"></script>~',
+    '', $head
+);
 foreach ($tags as $tag) {
     if (!str_contains($updated, $tag)) {
         $updated = rtrim($updated) . PHP_EOL . $tag;
@@ -43,10 +46,10 @@ if ($updated !== $head && !set_config('additionalhtmlhead', $updated)) {
 
 
 STATIC_ACTIVITY = re.compile(
-    r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?|'
-    r'miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$'
+    r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
+    r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=1"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=2"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -55,10 +58,16 @@ def update_static_navigation(guide, installed):
         if not STATIC_ACTIVITY.fullmatch(path.name):
             continue
         original = path.read_bytes()
-        if ORIGIN_TAG in original or b'</head>' not in original:
+        if ORIGIN_TAG in original:
             continue
-        replace(path, original.replace(b'</head>', ORIGIN_TAG + b'\n</head>', 1))
-        installed[path] = original
+        old_tag = ORIGIN_TAG.replace(b'?v=2', b'?v=1')
+        if old_tag in original:
+            updated = original.replace(old_tag, ORIGIN_TAG, 1)
+        else:
+            updated = re.sub(rb'</head\s*>', lambda end: ORIGIN_TAG + b'\n' + end.group(), original, count=1, flags=re.I)
+        if updated != original:
+            replace(path, updated)
+            installed[path] = original
 
     redirect = directory / 'formula-modifications-redirect.js'
     if redirect.is_file():
