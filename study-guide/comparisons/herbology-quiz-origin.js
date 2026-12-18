@@ -246,10 +246,26 @@
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
-    const foundationsGuideControls = guideHome && foundations
-        ? main.querySelector('.foundations-library__nav') : null;
-    const guideLanguage = foundationsGuideControls?.querySelector('a[lang]');
-    if (guideLanguage) nav.append(guideLanguage);
+    if (guideHome) {
+        const targetLanguage = spanish ? 'en' : 'es';
+        const languageLabel = spanish ? 'English' : 'Español';
+        const guideLanguage = [...main.querySelectorAll('a[href]')].find(link => {
+            if (toolbar.contains(link) || !languageControl(link)) return false;
+            const target = new URL(link.href, page);
+            return target.origin === page.origin && target.pathname === page.pathname
+                && target.searchParams.get('area') === page.searchParams.get('area')
+                && (target.searchParams.get('lang') === targetLanguage
+                    || normalize(link.textContent) === normalize(languageLabel));
+        }) || document.createElement('a');
+        if (!guideLanguage.hasAttribute('href')) {
+            const target = new URL(source);
+            target.searchParams.set('lang', targetLanguage);
+            guideLanguage.href = target.href;
+            guideLanguage.textContent = languageLabel;
+        }
+        guideLanguage.lang = targetLanguage;
+        nav.append(guideLanguage);
+    }
     const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
     const previousPage = foundations
@@ -283,11 +299,10 @@
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
     const primarySelector = '.quiz-back,[data-herbology-quiz-origin],[data-single-herbs-quiz-return]';
     const previous = [...main.querySelectorAll(primarySelector)];
-    const guideControls = studyModule ? main.querySelector('.module-library__nav') : foundationsGuideControls;
-    if (guideControls) {
-        const dashboardLink = [...guideControls.querySelectorAll('a[href]')].find(link =>
-            isDashboard(new URL(link.href, page)));
-        if (dashboardLink && !previous.includes(dashboardLink)) previous.push(dashboardLink);
+    if (guideHome) {
+        for (const link of main.querySelectorAll('a[href]')) {
+            if (isDashboard(new URL(link.href, page)) && !previous.includes(link)) previous.push(link);
+        }
     }
     if (formulaPractice) {
         const guideBack = [...document.querySelectorAll('.comparison-topbar a[href]')].find(link =>
@@ -308,7 +323,10 @@
     primary.dataset.herbologyQuizOrigin = '';
     if (currentSection) toolbar.prepend(primary);
     else main.prepend(primary);
-    if (foundationsGuideControls && !foundationsGuideControls.children.length) foundationsGuideControls.remove();
+    if (guideHome) {
+        const guideControls = main.querySelector('.foundations-library__nav, .module-library__nav, .subject-study-guide__top-actions');
+        if (guideControls && !guideControls.children.length) guideControls.remove();
+    }
 
     const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
         control !== primary && !foundations && topic && (backLabel.test(normalize(control.textContent))

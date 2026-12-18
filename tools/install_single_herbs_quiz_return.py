@@ -27,12 +27,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 9),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 10),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=[1-8])"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=[1-9])"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -50,7 +50,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=9"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=10"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -62,7 +62,7 @@ def update_static_navigation(guide, installed):
         if ORIGIN_TAG in original:
             continue
         updated, prior = re.subn(
-            rb'<script defer src="herbology-quiz-origin\.js\?v=[1-8]"></script>',
+            rb'<script defer src="herbology-quiz-origin\.js\?v=[1-9]"></script>',
             ORIGIN_TAG, original, count=1
         )
         if not prior:
@@ -100,7 +100,7 @@ def update_foundations_navigation(guide, installed):
         if tag in original:
             continue
         updated, prior = re.subn(
-            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=[1-8]"></script>',
+            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=[1-9]"></script>',
             tag, original, count=1,
         )
         if not prior:
