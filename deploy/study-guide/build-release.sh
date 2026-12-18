@@ -55,6 +55,9 @@ for required in \
     formula-modifications.html \
     formula-modifications-es.html \
     formula-modifications-redirect.js \
+    single-herb-practice.html \
+    single-herb-practice-es.html \
+    single-herb-practice-redirect.js \
     name-traps.html \
     name-traps-es.html \
     herb-families.html \
