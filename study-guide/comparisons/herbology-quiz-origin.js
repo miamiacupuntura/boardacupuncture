@@ -429,6 +429,12 @@
         document.addEventListener('chapterlanguagechange', event => updateChapterLanguage(event.detail.language === 'es'));
     }
     if (currentSection) {
+        if (isFoundationGuide(page) && page.searchParams.get('view') === 'secondary') {
+            const summaryGuide = [...main.querySelectorAll('.foundations-library__nav a[href]')]
+                .map(link => new URL(link.href, page))
+                .find(target => isFoundationGuide(target) && target.hash === '#secondary-study-guide');
+            if (summaryGuide) nav.firstElementChild.href = summaryGuide.href;
+        }
         const navigationTarget = href => {
             const target = new URL(href, page);
             target.searchParams.delete(key);
