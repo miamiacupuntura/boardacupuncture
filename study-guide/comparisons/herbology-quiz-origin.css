@@ -46,6 +46,19 @@ a.herbology-quiz-back:focus-visible {
     margin: 0;
 }
 
+.foundations-dashboard-title-bar {
+    background: #116b5b;
+    border-radius: 10px;
+    box-sizing: border-box;
+    color: #fff;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 .75rem;
+    padding: .75rem 1rem;
+    width: 100%;
+}
+
 .board-navigation-sticky {
     position: sticky;
     top: 0;
