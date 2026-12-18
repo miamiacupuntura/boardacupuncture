@@ -383,10 +383,15 @@
         titleBar.className = 'board-dashboard-title-bar';
         titleBar.textContent = `${moduleTitle} Dash Board`;
         toolbar.before(titleBar);
-        const lectureHeading = [...main.querySelectorAll('h2, h3, h4')].find(heading =>
-            /^(?:main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/.test(
-                normalize(heading.textContent)));
-        if (lectureHeading) lectureHeading.textContent = spanish ? 'Lección' : 'Lecture';
+        const headings = [...main.querySelectorAll('h2, h3, h4')];
+        const sectionLabels = [
+            [/^(?:main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
+            [/^(?:secondary study guide|guia de estudio complementaria|guia secundaria de estudio)$/, 'Summary', 'Resumen'],
+        ];
+        for (const [match, english, translated] of sectionLabels) {
+            const heading = headings.find(candidate => match.test(normalize(candidate.textContent)));
+            if (heading) heading.textContent = spanish ? translated : english;
+        }
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
     const chapterGuideLink = chapterHeader?.querySelector('a.guide-brand[href]');
