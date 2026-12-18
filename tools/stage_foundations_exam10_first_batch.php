@@ -20,8 +20,10 @@ try {
         'tercera' => ['third', 'exam10ThirdBatch', ['inquiry' => 2, 'planning' => 8]],
         'cuarta' => ['fourth', 'exam10FourthBatch', ['planning' => 10]],
         'quinta' => ['fifth', 'exam10FifthBatch', ['planning' => 10]],
+        'final' => ['final', 'exam10FinalBatch', ['planning' => 3]],
         default => throw new InvalidArgumentException('Tanda del Examen 10 no reconocida.'),
     };
+    $reviewalternatives = in_array($batchname, ['fifth', 'final'], true);
     $candidates = [];
     $catalogue = json_decode(require "$root/blocks/myprogress/foundations-exam-candidates.php", true, 32, JSON_THROW_ON_ERROR);
     foreach (block_myprogress_foundations_clinical_catalogue($directory) as $case) {
@@ -1202,6 +1204,92 @@ GEqnwkStYXjrsbLSMNTn/W5MGHzBOu7M5WxvZ/oY1J5Z+cjtVvLf8hkMDXKxlYz1u4zMjwStxz8kb4Pq
 QezBqOY4ENCC97Ssxv0VnYzRfkTswQQtHO3f2Oke0Kw90p09YQOtDMYqWMfmghVGeiicumbgyN3Cdw51KuL+RE+YMC/qZSbf+9qd
 D0FwrC9ZCwMy+2dCYGhg9W/cb7NCF8n46gdVPWvjrqBlRaWjoPx8F6preg==
 PAYLOAD,
+            'final' => <<<'PAYLOAD'
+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
+Lg==
+PAYLOAD,
         };
         $payload = base64_decode($encoded, true);
         $material = openssl_decrypt(substr($payload, 28), 'aes-256-gcm', hex2bin($key), OPENSSL_RAW_DATA,
@@ -1267,7 +1355,7 @@ PAYLOAD,
                 [, , , $remaining, $pool] = block_myprogress_foundations_later_shortlist(
                     $directory, $exam, $saved, $candidates, $topics, $areas, $focus
                 );
-                if ($batchname === 'fifth') {
+                if ($reviewalternatives) {
                     // The existing drafts are review alternatives. Budget this batch against open approved slots.
                     $approved = block_myprogress_foundations_exam_counts($saved, $exam);
                     $quota = block_myprogress_foundations_exam_quotas()[$method];
@@ -1330,7 +1418,7 @@ PAYLOAD,
                     [, , $shortlist, , $availablepool] = block_myprogress_foundations_later_shortlist(
                         $directory, $exam, $saved, $candidates, $topics, $areas, $focus, $available
                     );
-                    $originalrows = $batchname === 'fifth' ? $availablepool : $shortlist;
+                    $originalrows = $reviewalternatives ? $availablepool : $shortlist;
                     $chosen = $originalrows[$method][0]['question'] ?? null;
                 }
                 if ($chosen === null) {
