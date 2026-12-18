@@ -673,6 +673,8 @@ if ($lectureindex) {
     $zangfuposition = $positions['internal-organ-functions'];
     $pathologyposition = $positions['pathology'];
     [$groups[$zangfuposition], $groups[$pathologyposition]] = [$groups[$pathologyposition], $groups[$zangfuposition]];
+    $treatmentgroup = array_splice($groups, $positions['treatment-principles'], 1);
+    array_splice($groups, $positions['diagnostic-foundations'] + 1, 0, $treatmentgroup);
 
     $lecturetitles = [];
     foreach ($theorylinks as [$label, , $url]) {
@@ -960,6 +962,7 @@ echo $OUTPUT->header();
 .foundations-library__group{padding:14px;border:1px solid #bfd4df;border-top:4px solid #087d75;border-radius:12px;background:white}
 .foundations-library__grid--lecture{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));max-width:none;align-items:start}
 .foundations-library__grid--lecture h3{scroll-margin-top:5rem}
+.foundations-library__lecture-stack{display:grid;gap:12px;min-width:0}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 #internal-organ-functions{scroll-margin-top:5rem}
 #causes-of-disease{scroll-margin-top:5rem}
@@ -1171,6 +1174,9 @@ echo $OUTPUT->header();
     ?>"<?php echo $lectureindex ? ' data-foundations-lectures' : ''; ?>>
         <?php foreach ($groups as $index => $group): ?>
             <?php $headingid = $group['id'] ?? 'foundations-group-' . $index; ?>
+            <?php if ($lectureindex && $headingid === 'diagnostic-foundations'): ?>
+                <div class="foundations-library__lecture-stack">
+            <?php endif; ?>
             <?php if ($selectedgroups || $practiceindex): ?>
                 <section class="foundations-library__group" id="<?php echo s($headingid); ?>"
                          aria-labelledby="foundations-library-title">
@@ -1210,6 +1216,9 @@ echo $OUTPUT->header();
                     </ul>
                 <?php endif; ?>
             </section>
+            <?php if ($lectureindex && $headingid === 'treatment-principles'): ?>
+                </div>
+            <?php endif; ?>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
