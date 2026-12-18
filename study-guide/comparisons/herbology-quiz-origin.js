@@ -421,7 +421,7 @@
         guideLanguage.classList.add('board-navigation-language');
         nav.append(guideLanguage);
     }
-    const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
+    const label = guideHome ? (spanish ? '← Panel principal' : '← Main Dash Board')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
     const previousPage = isHerbReference(page) && isHerbAudio(direct) && isHerbAudio(activityBackTarget)
         ? new URL(activityBackTarget.hash, direct)
