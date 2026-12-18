@@ -2,7 +2,7 @@
     const page = new URL(location.href);
     const moodleHerbPages = [
         'single-herbs-study-guide', 'single-herbs-list', 'single-herbs-dui-yao-reference',
-        'formulas-study-guide', 'formula-chief-herbs-map', 'formula-composition', 'formula-ingredient-hierarchy',
+        'formulas-study-guide', 'formula-actions', 'formula-chief-herbs-map', 'formula-composition', 'formula-ingredient-hierarchy',
         'formula-list', 'formula-tongue-pulse', 'herb-formula-category-map', 'herbs-category-comparison',
         'common-herbal-combinations', 'safety-library', 'herbology-audio-review',
     ];
@@ -597,7 +597,7 @@
                 ? new URL(link.href, page) : destinationFromLink(link);
             if (!destination) return;
             if (inToolbar && isHerbMoodleResource(page) && destination.pathname === page.pathname) {
-                for (const parameter of ['focus', 'chapter', 'section', 'category', 'herb', 'from']) {
+                for (const parameter of ['focus', 'chapter', 'section', 'category', 'herb', 'from', 'q']) {
                     if (source.searchParams.has(parameter) && !destination.searchParams.has(parameter)) {
                         destination.searchParams.set(parameter, source.searchParams.get(parameter));
                     }
