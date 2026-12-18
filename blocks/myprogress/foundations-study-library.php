@@ -669,6 +669,11 @@ if ($selectedgroups) {
 $lectureindex = $introduction && !$selectedgroups;
 if ($lectureindex) {
     $title = $spanish ? 'Lecciones de Foundations' : 'Foundations Lectures';
+    $positions = array_flip(array_column($groups, 'id'));
+    $zangfuposition = $positions['internal-organ-functions'];
+    $pathologyposition = $positions['pathology'];
+    [$groups[$zangfuposition], $groups[$pathologyposition]] = [$groups[$pathologyposition], $groups[$zangfuposition]];
+
     $lecturetitles = [];
     foreach ($theorylinks as [$label, , $url]) {
         $lecturetitles[$url->get_param('section')] = $spanish ? $label : $label . ' Lecture';
