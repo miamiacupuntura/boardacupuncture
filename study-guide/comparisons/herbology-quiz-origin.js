@@ -4,7 +4,7 @@
         'single-herbs-study-guide', 'single-herbs-list', 'single-herbs-dui-yao-reference',
         'formulas-study-guide', 'formula-actions', 'formula-chief-herbs-map', 'formula-composition', 'formula-ingredient-hierarchy',
         'formula-list', 'formula-tongue-pulse', 'herb-formula-category-map', 'herbs-category-comparison',
-        'common-herbal-combinations', 'safety-library', 'herbology-audio-review',
+        'common-herbal-combinations', 'safety-library', 'herbology-audio-review', 'study-score', 'smart-study-tools',
     ];
     const isHerbMoodleResource = url => url?.origin === page.origin
         && moodleHerbPages.includes(/\/blocks\/myprogress\/([^/]+)\.php$/.exec(url.pathname)?.[1]);
