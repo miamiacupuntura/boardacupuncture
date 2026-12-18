@@ -56,11 +56,14 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
         $urls['summary'] = new moodle_url($guidepath, $guideparams + [
             'view' => 'secondary', 'quizreturn' => $returnurl('summary'),
         ]);
-        foreach (['practice', 'quiz', 'mock', 'exams', 'simulation'] as $view) {
-            $urls[$view] ??= new moodle_url($guidepath, $guideparams + [
+        foreach (['practice', 'quiz', 'mock', 'exams'] as $view) {
+            $urls[$view] = new moodle_url($guidepath, $guideparams + [
                 'view' => $view, 'quizreturn' => $returnurl($view),
             ]);
         }
+        $urls['simulation'] ??= new moodle_url($guidepath, $guideparams + [
+            'view' => 'simulation', 'quizreturn' => $returnurl('simulation'),
+        ]);
         $urls['tools'] = new moodle_url($guidepath, $guideparams + ['view' => 'zangfutips']);
         if (!empty($courses['exams'])) {
             $urls['history'] = new moodle_url('/blocks/menu/foundations-exam-history.php');

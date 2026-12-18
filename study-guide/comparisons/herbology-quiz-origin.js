@@ -79,7 +79,8 @@
         return ['practice', 'quiz', 'exams', 'mock', 'simulation'].includes(section) ? section : null;
     };
     const examSection = url => {
-        const section = launcherSection(url) || (url && moduleSection(url));
+        const section = launcherSection(url) || (url && moduleSection(url))
+            || (isFoundationGuide(url) && url.searchParams.get('view'));
         return ['exams', 'simulation'].includes(section) ? section : null;
     };
     const activityLauncher = [parseOrigin(page.searchParams.get(key)),
@@ -87,7 +88,8 @@
         (moduleGuide(url) && (moduleSection(url) || examSection(url))) || (dashboardArea(url) && launcherSection(url))
         || pointChapter(url) || isFoundationGuide(url) || isBoard(url) || isLibrary(url));
     const launcherArea = dashboardArea(activityLauncher);
-    const boardCourse = moodleCourse(page) && (moduleGuide(activityLauncher) || launcherArea) && examSection(activityLauncher);
+    const boardCourse = moodleCourse(page) && (moduleGuide(activityLauncher) || launcherArea || isFoundationGuide(activityLauncher))
+        && examSection(activityLauncher);
     const launchedMoodle = boardCourse || (moodleActivity(page) && Boolean(activityLauncher));
     const isPointChapter = pointChapter(page);
     if (moodleActivity(page) && !launchedMoodle) return;
@@ -195,6 +197,7 @@
     const currentSection = sectionFor(page);
     const flashcardIndex = main.querySelector('[data-foundations-flashcards]');
     const studyIndex = flashcardIndex || main.querySelector('[data-foundations-lectures], [data-foundations-summaries]');
+    const classicIndex = main.querySelector('[data-foundations-classic-exams]');
     const pageView = page.searchParams.get('view');
     const comparisonIndex = isFoundationGuide(page) && pageView === 'comparison';
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
@@ -344,7 +347,7 @@
                 url.searchParams.set(key, localPath(source));
                 if (guideHome) activityLinks.set(link, null);
             }
-            link.href = flashcardIndex && id === 'practice' ? source.href : url.href;
+            link.href = (flashcardIndex && id === 'practice') || (classicIndex && id === 'exams') ? source.href : url.href;
             nav.append(link);
         }
         toolbar.append(nav);
@@ -421,14 +424,24 @@
     const languageControl = link => link.matches('[data-practice-language],[data-misc-language],[hreflang]')
         || /^(english|espanol)$/.test(normalize(link.textContent));
 
-    if (foundations) {
+    if (foundations && !boardCourse) {
         for (const link of main.querySelectorAll('a[href]')) {
             if (toolbar.contains(link) || languageControl(link) || link.textContent.trim().startsWith('←')) continue;
             const destination = new URL(link.href, page);
-            if ((!isFoundation(destination) && !moodleActivity(destination)) ||
+            const classicCourse = classicIndex?.contains(link) && link.hasAttribute('data-foundations-classic-course')
+                && moodleCourse(destination);
+            if ((!isFoundation(destination) && !moodleActivity(destination) && !classicCourse) ||
                     (destination.pathname === page.pathname && destination.search === page.search)) continue;
+            if (classicIndex?.contains(link) && link.matches('.foundations-exams__exam-details')) {
+                const originalLauncher = parseOrigin(source.searchParams.get(key)) || referrer;
+                if (originalLauncher && (isFoundationGuide(originalLauncher) || isDashboard(originalLauncher))) {
+                    destination.searchParams.set(key, localPath(originalLauncher));
+                }
+                link.href = destination.href;
+                continue;
+            }
             const launcher = new URL(source);
-            const topic = studyIndex?.contains(link) && link.closest('section[aria-labelledby]');
+            const topic = (studyIndex?.contains(link) || classicIndex?.contains(link)) && link.closest('section[aria-labelledby]');
             if (topic) launcher.hash = topic.getAttribute('aria-labelledby');
             destination.searchParams.set(key, localPath(launcher));
             link.href = destination.href;
@@ -634,7 +647,15 @@
         guideLanguage.lang = targetLanguage;
         if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
-        if ((studyIndex || comparisonIndex) && guideLanguage.matches('a[href]')) {
+        if (classicIndex && guideLanguage.matches('a[href]')) {
+            const launcher = parseOrigin(source.searchParams.get(key));
+            if (launcher) {
+                const alternate = new URL(guideLanguage.href);
+                alternate.searchParams.set(key, localPath(launcher));
+                guideLanguage.href = alternate.href;
+            }
+        }
+        if ((studyIndex || comparisonIndex || classicIndex) && guideLanguage.matches('a[href]')) {
             const syncLanguageSection = () => { guideLanguage.hash = location.hash; };
             syncLanguageSection();
             window.addEventListener('hashchange', syncLanguageSection);

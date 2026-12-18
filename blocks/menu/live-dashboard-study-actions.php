@@ -41,7 +41,7 @@ function block_menu_extend_live_dashboard(stdClass $content): stdClass {
             $actions[$area][$key] = ['label' => $label, 'url' => isset($urls[$key]) ? $urls[$key]->out(false) : null];
         }
     }
-    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 16]);
+    $script = new moodle_url('/blocks/menu/live-dashboard-study-actions.js', ['v' => 17]);
     $content->text .= '<span hidden data-live-dashboard-study-actions="' . s(json_encode($actions)) . '"></span>'
         . '<script defer src="' . $script->out() . '"></script>';
     return $content;

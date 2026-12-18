@@ -49,6 +49,7 @@ $summaryparams = array_replace($params, ['view' => 'secondary']);
 $summaryurl = new moodle_url($route, $summaryparams);
 $quizparams = array_replace($params, ['view' => 'quiz']);
 $quizurl = new moodle_url($route, $quizparams);
+$classicexamurl = new moodle_url($route, array_replace($params, ['view' => 'exams']));
 $camurl = new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html");
 $introductionurl = clone $lectureurl;
 $introductionurl->param('section', 'general-theory');
@@ -173,7 +174,7 @@ $groups = [
         ]],
     ],
     [
-        'title' => $spanish ? 'Exámenes' : 'Exams',
+        'title' => $spanish ? 'Examen clásico' : 'Classic Exam',
         'id' => 'foundations-exams',
         'links' => [
             [
@@ -189,12 +190,12 @@ $groups = [
             [
                 $spanish ? 'Examen de casos clínicos' : 'Clinical Cases exam',
                 $spanish ? 'Historia clínica y preguntas del caso' : 'Case history and related questions',
-                new moodle_url($route, array_replace($params, ['view' => 'exams', 'mode' => 'clinical'])),
+                new moodle_url($classicexamurl, [], 'classic-clinical-cases'),
             ],
             [
                 $spanish ? 'Abrir todos los exámenes' : 'Open all Exams',
                 '',
-                new moodle_url($route, array_replace($params, ['view' => 'exams'])),
+                $classicexamurl,
             ],
         ],
     ],
@@ -1318,6 +1319,8 @@ echo $OUTPUT->header();
                             <a href="<?php echo $comparisonurl->out(); ?>"><?php echo $spanish ? 'Comparación' : 'Comparison'; ?></a>
                         <?php elseif ($landing && $headingid === 'foundations-quiz'): ?>
                             <a href="<?php echo $quizurl->out(); ?>"><?php echo $spanish ? 'Cuestionarios' : 'Quiz'; ?></a>
+                        <?php elseif ($landing && $headingid === 'foundations-exams'): ?>
+                            <a href="<?php echo $classicexamurl->out(); ?>"><?php echo s($group['title']); ?></a>
                         <?php elseif ($landing && $headingid === 'secondary-study-guide'): ?>
                             <a href="<?php echo $summaryurl->out(); ?>"><?php echo $spanish ? 'Resumen' : 'Summary'; ?></a>
                         <?php else: ?>

@@ -156,7 +156,7 @@
             }
             button.textContent = action.label;
             if (!availableLink(button)) continue;
-            const href = area === 'foundations' && ['quiz', 'mock'].includes(key) && action.url ? action.url : button.href;
+            const href = area === 'foundations' && ['quiz', 'mock', 'exams'].includes(key) && action.url ? action.url : button.href;
             button.href = destinationFor(href, area, key, card);
         }
         if (area === 'foundations') {
