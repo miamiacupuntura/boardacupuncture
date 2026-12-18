@@ -68,6 +68,12 @@
     const herbology = guides.find(guide => guideArea(guide) === 'herbology');
     const keys = ['guide', 'practice', 'quiz', 'exams', 'mock', 'simulation', 'history', 'audio', 'score', 'tools'];
     const template = herbology && findStack(herbology, keys);
+    const positionActions = actions => Array.from(actions).forEach((button, index) => {
+        // The published theme assigns different positions to active and pending actions.
+        const position = String(index + 1);
+        button.style.setProperty('order', position, 'important');
+        button.style.setProperty('grid-row-start', position, 'important');
+    });
     for (const guide of template ? guides : []) {
         const area = guideArea(guide);
         if (area === 'herbology' || !Object.hasOwn(configurations, area)) {
@@ -103,14 +109,31 @@
             button.textContent = original?.textContent.trim() || label;
             actions.append(button);
         }
-        Array.from(actions.children).forEach((button, index) => {
-            // The published theme assigns different positions to active and pending actions.
-            const position = String(index + 1);
-            button.style.setProperty('order', position, 'important');
-            button.style.setProperty('grid-row-start', position, 'important');
-        });
+        positionActions(actions.children);
         stack.container.replaceChildren(actions);
         stack.container.dataset.studyActionsExpanded = area;
+    }
+
+    for (const guide of guides) {
+        const configuration = configurations[guideArea(guide)];
+        if (!configuration || guide.parentElement.querySelector('[data-board-section-shortcut]')) continue;
+
+        const shortcuts = document.createDocumentFragment();
+        for (const section of ['lecture', 'comparison', 'summary']) {
+            const action = configuration[section];
+            if (!action?.url) continue;
+            const link = guide.cloneNode(false);
+            link.removeAttribute('id');
+            link.removeAttribute('aria-label');
+            link.classList.remove('study-guide-dashboard-link');
+            link.dataset.boardSectionShortcut = section;
+            link.href = action.url;
+            link.textContent = action.label;
+            shortcuts.append(link);
+        }
+        if (!shortcuts.children.length) continue;
+        guide.after(shortcuts);
+        positionActions([...guide.parentElement.children].filter(button => identify(button) || button.dataset.boardSectionShortcut));
     }
 
     const navigation = [

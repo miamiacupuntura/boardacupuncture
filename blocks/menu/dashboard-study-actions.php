@@ -16,6 +16,9 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
     $spanish = preg_match('/^es(?:[_-]|$)/i', current_language()) === 1;
     $labels = [
         'guide' => 'Dash Board',
+        'lecture' => $spanish ? 'Lección' : 'Lecture',
+        'comparison' => $spanish ? 'Comparación' : 'Comparison',
+        'summary' => $spanish ? 'Resumen' : 'Summary',
         'practice' => 'Flash Card',
         'quiz' => 'Quiz',
         'exams' => 'Exams',
@@ -27,6 +30,9 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
         'tools' => 'Smart Study Tools',
     ];
     $urls = ['guide' => new moodle_url($guidepath, $guideparams)];
+    foreach (['lecture', 'comparison', 'summary'] as $section) {
+        $urls[$section] = new moodle_url($guidepath, $guideparams + ['view' => 'library'], 'board-' . $section);
+    }
     foreach (['exams', 'simulation'] as $resource) {
         if (!empty($courses[$resource])) {
             $urls[$resource] = new moodle_url('/course/view.php', ['id' => $courses[$resource]]);
@@ -75,8 +81,13 @@ function block_menu_dashboard_study_actions(string $area, string $subject, array
         if ($id === 'guide') {
             $class .= ' study-guide-dashboard-link';
         }
+        $attributes = '';
+        if (in_array($id, ['lecture', 'comparison', 'summary'], true)) {
+            $class .= ' board-hub__action--guide';
+            $attributes = ' data-board-section-shortcut="' . $id . '"';
+        }
         if (isset($urls[$id])) {
-            $html .= '<a class="' . $class . '" href="' . $urls[$id]->out() . '">' . s($label) . '</a>';
+            $html .= '<a class="' . $class . '"' . $attributes . ' href="' . $urls[$id]->out() . '">' . s($label) . '</a>';
         } else {
             $html .= '<button type="button" class="' . $class . ' board-hub__action--pending" disabled>' . s($label) . '</button>';
         }

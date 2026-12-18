@@ -422,19 +422,15 @@
                 }
             }
         }
-        const shortcuts = document.createDocumentFragment();
-        for (const [, english, translated] of sectionLabels) {
+        for (const [english, id] of shortcutIds) {
             const heading = shortcutTargets.get(english);
-            const id = shortcutIds.get(english);
-            if (!id || !heading) continue;
-            if (!heading.id) heading.id = id;
+            if (!heading || page.hash !== `#${id}`) continue;
             if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
-            const link = document.createElement('a');
-            link.href = `#${encodeURIComponent(heading.id)}`;
-            link.textContent = spanish ? translated : english;
-            shortcuts.append(link);
+            requestAnimationFrame(() => {
+                heading.focus({preventScroll: true});
+                heading.scrollIntoView();
+            });
         }
-        nav.prepend(shortcuts);
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
     const chapterGuideLink = chapterHeader?.querySelector('a.guide-brand[href]');
