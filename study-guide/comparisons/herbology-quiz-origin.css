@@ -1,0 +1,28 @@
+a.herbology-quiz-back {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #677788;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #52697f;
+    display: inline-flex;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.25;
+    margin: 0 0 1rem;
+    min-height: 40px;
+    padding: 8px 13px;
+    text-decoration: none;
+}
+
+a.herbology-quiz-back:hover {
+    background: #edf2f6;
+    color: #243f59;
+    text-decoration: none;
+}
+
+a.herbology-quiz-back:focus-visible {
+    outline: 2px solid #175777;
+    outline-offset: 2px;
+}

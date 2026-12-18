@@ -61,6 +61,7 @@ for required in \
     single-herb-quiz.js \
     single-herb-quiz.css \
     herbology-quiz-origin.js \
+    herbology-quiz-origin.css \
     name-traps.html \
     name-traps-es.html \
     herb-families.html \

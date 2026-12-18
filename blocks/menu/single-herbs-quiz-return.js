@@ -81,7 +81,7 @@
             styles.href = new URL('single-herb-quiz.css?v=2', resources).href;
             document.head.append(styles);
             const script = document.createElement('script');
-            script.src = new URL('single-herb-quiz.js?v=2', resources).href;
+            script.src = new URL('single-herb-quiz.js?v=3', resources).href;
             document.head.append(script);
         }
         return;

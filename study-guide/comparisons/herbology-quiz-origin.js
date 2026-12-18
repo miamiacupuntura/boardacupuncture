@@ -1,5 +1,6 @@
 (() => {
     const page = new URL(location.href);
+    const assets = new URL('.', document.currentScript.src);
     const key = 'quizreturn';
     const board = '/blocks/menu/herbology-board.php';
     const guide = '/blocks/myprogress/study-guide.php';
@@ -81,9 +82,15 @@
     const fromRedirect = isActivity(referrer) || isTargetActivity(referrer)
         ? allowedOrigin(referrer.searchParams.get(key)) : null;
     const direct = referrer?.origin === page.origin ? allowedOrigin(localPath(referrer)) : null;
-    const library = new URL(guide + '?area=herbology&view=library', page.origin);
-    if (spanish) library.searchParams.set('lang', 'es');
-    const origin = explicit || fromRedirect || direct || remembered(topic) || (topic ? library : null);
+    const isHerbCategory = /\/single-herb-practice(?:-es)?\.html$/.test(page.pathname)
+        && page.searchParams.has('chapter');
+    const fallback = new URL(isHerbCategory ? board + '?track=quiz&quizsection=herbs'
+        : guide + '?area=herbology&view=library', page.origin);
+    if (spanish) fallback.searchParams.set('lang', 'es');
+    const heading = main.querySelector('h1, h2')?.textContent || document.title;
+    const isHerbologyQuiz = isMenu(page) || staticActivity.test(page.pathname) || isTargetActivity(page)
+        || (isBoard(page) && card.test(normalize(heading)));
+    const origin = explicit || fromRedirect || direct || remembered(topic) || (isHerbologyQuiz ? fallback : null);
     if (!origin || localPath(origin) === localPath(page)) return;
     remember(topic, origin);
 
@@ -94,38 +101,43 @@
     }
 
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
-    const controls = [...main.querySelectorAll('a[href], button, [role="button"]')];
-    const existing = controls.filter(control => control.matches('.quiz-back,[data-herbology-quiz-origin]')
-        || (topic && (backLabel.test(normalize(control.textContent)) ||
-            (control.matches('a[href]') && isLibrary(new URL(control.href, page))))));
-    if (!existing.length) {
-        const back = document.createElement('a');
-        back.className = 'comparison-back btn btn-outline-secondary mb-3';
-        const header = main.querySelector('h1, h2');
-        if (header) header.before(back);
-        else main.prepend(back);
-        existing.push(back);
+    const primarySelector = '.quiz-back,[data-herbology-quiz-origin],[data-single-herbs-quiz-return]';
+    const previous = [...main.querySelectorAll(primarySelector)];
+    const primary = previous.find(control => control.matches('a')) || document.createElement('a');
+    for (const control of previous) {
+        if (control !== primary) control.remove();
     }
+
+    // The same link stays above the activity controls on Moodle and standalone quizzes.
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = new URL('herbology-quiz-origin.css?v=1', assets).href;
+    document.head.append(stylesheet);
+    primary.className = 'herbology-quiz-back';
+    primary.href = origin.href;
+    primary.textContent = label;
+    primary.dataset.herbologyQuizOrigin = '';
+    main.prepend(primary);
+
+    const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
+        control !== primary && topic && (backLabel.test(normalize(control.textContent))
+            || (control.matches('a[href]') && isLibrary(new URL(control.href, page)))));
     for (const back of existing) {
         if (back.matches('a')) {
             back.href = origin.href;
         } else if (back.matches('button')) {
             back.type = 'button';
         }
-        back.textContent = label;
-        back.dataset.herbologyQuizOrigin = '';
-        if (topic) {
-            back.addEventListener('click', event => {
-                if (back.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                location.assign(origin);
-            }, {capture: true});
-        }
+        back.addEventListener('click', event => {
+            if (back.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            location.assign(origin);
+        }, {capture: true});
     }
     // Language switches and another page of the same activity keep the original launcher.
     for (const link of main.querySelectorAll('a[href]')) {
-        if (existing.includes(link) || !(link.matches('[data-practice-language],[hreflang]') ||
+        if (link === primary || existing.includes(link) || !(link.matches('[data-practice-language],[hreflang]') ||
                 /^(english|espanol)$/.test(normalize(link.textContent)))) continue;
         const destination = destinationFromLink(link);
         if (destination) {

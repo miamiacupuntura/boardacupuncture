@@ -193,7 +193,7 @@
                 const result = element('h2', text.score(score, deck.length));
                 result.tabIndex = -1;
                 root.replaceChildren(result, button(text.retry, () => setup(true)));
-                if (root.dataset.returnUrl) root.prepend(backToSelector());
+                if (root.dataset.returnUrl && !document.querySelector('[data-herbology-quiz-origin]')) root.prepend(backToSelector());
                 result.focus();
                 return;
             }
@@ -229,7 +229,7 @@
                 }));
             }
             root.replaceChildren(progress, heading, options, result);
-            if (root.dataset.returnUrl) root.prepend(backToSelector());
+            if (root.dataset.returnUrl && !document.querySelector('[data-herbology-quiz-origin]')) root.prepend(backToSelector());
             heading.focus();
         }
         setup();
