@@ -159,9 +159,12 @@
             const href = area === 'foundations' && key === 'mock' && action.url ? action.url : button.href;
             button.href = destinationFor(href, area, key, card);
         }
-        const existingLecture = guide.parentElement.querySelector('a[data-board-section-shortcut="lecture"]');
-        if (area === 'foundations' && existingLecture && configuration.lecture?.url) {
-            existingLecture.href = destinationFor(configuration.lecture.url, area, 'lecture', card);
+        if (area === 'foundations') {
+            for (const section of ['lecture', 'comparison']) {
+                const shortcut = guide.parentElement.querySelector(`a[data-board-section-shortcut="${section}"]`);
+                const target = configuration[section]?.url;
+                if (shortcut && target) shortcut.href = destinationFor(target, area, section, card);
+            }
         }
         if (guide.parentElement.querySelector('[data-board-section-shortcut]')) continue;
 

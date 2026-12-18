@@ -263,25 +263,6 @@
     </section>
     <p>Hyunbae Kim, <cite>Handbook of Oriental Medicine</cite>, 3rd ed.</p>
   </main>
-  <script>
-    const search = document.getElementById('comparison-search');
-    const groups = document.querySelectorAll('.source-group');
-    const noResults = document.getElementById('no-results');
-    const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    search.addEventListener('input', () => {
-      const term = normalize(search.value.trim());
-      let matches = 0;
-      for (const group of groups) {
-        let groupMatches = 0;
-        for (const pattern of group.querySelectorAll('.source-pattern')) {
-          pattern.hidden = !normalize(pattern.textContent).includes(term);
-          if (!pattern.hidden) groupMatches++;
-        }
-        group.hidden = groupMatches === 0;
-        matches += groupMatches;
-      }
-      noResults.hidden = matches > 0;
-    });
-  </script>
+  <script defer src="zang-fu-comparison.js?v=1"></script>
 </body>
 </html>

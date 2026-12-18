@@ -110,7 +110,7 @@
         ['practice', 'practice'], ['flashcards', 'practice'], ['quiz', 'quiz'], ['matching', 'quiz'],
         ['response', 'quiz'], ['patterns', 'quiz'], ['pathology', 'quiz'], ['mock', 'mock'],
         ['exams', 'exams'], ['simulation', 'simulation'],
-        ['secondary', 'summary'], ['zangfutips', 'comparison'],
+        ['secondary', 'summary'], ['zangfutips', 'comparison'], ['comparison', 'comparison'],
     ]);
     const sectionFor = url => {
         if (url === page && launchedMoodle) {
@@ -194,6 +194,7 @@
     if (localPath(source).length > 3500) source.searchParams.delete(key);
     const currentSection = sectionFor(page);
     const lectureIndex = main.querySelector('[data-foundations-lectures]');
+    const comparisonIndex = isFoundationGuide(page) && page.searchParams.get('view') === 'comparison';
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
     const subdirectory = assets.pathname.split('/study-guide/comparisons/')[0];
@@ -256,11 +257,13 @@
             if (readingSections.has(id)) {
                 const target = new URL(guideUrl);
                 target.hash = readingHash(id);
-                if (foundations && id === 'guide') {
-                    target.searchParams.set('view', 'introduction');
+                if (foundations && (id === 'guide' || id === 'comparison')) {
+                    const lecture = id === 'guide';
+                    const currentIndex = lecture ? lectureIndex : comparisonIndex;
+                    target.searchParams.set('view', lecture ? 'introduction' : 'comparison');
                     target.hash = '';
-                    if (!lectureIndex) target.searchParams.set(key, localPath(source));
-                    link.href = lectureIndex ? source.href : target.href;
+                    if (!currentIndex) target.searchParams.set(key, localPath(source));
+                    link.href = currentIndex ? source.href : target.href;
                     if (guideHome) sectionTargets.set(readingHash(id), link);
                     else if (id === currentSection) link.setAttribute('aria-current', 'location');
                 } else if (guideHome) {
@@ -554,7 +557,7 @@
             if (!target.id) target.id = hash.slice(1);
             if (target.id !== hash.slice(1)) {
                 const tab = sectionTargets.get(hash);
-                if (!foundations || id !== 'guide') tab.href = `#${target.id}`;
+                if (!foundations || id === 'summary') tab.href = `#${target.id}`;
                 sectionTargets.set(`#${target.id}`, tab);
             }
             if (page.hash !== hash) continue;
@@ -607,7 +610,11 @@
         guideLanguage.lang = targetLanguage;
         if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
-        if (lectureIndex && guideLanguage.matches('a[href]')) guideLanguage.hash = page.hash;
+        if ((lectureIndex || comparisonIndex) && guideLanguage.matches('a[href]')) {
+            const syncLanguageSection = () => { guideLanguage.hash = location.hash; };
+            syncLanguageSection();
+            window.addEventListener('hashchange', syncLanguageSection);
+        }
         nav.append(guideLanguage);
         if (guideHome) {
             const highlight = () => {

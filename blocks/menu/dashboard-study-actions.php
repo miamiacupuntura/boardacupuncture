@@ -50,6 +50,9 @@ function block_menu_dashboard_study_links(string $area, array $courses): array {
         $urls['lecture'] = new moodle_url($guidepath, $guideparams + [
             'view' => 'introduction', 'quizreturn' => $returnurl('lecture'),
         ]);
+        $urls['comparison'] = new moodle_url($guidepath, $guideparams + [
+            'view' => 'comparison', 'quizreturn' => $returnurl('comparison'),
+        ]);
         foreach (['practice', 'quiz', 'mock', 'exams', 'simulation'] as $view) {
             $urls[$view] ??= new moodle_url($guidepath, $guideparams + [
                 'view' => $view, 'quizreturn' => $returnurl($view),

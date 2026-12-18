@@ -24,8 +24,9 @@ $introduction = $view === 'introduction';
 $practice = $view === 'practice';
 $flashcards = $view === 'flashcards';
 $summaries = $view === 'summaries';
+$comparison = $view === 'comparison';
 $zangfutips = $view === 'zangfutips';
-$landing = !$introduction && !$practice && !$flashcards && !$summaries && !$zangfutips;
+$landing = !$introduction && !$practice && !$flashcards && !$summaries && !$zangfutips && !$comparison;
 $practicetitle = $spanish ? 'Tarjetas de estudio' : 'Flash Cards';
 $summariestitle = $spanish ? 'Resúmenes de introducción' : 'Introduction Summaries';
 $zangfutipstitle = $spanish ? 'Claves de los patrones Zang Fu' : 'Zang Fu Patterns Tips';
@@ -35,12 +36,16 @@ $title = match (true) {
     $flashcards => 'Flashcards',
     $summaries => $summariestitle,
     $zangfutips => $zangfutipstitle,
+    $comparison => $spanish ? 'Comparaciones de Foundations' : 'Foundations Comparison',
     default => $spanish ? 'Guía de estudio de Foundations' : 'Foundations Study Guide',
 };
 $route = '/blocks/myprogress/study-guide.php';
 $params = ['area' => 'foundations', 'view' => $landing ? 'library' : $view, 'lang' => $language];
 $libraryurl = new moodle_url($route, ['area' => 'foundations', 'view' => 'library', 'lang' => $language]);
 $lectureurl = new moodle_url($route, array_replace($params, ['view' => 'introduction']));
+$comparisonparams = array_replace($params, ['view' => 'comparison']);
+$comparisonurl = new moodle_url($route, $comparisonparams);
+$camurl = new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html");
 $introductionurl = clone $lectureurl;
 $introductionurl->param('section', 'general-theory');
 $zangfutheoryurl = clone $introductionurl;
@@ -120,10 +125,11 @@ $groups = [
     ],
     [
         'title' => $spanish ? 'Comparaciones' : 'Comparison',
+        'id' => 'comparison',
         'links' => [[
             $zangfutipstitle,
             '',
-            new moodle_url($route, array_replace($params, ['view' => 'zangfutips'])),
+            new moodle_url($route, $comparisonparams, 'zang-fu-patterns-tips'),
         ]],
     ],
     [
@@ -258,7 +264,7 @@ if ($view === 'audio') {
 $theorylinks = $groups[0]['links'];
 $readingurl = null;
 $deckbacktitle = $practicetitle;
-if ($summaries || $zangfutips) {
+if ($summaries || $zangfutips || $comparison) {
     $groups = [];
 } else if (!$landing) {
     $groups = [[
@@ -780,12 +786,11 @@ if ($summaries) {
 if ($landing) {
     $comparisonindex = array_search($spanish ? 'Comparaciones' : 'Comparison', array_column($groups, 'title'), true);
     if ($comparisonindex !== false) {
-        $groups[$comparisonindex]['id'] = 'comparison';
         $groups[$comparisonindex]['links'][] = [
             'CAM Vs. Maciocia',
             $spanish ? 'Comparaciones del manual con WEB identificado como fuente aparte'
                 : 'Handbook comparisons with WEB identified as a separate source',
-            new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html"),
+            new moodle_url($route, $comparisonparams, 'cam-vs-maciocia'),
         ];
     }
     $secondaryindex = array_search(
@@ -963,6 +968,20 @@ echo $OUTPUT->header();
 .foundations-library__grid--lecture{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));max-width:none;align-items:start}
 .foundations-library__grid--lecture h3{scroll-margin-top:5rem}
 .foundations-library__lecture-stack{display:grid;gap:12px;min-width:0}
+.foundations-comparison__section,.foundations-comparison__section h4{scroll-margin-top:5rem}
+.foundations-comparison__section + .foundations-comparison__section{margin-top:22px}
+.foundations-comparison__section > h3{font-size:1.2rem;margin-bottom:.75rem}
+.foundations-comparison__links,.foundations-comparison__section .source-jump{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-bottom:1rem}
+.foundations-comparison__links a,.foundations-comparison__section .source-jump a{padding:.4rem .5rem}
+.foundations-comparison__section .source-search{display:grid;gap:.3rem;max-width:36rem;margin:.65rem 0 .9rem}
+.foundations-comparison__section .source-search input{width:100%;padding:.45rem .6rem;font:inherit;border:1px solid #9fb9c2;border-radius:.4rem}
+.foundations-comparison__section .source-group{padding:12px 0}
+.foundations-comparison__section .source-pattern{border:1px solid #c5dbe0;border-radius:.55rem;margin:.55rem 0;background:#f5faf9}
+.foundations-comparison__section .source-pattern summary{padding:.65rem .75rem;cursor:pointer;color:#154951;font-weight:700}
+.foundations-comparison__section .source-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem;margin:0;padding:.1rem .65rem .65rem}
+.foundations-comparison__section .source-columns div{padding:.5rem;border:1px solid #d4e4e7;border-radius:.45rem;background:#fff}
+.foundations-comparison__section .source-columns dt{font-weight:700}
+.foundations-comparison__section .source-columns dd{margin:.35rem 0 0}
 .foundations-library__group h3{margin:0 0 10px;font-size:1.05rem}
 #internal-organ-functions{scroll-margin-top:5rem}
 #causes-of-disease{scroll-margin-top:5rem}
@@ -1088,7 +1107,15 @@ echo $OUTPUT->header();
         </div>
     <?php elseif ($flashcards): ?>
         <p><?php echo $spanish ? 'Elige un capítulo en Tarjetas de estudio.' : 'Choose a chapter in Flash Cards.'; ?></p>
-    <?php elseif ($zangfutips): ?>
+    <?php elseif ($zangfutips || $comparison): ?>
+        <?php if ($comparison): ?>
+            <nav class="foundations-comparison__links" aria-label="<?php echo s($title); ?>">
+                <a href="#zang-fu-patterns-tips"><?php echo s($zangfutipstitle); ?></a>
+                <a href="#cam-vs-maciocia">CAM Vs. Maciocia</a>
+            </nav>
+            <section id="zang-fu-patterns-tips" class="foundations-comparison__section" aria-labelledby="zang-fu-tips-heading">
+                <h3 id="zang-fu-tips-heading"><?php echo s($zangfutipstitle); ?></h3>
+        <?php endif; ?>
         <?php
         $tipspath = __DIR__ . '/foundations-zang-fu-tips-data.php';
         $organcards = is_readable($tipspath) ? json_decode(require($tipspath), true) : [];
@@ -1150,6 +1177,16 @@ echo $OUTPUT->header();
                 echo $spanish ? 'Las fichas Zang Fu todavía no se han cargado.' : 'The Zang Fu cards have not been loaded yet.';
             ?></p>
         <?php endif; ?>
+        <?php if ($comparison): ?>
+            </section>
+            <section id="cam-vs-maciocia" class="foundations-comparison__section foundations-library__group"
+                     aria-labelledby="cam-vs-maciocia-heading" data-foundations-cam>
+                <h3 id="cam-vs-maciocia-heading">CAM Vs. Maciocia</h3>
+                <p data-cam-fallback><a href="<?php echo $camurl->out(); ?>"><?php
+                    echo $spanish ? 'Abrir CAM Vs. Maciocia' : 'Open CAM Vs. Maciocia'; ?></a></p>
+            </section>
+            <script defer src="<?php echo (new moodle_url('/study-guide/foundations/zang-fu-comparison.js', ['v' => 1]))->out(); ?>"></script>
+        <?php endif; ?>
     <?php else: ?>
     <?php if ($theorycards): ?>
         <section class="foundations-theory foundations-theory--summaries" aria-labelledby="foundations-theory-title">
@@ -1185,6 +1222,8 @@ echo $OUTPUT->header();
                     <h3 id="<?php echo s($headingid); ?>">
                         <?php if ($landing && $index === 0): ?>
                             <a href="<?php echo $lectureurl->out(); ?>"><?php echo $spanish ? 'Lección' : 'Lecture'; ?></a>
+                        <?php elseif ($landing && $headingid === 'comparison'): ?>
+                            <a href="<?php echo $comparisonurl->out(); ?>"><?php echo $spanish ? 'Comparación' : 'Comparison'; ?></a>
                         <?php else: ?>
                             <?php echo s($group['title']); ?>
                         <?php endif; ?>
