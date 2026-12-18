@@ -437,14 +437,42 @@
                 }
             }
         }
+        const guideTab = nav.firstElementChild;
+        const shortcutTabs = new Map();
         for (const [english, id] of shortcutIds) {
             const heading = shortcutTargets.get(english);
-            if (!heading || page.hash !== `#${id}`) continue;
+            if (!heading) continue;
+            if (foundations) {
+                const tab = english === 'Lecture' ? guideTab : document.createElement('a');
+                const target = heading.closest('.foundations-library__group') || heading;
+                if (!target.id) target.id = id;
+                tab.href = `#${target.id}`;
+                tab.textContent = heading.textContent;
+                shortcutTabs.set(tab.hash, tab);
+            }
+            if (page.hash !== `#${id}`) continue;
             if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
             requestAnimationFrame(() => {
                 heading.focus({preventScroll: true});
                 heading.scrollIntoView();
             });
+        }
+        if (shortcutTabs.size) {
+            const extraTabs = [...shortcutTabs.values()].filter(tab => tab !== guideTab);
+            guideTab.after(...extraTabs);
+            const highlight = () => {
+                const active = shortcutTabs.get(location.hash) || guideTab;
+                nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+                active.setAttribute('aria-current', 'location');
+                const languageLink = nav.querySelector('a.board-navigation-language');
+                if (languageLink) {
+                    const alternate = new URL(languageLink.href);
+                    alternate.hash = location.hash;
+                    languageLink.href = alternate.href;
+                }
+            };
+            highlight();
+            window.addEventListener('hashchange', highlight);
         }
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
@@ -489,6 +517,11 @@
         guideLanguage.lang = targetLanguage;
         if (pointActivity) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
+        if (guideHome && foundations && guideLanguage.matches('a')) {
+            const alternate = new URL(guideLanguage.href);
+            alternate.hash = page.hash;
+            guideLanguage.href = alternate.href;
+        }
         nav.append(guideLanguage);
     }
     const label = guideHome ? (spanish ? '← Panel principal' : '← Main Dash Board')
