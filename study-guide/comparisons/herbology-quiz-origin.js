@@ -6,6 +6,7 @@
         'formula-list', 'formula-tongue-pulse', 'herb-formula-category-map', 'herbs-category-comparison',
         'common-herbal-combinations', 'safety-library', 'herbology-audio-review', 'study-score', 'smart-study-tools',
     ];
+    const practiceLabel = /^(practice|practica|practicar)$/;
     const isHerbMoodleResource = url => url?.origin === page.origin
         && moodleHerbPages.includes(/\/blocks\/myprogress\/([^/]+)\.php$/.exec(url.pathname)?.[1]);
     if (!ready && script.defer && isHerbMoodleResource(page) && document.readyState !== 'complete') {
@@ -170,7 +171,7 @@
     nav.setAttribute('aria-label', spanish ? `Navegación de ${subject}` : `${subject} navigation`);
     const sections = [
         ['guide', 'Study Guide', 'Guía de estudio', 'library', 'library'],
-        ['practice', 'Practice', 'Práctica', 'practice', 'herbs'],
+        ['practice', 'Flash Card', 'Flash Card', 'practice', 'herbs'],
         ['quiz', 'Quiz', 'Cuestionarios', 'quiz', 'quiz'],
         ['mock', 'Mock Exam', 'Simulacros', 'mock', 'mock'],
         ['exams', 'Exams', 'Exámenes', 'exams', 'exams'],
@@ -190,6 +191,13 @@
         }
     }
     if (currentSection) {
+        for (const control of main.querySelectorAll('a[href], button, [role="tab"]')) {
+            if (!practiceLabel.test(normalize(control.textContent))) continue;
+            control.textContent = 'Flash Card';
+            if (practiceLabel.test(normalize(control.getAttribute('aria-label') || ''))) {
+                control.setAttribute('aria-label', 'Flash Card');
+            }
+        }
         const sectionTargets = new Map();
         for (const [id, en, es, foundationView, herbologyTrack] of sections) {
             const link = document.createElement('a');
