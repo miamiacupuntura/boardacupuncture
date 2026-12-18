@@ -758,7 +758,7 @@ if ($landing) {
     if ($comparisonindex !== false) {
         $groups[$comparisonindex]['id'] = 'comparison';
         $groups[$comparisonindex]['links'][] = [
-            $spanish ? 'Patrones Zang Fu · CAM y Maciocia (FCM)' : 'Zang Fu Patterns · CAM and Maciocia (FCM)',
+            'CAM Vs. Maciocia',
             $spanish ? 'Comparaciones del manual con WEB identificado como fuente aparte'
                 : 'Handbook comparisons with WEB identified as a separate source',
             new moodle_url("/study-guide/foundations/zang-fu-cam-fcm-comparison{$suffix}.html"),

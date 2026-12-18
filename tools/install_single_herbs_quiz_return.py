@@ -152,15 +152,26 @@ def install(args):
             installed[path] = old
         update_static_navigation(guide, installed)
         update_chapter_navigation(guide, installed, include_point_location=True)
-        for name in ('foundations-study-library.php', 'subject-study-library.php'):
-            library = args.moodle / 'blocks/myprogress' / name
-            if not library.is_file():
+        libraries = args.moodle / 'blocks/myprogress'
+        flash_card = (b'Practice by Flash Card', b'Flash Card')
+        comparison_en = ('Zang Fu Patterns · CAM and Maciocia (FCM)'.encode(), b'CAM Vs. Maciocia')
+        comparison_es = ('Patrones Zang Fu · CAM y Maciocia (FCM)'.encode(), b'CAM Vs. Maciocia')
+        labels = {
+            libraries / 'foundations-study-library.php': (flash_card, comparison_en, comparison_es),
+            libraries / 'subject-study-library.php': (flash_card,),
+            guide / 'foundations/zang-fu-cam-fcm-comparison.html': (comparison_en,),
+            guide / 'foundations/zang-fu-cam-fcm-comparison-es.html': (comparison_es,),
+        }
+        for path, replacements in labels.items():
+            if not path.is_file():
                 continue
-            original = library.read_bytes()
-            updated = original.replace(b'Practice by Flash Card', b'Flash Card')
+            original = path.read_bytes()
+            updated = original
+            for old_label, new_label in replacements:
+                updated = updated.replace(old_label, new_label)
             if updated != original:
-                replace(library, updated)
-                installed[library] = original
+                replace(path, updated)
+                installed.setdefault(path, original)
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError):
         for path, old in reversed(installed.items()):
