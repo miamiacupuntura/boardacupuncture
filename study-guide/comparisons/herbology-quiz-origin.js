@@ -247,6 +247,15 @@
         }
     }
     if (currentSection) {
+        if (foundations) {
+            const target = new URL(subdirectory + guide, page.origin);
+            target.searchParams.set('area', 'foundations');
+            if (spanish) target.searchParams.set('lang', 'es');
+            const foundationDashboard = document.createElement('a');
+            foundationDashboard.href = target.href;
+            foundationDashboard.textContent = 'Dash Board Foundation';
+            nav.append(foundationDashboard);
+        }
         for (const control of main.querySelectorAll('a[href], button, [role="tab"]')) {
             if (!practiceLabel.test(normalize(control.textContent))) continue;
             control.textContent = 'Flash Card';
