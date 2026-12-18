@@ -8,7 +8,62 @@
         && url.searchParams.get('quizsection') === 'herbs';
     const isSelector = url => isHerbsQuiz(url) && !url.hash
         && [...url.searchParams.keys()].every(key => ['track', 'quizsection', 'lang', 'from'].includes(key));
-    if (!main || !isSelector(referrer) || isSelector(page) || main.querySelector('[data-single-herbs-quiz-return]')) {
+    if (!main) {
+        return;
+    }
+    if (isSelector(page)) {
+        const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, ' ').trim();
+        const chapters = [
+            [1, "The theory and concepts of Chinese herbal medicine", "Teoría y conceptos de la medicina herbal china"],
+            [2, "Herbs that release the Exterior", "Hierbas que liberan el Exterior"],
+            [3, "Herbs that clear Heat", "Hierbas que eliminan el Calor"],
+            [4, "Herbs that drain downwards", "Hierbas que drenan hacia abajo"],
+            [5, "Herbs that expel Wind-Dampness", "Hierbas que expulsan Viento-Humedad"],
+            [6, "Herbs that transform Dampness", "Hierbas que transforman la Humedad"],
+            [7, "Aromatic substances for transforming Dampness, external application, and opening the orifices", "Sustancias aromáticas que transforman Humedad, uso externo y apertura de orificios"],
+            [8, "Herbs that transform Phlegm", "Hierbas que transforman la Flema"],
+            [9, "Herbs that relieve food stagnation, expel parasites, and induce vomiting", "Hierbas que alivian estancamiento de alimentos, expulsan parásitos e inducen vómito"],
+            [10, "Herbs that regulate the Qi", "Hierbas que regulan el Qi"],
+            [11, "Herbs that regulate the Blood", "Hierbas que regulan la Sangre"],
+            [12, "Herbs that stop bleeding", "Hierbas que detienen el sangrado"],
+            [13, "Herbs that warm the Interior and expel Cold", "Hierbas que calientan el Interior y expulsan Frío"],
+            [14, "Herbs that tonify", "Hierbas que tonifican"],
+            [15, "Herbs that stabilize and bind", "Hierbas que estabilizan y contienen"],
+            [16, "Substances that calm the Mind", "Sustancias que calman la Mente"],
+            [17, "Herbs that subdue Liver-Yang and extinguish Liver-Wind", "Hierbas que someten Yang de Hígado y extinguen Viento de Hígado"],
+        ];
+        const category = new Map(chapters.flatMap(([id, en, es]) => [[normalize(en), id], [normalize(es), id]]));
+        const spanish = (page.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
+        const prefix = page.pathname.slice(0, -board.length);
+        const controls = main.querySelectorAll('a, button, [role="button"]');
+        for (const control of controls) {
+            const title = normalize(control.textContent);
+            const chapter = category.get(title);
+            const general = /^(single herbs quiz|cuestionario de hierbas individuales)( |$)/.test(title);
+            if (!chapter && !general) {
+                continue;
+            }
+            const suffix = spanish ? '-es' : '';
+            const activity = new URL(prefix + '/study-guide/comparisons/single-herb-practice' + suffix + '.html', page.origin);
+            if (chapter) {
+                activity.searchParams.set('chapter', chapter);
+            }
+            if (control.matches('a')) {
+                control.href = activity.href;
+            }
+            control.addEventListener('click', event => {
+                if (control.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                location.assign(activity);
+            }, true);
+        }
+        return;
+    }
+    if (!isSelector(referrer) || main.querySelector('[data-single-herbs-quiz-return]')) {
         return;
     }
     if (!isBoard(page) && !page.pathname.includes('/mod/quiz/')) {

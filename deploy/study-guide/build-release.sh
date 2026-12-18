@@ -58,6 +58,8 @@ for required in \
     single-herb-practice.html \
     single-herb-practice-es.html \
     single-herb-practice-redirect.js \
+    single-herb-quiz.js \
+    single-herb-quiz.css \
     name-traps.html \
     name-traps-es.html \
     herb-families.html \

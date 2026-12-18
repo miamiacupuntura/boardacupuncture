@@ -2,7 +2,6 @@
 """Install the return link used by the Single Herbs Quiz and its existing practice alias."""
 import argparse
 import os
-import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,17 +10,20 @@ from urllib.request import urlopen
 
 FILES = {
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
-    'study-guide/comparisons/single-herb-practice-redirect.js': b'destination.hash = incoming.hash',
-    'study-guide/comparisons/single-herb-practice.html': b'single-herb-practice-redirect.js',
-    'study-guide/comparisons/single-herb-practice-es.html': b'single-herb-practice-redirect.js',
+    'study-guide/comparisons/single-herb-practice.html': b'single-herb-quiz.js',
+    'study-guide/comparisons/single-herb-practice-es.html': b'single-herb-quiz.js',
+    'study-guide/comparisons/single-herb-quiz.js': b'herb-comparison-bank-data.json',
+    'study-guide/comparisons/single-herb-quiz.css': b'.single-herb-quiz',
+    'study-guide/comparisons/herb-comparison-bank-data.json': b'"questions"',
+    'study-guide/comparisons/herb-comparison-bank-translations-es.json': b'"questions"',
 }
 REGISTER = r'''
 define('CLI_SCRIPT', true);
 require getcwd() . '/config.php';
-$tag = '<script defer src="' . (new moodle_url('/blocks/menu/single-herbs-quiz-return.js', ['v' => 2]))->out()
+$tag = '<script defer src="' . (new moodle_url('/blocks/menu/single-herbs-quiz-return.js', ['v' => 3]))->out()
     . '"></script>';
 $head = (string)($CFG->additionalhtmlhead ?? '');
-$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=1"></script>~', '', $head);
+$updated = preg_replace('~<script defer src="[^"]*/blocks/menu/single-herbs-quiz-return\.js\?v=[12]"></script>~', '', $head);
 if (!str_contains($updated, $tag)) {
     $updated = rtrim($updated) . PHP_EOL . $tag;
 }
@@ -33,21 +35,24 @@ if ($updated !== $head && !set_config('additionalhtmlhead', $updated)) {
 
 def install(args):
     guide = args.guide.resolve(strict=True)
+    if not (args.moodle / 'blocks/menu/herbology-board.php').is_file():
+        raise ValueError('No se encontró Herbology Board en esta instalación de Moodle.')
     installed = {}
     try:
         for relative, marker in FILES.items():
+            prefix = 'study-guide/'
+            path = guide / relative[len(prefix):] if relative.startswith(prefix) else args.moodle / relative
+            old = path.read_bytes() if path.exists() else None
+            if path.suffix == '.json' and old is not None and marker in old:
+                continue
             with urlopen(f'{args.source_url.rstrip("/")}/{relative}', timeout=30) as response:
                 content = response.read()
             if marker not in content:
                 raise ValueError(f'Archivo no reconocido: {relative}.')
-            prefix = 'study-guide/'
-            path = guide / relative[len(prefix):] if relative.startswith(prefix) else args.moodle / relative
-            old = path.read_bytes() if path.exists() else None
             if old == content:
                 continue
-            if path.suffix == '.html' and old is not None and old != content.replace(b'.js?v=2"', b'.js"'):
-                # A live custom alias takes precedence over the repository copy.
-                continue
+            if path.suffix == '.html' and old is not None and b'single-herb-practice-destination' not in old:
+                raise ValueError(f'{path.name} tiene una versión distinta del enlace antiguo.')
             replace(path, content)
             installed[path] = old
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
@@ -58,23 +63,7 @@ def install(args):
             else:
                 replace(path, old)
         raise
-    print('Actualizado. El botón de regreso deja intacto el destino original de cada categoría.')
-    report_quiz_routes(args.moodle / 'blocks/menu/herbology-board.php')
-
-
-def report_quiz_routes(board):
-    if not board.is_file():
-        print('No se encontró el código de Herbology Board para comprobar los destinos.')
-        return
-    source = board.read_text(encoding='utf-8', errors='replace')
-    interesting = re.compile(r'quizsection|single-herb-practice|Single Herbs Quiz by category|single.?herb.*quiz', re.I)
-    print('Rutas configuradas en Herbology Board:')
-    matches = [(number, line) for number, line in enumerate(source.splitlines(), 1) if interesting.search(line)]
-    for number, line in matches[:30]:
-        print(f'{number} · {line.strip()[:300]}')
-    if not matches:
-        print('La página carga esas rutas desde otro archivo.')
-
+    print('Instalado. Las categorías de Single Herbs Quiz abren su actividad con enlace de regreso.')
 
 def replace(path, content):
     with TemporaryDirectory(prefix='.single-herbs-quiz-', dir=path.parent) as temp:

@@ -1,0 +1,14 @@
+.single-herb-quiz { max-width: 900px; }
+.single-herb-quiz .quiz-back { display: inline-block; margin: 0 0 1rem; color: #155779; font-weight: 700; }
+.single-herb-quiz section { background: #fff; border: 1px solid #c6dae5; border-radius: .85rem; padding: clamp(1rem, 4vw, 2rem); }
+.single-herb-quiz :is(.quiz-actions, .quiz-options) { display: grid; gap: .7rem; margin: 1rem 0; }
+.single-herb-quiz .quiz-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.single-herb-quiz :is(button, select) { min-height: 44px; padding: .65rem .9rem; border: 1px solid #9eb8c9; border-radius: .5rem; font: inherit; }
+.single-herb-quiz button { color: white; background: #175777; cursor: pointer; }
+.single-herb-quiz .quiz-options button { text-align: left; background: #f4f8fa; color: #173448; }
+.single-herb-quiz .quiz-options button[data-result="correct"] { background: #e1f5e9; border-color: #287a53; }
+.single-herb-quiz .quiz-options button[data-result="incorrect"] { background: #fce9e6; border-color: #a1483a; }
+.single-herb-quiz .quiz-options button:disabled { cursor: default; }
+.single-herb-quiz :is(button, select, a):focus-visible { outline: 3px solid #a64c15; outline-offset: 3px; }
+.single-herb-quiz .quiz-explanation { white-space: pre-line; }
+.single-herb-quiz .quiz-progress { color: #466376; font-size: .95rem; }
