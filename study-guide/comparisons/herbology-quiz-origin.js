@@ -383,6 +383,10 @@
         titleBar.className = 'board-dashboard-title-bar';
         titleBar.textContent = `${moduleTitle} Dash Board`;
         toolbar.before(titleBar);
+        if (isFoundationGuide(page)) {
+            const libraryTitle = main.querySelector('#foundations-library-title');
+            if (libraryTitle) libraryTitle.textContent = titleBar.textContent;
+        }
         const sectionLabels = [
             [/^(?:lecture|leccion|main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
             [/^(?:comparisons?|comparacion(?:es)?)$/, 'Comparison', 'Comparación'],
