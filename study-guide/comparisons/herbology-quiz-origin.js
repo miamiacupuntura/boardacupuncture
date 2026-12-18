@@ -382,10 +382,19 @@
         const titleBar = document.createElement('h2');
         titleBar.className = 'board-dashboard-title-bar';
         titleBar.textContent = `${moduleTitle} Dash Board`;
+        let libraryTitle = null;
+        if (foundations) {
+            libraryTitle = main.querySelector('#foundations-library-title');
+        } else if (isLibrary(page)) {
+            const herbologyTitle = /^(?:(?:chinese )?herbology(?: study guide| dash ?board| comprehensive review)?|(?:guia de estudio de )?herbologia(?: china)?)$/;
+            libraryTitle = [...main.querySelectorAll('h1, h2, h3')].find(candidate =>
+                herbologyTitle.test(normalize(candidate.textContent)));
+        }
         toolbar.before(titleBar);
-        if (isFoundationGuide(page)) {
-            const libraryTitle = main.querySelector('#foundations-library-title');
-            if (libraryTitle) libraryTitle.textContent = titleBar.textContent;
+        if (libraryTitle) {
+            const id = libraryTitle.id;
+            libraryTitle.remove();
+            if (id) titleBar.id = id;
         }
         const sectionLabels = [
             [/^(?:lecture|leccion|main study guide|guia principal|guia principal de estudio|guia de estudio principal)$/, 'Lecture', 'Lección'],
