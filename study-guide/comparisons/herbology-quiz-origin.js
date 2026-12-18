@@ -246,6 +246,10 @@
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
+    const foundationsGuideControls = guideHome && foundations
+        ? main.querySelector('.foundations-library__nav') : null;
+    const guideLanguage = foundationsGuideControls?.querySelector('a[lang]');
+    if (guideLanguage) nav.append(guideLanguage);
     const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
     const previousPage = foundations
@@ -279,8 +283,9 @@
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
     const primarySelector = '.quiz-back,[data-herbology-quiz-origin],[data-single-herbs-quiz-return]';
     const previous = [...main.querySelectorAll(primarySelector)];
-    if (studyModule) {
-        const dashboardLink = [...main.querySelectorAll('.module-library__nav a[href]')].find(link =>
+    const guideControls = studyModule ? main.querySelector('.module-library__nav') : foundationsGuideControls;
+    if (guideControls) {
+        const dashboardLink = [...guideControls.querySelectorAll('a[href]')].find(link =>
             isDashboard(new URL(link.href, page)));
         if (dashboardLink && !previous.includes(dashboardLink)) previous.push(dashboardLink);
     }
@@ -303,6 +308,7 @@
     primary.dataset.herbologyQuizOrigin = '';
     if (currentSection) toolbar.prepend(primary);
     else main.prepend(primary);
+    if (foundationsGuideControls && !foundationsGuideControls.children.length) foundationsGuideControls.remove();
 
     const existing = [...main.querySelectorAll('a[href], button, [role="button"]')].filter(control =>
         control !== primary && !foundations && topic && (backLabel.test(normalize(control.textContent))
