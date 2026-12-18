@@ -12,6 +12,14 @@
     const isFoundation = url => isFoundationGuide(url) || isFoundationPlayer(url)
         || (url?.origin === page.origin && foundationArticle.test(url.pathname));
     const foundations = isFoundation(page);
+    const moduleNames = new Map([
+        ['pointlocation', ['Acupuncture', 'Acupuntura']],
+        ['biomedicine', ['Biomedicine', 'Biomedicina']],
+        ['cleanneedle', ['CNT', 'CNT']],
+    ]);
+    const moduleGuide = url => url?.origin === page.origin && url.pathname.endsWith(guide)
+        && ['library', null, ''].includes(url.searchParams.get('view')) && moduleNames.get(url.searchParams.get('area'));
+    const studyModule = moduleGuide(page);
     const formulaPractice = /\/study-guide\/comparisons\/formula-practice(?:-es)?\.html$/.test(page.pathname);
     const modificationsPractice = formulaPractice && page.searchParams.get('scope') === 'modifications';
     const staticActivity = /\/study-guide\/comparisons\/(?:single-herb-practice|formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|formula-modifications?(?:-practice|-quiz)?|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$/;
@@ -20,9 +28,10 @@
     const isLibrary = url => url?.origin === page.origin && url.pathname.endsWith(guide)
         && url.searchParams.get('area') === 'herbology';
     const isActivity = url => url?.origin === page.origin
-        && (isFoundation(url) || isLibrary(url) || isBoard(url) || staticActivity.test(url.pathname)
+        && (isFoundation(url) || isLibrary(url) || moduleGuide(url) || isBoard(url) || staticActivity.test(url.pathname)
             || /\/mod\/quiz\/[^/]+\.php$/.test(url.pathname));
     const localPath = url => url.pathname + url.search + url.hash;
+    const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
     const tracks = new Map([
         ['herbs', 'practice'], ['formulas', 'practice'], ['domains', 'practice'],
         ['quiz', 'quiz'], ['formula_modifications', 'quiz'], ['clinical_cases', 'quiz'], ['clinicalcases', 'quiz'],
@@ -40,7 +49,7 @@
             return url.searchParams.get('simulation') === '1' ? 'simulation' : 'exams';
         }
         if (isFoundation(url)) return /(?:flashcards|case-histories)(?:-es)?\.html$/.test(url.pathname) ? 'practice' : 'guide';
-        if (isLibrary(url)) return 'guide';
+        if (isLibrary(url) || moduleGuide(url)) return 'guide';
         if (isBoard(url)) {
             const track = (url.searchParams.get('track') || '').toLowerCase().replace(/-/g, '_');
             return tracks.get(track) || (/quiz|dui_?yao|formula_modifications|clinical_?cases/.test(track) ? 'quiz' : null);
@@ -69,9 +78,9 @@
             && /^formula[ _-]?modifications$/.test(url.searchParams.get('track') || '');
         const formulaGuide = formulaPractice && url.origin === page.origin
             && /\/study-guide\/comparisons\/formula-navigator(?:-es)?\.html$/.test(url.pathname);
-        const dashboard = foundations && url.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
+        const dashboard = foundations && isDashboard(url);
         if (foundations ? !isFoundation(url) && !dashboard
-            : isFoundation(url) || (!sectionFor(url) && !dashboard && !modificationsLauncher && !formulaGuide)) return null;
+            : isFoundation(url) || moduleGuide(url) || (!sectionFor(url) && !dashboard && !modificationsLauncher && !formulaGuide)) return null;
         url.searchParams.delete('sesskey');
         return url;
     };
@@ -89,7 +98,7 @@
     toolbar.className = 'herbology-navigation';
     const nav = document.createElement('nav');
     nav.className = 'herbology-navigation__links';
-    const subject = foundations ? 'Foundations' : 'Herbology';
+    const subject = studyModule ? studyModule[spanish ? 1 : 0] : foundations ? 'Foundations' : 'Herbology';
     nav.setAttribute('aria-label', spanish ? `Navegación de ${subject}` : `${subject} navigation`);
     const sections = [
         ['guide', 'Study Guide', 'Guía de estudio', 'library', 'library'],
@@ -100,8 +109,29 @@
         ['simulation', 'Simulation', 'Simulación', 'simulation', 'simulation'],
     ];
     if (currentSection) {
+        const sectionTargets = new Map();
         for (const [id, en, es, foundationView, herbologyTrack] of sections) {
             const link = document.createElement('a');
+            link.textContent = spanish ? es : en;
+            if (studyModule) {
+                const panel = main.querySelector(`[data-section="${id === 'guide' ? 'main' : id}"]`);
+                const anchor = panel?.querySelector('[id^="module-library-"]')?.id;
+                if (id !== 'guide' && (!anchor || !panel.querySelector('a[href]'))) {
+                    const unavailable = document.createElement('span');
+                    unavailable.setAttribute('role', 'link');
+                    unavailable.setAttribute('aria-disabled', 'true');
+                    unavailable.textContent = link.textContent;
+                    nav.append(unavailable);
+                    continue;
+                }
+                const url = new URL(page);
+                url.searchParams.delete('sesskey');
+                url.hash = id === 'guide' ? '' : anchor;
+                link.href = url.href;
+                sectionTargets.set(url.hash, link);
+                nav.append(link);
+                continue;
+            }
             const studyGuide = foundations || id === 'guide';
             const url = new URL(subdirectory + (studyGuide ? guide : board), page.origin);
             if (studyGuide) {
@@ -117,8 +147,15 @@
                 url.searchParams.set(key, localPath(source));
             }
             link.href = url.href;
-            link.textContent = spanish ? es : en;
             nav.append(link);
+        }
+        if (studyModule) {
+            const highlight = () => {
+                for (const link of sectionTargets.values()) link.removeAttribute('aria-current');
+                (sectionTargets.get(location.hash) || sectionTargets.get(''))?.setAttribute('aria-current', 'location');
+            };
+            highlight();
+            window.addEventListener('hashchange', highlight);
         }
         toolbar.append(nav);
         main.prepend(toolbar);
@@ -207,7 +244,7 @@
     if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
     const heading = main.querySelector('h1, h2')?.textContent || document.title;
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
-    const guideHome = (isFoundationGuide(page) || isLibrary(page))
+    const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
         && ['library', null, ''].includes(page.searchParams.get('view'));
     const label = guideHome ? (spanish ? '← Panel principal' : '← Dashboard')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
@@ -242,6 +279,11 @@
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
     const primarySelector = '.quiz-back,[data-herbology-quiz-origin],[data-single-herbs-quiz-return]';
     const previous = [...main.querySelectorAll(primarySelector)];
+    if (studyModule) {
+        const dashboardLink = [...main.querySelectorAll('.module-library__nav a[href]')].find(link =>
+            isDashboard(new URL(link.href, page)));
+        if (dashboardLink && !previous.includes(dashboardLink)) previous.push(dashboardLink);
+    }
     if (formulaPractice) {
         const guideBack = [...document.querySelectorAll('.comparison-topbar a[href]')].find(link =>
             link.hasAttribute('data-quiz-guide-back') ||
@@ -281,7 +323,7 @@
     function attachStyles() {
         const stylesheet = document.createElement('link');
         stylesheet.rel = 'stylesheet';
-        stylesheet.href = new URL('herbology-quiz-origin.css?v=2', assets).href;
+        stylesheet.href = new URL('herbology-quiz-origin.css?v=3', assets).href;
         document.head.append(stylesheet);
     }
 

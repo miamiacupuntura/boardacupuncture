@@ -54,7 +54,7 @@ a.herbology-quiz-back:focus-visible {
     min-width: 0;
 }
 
-.herbology-navigation__links a {
+.herbology-navigation__links :is(a, span[aria-disabled]) {
     align-items: center;
     border: 1px solid transparent;
     border-radius: 7px;
@@ -64,6 +64,12 @@ a.herbology-quiz-back:focus-visible {
     min-height: 40px;
     padding: .35rem .7rem;
     text-decoration: none;
+}
+
+.herbology-navigation__links span[aria-disabled] {
+    color: #62748a;
+    cursor: default;
+    opacity: .68;
 }
 
 .herbology-navigation__links a:hover {
@@ -87,7 +93,7 @@ a.herbology-quiz-back:focus-visible {
         padding: .55rem;
     }
 
-    .herbology-navigation__links a {
+    .herbology-navigation__links :is(a, span[aria-disabled]) {
         padding-inline: .55rem;
     }
 }
