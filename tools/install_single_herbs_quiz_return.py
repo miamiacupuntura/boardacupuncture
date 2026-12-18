@@ -27,12 +27,12 @@ $script = static function(string $path, int $version): string {
     return '<script defer src="' . (new moodle_url($path, ['v' => $version]))->out() . '"></script>';
 };
 $tags = [
-    $script('/study-guide/comparisons/herbology-quiz-origin.js', 10),
+    $script('/study-guide/comparisons/herbology-quiz-origin.js', 11),
     $script('/blocks/menu/single-herbs-quiz-return.js', 6),
 ];
 $head = (string)($CFG->additionalhtmlhead ?? '');
 $updated = preg_replace(
-    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=[1-9])"></script>~',
+    '~<script defer src="[^"]*(?:/blocks/menu/single-herbs-quiz-return\.js\?v=[1-5]|/study-guide/comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|10))"></script>~',
     '', $head
 );
 foreach ($tags as $tag) {
@@ -50,7 +50,7 @@ STATIC_ACTIVITY = re.compile(
     r'(?:formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?(?:-v[0-9]+)?|'
     r'formula-modifications?-(?:practice|quiz)|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$', re.I
 )
-ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=10"></script>'
+ORIGIN_TAG = b'<script defer src="herbology-quiz-origin.js?v=11"></script>'
 
 
 def update_static_navigation(guide, installed):
@@ -62,7 +62,7 @@ def update_static_navigation(guide, installed):
         if ORIGIN_TAG in original:
             continue
         updated, prior = re.subn(
-            rb'<script defer src="herbology-quiz-origin\.js\?v=[1-9]"></script>',
+            rb'<script defer src="herbology-quiz-origin\.js\?v=(?:[1-9]|10)"></script>',
             ORIGIN_TAG, original, count=1
         )
         if not prior:
@@ -93,14 +93,20 @@ def update_static_navigation(guide, installed):
             installed[path] = original
 
 
-def update_foundations_navigation(guide, installed):
+def update_chapter_navigation(guide, installed, include_point_location=False):
     tag = ORIGIN_TAG.replace(b'src="', b'src="../comparisons/', 1)
-    for path in (guide / 'foundations').glob('*.html'):
+    pages = list((guide / 'foundations').glob('*.html'))
+    if include_point_location:
+        pages.extend(
+            path for chapter in ('channel-pathways', 'point-contraindications')
+            if (path := guide / chapter / 'index.html').is_file()
+        )
+    for path in pages:
         original = path.read_bytes()
         if tag in original:
             continue
         updated, prior = re.subn(
-            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=[1-9]"></script>',
+            rb'<script defer src="../comparisons/herbology-quiz-origin\.js\?v=(?:[1-9]|10)"></script>',
             tag, original, count=1,
         )
         if not prior:
@@ -135,7 +141,7 @@ def install(args):
             replace(path, content)
             installed[path] = old
         update_static_navigation(guide, installed)
-        update_foundations_navigation(guide, installed)
+        update_chapter_navigation(guide, installed, include_point_location=True)
         subprocess.run(['php', '-r', REGISTER], cwd=args.moodle, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError):
         for path, old in reversed(installed.items()):
@@ -169,7 +175,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         if args.prepare_foundations:
-            update_foundations_navigation(args.prepare_foundations, {})
+            update_chapter_navigation(args.prepare_foundations, {})
         else:
             install(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
