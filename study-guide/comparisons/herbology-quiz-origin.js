@@ -36,9 +36,13 @@
     const studyModule = moduleGuide(page);
     const pointChapter = url => url?.origin === page.origin
         && /\/study-guide\/(?:channel-pathways|point-contraindications)\/(?:index\.html)?$/.test(url.pathname);
+    const moodleCourse = url => url?.origin === page.origin && url.pathname.endsWith('/course/view.php');
     const moodleActivity = url => url?.origin === page.origin
         && /\/mod\/[a-z0-9_]+\/(?:view|attempt|review|summary|player)\.php$/.test(url.pathname);
-    const moduleSection = url => /^#module-library-(practice|quiz|mock)$/.exec(url.hash)?.[1];
+    const moduleSection = url => {
+        const section = /^#module-library-(main|comparison|secondary|practice|quiz|mock|exams|simulation)$/.exec(url.hash)?.[1];
+        return section === 'main' ? 'guide' : section === 'secondary' ? 'summary' : section;
+    };
     const parseOrigin = raw => {
         if (!raw || raw.length > 4096 || !raw.startsWith('/')) return null;
         try {
@@ -67,18 +71,19 @@
     const activityLauncher = [parseOrigin(page.searchParams.get(key)),
         parseOrigin(referrer?.searchParams.get(key)), referrer].find(url =>
         (moduleGuide(url) && moduleSection(url)) || pointChapter(url) || isFoundationGuide(url) || isBoard(url) || isLibrary(url));
-    const launchedMoodle = moodleActivity(page) && Boolean(activityLauncher);
-    const pointActivity = pointChapter(page) && ['#pathway-flashcards', '#flashcards',
-        '#quick-check', '#board-level-exam'].includes(page.hash);
-    if ((moodleActivity(page) && !launchedMoodle) || (pointChapter(page) && !pointActivity)) return;
+    const moduleCourse = moodleCourse(page) && moduleGuide(activityLauncher)
+        && ['exams', 'simulation'].includes(moduleSection(activityLauncher));
+    const launchedMoodle = moduleCourse || (moodleActivity(page) && Boolean(activityLauncher));
+    const isPointChapter = pointChapter(page);
+    if (moodleActivity(page) && !launchedMoodle) return;
     const foundations = isFoundation(page) || (launchedMoodle && isFoundationGuide(activityLauncher));
-    const moduleArea = studyModule ? page.searchParams.get('area') : pointActivity || (launchedMoodle && pointChapter(activityLauncher))
+    const moduleArea = studyModule ? page.searchParams.get('area') : isPointChapter || (launchedMoodle && pointChapter(activityLauncher))
         ? 'pointlocation'
         : launchedMoodle && moduleGuide(activityLauncher) ? activityLauncher.searchParams.get('area') : null;
     const isActivity = url => url?.origin === page.origin
         && (isFoundation(url) || isLibrary(url) || moduleGuide(url) || isBoard(url) || staticActivity.test(url.pathname)
             || isHerbReference(url) || isHerbAudio(url)
-            || moodleActivity(url) || pointChapter(url));
+            || moodleActivity(url) || pointChapter(url) || (url === page && moduleCourse));
     const localPath = url => url.pathname + url.search + url.hash;
     const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
     const tracks = new Map([
@@ -90,22 +95,26 @@
         ['practice', 'practice'], ['flashcards', 'practice'], ['quiz', 'quiz'], ['matching', 'quiz'],
         ['response', 'quiz'], ['patterns', 'quiz'], ['pathology', 'quiz'], ['mock', 'mock'],
         ['exams', 'exams'], ['simulation', 'simulation'],
+        ['secondary', 'summary'], ['zangfutips', 'comparison'],
     ]);
     const sectionFor = url => {
         if (url === page && launchedMoodle) {
             const section = moduleSection(activityLauncher) || sectionFor(activityLauncher);
-            return section && section !== 'guide' ? section : 'quiz';
+            return section || 'quiz';
         }
         if (pointChapter(url)) {
             return ({'#pathway-flashcards': 'practice', '#flashcards': 'practice',
-                '#quick-check': 'quiz', '#board-level-exam': 'mock'})[url.hash] || null;
+                '#quick-check': 'quiz', '#board-level-exam': 'mock', '#objective-11': 'comparison'})[url.hash] || 'guide';
         }
         if (isFoundationGuide(url)) return foundationViews.get(url.searchParams.get('view')) || 'guide';
         if (isFoundationPlayer(url)) {
             if (url.searchParams.has('mock')) return 'mock';
             return url.searchParams.get('simulation') === '1' ? 'simulation' : 'exams';
         }
-        if (isFoundation(url)) return /(?:flashcards|case-histories)(?:-es)?\.html$/.test(url.pathname) ? 'practice' : 'guide';
+        if (isFoundation(url)) {
+            if (/\/zang-fu-cam-fcm-comparison(?:-es)?\.html$/.test(url.pathname)) return 'comparison';
+            return /(?:flashcards|case-histories)(?:-es)?\.html$/.test(url.pathname) ? 'practice' : 'guide';
+        }
         if (isLibrary(url) || moduleGuide(url)) return 'guide';
         if (isBoard(url)) {
             const track = (url.searchParams.get('track') || '').toLowerCase().replace(/-/g, '_');
@@ -118,6 +127,12 @@
         if (isHerbReference(url) || isHerbAudio(url)) {
             if (/\/herb-comparison-bank(?:-es)?\.html$/.test(url.pathname)) {
                 return url.searchParams.get('mode') === 'flashcards' ? 'practice' : 'quiz';
+            }
+            if ((/\/comparisons\//.test(url.pathname) && !/\/formula-navigator/.test(url.pathname)) || /\/herbs-category-comparison\.php$/.test(url.pathname)) {
+                return 'comparison';
+            }
+            if (herbGuideline.test(url.pathname) || /\/(?:single-herbs|formula)-list\.php$/.test(url.pathname)) {
+                return 'summary';
             }
             return 'guide';
         }
@@ -162,6 +177,8 @@
     source.searchParams.delete('sesskey');
     if (localPath(source).length > 3500) source.searchParams.delete(key);
     const currentSection = sectionFor(page);
+    const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
+        && ['library', null, ''].includes(page.searchParams.get('view'));
     const subdirectory = assets.pathname.split('/study-guide/comparisons/')[0];
     const toolbar = document.createElement('div');
     toolbar.className = 'herbology-navigation';
@@ -170,13 +187,29 @@
     const subject = moduleArea ? moduleNames.get(moduleArea)[spanish ? 1 : 0] : foundations ? 'Foundations' : 'Herbology';
     nav.setAttribute('aria-label', spanish ? `Navegación de ${subject}` : `${subject} navigation`);
     const sections = [
-        ['guide', 'Study Guide', 'Guía de estudio', 'library', 'library'],
+        ['guide', 'Lecture', 'Lección'],
+        ['comparison', 'Comparison', 'Comparación'],
+        ['summary', 'Summary', 'Resumen'],
         ['practice', 'Flash Card', 'Flash Card', 'practice', 'herbs'],
         ['quiz', 'Quiz', 'Cuestionarios', 'quiz', 'quiz'],
         ['mock', 'Mock Exam', 'Simulacros', 'mock', 'mock'],
         ['exams', 'Exams', 'Exámenes', 'exams', 'exams'],
         ['simulation', 'Simulation', 'Simulación', 'simulation', 'simulation'],
     ];
+    const readingSections = new Map([
+        ['guide', ['board-lecture', 'main']],
+        ['comparison', ['board-comparison', 'comparison']],
+        ['summary', ['board-summary', 'secondary']],
+    ]);
+    const readingHash = id => {
+        const [anchor, modulePanel] = readingSections.get(id);
+        return moduleArea ? `#module-library-${modulePanel}` : `#${anchor}`;
+    };
+    const guideUrl = guideHome ? new URL(source) : new URL(subdirectory + guide, page.origin);
+    guideUrl.searchParams.set('area', moduleArea || (foundations ? 'foundations' : 'herbology'));
+    guideUrl.searchParams.set('view', 'library');
+    if (spanish) guideUrl.searchParams.set('lang', 'es');
+    const sectionTargets = new Map();
     let moduleSections = null;
     if (moduleArea) {
         const storageKey = `board-guide-sections:${moduleArea}`;
@@ -198,15 +231,26 @@
                 control.setAttribute('aria-label', 'Flash Card');
             }
         }
-        const sectionTargets = new Map();
         for (const [id, en, es, foundationView, herbologyTrack] of sections) {
             const link = document.createElement('a');
             link.textContent = spanish ? es : en;
+            if (readingSections.has(id)) {
+                const target = new URL(guideUrl);
+                target.hash = readingHash(id);
+                if (guideHome) {
+                    sectionTargets.set(target.hash, link);
+                    link.href = target.hash;
+                } else {
+                    link.href = target.href;
+                    if (id === currentSection) link.setAttribute('aria-current', 'location');
+                }
+                nav.append(link);
+                continue;
+            }
             if (moduleArea) {
-                const panel = main.querySelector(`[data-section="${id === 'guide' ? 'main' : id}"]`);
+                const panel = main.querySelector(`[data-section="${id}"]`);
                 const anchor = panel?.querySelector('[id^="module-library-"]')?.id;
-                if (id !== 'guide' && (studyModule || id !== currentSection)
-                        && moduleSections && !moduleSections.includes(id)) {
+                if ((studyModule || id !== currentSection) && moduleSections && !moduleSections.includes(id)) {
                     const unavailable = document.createElement('span');
                     unavailable.setAttribute('role', 'link');
                     unavailable.setAttribute('aria-disabled', 'true');
@@ -222,13 +266,13 @@
                     if (id === currentSection) link.setAttribute('aria-current', 'location');
                 }
                 url.searchParams.delete('sesskey');
-                url.hash = id === 'guide' ? '' : anchor || `module-library-${id}`;
+                url.hash = anchor || `module-library-${id}`;
                 link.href = url.href;
                 sectionTargets.set(url.hash, link);
                 nav.append(link);
                 continue;
             }
-            const studyGuide = foundations || id === 'guide';
+            const studyGuide = foundations;
             const url = new URL(subdirectory + (studyGuide ? guide : board), page.origin);
             if (studyGuide) {
                 url.searchParams.set('area', subject.toLowerCase());
@@ -239,32 +283,28 @@
             if (spanish) url.searchParams.set('lang', 'es');
             if (id === currentSection) {
                 link.setAttribute('aria-current', 'location');
-            } else if (id !== 'guide' || foundations) {
+            } else {
                 url.searchParams.set(key, localPath(source));
             }
             link.href = url.href;
             nav.append(link);
         }
-        if (studyModule) {
-            const highlight = () => {
-                for (const link of sectionTargets.values()) link.removeAttribute('aria-current');
-                (sectionTargets.get(location.hash) || sectionTargets.get(''))?.setAttribute('aria-current', 'location');
-            };
-            highlight();
-            window.addEventListener('hashchange', highlight);
-        }
         toolbar.append(nav);
         main.prepend(toolbar);
     }
 
-    if (studyModule || pointActivity) {
+    if (studyModule || isPointChapter || moduleCourse) {
         for (const link of main.querySelectorAll('a[href]')) {
             const destination = new URL(link.href, page);
-            if (!moodleActivity(destination) && !pointChapter(destination)) continue;
             const section = link.closest('[data-section]')?.dataset.section || currentSection;
-            if (!['practice', 'quiz', 'mock'].includes(section)) continue;
-            const launcher = new URL(source);
-            if (studyModule) launcher.hash = `module-library-${section}`;
+            const examCourse = studyModule && moodleCourse(destination) && ['exams', 'simulation'].includes(section);
+            if (!moodleActivity(destination) && !pointChapter(destination) && !examCourse) continue;
+            if (!section) continue;
+            const launcher = new URL(moduleCourse ? activityLauncher : source);
+            if (studyModule) {
+                const reading = section === 'main' ? 'guide' : section === 'secondary' ? 'summary' : section;
+                launcher.hash = readingSections.has(reading) ? readingHash(reading) : `module-library-${section}`;
+            }
             destination.searchParams.set(key, localPath(launcher));
             if (spanish && !destination.searchParams.has('lang')) destination.searchParams.set('lang', 'es');
             link.href = destination.href;
@@ -375,8 +415,6 @@
     if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
     const heading = main.querySelector('h1, h2')?.textContent || document.title;
     const isHerbologyQuiz = currentSection || isTargetActivity(page) || (isBoard(page) && card.test(normalize(heading)));
-    const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
-        && ['library', null, ''].includes(page.searchParams.get('view'));
     if (guideHome) {
         const moduleTitle = studyModule?.[0] || (foundations ? 'Foundation' : 'Herbology');
         const titleBar = document.createElement('h2');
@@ -405,9 +443,6 @@
             [/^(?:exams|examenes)$/, 'Classic Exam', 'Examen clásico'],
             [/^(?:simulation|simulacion|simulaciones)$/, 'Simulation Exam', 'Examen de simulación'],
         ];
-        const shortcutIds = new Map([
-            ['Lecture', 'board-lecture'], ['Comparison', 'board-comparison'], ['Summary', 'board-summary'],
-        ]);
         const shortcutTargets = new Map();
         if (isLibrary(page)) {
             const herbologyLabels = [...sectionLabels,
@@ -437,42 +472,45 @@
                 }
             }
         }
-        const guideTab = nav.firstElementChild;
-        const shortcutTabs = new Map();
-        for (const [english, id] of shortcutIds) {
-            const heading = shortcutTargets.get(english);
-            if (!heading) continue;
-            if (foundations) {
-                const tab = english === 'Lecture' ? guideTab : document.createElement('a');
-                const target = heading.closest('.foundations-library__group') || heading;
-                if (!target.id) target.id = id;
-                tab.href = `#${target.id}`;
-                tab.textContent = heading.textContent;
-                shortcutTabs.set(tab.hash, tab);
+        const herbResources = {
+            comparison: `/study-guide/comparisons/index${spanish ? '-es' : ''}.html`,
+            summary: `/study-guide/guidelines/chinese-herbal-medicine${spanish ? '-es' : ''}.html`,
+        };
+        for (const [id, en] of sections.slice(0, readingSections.size)) {
+            const hash = readingHash(id);
+            const heading = shortcutTargets.get(en);
+            if (!heading && isLibrary(page)) {
+                if (id === 'guide') {
+                    const chapters = main.querySelector('#study-guide-chapters');
+                    if (chapters) {
+                        nav.firstElementChild.href = `#${chapters.id}`;
+                        if (page.hash === hash) requestAnimationFrame(() => chapters.scrollIntoView());
+                    }
+                } else {
+                    const tab = sectionTargets.get(hash);
+                    tab.href = subdirectory + herbResources[id];
+                    sectionTargets.delete(hash);
+                    if (page.hash === hash) {
+                        location.replace(tab.href);
+                        return;
+                    }
+                }
+                continue;
             }
-            if (page.hash !== `#${id}`) continue;
+            if (!heading || studyModule) continue;
+            const target = heading.closest('.foundations-library__group') || heading;
+            if (!target.id) target.id = hash.slice(1);
+            if (target.id !== hash.slice(1)) {
+                const tab = sectionTargets.get(hash);
+                tab.href = `#${target.id}`;
+                sectionTargets.set(tab.hash, tab);
+            }
+            if (page.hash !== hash) continue;
             if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
             requestAnimationFrame(() => {
                 heading.focus({preventScroll: true});
                 heading.scrollIntoView();
             });
-        }
-        if (shortcutTabs.size) {
-            const extraTabs = [...shortcutTabs.values()].filter(tab => tab !== guideTab);
-            guideTab.after(...extraTabs);
-            const highlight = () => {
-                const active = shortcutTabs.get(location.hash) || guideTab;
-                nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
-                active.setAttribute('aria-current', 'location');
-                const languageLink = nav.querySelector('a.board-navigation-language');
-                if (languageLink) {
-                    const alternate = new URL(languageLink.href);
-                    alternate.hash = location.hash;
-                    languageLink.href = alternate.href;
-                }
-            };
-            highlight();
-            window.addEventListener('hashchange', highlight);
         }
     }
     const chapterHeader = foundationArticle.test(page.pathname) ? document.querySelector('.guide-topbar') : null;
@@ -485,7 +523,7 @@
     if (currentSection) {
         const targetLanguage = spanish ? 'en' : 'es';
         const languageLabel = spanish ? 'English' : 'Español';
-        const nativeLanguage = pointActivity ? document.querySelector('#language-toggle')
+        const nativeLanguage = isPointChapter ? document.querySelector('#language-toggle')
             : [...main.querySelectorAll('a[href]'),
                 ...document.querySelectorAll('.guide-topbar a[href], .comparison-topbar a[href], .guideline-topbar a[href]')].find(link => {
             if (toolbar.contains(link) || !languageControl(link)) return false;
@@ -515,14 +553,23 @@
             }
         }
         guideLanguage.lang = targetLanguage;
-        if (pointActivity) guideLanguage.classList.remove('language-toggle');
+        if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
-        if (guideHome && foundations && guideLanguage.matches('a')) {
-            const alternate = new URL(guideLanguage.href);
-            alternate.hash = page.hash;
-            guideLanguage.href = alternate.href;
-        }
         nav.append(guideLanguage);
+        if (guideHome) {
+            const highlight = () => {
+                const active = sectionTargets.get(location.hash) || nav.firstElementChild;
+                nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+                active.setAttribute('aria-current', 'location');
+                if (guideLanguage.matches('a')) {
+                    const alternate = new URL(guideLanguage.href);
+                    alternate.hash = location.hash;
+                    guideLanguage.href = alternate.href;
+                }
+            };
+            highlight();
+            window.addEventListener('hashchange', highlight);
+        }
     }
     const label = guideHome ? (spanish ? '← Panel principal' : '← Main Dash Board')
         : (spanish ? '← Volver a la página anterior' : '← Back to previous page');
@@ -534,7 +581,7 @@
     const moduleFallback = moduleArea && new URL(subdirectory + guide, page.origin);
     if (moduleFallback) {
         moduleFallback.search = new URLSearchParams({area: moduleArea, view: 'library', lang: spanish ? 'es' : 'en'});
-        moduleFallback.hash = `module-library-${currentSection}`;
+        moduleFallback.hash = readingSections.has(currentSection) ? readingHash(currentSection) : `module-library-${currentSection}`;
     }
     const origin = guideHome ? (isDashboard(explicit) ? explicit : new URL(subdirectory + '/my/?level=board', page.origin))
         : explicit || (launchedMoodle && allowedOrigin(localPath(activityLauncher)))
@@ -590,13 +637,20 @@
     primary.dataset.herbologyQuizOrigin = '';
     if (currentSection) toolbar.prepend(primary);
     else main.prepend(primary);
-    if (pointActivity) {
+    if (isPointChapter) {
         toolbar.classList.add('board-navigation-sticky');
+        window.addEventListener('hashchange', () => {
+            const activeSection = sectionFor(new URL(location.href));
+            const activeLink = nav.children[sections.findIndex(([id]) => id === activeSection)];
+            nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+            activeLink?.setAttribute('aria-current', 'location');
+        });
         const updateChapterLanguage = es => {
             nav.setAttribute('aria-label', es ? 'Navegación de Acupuntura' : 'Acupuncture navigation');
             sections.forEach(([, en, translated], index) => {
                 const link = nav.children[index];
                 link.textContent = es ? translated : en;
+                if (!link.matches('a[href]')) return;
                 const target = new URL(link.href);
                 target.searchParams.set('lang', es ? 'es' : 'en');
                 link.href = target.href;
@@ -608,16 +662,13 @@
     }
     if (currentSection) {
         if (isFoundationGuide(chapterGuide)) {
-            nav.firstElementChild.href = chapterGuide.href;
             chapterGuideLink.remove();
         } else if (isFoundationGuide(page)) {
             const linkedSection = legacyNavs.flatMap(container => [...container.querySelectorAll('a[href]')])
                 .map(link => new URL(link.href, page))
                 .find(target => isFoundationGuide(target) && target.searchParams.get('view') === 'library' && target.hash);
-            if (linkedSection) {
-                const tab = linkedSection.hash === '#practice-by-flash-card'
-                    ? nav.querySelector('a[href*="view=practice"]') : nav.firstElementChild;
-                tab.href = linkedSection.href;
+            if (linkedSection?.hash === '#practice-by-flash-card') {
+                nav.querySelector('a[href*="view=practice"]').href = linkedSection.href;
             }
         }
         const navigationTarget = href => {
