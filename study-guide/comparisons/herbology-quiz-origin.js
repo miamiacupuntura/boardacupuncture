@@ -4,6 +4,8 @@
     const key = 'quizreturn';
     const board = '/blocks/menu/herbology-board.php';
     const guide = '/blocks/myprogress/study-guide.php';
+    const formulaPractice = /\/study-guide\/comparisons\/formula-practice(?:-es)?\.html$/.test(page.pathname);
+    const modificationsPractice = formulaPractice && page.searchParams.get('scope') === 'modifications';
     const staticActivity = /\/study-guide\/comparisons\/(?:single-herb-practice|formula-practice|maciocia-formula-practice|dui-yao(?:-practice|-quiz)?|formula-modifications|miscellaneous-practice|(?:herbology-)?clinical-cases(?:-quiz)?)(?:-es)?\.html$/;
     const isBoard = url => url?.origin === page.origin && url.pathname.endsWith(board);
     const isMenu = url => isBoard(url) && url.searchParams.get('track') === 'quiz';
@@ -29,7 +31,13 @@
     const allowedOrigin = raw => {
         if (!raw || raw.length > 4096 || !raw.startsWith('/') || raw.startsWith('//')) return null;
         const url = new URL(raw, page.origin);
-        return isLibrary(url) || isMenu(url) ? url : null;
+        const modificationsLauncher = modificationsPractice && isBoard(url)
+            && /^formula[ _-]?modifications$/.test(url.searchParams.get('track') || '');
+        const formulaGuide = formulaPractice && url.origin === page.origin
+            && /\/study-guide\/comparisons\/formula-navigator(?:-es)?\.html$/.test(url.pathname);
+        if (!isLibrary(url) && !isMenu(url) && !modificationsLauncher && !formulaGuide) return null;
+        url.searchParams.delete('sesskey');
+        return url;
     };
     const referrer = document.referrer ? new URL(document.referrer) : null;
     const spanish = (page.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
@@ -76,7 +84,7 @@
     }
     if (!isActivity(page) && !isTargetActivity(page)) return;
 
-    const topic = topicFromUrl(page) || (!isMenu(page)
+    const topic = (modificationsPractice ? 'formula-modifications' : topicFromUrl(page)) || (!isMenu(page)
         ? topicFromText(main.querySelector('h1, h2')?.textContent || '') : null);
     const explicit = allowedOrigin(page.searchParams.get(key));
     const fromRedirect = isActivity(referrer) || isTargetActivity(referrer)
@@ -84,13 +92,16 @@
     const direct = referrer?.origin === page.origin ? allowedOrigin(localPath(referrer)) : null;
     const isHerbCategory = /\/single-herb-practice(?:-es)?\.html$/.test(page.pathname)
         && page.searchParams.has('chapter');
-    const fallback = new URL(isHerbCategory ? board + '?track=quiz&quizsection=herbs'
-        : guide + '?area=herbology&view=library', page.origin);
-    if (spanish) fallback.searchParams.set('lang', 'es');
+    const standaloneFormula = formulaPractice && !page.searchParams.has('from') && !modificationsPractice;
+    const fallback = standaloneFormula ? new URL(spanish ? 'formula-navigator-es.html' : 'formula-navigator.html', page)
+        : new URL(isHerbCategory ? board + '?track=quiz&quizsection=herbs'
+            : guide + '?area=herbology&view=library', page.origin);
+    if (spanish && !standaloneFormula) fallback.searchParams.set('lang', 'es');
     const heading = main.querySelector('h1, h2')?.textContent || document.title;
     const isHerbologyQuiz = isMenu(page) || staticActivity.test(page.pathname) || isTargetActivity(page)
         || (isBoard(page) && card.test(normalize(heading)));
-    const origin = explicit || fromRedirect || direct || remembered(topic) || (isHerbologyQuiz ? fallback : null);
+    const previousPage = formulaPractice ? direct || fromRedirect : fromRedirect || direct;
+    const origin = explicit || previousPage || remembered(topic) || (isHerbologyQuiz ? fallback : null);
     if (!origin || localPath(origin) === localPath(page)) return;
     remember(topic, origin);
 
@@ -103,6 +114,12 @@
     const backLabel = /^(back|go back|study guide|back to (?:the )?(?:study guide|library|quiz|quizzes|herbology quiz)|volver|regresar|guia de estudio|(?:volver|regresar) (?:a|al|a la) (?:guia de estudio|biblioteca|cuestionario|cuestionarios))$/;
     const primarySelector = '.quiz-back,[data-herbology-quiz-origin],[data-single-herbs-quiz-return]';
     const previous = [...main.querySelectorAll(primarySelector)];
+    if (formulaPractice) {
+        const guideBack = [...document.querySelectorAll('.comparison-topbar a[href]')].find(link =>
+            link.hasAttribute('data-quiz-guide-back') ||
+            /^(back to (the )?guide|volver a la guia)$/.test(normalize(link.textContent)));
+        if (guideBack && !previous.includes(guideBack)) previous.push(guideBack);
+    }
     const primary = previous.find(control => control.matches('a')) || document.createElement('a');
     for (const control of previous) {
         if (control !== primary) control.remove();
@@ -136,11 +153,20 @@
         }, {capture: true});
     }
     // Language switches and another page of the same activity keep the original launcher.
-    for (const link of main.querySelectorAll('a[href]')) {
+    const languageLinks = new Set(main.querySelectorAll('a[href]'));
+    if (formulaPractice) {
+        for (const link of document.querySelectorAll('.comparison-topbar a[data-practice-language]')) {
+            languageLinks.add(link);
+        }
+    }
+    for (const link of languageLinks) {
         if (link === primary || existing.includes(link) || !(link.matches('[data-practice-language],[hreflang]') ||
                 /^(english|espanol)$/.test(normalize(link.textContent)))) continue;
         const destination = destinationFromLink(link);
         if (destination) {
+            if (modificationsPractice) {
+                destination.searchParams.set('scope', 'modifications');
+            }
             destination.searchParams.set(key, localPath(origin));
             link.href = destination.href;
         }
