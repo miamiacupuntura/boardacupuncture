@@ -113,8 +113,8 @@
         ['guide', 'Study Guide', 'Guía de estudio'],
         ['practice', configurations.herbology?.practice?.label || 'Herbology Flash Card', 'Tarjetas de Herbología'],
         ['quiz', 'Quiz', 'Cuestionarios'],
-        ['mock', 'Mock Exam', 'Simulacros'],
         ['exams', 'Exams', 'Exámenes'],
+        ['mock', 'Mock Exam', 'Simulacros'],
         ['simulation', 'Simulation', 'Simulación'],
     ];
     const review = herbology && findStack(herbology, navigation.map(([key]) => key));
@@ -128,45 +128,26 @@
     cardUrl.searchParams.set('level', 'board');
     cardUrl.searchParams.delete('sesskey');
     cardUrl.hash = card.id;
-    const toolbar = document.createElement('div');
-    toolbar.className = 'herbology-navigation';
-    const dashboard = document.createElement('a');
-    const dashboardUrl = new URL(cardUrl);
-    dashboardUrl.hash = document.getElementById('region-main') ? '#region-main' : '';
-    dashboard.href = dashboardUrl.href;
-    dashboard.className = 'herbology-quiz-back';
-    dashboard.textContent = spanish ? '← Panel principal' : '← Dashboard';
-    toolbar.append(dashboard);
-
-    const nav = document.createElement('nav');
-    nav.className = 'herbology-navigation__links';
-    nav.setAttribute('aria-label', spanish ? 'Navegación de Herbología' : 'Herbology navigation');
     const reviewControls = controls(review.container);
     const availableLink = control => control.matches('a[href]:not([href="#"]):not([aria-disabled="true"])');
     for (const [key, english, translated] of navigation) {
         const matches = reviewControls.filter(control => identify(control) === key);
         const original = matches.find(availableLink) || review.buttons[key];
         const available = availableLink(original);
-        const control = available ? original : document.createElement('span');
         for (const duplicate of matches) {
-            if (!availableLink(duplicate) || (duplicate !== original && duplicate.href === original.href)) {
+            if (duplicate !== original && (!availableLink(duplicate) || duplicate.href === original.href)) {
                 duplicate.remove();
             }
         }
-        control.removeAttribute('style');
-        control.className = '';
-        control.textContent = spanish ? translated : english;
+        original.textContent = spanish ? translated : english;
         if (available) {
-            const target = new URL(control.href);
+            const target = new URL(original.href);
             if (target.origin === current.origin) {
                 target.searchParams.set('quizreturn', cardUrl.pathname + cardUrl.search + cardUrl.hash);
                 if (spanish) target.searchParams.set('lang', 'es');
-                control.href = target.href;
+                original.href = target.href;
             }
-        } else {
-            control.setAttribute('aria-disabled', 'true');
         }
-        nav.append(control);
     }
 
     const language = document.createElement('a');
@@ -175,8 +156,12 @@
     language.href = languageUrl.href;
     language.lang = spanish ? 'en' : 'es';
     language.textContent = spanish ? 'English' : 'Español';
-    nav.append(language);
-    toolbar.append(nav);
-    review.container.before(toolbar);
+    language.dataset.herbologyReviewLanguage = '';
+    const description = card.querySelector('p');
+    if (description && !review.container.contains(description)) {
+        description.append(' ', language);
+    } else {
+        review.container.after(language);
+    }
     review.container.dataset.reviewNavigation = 'herbology';
 })();

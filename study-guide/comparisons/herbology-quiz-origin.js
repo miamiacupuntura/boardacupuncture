@@ -151,7 +151,9 @@
         url.searchParams.delete('sesskey');
         return url;
     };
-    const spanish = (page.searchParams.get('lang') || document.documentElement.lang).toLowerCase().startsWith('es');
+    const displayLanguage = (isHerbMoodleResource(page) && page.searchParams.get('ui'))
+        || page.searchParams.get('lang') || document.documentElement.lang;
+    const spanish = displayLanguage.toLowerCase().startsWith('es');
     const main = document.querySelector('main,[role="main"],#region-main');
     if (!main) return;
 
@@ -402,7 +404,7 @@
                 const target = new URL(alternatePage || source, page);
                 target.search = source.search;
                 target.hash = source.hash;
-                target.searchParams.set('lang', targetLanguage);
+                target.searchParams.set(isHerbMoodleResource(page) && source.searchParams.has('ui') ? 'ui' : 'lang', targetLanguage);
                 guideLanguage.href = target.href;
             }
         }
@@ -593,12 +595,19 @@
         const preserveReturn = () => {
             const destination = inToolbar && link.getAttribute('href') !== '#'
                 ? new URL(link.href, page) : destinationFromLink(link);
-            if (!destination || destination.searchParams.get(key) === localPath(origin)) return;
+            if (!destination) return;
+            if (inToolbar && isHerbMoodleResource(page) && destination.pathname === page.pathname) {
+                for (const parameter of ['focus', 'chapter', 'section', 'category', 'herb', 'from']) {
+                    if (source.searchParams.has(parameter) && !destination.searchParams.has(parameter)) {
+                        destination.searchParams.set(parameter, source.searchParams.get(parameter));
+                    }
+                }
+            }
             if (modificationsPractice) {
                 destination.searchParams.set('scope', 'modifications');
             }
             destination.searchParams.set(key, localPath(origin));
-            link.href = destination.href;
+            if (link.href !== destination.href) link.href = destination.href;
         };
         preserveReturn();
         if (inToolbar && isHerbReference(page)) {
