@@ -100,9 +100,41 @@ echo $OUTPUT->header();
 .foundations-exams__panel h2{font-size:1.35rem;margin:0 0 12px}
 .foundations-exams__panel p{margin:0}
 .foundations-exams__panel .foundations-exams__empty{margin-top:10px;color:#48637a;font-size:.9rem}
-.foundations-exams__format-note{display:grid;gap:8px 16px;padding:10px 12px;border:1px solid #badbd4;border-inline-start:3px solid #087d75;border-radius:8px;background:#f0f8f6;font-size:.875rem;line-height:1.4}
-.foundations-exams__format-note strong{display:block;color:#0b5f55}
-.foundations-exams__format-note .foundations-exams__feedback-note{grid-column:1/-1;color:#37576c}
+.foundations-exams__format-note {
+    display: grid;
+    gap: 8px;
+    padding: 8px 8px 0;
+    border: 1px solid #d2e1e8;
+    border-radius: 10px;
+    background: #f8fafb;
+    font-size: .875rem;
+    line-height: 1.4;
+}
+.foundations-exams__format {
+    padding: 8px 12px;
+    border-inline-start: 3px solid #087d75;
+    border-radius: 7px;
+    background: #eaf6f3;
+    color: #254556;
+}
+.foundations-exams__format strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #0b5f55;
+}
+.foundations-exams__format--adaptive {
+    border-inline-start-color: #38689a;
+    background: #edf4fb;
+}
+.foundations-exams__format--adaptive strong {
+    color: #234f7a;
+}
+.foundations-exams__feedback-note {
+    grid-column: 1 / -1;
+    padding: 7px 12px 8px;
+    border-top: 1px solid #d8e4eb;
+    color: #37576c;
+}
 .foundations-exams__picker{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
 .foundations-exams__picker li{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .foundations-exams__exam-details{min-width:7rem}
@@ -150,9 +182,10 @@ echo $OUTPUT->header();
             <?php if ($publishedexams): ?>
                 <?php if (!$simulation): ?>
                     <div class="foundations-exams__format-note">
-                        <p><strong><?php echo s($modes['linear'][0]); ?></strong>
+                        <p class="foundations-exams__format"><strong><?php echo s($modes['linear'][0]); ?></strong>
                             <?php echo $spanish ? 'Las preguntas siguen un orden fijo.' : 'Questions follow a fixed order.'; ?></p>
-                        <p><strong><?php echo s($modes['adaptive'][0]); ?></strong>
+                        <p class="foundations-exams__format foundations-exams__format--adaptive">
+                            <strong><?php echo s($modes['adaptive'][0]); ?></strong>
                             <?php echo $spanish ? 'El orden de las preguntas se ajusta según tus respuestas.'
                                 : 'The question order adjusts based on your answers.'; ?></p>
                         <p class="foundations-exams__feedback-note"><?php
