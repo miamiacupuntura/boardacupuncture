@@ -31,6 +31,7 @@ FILES = {
     'blocks/myprogress/foundations-assessment-formats.php': b'foundations-exams__exam-details',
     'blocks/myprogress/admin-foundations-question-bank.php': b'approveclinicalquestion',
     'blocks/myprogress/foundations-clinical-lib.php': b'block_myprogress_foundations_clinical_exam_one',
+    'blocks/myprogress/foundations-clinical-cases.php': b'FOUNDATIONS_CLINICAL_CASES',
     'blocks/myprogress/foundations-clinical-admin.php': b'publishclinicalexam',
     'blocks/myprogress/foundations-exam-one.php': b'foundations-case-history',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',
