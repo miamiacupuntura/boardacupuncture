@@ -100,6 +100,9 @@ echo $OUTPUT->header();
 .foundations-exams__panel h2{font-size:1.35rem;margin:0 0 12px}
 .foundations-exams__panel p{margin:0}
 .foundations-exams__panel .foundations-exams__empty{margin-top:10px;color:#48637a;font-size:.9rem}
+.foundations-exams__format-note{display:grid;gap:8px 16px;padding:10px 12px;border:1px solid #badbd4;border-inline-start:3px solid #087d75;border-radius:8px;background:#f0f8f6;font-size:.875rem;line-height:1.4}
+.foundations-exams__format-note strong{display:block;color:#0b5f55}
+.foundations-exams__format-note .foundations-exams__feedback-note{grid-column:1/-1;color:#37576c}
 .foundations-exams__picker{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
 .foundations-exams__picker li{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .foundations-exams__exam-details{min-width:7rem}
@@ -119,7 +122,10 @@ echo $OUTPUT->header();
 .foundations-exams__source{display:inline-block;margin-top:8px}
 .foundations-exams__card h3{display:flex;justify-content:space-between;gap:10px;font-size:1rem;margin:0 0 6px}
 .foundations-exams a:focus-visible{outline:2px solid #185cca;outline-offset:3px}
-@media(min-width:700px){.foundations-exams__formats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){
+    .foundations-exams__formats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .foundations-exams__format-note{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <div class="foundations-exams<?php echo $simulation ? ' foundations-exams--simulation' : ''; ?>"
      lang="<?php echo s($language); ?>"<?php echo !$simulation ? ' data-foundations-classic-exams' : ''; ?>>
@@ -142,6 +148,18 @@ echo $OUTPUT->header();
             <?php endif; ?>
         <?php else: ?>
             <?php if ($publishedexams): ?>
+                <?php if (!$simulation): ?>
+                    <div class="foundations-exams__format-note">
+                        <p><strong><?php echo s($modes['linear'][0]); ?></strong>
+                            <?php echo $spanish ? 'Las preguntas siguen un orden fijo.' : 'Questions follow a fixed order.'; ?></p>
+                        <p><strong><?php echo s($modes['adaptive'][0]); ?></strong>
+                            <?php echo $spanish ? 'El orden de las preguntas se ajusta según tus respuestas.'
+                                : 'The question order adjusts based on your answers.'; ?></p>
+                        <p class="foundations-exams__feedback-note"><?php
+                            echo $spanish ? 'En ambos recibes una explicación después de cada respuesta.'
+                                : 'Both formats show an explanation after each answer.'; ?></p>
+                    </div>
+                <?php endif; ?>
                 <ul class="foundations-exams__picker" aria-label="<?php echo $spanish ? 'Exámenes publicados' : 'Published exams'; ?>">
                     <?php foreach ($publishedexams as $number): ?>
                         <?php $examlabel = $spanish ? "Examen $number" : "Exam $number"; ?>
