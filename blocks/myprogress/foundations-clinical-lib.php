@@ -3,6 +3,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+const BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE = 'clinical-exam-1';
+const BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES = ['epigastric-cold', 'night-waking'];
+const BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_TITLE = [
+    'en' => 'Clinical Cases Exam 1',
+    'es' => 'Examen de casos clínicos 1',
+];
+
 /** Load the editorial case catalogue. Student pages use only published snapshots. */
 function block_myprogress_foundations_clinical_catalogue(string $directory): array {
     $cases = json_decode(require(__DIR__ . '/foundations-clinical-cases.php'), true, 32, JSON_THROW_ON_ERROR);
@@ -49,4 +56,34 @@ function block_myprogress_foundations_case_progress(array $case, array $approved
 /** Return the bilingual vignette as stored alongside each approved question. */
 function block_myprogress_foundations_case_context(array $case): array {
     return ['title' => $case['title'], 'history' => $case['history']];
+}
+
+/** Identify the reviewed version of a question together with the vignette it uses. */
+function block_myprogress_foundations_clinical_exam_revision(array $question, array $context): string {
+    return hash('sha256', serialize([$question, $context]));
+}
+
+/** Return the six questions for Clinical Cases Exam 1 and their current approval status. */
+function block_myprogress_foundations_clinical_exam_one(array $cases, array $bank, string $directory): array {
+    $items = [];
+    foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $caseid) {
+        $case = $cases[$caseid];
+        $context = block_myprogress_foundations_case_context($case);
+        foreach ($case['questions'] as $id => $seed) {
+            $question = $bank[$id] ?? null;
+            $available = $question !== null && ($question['caseId'] ?? '') === $caseid;
+            $revision = $available ? block_myprogress_foundations_clinical_exam_revision($question, $context) : '';
+            $approvalpath = "$directory/clinical-approval-$id.json";
+            $approval = is_file($approvalpath) ? json_decode((string)file_get_contents($approvalpath), true) : [];
+            $approved = $available && (($approval['revision'] ?? '') === $revision
+                || (($question['status'] ?? '') === 'published' && ($question['caseContext'] ?? []) === $context));
+            $items[$id] = [
+                'case' => $caseid,
+                'topic' => $question['topic'] ?? $seed['topic'],
+                'revision' => $revision,
+                'question' => $approved ? array_replace($question, ['caseContext' => $context]) : null,
+            ];
+        }
+    }
+    return $items;
 }

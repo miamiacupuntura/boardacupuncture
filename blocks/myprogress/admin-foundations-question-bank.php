@@ -9,9 +9,11 @@ require_once(__DIR__ . '/foundations-question-drafts.php');
 require_once(__DIR__ . '/foundations-clinical-lib.php');
 $directory = $CFG->dataroot . '/foundations-question-drafts';
 $clinicalcases = block_myprogress_foundations_clinical_catalogue($directory);
+$clinicalexamcode = BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE;
 
 $spanish = preg_match('/^es(?:[_-]|$)/i', optional_param('lang', 'en', PARAM_ALPHANUMEXT)) === 1;
 $lang = $spanish ? 'es' : 'en';
+$clinicalexamtitle = BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_TITLE[$lang];
 $copy = static fn(string $en, string $es): string => $spanish ? $es : $en;
 $route = '/blocks/myprogress/admin-foundations-question-bank.php';
 $examnumber = optional_param('exam', 1, PARAM_INT);
@@ -807,6 +809,49 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('Moodle could not save the clinical case. Try again.',
             'Moodle no pudo guardar el caso clínico. Vuelve a intentarlo.');
+    }
+} elseif ($action === 'approveclinicalquestion' || $action === 'publishclinicalexam') {
+    $clinicalexamurl = new moodle_url($pageurl, ['panel' => 'clinical'], 'foundations-clinical-exam-one');
+    $clinicalexamfile = "$directory/case-$clinicalexamcode.json";
+    $bank = block_myprogress_foundations_read_drafts($directory) + $candidates;
+    $clinicalitems = block_myprogress_foundations_clinical_exam_one($clinicalcases, $bank, $directory);
+    try {
+        if (is_file($clinicalexamfile)) {
+            throw new DomainException('clinical exam already published');
+        }
+        if ($action === 'approveclinicalquestion') {
+            $approval = $clinicalitems[$id]['revision'] ?? '';
+            if ($approval === '' || $approval !== required_param('clinicalrevision', PARAM_ALPHANUM)) {
+                throw new DomainException('clinical question revision');
+            }
+            block_myprogress_foundations_validate_draft($bank[$id]);
+            $approvalfile = "$directory/clinical-approval-$id.json";
+            $approvalrevision = is_file($approvalfile) ? hash_file('sha256', $approvalfile) : '';
+            block_myprogress_foundations_write_draft($directory, "clinical-approval-$id", ['revision' => $approval], $approvalrevision);
+        } else {
+            $questions = [];
+            foreach ($clinicalitems as $item) {
+                if ($item['question'] === null) {
+                    throw new DomainException('pending clinical questions');
+                }
+                $questions[] = block_myprogress_foundations_validate_draft($item['question']) + $item['question'];
+            }
+            block_myprogress_foundations_write_draft($directory, "case-$clinicalexamcode", [
+                'title' => BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_TITLE,
+                'published' => time(),
+                'questions' => $questions,
+            ], '');
+        }
+        redirect($clinicalexamurl, $action === 'approveclinicalquestion'
+            ? $copy('Question approved for the clinical exam.', 'Pregunta aprobada para el examen de casos clínicos.')
+            : $copy('Clinical Cases Exam 1 is available to students.', 'El Examen de casos clínicos 1 está disponible para estudiantes.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (DomainException | InvalidArgumentException | RuntimeException $failure) {
+        $error = $action === 'approveclinicalquestion'
+            ? $copy('The question could not be approved. Check both languages and reload if it changed.',
+                'No se pudo aprobar la pregunta. Comprueba ambos idiomas y recarga si cambió.')
+            : $copy('The exam could not be published. Make sure all six current questions are approved and the exam is still pending.',
+                'No se pudo publicar el examen. Comprueba que las seis preguntas vigentes estén aprobadas y que el examen siga pendiente.');
     }
 } elseif ($action === 'publishcase') {
     $releaseid = required_param('case', PARAM_ALPHANUMEXT);
@@ -1646,10 +1691,18 @@ if ($exampublished || $canpublishexam || $examnumber > BLOCK_MYPROGRESS_FOUNDATI
     }
 }
 $allquestions = $savedquestions + $candidates;
+$clinicalexamitems = block_myprogress_foundations_clinical_exam_one($clinicalcases, $allquestions, $directory);
+$clinicalexamapproved = count(array_filter(array_column($clinicalexamitems, 'question')));
+$clinicalexamtotal = count($clinicalexamitems);
+$clinicalexamreleased = is_file("$directory/case-$clinicalexamcode.json");
+if ($clinicalexamreleased) {
+    $clinicalexamapproved = $clinicalexamtotal;
+}
+$clinicalexamurl = new moodle_url($pageurl, ['panel' => 'clinical'], 'foundations-clinical-exam-one');
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
-$showclinical = $id === '' && ($panel === 'clinical' || in_array($action, ['createcase', 'publishcase'], true));
+$showclinical = $id === '' && ($panel === 'clinical' || in_array($action, ['createcase', 'publishcase', 'publishclinicalexam'], true));
 $showguideline = $id === '' && $panel === 'guideline';
 $showquizbrowser = $id === '' && $panel === 'quizbank';
 $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showquizbrowser
@@ -2020,7 +2073,7 @@ echo $OUTPUT->header();
 .fom-bank__trash-control summary{cursor:pointer;border:1px solid #b36970;border-radius:5px;color:#872d37;padding:4px 9px;font-size:.88rem;font-weight:700}
 .fom-bank__trash-control form{padding:8px 0}
 .fom-bank__trash-control form button{background:#872d37;border-color:#872d37;color:#fff}
-#foundations-trash,#foundations-original-question,#foundations-later-questions{scroll-margin-top:8rem}
+#foundations-trash,#foundations-original-question,#foundations-later-questions,#foundations-clinical-exam-one,#foundations-clinical-exam-question{scroll-margin-top:8rem}
 .fom-bank__publication{margin:0 0 10px;padding:8px 10px;background:#f2f7f7;border-radius:6px}
 .fom-bank__publication .fom-bank__card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;margin:5px 0 0}
 .fom-bank__publication .fom-bank__card-actions button{margin:0;white-space:normal}
@@ -2226,6 +2279,16 @@ echo $OUTPUT->header();
             </div>
         </div>
         <div class="fom-bank__exam-grid">
+            <article class="fom-bank__exam-card" aria-labelledby="foundations-overview-clinical-exam-one">
+                <h4 id="foundations-overview-clinical-exam-one"><?php echo s($clinicalexamtitle); ?></h4>
+                <p><?php echo s($copy('Approved questions', 'Preguntas aprobadas')); ?>
+                    <strong><?php echo "$clinicalexamapproved / $clinicalexamtotal"; ?></strong></p>
+                <span class="fom-bank__badge<?php echo $clinicalexamreleased ? ' fom-bank__badge--published' : ''; ?>"><?php
+                    echo s($clinicalexamreleased ? $copy('Published', 'Publicado') : $copy('In preparation', 'En preparación')); ?></span>
+                <div class="fom-bank__card-actions">
+                    <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('Review clinical exam', 'Revisar examen clínico')); ?></a>
+                </div>
+            </article>
             <?php foreach ($examsummaries as $number => $summary): ?>
                 <?php
                 $exists = in_array($number, $examnumbers, true);
@@ -2625,7 +2688,25 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget', 'publishmock', 'assignquizreview'], true))): ?>
+    <?php if (!empty($clinicalexamitems[$id]['revision'])): ?>
+        <section class="fom-bank__panel" aria-labelledby="foundations-clinical-exam-question">
+            <h3 id="foundations-clinical-exam-question"><?php echo s($clinicalexamtitle); ?></h3>
+            <div class="fom-bank__card-actions">
+                <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('← Back to clinical exam', '← Volver al examen clínico')); ?></a>
+                <?php if ($clinicalexamreleased || $clinicalexamitems[$id]['question'] !== null): ?>
+                    <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Approved', 'Aprobada')); ?></span>
+                <?php else: ?>
+                    <form method="post" action="<?php echo $activeurl->out(); ?>">
+                        <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                        <input type="hidden" name="clinicalrevision" value="<?php echo s($clinicalexamitems[$id]['revision']); ?>">
+                        <button type="submit" name="action" value="approveclinicalquestion"><?php
+                            echo s($copy('Approve for clinical exam', 'Aprobar para el examen clínico')); ?></button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+    <?php if ($id !== '' && ($error === '' || in_array($action, ['review', 'applytheory', 'publishtarget', 'publishmock', 'assignquizreview', 'approveclinicalquestion'], true))): ?>
         <?php $card = $draft; require(__DIR__ . '/foundations-question-card.php'); ?>
     <?php endif; ?>
     <?php if ($id !== '' && !$isquestionpublished && $aienabled): ?>

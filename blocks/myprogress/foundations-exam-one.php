@@ -132,7 +132,7 @@ if ($total > 0 && (!$mock || $submitted)) {
 $index = $attempt['index'];
 $question = $questions[$questionindex] ?? null;
 $answer = $attempt['answers'][$index] ?? null;
-$history = $clinical ? ($snapshot['history'][$lang] ?? '') : ($question['caseContext']['history'][$lang] ?? '');
+$history = ($clinical ? ($snapshot['history'][$lang] ?? null) : null) ?? ($question['caseContext']['history'][$lang] ?? '');
 
 $PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());

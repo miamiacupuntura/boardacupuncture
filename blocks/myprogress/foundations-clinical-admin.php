@@ -13,6 +13,52 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
         <h3 id="foundations-clinical-admin"><?php echo s($copy('Clinical Cases exam', 'Examen de casos clínicos')); ?></h3>
         <a href="<?php echo $studentcasesurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a>
     </div>
+    <section class="fom-bank__question mb-3" id="foundations-clinical-exam-one" aria-labelledby="foundations-clinical-exam-one-title">
+        <h4 id="foundations-clinical-exam-one-title"><?php echo s($clinicalexamtitle); ?></h4>
+        <p><strong><?php echo "$clinicalexamapproved / $clinicalexamtotal"; ?></strong>
+            <?php echo s($copy('questions approved', 'preguntas aprobadas')); ?></p>
+        <div class="fom-bank__columns">
+            <?php foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $clinicalcasecode): ?>
+                <div>
+                    <h5><?php echo s($clinicalcases[$clinicalcasecode]['title'][$lang]); ?></h5>
+                    <ul>
+                        <?php foreach ($clinicalexamitems as $questionid => $item): ?>
+                            <?php if ($item['case'] !== $clinicalcasecode) {
+                                continue;
+                            } ?>
+                            <li>
+                                <?php if ($item['revision'] !== ''): ?>
+                                    <a href="<?php echo (new moodle_url($pageurl, [
+                                        'draft' => $questionid,
+                                    ], 'foundations-clinical-exam-question'))->out(); ?>"><?php
+                                        echo s($item['topic']); ?></a>
+                                <?php else: ?>
+                                    <?php echo s($item['topic']); ?>
+                                <?php endif; ?>
+                                · <?php echo s($clinicalexamreleased || $item['question'] !== null
+                                    ? $copy('Approved', 'Aprobada') : $copy('Pending', 'Pendiente')); ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <div class="fom-bank__card-actions">
+            <?php if ($clinicalexamreleased): ?>
+                <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>
+                <a href="<?php echo (new moodle_url('/blocks/myprogress/foundations-exam-one.php', [
+                    'case' => $clinicalexamcode, 'lang' => $lang,
+                ]))->out(); ?>"><?php echo s($copy('Open clinical exam', 'Abrir examen clínico')); ?></a>
+            <?php else: ?>
+                <form method="post" action="<?php echo $activeurl->out(); ?>">
+                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                    <button type="submit" name="action" value="publishclinicalexam"<?php
+                        echo $clinicalexamapproved < $clinicalexamtotal ? ' disabled' : ''; ?>><?php
+                        echo s($copy('Publish Clinical Cases Exam 1', 'Publicar Examen de casos clínicos 1')); ?></button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </section>
     <p><?php echo s($copy(
         'Review and approve the required questions, then publish the complete case when it is ready for students.',
         'Revisa y aprueba las preguntas requeridas. Después publica el caso completo cuando esté listo para los estudiantes.'
