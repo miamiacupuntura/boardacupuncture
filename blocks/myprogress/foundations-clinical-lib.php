@@ -58,6 +58,42 @@ function block_myprogress_foundations_case_context(array $case): array {
     return ['title' => $case['title'], 'history' => $case['history']];
 }
 
+/** Load the few case details that can be edited for the combined exam. */
+function block_myprogress_foundations_clinical_exam_details(string $directory, string $caseid, array $case): array {
+    preg_match('/\b(\d+)-year-old\b/', $case['history']['en'], $agematch);
+    $defaults = [
+        'age' => isset($agematch[1]) ? (int)$agematch[1] : null,
+        'duration' => $caseid === 'epigastric-cold'
+            ? ['en' => 'Several months', 'es' => 'Varios meses'] : ['en' => '', 'es' => ''],
+        'details' => ['en' => '', 'es' => ''],
+    ];
+    $path = "$directory/clinical-exam-details-$caseid.json";
+    $raw = is_file($path) ? (string)file_get_contents($path) : '';
+    $fields = (json_decode($raw, true) ?? []) + $defaults;
+    $context = block_myprogress_foundations_case_context($case);
+    foreach (['en', 'es'] as $lang) {
+        $history = $context['history'][$lang];
+        if ($fields['age'] !== $defaults['age'] && $fields['age'] !== null) {
+            $history = $lang === 'en'
+                ? preg_replace('/\b\d+(?=-year-old\b)/', (string)$fields['age'], $history, 1)
+                : preg_replace('/\b\d+(?= años\b)/u', (string)$fields['age'], $history, 1);
+        }
+        if ($fields['duration'][$lang] !== $defaults['duration'][$lang]) {
+            if ($caseid === 'epigastric-cold') {
+                $history = str_replace($lang === 'en' ? 'several months of ' : 'varios meses de ', '', $history);
+            }
+            if ($fields['duration'][$lang] !== '') {
+                $history .= "\n\n" . ($lang === 'en' ? 'Symptom duration: ' : 'Tiempo de evolución: ') . $fields['duration'][$lang];
+            }
+        }
+        if ($fields['details'][$lang] !== '') {
+            $history .= "\n\n" . ($lang === 'en' ? 'Additional findings: ' : 'Datos adicionales: ') . $fields['details'][$lang];
+        }
+        $context['history'][$lang] = $history;
+    }
+    return ['fields' => $fields, 'context' => $context, 'revision' => $raw === '' ? '' : hash('sha256', $raw)];
+}
+
 /** Identify the reviewed version of a question together with the vignette it uses. */
 function block_myprogress_foundations_clinical_exam_revision(array $question, array $context): string {
     return hash('sha256', serialize([$question, $context]));
@@ -68,7 +104,7 @@ function block_myprogress_foundations_clinical_exam_one(array $cases, array $ban
     $items = [];
     foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $caseid) {
         $case = $cases[$caseid];
-        $context = block_myprogress_foundations_case_context($case);
+        $context = block_myprogress_foundations_clinical_exam_details($directory, $caseid, $case)['context'];
         foreach ($case['questions'] as $id => $seed) {
             $question = $bank[$id] ?? null;
             $available = $question !== null && ($question['caseId'] ?? '') === $caseid;
@@ -79,7 +115,12 @@ function block_myprogress_foundations_clinical_exam_one(array $cases, array $ban
                 || (($question['status'] ?? '') === 'published' && ($question['caseContext'] ?? []) === $context));
             $items[$id] = [
                 'case' => $caseid,
-                'topic' => $question['topic'] ?? $seed['topic'],
+                'domain' => $question['domain'] ?? $seed['domain'],
+                'prompts' => [
+                    'en' => $question['en']['prompt'] ?? $seed['prompt'],
+                    'es' => $question['es']['prompt'] ?? $seed['translations']['es']['prompt'],
+                ],
+                'context' => $context,
                 'revision' => $revision,
                 'question' => $approved ? array_replace($question, ['caseContext' => $context]) : null,
             ];

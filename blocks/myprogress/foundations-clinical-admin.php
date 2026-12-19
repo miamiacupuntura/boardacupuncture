@@ -17,32 +17,156 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
         <h4 id="foundations-clinical-exam-one-title"><?php echo s($clinicalexamtitle); ?></h4>
         <p><strong><?php echo "$clinicalexamapproved / $clinicalexamtotal"; ?></strong>
             <?php echo s($copy('questions approved', 'preguntas aprobadas')); ?></p>
-        <div class="fom-bank__columns">
+        <nav class="fom-bank__card-actions" aria-label="<?php echo s($copy('Clinical exam sections', 'Secciones del examen clínico')); ?>">
+            <a href="<?php echo $clinicalinventoryurl->out(); ?>"<?php echo $clinicalview === 'inventory' ? ' aria-current="page"' : ''; ?>>
+                <?php echo s($copy('Inventory', 'Inventario')); ?></a>
+            <a href="<?php echo $clinicalexamurl->out(); ?>"<?php echo $clinicalview === 'questions' ? ' aria-current="page"' : ''; ?>>
+                <?php echo s($copy('Questions', 'Preguntas')); ?> (<?php echo $clinicalexamtotal; ?>)</a>
+        </nav>
+        <?php if ($clinicalview === 'inventory'): ?>
+            <p><?php echo s($copy(
+                'Changing the case history sends the affected questions back for review.',
+                'Cambiar la historia clínica devuelve las preguntas del caso a revisión.'
+            )); ?></p>
             <?php foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $clinicalcasecode): ?>
-                <div>
-                    <h5><?php echo s($clinicalcases[$clinicalcasecode]['title'][$lang]); ?></h5>
-                    <ul>
-                        <?php foreach ($clinicalexamitems as $questionid => $item): ?>
-                            <?php if ($item['case'] !== $clinicalcasecode) {
-                                continue;
-                            } ?>
-                            <li>
-                                <?php if ($item['revision'] !== ''): ?>
-                                    <a href="<?php echo (new moodle_url($pageurl, [
-                                        'draft' => $questionid,
-                                    ], 'foundations-clinical-exam-question'))->out(); ?>"><?php
-                                        echo s($item['topic']); ?></a>
-                                <?php else: ?>
-                                    <?php echo s($item['topic']); ?>
-                                <?php endif; ?>
-                                · <?php echo s($clinicalexamreleased || $item['question'] !== null
-                                    ? $copy('Approved', 'Aprobada') : $copy('Pending', 'Pendiente')); ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
+                <?php
+                $clinicalcase = $clinicalcases[$clinicalcasecode];
+                $profile = block_myprogress_foundations_clinical_exam_details($directory, $clinicalcasecode, $clinicalcase);
+                $casequestionsurl = new moodle_url($pageurl, [
+                    'panel' => 'clinical', 'clinicalview' => 'questions', 'clinicalcase' => $clinicalcasecode,
+                ], 'foundations-clinical-exam-one');
+                ?>
+                <section class="fom-bank__exam-card mb-3" aria-labelledby="clinical-inventory-<?php echo s($clinicalcasecode); ?>">
+                    <div class="fom-bank__section-heading">
+                        <h5 id="clinical-inventory-<?php echo s($clinicalcasecode); ?>"><?php echo s($clinicalcase['title'][$lang]); ?></h5>
+                        <a href="<?php echo $casequestionsurl->out(); ?>"><?php echo s($copy('Case questions', 'Preguntas del caso')); ?></a>
+                    </div>
+                    <details class="mb-2">
+                        <summary><?php echo s($copy('Preview case history', 'Ver historia clínica')); ?></summary>
+                        <div class="fom-bank__columns">
+                            <?php foreach (['en' => 'English', 'es' => 'Español'] as $locale => $label): ?>
+                                <div lang="<?php echo $locale; ?>">
+                                    <strong><?php echo s($label); ?></strong>
+                                    <p class="fom-bank__case"><?php echo s($profile['context']['history'][$locale]); ?></p>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </details>
+                    <?php if (!$clinicalexamreleased): ?>
+                        <form method="post" action="<?php echo $clinicalinventoryurl->out(); ?>">
+                            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                            <input type="hidden" name="clinicalcaseid" value="<?php echo s($clinicalcasecode); ?>">
+                            <input type="hidden" name="clinicaldetailsrevision" value="<?php echo s($profile['revision']); ?>">
+                            <label class="fom-bank__field">
+                                <?php echo s($copy('Patient age (years)', 'Edad del paciente (años)')); ?>
+                                <input type="number" name="clinicalage" min="0" max="120" step="1" required
+                                       value="<?php echo s((string)$profile['fields']['age']); ?>">
+                            </label>
+                            <div class="fom-bank__columns mt-2">
+                                <?php foreach (['en' => 'English', 'es' => 'Español'] as $locale => $label): ?>
+                                    <div lang="<?php echo $locale; ?>">
+                                        <h6><?php echo s($label); ?></h6>
+                                        <label class="fom-bank__field">
+                                            <?php echo $locale === 'en' ? 'Symptom duration' : 'Tiempo de evolución'; ?>
+                                            <input name="clinicalduration_<?php echo $locale; ?>" maxlength="120"
+                                                   value="<?php echo s($profile['fields']['duration'][$locale]); ?>">
+                                        </label>
+                                        <label class="fom-bank__field mt-2">
+                                            <?php echo $locale === 'en' ? 'Additional findings' : 'Datos adicionales'; ?>
+                                            <textarea name="clinicaldetails_<?php echo $locale; ?>" rows="3" maxlength="800"
+                                                      placeholder="<?php echo $locale === 'en' ? 'Onset, symptom changes, tongue or pulse findings'
+                                                        : 'Inicio, cambios de los síntomas, hallazgos de lengua o pulso'; ?>"><?php
+                                                echo s($profile['fields']['details'][$locale]); ?></textarea>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="fom-bank__card-actions mt-2">
+                                <button type="submit" name="action" value="saveclinicaldetails"><?php
+                                    echo s($copy('Save case details', 'Guardar datos del caso')); ?></button>
+                            </div>
+                        </form>
+                    <?php endif; ?>
+                </section>
             <?php endforeach; ?>
-        </div>
+        <?php else: ?>
+            <?php
+            $casetitles = array_map(static fn(array $case): string => $case['title'][$lang],
+                array_intersect_key($clinicalcases, array_flip(BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES)));
+            $questiondomains = [
+                'assessment' => $copy('Assessment', 'Evaluación'),
+                'differentiation' => $copy('Pattern differentiation', 'Diferenciación de patrones'),
+                'planning' => $copy('Treatment planning', 'Planificación del tratamiento'),
+            ];
+            $questionstatuses = ['approved' => $copy('Approved', 'Aprobada'), 'pending' => $copy('Pending', 'Pendiente')];
+            $filterdefs = [
+                'clinicalcase' => [$copy('Case', 'Caso'), $casetitles],
+                'clinicaldomain' => [$copy('Domain', 'Dominio'), $questiondomains],
+                'clinicalstatus' => [$copy('Status', 'Estado'), $questionstatuses],
+            ];
+            $questionstatus = static fn(array $item): string =>
+                $clinicalexamreleased || $item['question'] !== null ? 'approved' : 'pending';
+            $filtered = array_filter($clinicalexamitems, static function (array $item) use ($clinicalfilters, $questionstatus): bool {
+                foreach (['clinicalcase' => $item['case'], 'clinicaldomain' => $item['domain'],
+                    'clinicalstatus' => $questionstatus($item)] as $filter => $value) {
+                    if (isset($clinicalfilters[$filter]) && $clinicalfilters[$filter] !== $value) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+            ?>
+            <form class="fom-bank__card-actions" method="get" action="<?php echo $pageurl->out_omit_querystring(); ?>#foundations-clinical-exam-one">
+                <input type="hidden" name="lang" value="<?php echo s($lang); ?>">
+                <input type="hidden" name="panel" value="clinical">
+                <input type="hidden" name="clinicalview" value="questions">
+                <?php foreach ($filterdefs as $filter => [$label, $options]): ?>
+                    <label class="fom-bank__field">
+                        <?php echo s($label); ?>
+                        <select name="<?php echo s($filter); ?>">
+                            <option value=""><?php echo s($copy('All', 'Todos')); ?></option>
+                            <?php foreach ($options as $value => $text): ?>
+                                <option value="<?php echo s($value); ?>"<?php
+                                    echo ($clinicalfilters[$filter] ?? '') === $value ? ' selected' : ''; ?>><?php echo s($text); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endforeach; ?>
+                <button type="submit"><?php echo s($copy('Filter', 'Filtrar')); ?></button>
+                <?php if ($clinicalfilters): ?>
+                    <a href="<?php echo (new moodle_url($pageurl, [
+                        'panel' => 'clinical', 'clinicalview' => 'questions',
+                    ], 'foundations-clinical-exam-one'))->out(); ?>"><?php echo s($copy('Clear filters', 'Limpiar filtros')); ?></a>
+                <?php endif; ?>
+            </form>
+            <p><?php echo s($copy('Questions shown', 'Preguntas mostradas')); ?> <strong><?php
+                echo count($filtered) . " / $clinicalexamtotal"; ?></strong></p>
+            <?php if (!$filtered): ?>
+                <p><?php echo s($copy('No questions match these filters.', 'No hay preguntas con esos filtros.')); ?></p>
+            <?php endif; ?>
+            <?php if ($filtered): ?>
+                <ol class="fom-bank__clinical-questions">
+                    <?php foreach ($filtered as $questionid => $item): ?>
+                        <li>
+                            <strong><?php echo s($item['prompts'][$lang]); ?></strong>
+                            <p><?php echo s($casetitles[$item['case']] . ' · ' . $questiondomains[$item['domain']]); ?>
+                                · <span class="fom-bank__badge"><?php echo s($questionstatuses[$questionstatus($item)]); ?></span></p>
+                            <?php if ($item['revision'] !== ''): ?>
+                                <?php $questionparams = ['draft' => $questionid, 'clinicalreview' => 1] + $clinicalfilters; ?>
+                                <div class="fom-bank__card-actions">
+                                    <a href="<?php echo (new moodle_url($pageurl, $questionparams, 'foundations-clinical-exam-question'))->out(); ?>"><?php
+                                        echo s($copy('Review', 'Revisar')); ?></a>
+                                    <?php if (!$clinicalexamreleased && ($allquestions[$questionid]['status'] ?? '') !== 'published'): ?>
+                                        <a href="<?php echo (new moodle_url($pageurl, $questionparams + ['edit' => 1], 'foundations-draft-editor'))->out(); ?>"><?php
+                                            echo s($copy('Edit question', 'Editar pregunta')); ?></a>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php endif; ?>
+        <?php endif; ?>
         <div class="fom-bank__card-actions">
             <?php if ($clinicalexamreleased): ?>
                 <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>

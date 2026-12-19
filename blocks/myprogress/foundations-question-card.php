@@ -35,6 +35,9 @@ $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
 $key = $card['correctLabel'];
 $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? null);
+if (!empty($clinicalreview) && isset($clinicalexamitems[$cardid])) {
+    $vignette = $clinicalexamitems[$cardid]['context'];
+}
 ?>
 <article class="fom-bank__question" id="<?php echo $cardincollection ? s($cardid) : 'foundations-preview'; ?>"
          aria-labelledby="<?php echo s($cardheading); ?>">
