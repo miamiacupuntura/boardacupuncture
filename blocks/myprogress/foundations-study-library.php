@@ -162,6 +162,11 @@ $groups = [
                 '',
                 new moodle_url($route, $quizparams + ['format' => 'response']),
             ],
+            [
+                $spanish ? 'Casos clínicos' : 'Clinical Cases',
+                '',
+                new moodle_url($quizurl, [], 'foundations-clinical-cases'),
+            ],
         ],
     ],
     [
@@ -186,11 +191,6 @@ $groups = [
                 $spanish ? 'Examen adaptativo' : 'Adaptive exam',
                 $spanish ? 'Secuencia adaptativa · feedback inmediato' : 'Adaptive sequence · immediate feedback',
                 new moodle_url($route, array_replace($params, ['view' => 'exams', 'mode' => 'adaptive'])),
-            ],
-            [
-                $spanish ? 'Examen de casos clínicos' : 'Clinical Cases exam',
-                $spanish ? 'Historia clínica y preguntas del caso' : 'Case history and related questions',
-                new moodle_url($classicexamurl, [], 'classic-clinical-cases'),
             ],
             [
                 $spanish ? 'Abrir todos los exámenes' : 'Open all Exams',

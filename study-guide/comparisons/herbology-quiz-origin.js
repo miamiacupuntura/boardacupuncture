@@ -25,6 +25,13 @@
     const isFoundationPlayer = url => url?.origin === page.origin && url.pathname.endsWith(player);
     const isFoundation = url => isFoundationGuide(url) || isFoundationPlayer(url)
         || (url?.origin === page.origin && foundationArticle.test(url.pathname));
+    if (isFoundationGuide(page) && page.searchParams.get('view') === 'exams' && page.hash === '#classic-clinical-cases') {
+        page.searchParams.set('view', 'quiz');
+        page.searchParams.delete('exam');
+        page.hash = 'foundations-clinical-cases';
+        location.replace(page.href);
+        return;
+    }
     const referrer = document.referrer ? new URL(document.referrer) : null;
     const isDashboard = url => url?.origin === page.origin && /\/my(?:\/index\.php|\/)?$/.test(url.pathname);
     const moduleNames = new Map([
@@ -127,6 +134,7 @@
         if (isFoundationGuide(url)) return foundationViews.get(url.searchParams.get('view')) || 'guide';
         if (isFoundationPlayer(url)) {
             if (url.searchParams.has('mock')) return 'mock';
+            if (url.searchParams.has('case')) return 'quiz';
             return url.searchParams.get('simulation') === '1' ? 'simulation' : 'exams';
         }
         if (isFoundation(url)) {
@@ -198,6 +206,7 @@
     const flashcardIndex = main.querySelector('[data-foundations-flashcards]');
     const studyIndex = flashcardIndex || main.querySelector('[data-foundations-lectures], [data-foundations-summaries]');
     const classicIndex = main.querySelector('[data-foundations-classic-exams]');
+    const clinicalQuiz = main.querySelector('.foundations-quiz__clinical');
     const pageView = page.searchParams.get('view');
     const comparisonIndex = isFoundationGuide(page) && pageView === 'comparison';
     const guideHome = (isFoundationGuide(page) || isLibrary(page) || studyModule)
@@ -442,7 +451,8 @@
             }
             const launcher = new URL(source);
             const topic = (studyIndex?.contains(link) || classicIndex?.contains(link)) && link.closest('section[aria-labelledby]');
-            if (topic) launcher.hash = topic.getAttribute('aria-labelledby');
+            if (clinicalQuiz?.contains(link)) launcher.hash = clinicalQuiz.id;
+            else if (topic) launcher.hash = topic.getAttribute('aria-labelledby');
             destination.searchParams.set(key, localPath(launcher));
             link.href = destination.href;
             if (isFoundationPlayer(destination)
@@ -647,7 +657,7 @@
         guideLanguage.lang = targetLanguage;
         if (isPointChapter) guideLanguage.classList.remove('language-toggle');
         guideLanguage.classList.add('board-navigation-language');
-        if (classicIndex && guideLanguage.matches('a[href]')) {
+        if ((classicIndex || clinicalQuiz) && guideLanguage.matches('a[href]')) {
             const launcher = parseOrigin(source.searchParams.get(key));
             if (launcher) {
                 const alternate = new URL(guideLanguage.href);
@@ -655,7 +665,7 @@
                 guideLanguage.href = alternate.href;
             }
         }
-        if ((studyIndex || comparisonIndex || classicIndex) && guideLanguage.matches('a[href]')) {
+        if ((studyIndex || comparisonIndex || classicIndex || clinicalQuiz) && guideLanguage.matches('a[href]')) {
             const syncLanguageSection = () => { guideLanguage.hash = location.hash; };
             syncLanguageSection();
             window.addEventListener('hashchange', syncLanguageSection);

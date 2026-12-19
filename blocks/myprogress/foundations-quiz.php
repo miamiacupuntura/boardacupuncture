@@ -24,6 +24,11 @@ $guideurl = new moodle_url($route, ['area' => 'foundations', 'lang' => $language
 $languageurl = new moodle_url($route, array_replace($params, ['lang' => $spanish ? 'en' : 'es']));
 $pageurl = new moodle_url($route, $params);
 $context = context_system::instance();
+$clinicalcases = [];
+if (is_readable(__DIR__ . '/foundations-clinical-lib.php')) {
+    require_once(__DIR__ . '/foundations-clinical-lib.php');
+    $clinicalcases = block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts');
+}
 $bankpath = __DIR__ . match ($view) {
     'matching' => '/foundations-matching-bank.php',
     'response' => '/foundations-multiple-response-bank.php',
@@ -294,6 +299,12 @@ echo $OUTPUT->header();
 .foundations-quiz__import summary{cursor:pointer;font-weight:750}
 .foundations-quiz__import form{display:grid;justify-items:start;gap:8px;margin-top:12px}
 .foundations-quiz__import input[type=file]{max-width:100%}
+.foundations-quiz__clinical{scroll-margin-top:6rem;border-inline-start:4px solid var(--teal);background:#f3f9f7}
+.foundations-quiz__clinical h3{margin:0 0 8px;font-size:1.1rem}
+.foundations-quiz__clinical p{margin:0 0 12px;color:var(--muted)}
+.foundations-quiz__clinical ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;list-style:none;margin:0;padding:0}
+.foundations-quiz__clinical a{display:grid;gap:2px;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.foundations-quiz__clinical a:hover,.foundations-quiz__clinical a:focus-visible{border-color:var(--teal)}
 </style>
 <main class="foundations-quiz" lang="<?php echo s($language); ?>" aria-labelledby="foundations-quiz-title">
     <header class="foundations-quiz__panel foundations-quiz__header">
@@ -449,6 +460,26 @@ echo $OUTPUT->header();
 
     <?php endif; ?>
     </div>
+    <section id="foundations-clinical-cases" class="foundations-quiz__panel foundations-quiz__clinical"
+             aria-labelledby="foundations-clinical-cases-title">
+        <h3 id="foundations-clinical-cases-title"><?php echo $spanish ? 'Cuestionario de casos clínicos' : 'Clinical Cases Quiz'; ?></h3>
+        <?php if ($clinicalcases): ?>
+            <p><?php echo $spanish ? 'Aplica la evaluación clínica y la diferenciación de patrones a cada caso.'
+                : 'Apply clinical assessment and pattern differentiation to each case.'; ?></p>
+            <ul>
+                <?php foreach ($clinicalcases as $caseid => $case): ?>
+                    <li><a href="<?php echo (new moodle_url('/blocks/myprogress/foundations-exam-one.php', [
+                        'case' => $caseid, 'lang' => $language,
+                    ]))->out(); ?>">
+                        <strong><?php echo s($case['title'][$language]); ?></strong>
+                        <small><?php echo count($case['questions']) . ($spanish ? ' preguntas' : ' questions'); ?></small>
+                    </a></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <p><?php echo $spanish ? 'Aún no hay casos clínicos publicados.' : 'No clinical cases are published yet.'; ?></p>
+        <?php endif; ?>
+    </section>
 </main>
 <script defer src="<?php echo (new moodle_url('/blocks/myprogress/foundations-quiz.js', ['v' => 1]))->out(); ?>"></script>
 <?php

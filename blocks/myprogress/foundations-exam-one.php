@@ -32,8 +32,8 @@ $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => 
 });
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
     'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
-] : ['area' => 'foundations', 'view' => $simulation ? 'simulation' : 'exams', 'lang' => $lang]
-    + ($clinical ? ['mode' => 'clinical'] : ['exam' => $examnumber]));
+] : ['area' => 'foundations', 'view' => $clinical ? 'quiz' : ($simulation ? 'simulation' : 'exams'), 'lang' => $lang]
+    + ($clinical ? [] : ['exam' => $examnumber]), $clinical ? 'foundations-clinical-cases' : null);
 if ($mock) {
     $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
 } else {
@@ -145,7 +145,8 @@ echo $OUTPUT->header();
     <nav class="d-flex justify-content-between mb-3">
         <a href="<?php echo $backurl->out(); ?>"><?php echo s($mock
             ? $copy('← Back to Mock categories', '← Volver a las categorías de práctica')
-            : ($simulation ? $copy('← Back to Simulations', '← Volver a Simulaciones') : $copy('← Back to Exams', '← Volver a Exámenes'))); ?></a>
+            : ($clinical ? $copy('← Back to Clinical Cases', '← Volver a casos clínicos')
+            : ($simulation ? $copy('← Back to Simulations', '← Volver a Simulaciones') : $copy('← Back to Exams', '← Volver a Exámenes')))); ?></a>
         <a href="<?php echo (new moodle_url($url, ['lang' => $spanish ? 'en' : 'es']))->out(); ?>"><?php
             echo $spanish ? 'English' : 'Español'; ?></a>
     </nav>

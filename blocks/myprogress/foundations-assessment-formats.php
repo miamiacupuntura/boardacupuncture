@@ -18,6 +18,14 @@ foreach ($examgroup['links'] as [$label, $description, $url]) {
     }
 }
 $mode = optional_param('mode', '', PARAM_ALPHA);
+if (!$simulation && $mode === 'clinical') {
+    $quizparams = ['area' => 'foundations', 'view' => 'quiz', 'lang' => $language];
+    $quizreturn = optional_param('quizreturn', '', PARAM_RAW_TRIMMED);
+    if ($quizreturn !== '') {
+        $quizparams['quizreturn'] = $quizreturn;
+    }
+    redirect(new moodle_url($route, $quizparams, 'foundations-clinical-cases'));
+}
 $selected = $modes[$mode] ?? null;
 $playablemode = in_array($mode, ['linear', 'adaptive'], true);
 $detailmode = $simulation && $selected && !$playablemode;
@@ -55,12 +63,6 @@ if (!$detailmode && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
         $examparams['exam'] = $selectedexam;
     }
 }
-$clinicalcases = [];
-$clinicalavailable = !$simulation && is_readable(__DIR__ . '/foundations-clinical-lib.php');
-if ($clinicalavailable) {
-    require_once(__DIR__ . '/foundations-clinical-lib.php');
-    $clinicalcases = block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts');
-}
 $classiccourseurl = null;
 $coursequizzes = [];
 if (!$simulation) {
@@ -77,7 +79,7 @@ if (!$simulation) {
     }
 }
 $guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$suffix}.html");
-if ($detailmode || (!$simulation && $mode === 'clinical')) {
+if ($detailmode) {
     $examparams['mode'] = $mode;
     $languageurl->param('mode', $mode);
 }
@@ -244,29 +246,6 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php if (!$simulation): ?>
-        <section class="foundations-exams__panel" aria-labelledby="classic-clinical-cases">
-            <h2 id="classic-clinical-cases"><?php echo $spanish ? 'Casos clínicos' : 'Clinical Cases'; ?></h2>
-            <?php if ($clinicalavailable && has_capability('moodle/site:config', context_system::instance())): ?>
-                <p class="foundations-exams__empty"><a href="<?php echo (new moodle_url(
-                    '/blocks/myprogress/admin-foundations-question-bank.php', ['panel' => 'clinical', 'lang' => $language]
-                ))->out(); ?>"><?php echo $spanish ? 'Preparar casos y preguntas' : 'Prepare cases and questions'; ?></a></p>
-            <?php endif; ?>
-            <?php if (!$clinicalcases): ?>
-                <p class="foundations-exams__empty"><?php echo $spanish ? 'Aún no hay casos clínicos publicados.'
-                    : 'No clinical cases are published yet.'; ?></p>
-            <?php else: ?>
-                <ul class="foundations-exams__formats mt-3">
-                    <?php foreach ($clinicalcases as $caseid => $case): ?>
-                        <li><a class="foundations-exams__card" href="<?php echo (new moodle_url(
-                            '/blocks/myprogress/foundations-exam-one.php', ['case' => $caseid, 'lang' => $language]
-                        ))->out(); ?>">
-                            <h3><?php echo s($case['title'][$language]); ?> <span aria-hidden="true">›</span></h3>
-                            <p><?php echo count($case['questions']) . ($spanish ? ' preguntas' : ' questions'); ?></p>
-                        </a></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </section>
         <?php if ($classiccourseurl): ?>
             <section class="foundations-exams__panel" aria-labelledby="classic-moodle-exams">
                 <h2 id="classic-moodle-exams"><?php echo $spanish ? 'Exámenes en Moodle' : 'Moodle Exams'; ?></h2>
