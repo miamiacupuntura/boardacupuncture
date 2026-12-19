@@ -19,8 +19,13 @@ if ($caseid !== '' && !preg_match('/\A[a-z0-9-]{1,60}\z/', $caseid)) {
     throw new invalid_parameter_exception('Invalid clinical case.');
 }
 $clinical = !$mock && $caseid !== '';
-$adaptive = !$mock && !$clinical && optional_param('mode', '', PARAM_ALPHA) === 'adaptive';
-$simulation = !$mock && !$clinical && optional_param('simulation', false, PARAM_BOOL);
+$namedcode = optional_param('named', '', PARAM_ALPHANUMEXT);
+if ($namedcode !== '' && !preg_match('/\Aexam-[a-f0-9]{24}\z/', $namedcode)) {
+    throw new invalid_parameter_exception('Invalid named exam.');
+}
+$named = !$mock && !$clinical && $namedcode !== '';
+$adaptive = !$mock && !$clinical && !$named && optional_param('mode', '', PARAM_ALPHA) === 'adaptive';
+$simulation = !$mock && !$clinical && !$named && optional_param('simulation', false, PARAM_BOOL);
 $modekey = $simulation ? ($adaptive ? 'adaptive-simulation' : 'linear-simulation') : 'adaptive-exam';
 $examnumber = max(1, optional_param('exam', 1, PARAM_INT));
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
@@ -28,24 +33,30 @@ $formatparams = ($adaptive ? ['mode' => 'adaptive'] : []) + ($simulation ? ['sim
 $url = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + match (true) {
     $mock => ['mock' => $mockid],
     $clinical => ['case' => $caseid],
+    $named => ['named' => $namedcode],
     default => $examparams + $formatparams,
 });
 $backurl = new moodle_url('/blocks/myprogress/study-guide.php', $mock ? [
     'area' => 'foundations', 'view' => 'mock', 'lang' => $lang,
 ] : ['area' => 'foundations', 'view' => $clinical ? 'quiz' : ($simulation ? 'simulation' : 'exams'), 'lang' => $lang]
-    + ($clinical ? [] : ['exam' => $examnumber]), $clinical ? 'foundations-clinical-cases' : null);
+    + ($clinical || $named ? [] : ['exam' => $examnumber]), $clinical ? 'foundations-clinical-cases' : ($named ? 'foundations-named-classics' : null));
 if ($mock) {
     $snapshot = $SESSION->foundations_mock_runs[$mockid] ?? [];
 } else {
-    $filename = $clinical ? "case-$caseid.json" : "exam-$examnumber.json";
+    $filename = $clinical || $named ? 'case-' . ($clinical ? $caseid : $namedcode) . '.json' : "exam-$examnumber.json";
     $path = $CFG->dataroot . '/foundations-question-drafts/' . $filename;
     $snapshot = is_file($path) ? json_decode((string)file_get_contents($path), true) : [];
+    if (($clinical || $named) && (!isset($snapshot['published'])
+            || ($snapshot['destination'] ?? 'clinical') !== ($named ? 'exams' : 'clinical'))) {
+        $snapshot = [];
+    }
 }
 $questions = $snapshot['questions'] ?? [];
 $total = count($questions);
 $title = match (true) {
     $mock => $copy('Foundations Mock Exam', 'Examen de práctica de Foundations'),
     $clinical => $snapshot['title'][$lang] ?? $copy('Clinical Cases exam', 'Examen de casos clínicos'),
+    $named => $snapshot['title'][$lang] ?? $copy('Foundations exam', 'Examen de Foundations'),
     $simulation && $adaptive => $copy("Exam $examnumber · Adaptive simulation", "Examen $examnumber · Simulación adaptativa"),
     $simulation => $copy("Exam $examnumber · Linear simulation", "Examen $examnumber · Simulación lineal"),
     $adaptive => $copy("Exam $examnumber · Adaptive exam", "Examen $examnumber · Examen adaptativo"),
@@ -54,6 +65,7 @@ $title = match (true) {
 $attempt = match (true) {
     $mock => $snapshot['attempt'] ?? null,
     $clinical => $SESSION->foundations_clinical_attempts[$caseid] ?? null,
+    $named => $SESSION->foundations_named_attempts[$namedcode] ?? null,
     $simulation || $adaptive => $SESSION->foundations_format_attempts[$modekey][$examnumber] ?? null,
     $examnumber === 1 => $SESSION->foundations_exam_one ?? null,
     default => $SESSION->foundations_exam_attempts[$examnumber] ?? null,
@@ -102,9 +114,9 @@ if (!$mock && $progressed) {
     block_myprogress_foundations_record_history((int)$USER->id, [
         'attemptkey' => $attempt['historykey'],
         'track' => $simulation ? 'simulation' : 'exams',
-        'mode' => $clinical ? 'clinical' : ($adaptive ? 'adaptive' : 'linear'),
-        'examnumber' => $clinical ? 0 : $examnumber,
-        'casecode' => $clinical ? $caseid : null,
+        'mode' => $clinical ? 'clinical' : ($named ? 'named' : ($adaptive ? 'adaptive' : 'linear')),
+        'examnumber' => $clinical || $named ? 0 : $examnumber,
+        'casecode' => $clinical ? $caseid : ($named ? $namedcode : null),
         'score' => block_myprogress_foundations_attempt_score($attempt, $questions),
         'answered' => count($attempt['answers']),
         'total' => $total,
@@ -118,6 +130,8 @@ if ($total > 0 && (!$mock || $submitted)) {
         $SESSION->foundations_mock_runs[$mockid]['attempt'] = $attempt;
     } elseif ($clinical) {
         $SESSION->foundations_clinical_attempts[$caseid] = $attempt;
+    } elseif ($named) {
+        $SESSION->foundations_named_attempts[$namedcode] = $attempt;
     } elseif ($simulation || $adaptive) {
         $SESSION->foundations_format_attempts[$modekey][$examnumber] = $attempt;
     } elseif ($examnumber === 1) {
@@ -155,6 +169,7 @@ echo $OUTPUT->header();
             $mock => $copy('This practice session is no longer available. Choose a category to start another.',
                 'Esta sesión de práctica ya no está disponible. Elige una categoría para iniciar otra.'),
             $clinical => $copy('This clinical case has not been published yet.', 'Este caso clínico aún no se ha publicado.'),
+            $named => $copy('This exam has not been published yet.', 'Este examen aún no se ha publicado.'),
             default => $copy("Exam $examnumber has not been published yet.", "El Examen $examnumber aún no se ha publicado."),
         }); ?></p>
     <?php else: ?>

@@ -7,8 +7,10 @@ $attempts = block_myprogress_foundations_attempt_history((int)$USER->id, $simula
 $casetitles = [];
 if (!$simulation && is_readable(__DIR__ . '/foundations-clinical-lib.php')) {
     require_once(__DIR__ . '/foundations-clinical-lib.php');
+    $publishedpath = $CFG->dataroot . '/foundations-question-drafts';
     $casetitles = array_map(static fn(array $case): array => $case['title'],
-        block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts'));
+        block_myprogress_foundations_published_cases($publishedpath)
+        + block_myprogress_foundations_published_cases($publishedpath, 'exams'));
 }
 ?>
 <section class="foundations-exams__history" aria-labelledby="foundations-student-exam-history">
@@ -36,6 +38,7 @@ if (!$simulation && is_readable(__DIR__ . '/foundations-clinical-lib.php')) {
                         $number = (int)$entry->examnumber;
                         $label = match ($entry->mode) {
                             'clinical' => $casetitles[$entry->casecode][$language] ?? ($spanish ? 'Caso clínico' : 'Clinical case'),
+                            'named' => $casetitles[$entry->casecode][$language] ?? ($spanish ? 'Examen de Foundations' : 'Foundations exam'),
                             'adaptive' => $spanish ? "Examen $number · Adaptativo" : "Exam $number · Adaptive",
                             default => $spanish ? "Examen $number · Lineal" : "Exam $number · Linear",
                         };

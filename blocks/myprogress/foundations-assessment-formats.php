@@ -65,7 +65,12 @@ if (!$detailmode && is_readable(__DIR__ . '/foundations-question-drafts.php')) {
 }
 $classiccourseurl = null;
 $coursequizzes = [];
+$namedexams = [];
 if (!$simulation) {
+    if (is_readable(__DIR__ . '/foundations-clinical-lib.php')) {
+        require_once(__DIR__ . '/foundations-clinical-lib.php');
+        $namedexams = block_myprogress_foundations_published_cases($CFG->dataroot . '/foundations-question-drafts', 'exams');
+    }
     // The Foundations Question Bank course formerly linked from the Main Dash Board.
     $classiccourse = $DB->get_record('course', ['id' => 30, 'visible' => 1]);
     if ($classiccourse && can_access_course($classiccourse, null, '', true)) {
@@ -246,6 +251,21 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php if (!$simulation): ?>
+        <?php if ($namedexams): ?>
+            <section class="foundations-exams__panel" aria-labelledby="foundations-named-classics">
+                <h2 id="foundations-named-classics"><?php echo $spanish ? 'Exámenes adicionales' : 'Additional exams'; ?></h2>
+                <ul class="foundations-exams__formats">
+                    <?php foreach ($namedexams as $code => $namedexam): ?>
+                        <li><a class="foundations-exams__card" href="<?php echo (new moodle_url($examplayer, [
+                            'named' => $code, 'lang' => $language,
+                        ]))->out(); ?>">
+                            <h3><?php echo s($namedexam['title'][$language]); ?> <span aria-hidden="true">›</span></h3>
+                            <p><?php echo count($namedexam['questions']) . ($spanish ? ' preguntas' : ' questions'); ?></p>
+                        </a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
         <?php if ($classiccourseurl): ?>
             <section class="foundations-exams__panel" aria-labelledby="classic-moodle-exams">
                 <h2 id="classic-moodle-exams"><?php echo $spanish ? 'Exámenes en Moodle' : 'Moodle Exams'; ?></h2>

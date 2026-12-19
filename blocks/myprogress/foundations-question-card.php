@@ -4,6 +4,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $cardid = $card['questionId'];
+$bankactionurl = new moodle_url($pageurl, ['statusfilter' => 'all'] + $listparams);
 $cardnumber = $questionpositions[$cardid] + 1;
 $cardincollection = $showlist || $showexam;
 $cardurl = new moodle_url($pageurl, ['draft' => $cardid] + $quizdraftparams + $listparams);
@@ -83,8 +84,26 @@ if (!empty($clinicalreview) && isset($allclinicalitems[$cardid])) {
     <?php if (!$cardincollection && $action === 'review' && $error !== ''): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
     <?php endif; ?>
+    <?php if ($namedproject && !is_file("$directory/case-$namedcode.json")): ?>
+        <form class="fom-bank__card-actions" method="post" action="<?php echo $bankactionurl->out(); ?>">
+            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+            <input type="hidden" name="sourcequestion" value="<?php echo s($cardid); ?>">
+            <?php if (in_array($cardid, $namedproject['items'], true)): ?>
+                <span class="fom-bank__badge"><?php echo s($copy('In this exam', 'Ya está en el examen')); ?></span>
+            <?php else: ?>
+                <button type="submit" name="action" value="addnamedquestion"><?php
+                    echo s($copy('Add to ', 'Añadir a ') . $namedproject['name']); ?></button>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
     <?php if (empty($clinicalreview)): ?>
     <div class="fom-bank__card-actions">
+        <form method="post" action="<?php echo $bankactionurl->out(); ?>">
+            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+            <input type="hidden" name="sourcequestion" value="<?php echo s($cardid); ?>">
+            <button type="submit" name="action" value="convertclinicalcase"<?php echo $aienabled ? '' : ' disabled'; ?>><?php
+                echo s($copy('Convert to a clinical case with AI', 'Convertir en caso clínico con IA')); ?></button>
+        </form>
         <?php if (!$cardincollection && $quizdraftparams): ?>
             <a href="<?php echo (new moodle_url($pageurl, $quizbrowsestate, 'foundations-quiz-results'))->out(); ?>"><?php
                 echo s($copy('← Back to search results', '← Volver a los resultados')); ?></a>

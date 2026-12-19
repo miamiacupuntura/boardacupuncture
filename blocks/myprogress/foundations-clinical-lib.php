@@ -24,18 +24,34 @@ function block_myprogress_foundations_clinical_catalogue(string $directory): arr
 }
 
 /** Find published clinical cases in the private question bank directory. */
-function block_myprogress_foundations_published_cases(string $directory): array {
+function block_myprogress_foundations_published_cases(string $directory, string $destination = 'clinical'): array {
     $cases = [];
     foreach (glob("$directory/case-*.json") ?: [] as $file) {
         $snapshot = json_decode((string)file_get_contents($file), true);
         $id = substr(basename($file), 5, -5);
-        if (isset($snapshot['published'], $snapshot['title']['en'], $snapshot['title']['es'])
+        if (($snapshot['destination'] ?? 'clinical') === $destination
+                && isset($snapshot['published'], $snapshot['title']['en'], $snapshot['title']['es'])
                 && !empty($snapshot['questions'])) {
             $cases[$id] = $snapshot;
         }
     }
     uasort($cases, static fn(array $a, array $b): int => ($a['number'] ?? PHP_INT_MAX) <=> ($b['number'] ?? PHP_INT_MAX));
     return $cases;
+}
+
+/** Create one numbered case with its candidate questions in the same private draft. */
+function block_myprogress_foundations_create_clinical_case(string $directory, string $caseid, array $case): void {
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_clinical')->get_lock('case-number', 10);
+    if (!$lock) {
+        throw new RuntimeException('clinical case number lock');
+    }
+    try {
+        $case['number'] = max(block_myprogress_foundations_clinical_numbers(
+            block_myprogress_foundations_clinical_catalogue($directory))) + 1;
+        block_myprogress_foundations_write_draft($directory, "clinical-draft-$caseid", $case, '');
+    } finally {
+        $lock->release();
+    }
 }
 
 /** Reserve the original two case numbers and assign numbers to earlier custom cases. */

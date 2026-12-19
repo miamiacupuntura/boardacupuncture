@@ -7,6 +7,7 @@ $context = context_system::instance();
 require_capability('moodle/site:config', $context);
 require_once(__DIR__ . '/foundations-question-drafts.php');
 require_once(__DIR__ . '/foundations-clinical-lib.php');
+require_once(__DIR__ . '/foundations-exam-projects.php');
 $directory = $CFG->dataroot . '/foundations-question-drafts';
 $clinicalcases = block_myprogress_foundations_clinical_catalogue($directory);
 $clinicalexamcode = BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE;
@@ -24,6 +25,8 @@ if (!in_array($examnumber, $examnumbers, true)) {
 $examlabel = $copy("Exam $examnumber", "Examen $examnumber");
 $examparams = $examnumber === 1 ? [] : ['exam' => $examnumber];
 $pageurl = new moodle_url($route, ['lang' => $lang] + $examparams);
+$namedcode = optional_param('namedproject', '', PARAM_ALPHANUMEXT);
+$namedproject = block_myprogress_foundations_exam_project($directory, $namedcode);
 $trashurl = new moodle_url($pageurl, ['panel' => 'trash'], 'foundations-trash');
 $trashrecords = block_myprogress_foundations_trash($directory);
 $panel = optional_param('panel', '', PARAM_ALPHA);
@@ -92,7 +95,7 @@ $listparams = array_filter([
     'domainfilter' => $filterdomain, 'topicfilter' => $filtertopic, 'statusfilter' => $filterstatus,
     'casefilter' => $filtercase, 'chapterfilter' => $filterchapter, 'methodfilter' => $filtermethod, 'outlinefilter' => $filteroutline, 'page' => $listpage,
     'reviewbatch' => $reviewbatch ? 1 : 0,
-]) + $clinicalfilters + ($clinicalreview ? ['clinicalreview' => 1] : []);
+]) + $clinicalfilters + ($clinicalreview ? ['clinicalreview' => 1] : []) + ($namedproject ? ['namedproject' => $namedcode] : []);
 $guideurl = new moodle_url('/blocks/myprogress/study-guide.php', ['area' => 'foundations', 'lang' => $lang]);
 $guidelinesuffix = $spanish ? '-es' : '';
 $guidelineurl = new moodle_url("/study-guide/guidelines/foundations{$guidelinesuffix}.html");
@@ -806,17 +809,107 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $panel = 'exam';
         $id = '';
     }
+} elseif ($action === 'convertclinicalcase') {
+    $sourceid = required_param('sourcequestion', PARAM_ALPHANUMEXT);
+    $bank = block_myprogress_foundations_read_drafts($directory) + $candidates;
+    try {
+        if (!$aienabled || !isset($bank[$sourceid])) {
+            throw new UnexpectedValueException('Clinical conversion unavailable');
+        }
+        $conversion = block_myprogress_foundations_convert_clinical_question($directory, $context->id, $USER->id, $bank[$sourceid]);
+        redirect(new moodle_url($pageurl, [
+            'draft' => $conversion['question'], 'clinicalreview' => 1, 'clinicalcase' => $conversion['case'],
+        ] + ($namedproject ? ['namedproject' => $namedcode] : []), 'foundations-clinical-exam-question'),
+            $copy('Clinical case saved as a draft. Review the vignette and question before publishing.',
+                'El caso clínico quedó en borrador. Revisa la historia y la pregunta antes de publicar.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (InvalidArgumentException | UnexpectedValueException $failure) {
+        $error = $copy('The case could not be generated. Check the source question and the Moodle AI provider.',
+            'No se pudo generar el caso. Comprueba la pregunta de origen y el proveedor de IA de Moodle.');
+    } catch (DomainException | RuntimeException $failure) {
+        $error = $copy('Moodle could not save the clinical draft. Try again.',
+            'Moodle no pudo guardar el borrador clínico. Vuelve a intentarlo.');
+    }
+} elseif (in_array($action, ['createnamedexam', 'addnamedquestion', 'removenamedquestion', 'publishnamedexam'], true)) {
+    $lock = null;
+    try {
+        if ($action === 'createnamedexam') {
+            $name = trim(strip_tags(required_param('examname', PARAM_RAW_TRIMMED)));
+            if ($name === '' || core_text::strlen($name) > 100) {
+                throw new InvalidArgumentException('exam name');
+            }
+            $namedcode = 'exam-' . bin2hex(random_bytes(12));
+            block_myprogress_foundations_write_draft($directory, "named-project-$namedcode", ['name' => $name, 'items' => []], '');
+        } else {
+            if (!$namedproject) {
+                throw new DomainException('named project');
+            }
+            $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_projects')->get_lock($namedcode, 10);
+            if (!$lock || is_file("$directory/case-$namedcode.json")) {
+                throw new DomainException('published or locked');
+            }
+            $namedproject = block_myprogress_foundations_exam_project($directory, $namedcode);
+            $bank = block_myprogress_foundations_read_drafts($directory) + $candidates;
+            if ($action === 'publishnamedexam') {
+                $destination = required_param('namedestination', PARAM_ALPHA);
+                if (!in_array($destination, ['clinical', 'exams'], true) || !$namedproject['items']) {
+                    throw new InvalidArgumentException('destination or questions');
+                }
+                $clinicalbank = block_myprogress_foundations_clinical_bank($bank, $directory);
+                $clinicalitems = block_myprogress_foundations_clinical_items($clinicalcases, $clinicalbank, $directory);
+                $questions = [];
+                foreach ($namedproject['items'] as $questionid) {
+                    $question = $destination === 'clinical' ? ($clinicalitems[$questionid]['question'] ?? null) : ($bank[$questionid] ?? null);
+                    if ($question === null) {
+                        throw new DomainException('unavailable or unapproved clinical question');
+                    }
+                    $questions[] = block_myprogress_foundations_validate_draft($question) + $question;
+                }
+                block_myprogress_foundations_write_draft($directory, "case-$namedcode", [
+                    'title' => ['en' => $namedproject['name'], 'es' => $namedproject['name']],
+                    'published' => time(), 'destination' => $destination, 'questions' => $questions,
+                ], '');
+            } else {
+                $questionid = required_param('sourcequestion', PARAM_ALPHANUMEXT);
+                if ($action === 'addnamedquestion' && !isset($bank[$questionid])) {
+                    throw new InvalidArgumentException('missing question');
+                }
+                $items = $action === 'addnamedquestion'
+                    ? array_unique([...$namedproject['items'], $questionid]) : array_diff($namedproject['items'], [$questionid]);
+                block_myprogress_foundations_write_draft($directory, "named-project-$namedcode", [
+                    'name' => $namedproject['name'], 'items' => array_values($items),
+                ], $namedproject['revision']);
+            }
+        }
+    } catch (DomainException | InvalidArgumentException | RuntimeException $failure) {
+        $error = match ($action) {
+            'createnamedexam' => $copy('Enter an exam name of up to 100 characters.', 'Escribe un nombre de hasta 100 caracteres.'),
+            'publishnamedexam' => $copy('The exam could not be published. Add valid questions and approve each clinical question before choosing Quiz.',
+                'No se pudo publicar el examen. Agrega preguntas válidas y aprueba cada pregunta clínica antes de elegir Quiz.'),
+            default => $copy('The exam could not be updated. Reload the draft and try again.',
+                'No se pudo actualizar el examen. Recarga el borrador y vuelve a intentarlo.'),
+        };
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
+    }
+    if ($error === '') {
+        $add = $action === 'addnamedquestion';
+        redirect(new moodle_url($pageurl, ['namedproject' => $namedcode] + ($add ? ['statusfilter' => 'all'] + $listparams : []),
+            $add ? $questionid : 'foundations-named-exams'), match ($action) {
+                'createnamedexam' => $copy('Exam created as a draft.', 'Examen creado como borrador.'),
+                'publishnamedexam' => $copy('Exam published.', 'Examen publicado.'),
+                default => $copy('Exam questions updated.', 'Preguntas del examen actualizadas.'),
+            }, null, \core\output\notification::NOTIFY_SUCCESS);
+    }
 } elseif ($action === 'createcase') {
     $newcase = ['source' => optional_param('casesource', '', PARAM_RAW_TRIMMED)];
     foreach (['en', 'es'] as $locale) {
         $newcase['title'][$locale] = optional_param("casetitle_$locale", '', PARAM_RAW_TRIMMED);
         $newcase['history'][$locale] = optional_param("casehistory_$locale", '', PARAM_RAW_TRIMMED);
     }
-    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_clinical')->get_lock('case-number', 10);
     try {
-        if (!$lock) {
-            throw new RuntimeException('clinical case number lock');
-        }
         foreach (['en', 'es'] as $locale) {
             $casetitle = $newcase['title'][$locale];
             $casehistory = $newcase['history'][$locale];
@@ -829,19 +922,13 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             throw new InvalidArgumentException('case source');
         }
         $code = bin2hex(random_bytes(12));
-        $newcase['number'] = max(block_myprogress_foundations_clinical_numbers(
-            block_myprogress_foundations_clinical_catalogue($directory))) + 1;
-        block_myprogress_foundations_write_draft($directory, "clinical-draft-$code", $newcase, '');
+        block_myprogress_foundations_create_clinical_case($directory, $code, $newcase);
     } catch (InvalidArgumentException $failure) {
         $error = $copy('Enter a title and case history in English and Spanish within the field limits.',
             'Completa el título y la historia clínica en inglés y español dentro de los límites de cada campo.');
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('Moodle could not save the clinical case. Try again.',
             'Moodle no pudo guardar el caso clínico. Vuelve a intentarlo.');
-    } finally {
-        if ($lock) {
-            $lock->release();
-        }
     }
     if ($error === '') {
         redirect(new moodle_url($pageurl, ['panel' => 'clinical'], "clinical-case-$code"),
@@ -945,7 +1032,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             'publishnumberedcase' => $copy('The numbered clinical case is available to students.', 'El caso clínico numerado está disponible para estudiantes.'),
             default => $copy('Clinical Cases Exam 1 is available to students.', 'El Examen de casos clínicos 1 está disponible para estudiantes.'),
         };
-        $anchor = $saveclinicaldetails || $publishnumberedcase ? "clinical-case-$clinicalcaseid" : 'foundations-clinical-questions';
+        $anchor = $clinicalcaseid !== '' ? "clinical-case-$clinicalcaseid" : 'foundations-clinical-questions';
         redirect(new moodle_url($pageurl, ['panel' => 'clinical'] + $clinicalfilters, $anchor),
             $message, null, \core\output\notification::NOTIFY_SUCCESS);
     }
@@ -1820,6 +1907,14 @@ $clinicalexamreleased = !array_diff_key($clinicalcases, $clinicalpublished);
 $clinicalworkspaceurl = new moodle_url($pageurl, ['panel' => 'clinical'],
     'foundations-clinical-exam-one');
 $clinicalexamurl = new moodle_url($pageurl, ['panel' => 'clinical'] + $clinicalfilters, 'foundations-clinical-questions');
+$readallquestionsurl = new moodle_url($pageurl, ['statusfilter' => 'all'] + ($namedproject ? ['namedproject' => $namedcode] : []),
+    'foundations-saved-drafts');
+$namedprojects = [];
+foreach (glob("$directory/named-project-*.json") ?: [] as $projectfile) {
+    $code = substr(basename($projectfile), strlen('named-project-'), -5);
+    $namedprojects[$code] = block_myprogress_foundations_exam_project($directory, $code);
+}
+$namedprojects = array_filter($namedprojects);
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
@@ -2120,12 +2215,16 @@ $quizoriginalcontent = static function (array $item) use ($copy): void {
     <?php
 };
 $alternateurl = new moodle_url($activeurl, ['lang' => $spanish ? 'en' : 'es']);
-$limit = $reviewstatus === 'examdraft' ? BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE : 4;
+$limit = match ($reviewstatus) {
+    'examdraft' => BLOCK_MYPROGRESS_FOUNDATIONS_REVIEW_BATCH_SIZE,
+    'all' => 20,
+    default => 4,
+};
 $questioncount = count($drafts);
 $lastpage = max(0, (int)ceil($questioncount / $limit) - 1);
 $listpage = min($listpage, $lastpage);
 $questionsonpage = array_slice($drafts, $listpage * $limit, $limit, true);
-$collectionparams = $showexam ? ['panel' => 'exam'] : [];
+$collectionparams = ($showexam ? ['panel' => 'exam'] : []) + ($namedproject ? ['namedproject' => $namedcode] : []);
 $collectionanchor = $showexam ? 'foundations-exam-questions' : 'foundations-saved-drafts';
 $examfilterurl = static fn(array $filter): moodle_url =>
     new moodle_url($pageurl, ['panel' => 'exam'] + $filter, 'foundations-exam-questions');
@@ -2198,6 +2297,7 @@ echo $OUTPUT->header();
 .fom-bank__trash-control form button{background:#872d37;border-color:#872d37;color:#fff}
 #foundations-trash,#foundations-original-question,#foundations-later-questions,#foundations-clinical-exam-one,#foundations-clinical-exam-question{scroll-margin-top:8rem}
 #foundations-clinical-questions,[id^="clinical-case-"]{scroll-margin-top:8rem}
+#foundations-named-exams{scroll-margin-top:8rem}
 .fom-bank__clinical-questions{display:grid;gap:8px;margin:8px 0 14px;padding-inline-start:24px}
 .fom-bank__clinical-questions>li{padding:8px 10px;border:1px solid #d1dee7;border-radius:7px;background:#f5f9fb}
 .fom-bank__clinical-questions .fom-bank__card-actions{margin:0}
@@ -2256,6 +2356,7 @@ echo $OUTPUT->header();
             <a href="<?php echo $guideurl->out(); ?>"><?php echo s($copy('← Study Guide', '← Guía de estudio')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, [], 'foundations-saved-drafts'))->out(); ?>"><?php
                 echo s($copy('Candidates and drafts', 'Candidatas y borradores')); ?></a>
+            <a href="<?php echo $readallquestionsurl->out(); ?>"><?php echo s($copy('Read all questions', 'Leer todas las preguntas')); ?></a>
             <a href="<?php echo $reservedraftsurl->out(); ?>"><?php echo s($copy('Draft reserve', 'Reserva de borradores')); ?></a>
             <a href="<?php echo $trashurl->out(); ?>"><?php echo s($copy('Trash', 'Papelera')); ?></a>
             <a href="<?php echo (new moodle_url($pageurl, ['panel' => 'exam']))->out(); ?>"><?php
@@ -2386,6 +2487,7 @@ echo $OUTPUT->header();
         <div class="fom-bank__section-heading">
             <h3 id="foundations-overview-title"><?php echo s($copy('Exam builder', 'Constructor de exámenes')); ?></h3>
             <div class="fom-bank__card-actions">
+                <a href="#foundations-named-exams"><?php echo s($copy('Create an exam with a name', 'Crear un examen con nombre')); ?></a>
                 <?php if ($nextincompleteexam !== null): ?>
                     <a href="<?php echo (new moodle_url($route, ['lang' => $lang, 'exam' => $nextincompleteexam,
                         'panel' => 'laterquestions'], 'foundations-later-questions'))->out(); ?>"><?php
@@ -2487,6 +2589,7 @@ echo $OUTPUT->header();
             <?php endforeach; ?>
         </div>
     </section>
+    <?php require(__DIR__ . '/foundations-named-exams.php'); ?>
     <?php endif; ?>
     <?php if ($showclinicalworkspace): ?>
         <?php require(__DIR__ . '/foundations-clinical-admin.php'); ?>
@@ -2825,6 +2928,10 @@ echo $OUTPUT->header();
             <h3 id="foundations-clinical-exam-question"><?php echo s($questioncasetitle[$lang]); ?></h3>
             <div class="fom-bank__card-actions">
                 <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('← Back to clinical questions', '← Volver a las preguntas clínicas')); ?></a>
+                <?php if ($clinicalreview): ?>
+                    <a href="#clinical-case-<?php echo s($questioncase); ?>"><?php
+                        echo s($copy('Case and publication', 'Caso y publicación')); ?></a>
+                <?php endif; ?>
                 <?php if ($clinicalreview && !$isquestionpublished): ?>
                     <a href="<?php echo (new moodle_url($activeurl, ['edit' => 1], 'foundations-draft-editor'))->out(); ?>"><?php
                         echo s($copy('Edit question', 'Editar pregunta')); ?></a>
