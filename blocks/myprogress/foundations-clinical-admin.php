@@ -13,7 +13,7 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
             ? $copy('Individual clinical cases', 'Casos clínicos individuales') : $copy('Clinical Cases', 'Casos clínicos')); ?></h3>
         <div class="fom-bank__card-actions">
             <?php if ($clinicalview === 'cases'): ?>
-                <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($clinicalexamtitle); ?></a>
+                <a href="<?php echo $allclinicalurl->out(); ?>"><?php echo s($copy('All clinical questions', 'Todas las preguntas clínicas')); ?></a>
             <?php else: ?>
                 <a href="<?php echo $clinicalindividualurl->out(); ?>"><?php echo s($copy('Individual cases', 'Casos individuales')); ?></a>
             <?php endif; ?>
@@ -28,28 +28,30 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
         <nav class="fom-bank__card-actions" aria-label="<?php echo s($copy('Clinical exam sections', 'Secciones del examen clínico')); ?>">
             <a href="<?php echo $clinicalinventoryurl->out(); ?>"<?php echo $clinicalview === 'inventory' ? ' aria-current="page"' : ''; ?>>
                 <?php echo s($copy('Inventory', 'Inventario')); ?></a>
-            <a href="<?php echo $clinicalexamurl->out(); ?>"<?php echo $clinicalview === 'questions' ? ' aria-current="page"' : ''; ?>>
-                <?php echo s($copy('Questions', 'Preguntas')); ?> (<?php echo $clinicalexamtotal; ?>)</a>
+            <a href="<?php echo $allclinicalurl->out(); ?>"<?php echo $clinicalview === 'questions' && !$clinicalfilters ? ' aria-current="page"' : ''; ?>>
+                <?php echo s($copy('All questions', 'Todas las preguntas')); ?> (<?php echo count($allclinicalitems); ?>)</a>
         </nav>
         <?php if ($clinicalview === 'inventory'): ?>
             <p><?php echo s($copy(
                 'Changing the case history sends the affected questions back for review.',
                 'Cambiar la historia clínica devuelve las preguntas del caso a revisión.'
             )); ?></p>
-            <?php foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $clinicalcasecode): ?>
+            <?php foreach ($clinicalnumbers as $clinicalcasecode => $casenumber): ?>
                 <?php
                 $clinicalcase = $clinicalcases[$clinicalcasecode];
                 $profile = block_myprogress_foundations_clinical_exam_details($directory, $clinicalcasecode, $clinicalcase);
-                $caseitems = array_filter($clinicalexamitems, static fn(array $item): bool => $item['case'] === $clinicalcasecode);
-                $casecount = count($caseitems);
-                $caseapproved = $clinicalexamreleased ? $casecount : count(array_filter(array_column($caseitems, 'question')));
+                $casetitles = block_myprogress_foundations_clinical_title($clinicalcase, $casenumber);
+                $caseitems = array_filter($allclinicalitems, static fn(array $item): bool => $item['case'] === $clinicalcasecode);
+                $publishedcase = $clinicalpublished[$clinicalcasecode] ?? null;
+                $casecount = $publishedcase ? count($publishedcase['questions']) : count($caseitems);
+                $caseapproved = $publishedcase ? $casecount : count(array_filter(array_column($caseitems, 'question')));
                 $casequestionsurl = new moodle_url($pageurl, [
                     'panel' => 'clinical', 'clinicalview' => 'questions', 'clinicalcase' => $clinicalcasecode,
                 ], 'foundations-clinical-exam-one');
                 ?>
                 <section class="fom-bank__exam-card mb-3" aria-labelledby="clinical-inventory-<?php echo s($clinicalcasecode); ?>">
                     <div class="fom-bank__section-heading">
-                        <h5 id="clinical-inventory-<?php echo s($clinicalcasecode); ?>"><?php echo s($clinicalcase['title'][$lang]); ?></h5>
+                        <h5 id="clinical-inventory-<?php echo s($clinicalcasecode); ?>"><?php echo s($casetitles[$lang]); ?></h5>
                         <a href="<?php echo $casequestionsurl->out(); ?>"><?php echo s($copy('Case questions', 'Preguntas del caso')); ?>
                             (<?php echo $casecount; ?>)</a>
                     </div>
@@ -66,14 +68,14 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                             <?php endforeach; ?>
                         </div>
                     </details>
-                    <?php if (!$clinicalexamreleased): ?>
+                    <?php if (!$publishedcase): ?>
                         <form method="post" action="<?php echo $clinicalinventoryurl->out(); ?>">
                             <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
                             <input type="hidden" name="clinicalcaseid" value="<?php echo s($clinicalcasecode); ?>">
                             <input type="hidden" name="clinicaldetailsrevision" value="<?php echo s($profile['revision']); ?>">
                             <label class="fom-bank__field">
                                 <?php echo s($copy('Patient age (years)', 'Edad del paciente (años)')); ?>
-                                <input type="number" name="clinicalage" min="0" max="120" step="1" required
+                                <input type="number" name="clinicalage" min="0" max="120" step="1"
                                        value="<?php echo s((string)$profile['fields']['age']); ?>">
                             </label>
                             <div class="fom-bank__columns mt-2">
@@ -100,13 +102,39 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                                     echo s($copy('Save case details', 'Guardar datos del caso')); ?></button>
                             </div>
                         </form>
+                        <div class="fom-bank__card-actions">
+                            <a href="<?php echo (new moodle_url($pageurl, [
+                                'case' => $clinicalcasecode, 'caseinference' => 1,
+                            ] + ($aienabled ? ['panel' => 'generate'] : ['manual' => 1]), 'foundations-draft-editor'))->out(); ?>"><?php
+                                echo s($copy('Add question', 'Agregar pregunta')); ?></a>
+                            <form method="post" action="<?php echo $clinicalinventoryurl->out(); ?>">
+                                <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
+                                <input type="hidden" name="clinicalcaseid" value="<?php echo s($clinicalcasecode); ?>">
+                                <button type="submit" name="action" value="publishnumberedcase"<?php
+                                    echo $casecount === 0 || $caseapproved < $casecount ? ' disabled' : ''; ?>><?php
+                                    echo s($copy("Publish Clinical Case $casenumber", "Publicar Caso clínico $casenumber")); ?></button>
+                            </form>
+                        </div>
+                    <?php else: ?>
+                        <div class="fom-bank__card-actions">
+                            <a href="<?php echo (new moodle_url('/blocks/myprogress/foundations-exam-one.php', [
+                                'case' => $clinicalcasecode, 'lang' => $lang,
+                            ]))->out(); ?>"><?php echo s($copy('Open published case', 'Abrir caso publicado')); ?></a>
+                        </div>
                     <?php endif; ?>
                 </section>
             <?php endforeach; ?>
+            <p><a href="<?php echo $clinicalindividualurl->out(); ?>"><?php echo s($copy('Create a clinical case', 'Crear un caso clínico')); ?></a></p>
         <?php else: ?>
+            <?php if (!$aienabled): ?>
+                <p><?php echo s($copy('AI editing requires a text generation provider enabled in Moodle.',
+                    'Para editar con IA, Moodle necesita un proveedor de generación de texto activo.')); ?></p>
+            <?php endif; ?>
             <?php
-            $casetitles = array_map(static fn(array $case): string => $case['title'][$lang],
-                array_intersect_key($clinicalcases, array_flip(BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES)));
+            $casetitles = [];
+            foreach ($clinicalnumbers as $caseid => $number) {
+                $casetitles[$caseid] = block_myprogress_foundations_clinical_title($clinicalcases[$caseid], $number)[$lang];
+            }
             $questiondomains = [
                 'assessment' => $copy('Assessment', 'Evaluación'),
                 'differentiation' => $copy('Pattern differentiation', 'Diferenciación de patrones'),
@@ -119,8 +147,8 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 'clinicalstatus' => [$copy('Status', 'Estado'), $questionstatuses],
             ];
             $questionstatus = static fn(array $item): string =>
-                $clinicalexamreleased || $item['question'] !== null ? 'approved' : 'pending';
-            $filtered = array_filter($clinicalexamitems, static function (array $item) use ($clinicalfilters, $questionstatus): bool {
+                isset($clinicalpublished[$item['case']]) || $item['question'] !== null ? 'approved' : 'pending';
+            $filtered = array_filter($allclinicalitems, static function (array $item) use ($clinicalfilters, $questionstatus): bool {
                 foreach (['clinicalcase' => $item['case'], 'clinicaldomain' => $item['domain'],
                     'clinicalstatus' => $questionstatus($item)] as $filter => $value) {
                     if (isset($clinicalfilters[$filter]) && $clinicalfilters[$filter] !== $value) {
@@ -154,7 +182,7 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 <?php endif; ?>
             </form>
             <p><?php echo s($copy('Questions shown', 'Preguntas mostradas')); ?> <strong><?php
-                echo count($filtered) . " / $clinicalexamtotal"; ?></strong></p>
+                echo count($filtered) . ' / ' . count($allclinicalitems); ?></strong></p>
             <?php if (!$filtered): ?>
                 <p><?php echo s($copy('No questions match these filters.', 'No hay preguntas con esos filtros.')); ?></p>
             <?php endif; ?>
@@ -170,9 +198,13 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                                 <div class="fom-bank__card-actions">
                                     <a href="<?php echo (new moodle_url($pageurl, $questionparams, 'foundations-clinical-exam-question'))->out(); ?>"><?php
                                         echo s($copy('Review', 'Revisar')); ?></a>
-                                    <?php if (!$clinicalexamreleased && ($allquestions[$questionid]['status'] ?? '') !== 'published'): ?>
+                                    <?php if (!isset($clinicalpublished[$item['case']])): ?>
                                         <a href="<?php echo (new moodle_url($pageurl, $questionparams + ['edit' => 1], 'foundations-draft-editor'))->out(); ?>"><?php
                                             echo s($copy('Edit question', 'Editar pregunta')); ?></a>
+                                        <?php if ($aienabled): ?>
+                                            <a href="<?php echo (new moodle_url($pageurl, $questionparams + ['autoreview' => 1],
+                                                'foundations-ai-review'))->out(); ?>"><?php echo s($copy('Edit with AI', 'Editar con IA')); ?></a>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
                             <?php endif; ?>
@@ -181,21 +213,14 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 </ol>
             <?php endif; ?>
         <?php endif; ?>
-        <div class="fom-bank__card-actions">
-            <?php if ($clinicalexamreleased): ?>
+        <?php if ($clinicalexamreleased): ?>
+            <div class="fom-bank__card-actions">
                 <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>
                 <a href="<?php echo (new moodle_url('/blocks/myprogress/foundations-exam-one.php', [
                     'case' => $clinicalexamcode, 'lang' => $lang,
-                ]))->out(); ?>"><?php echo s($copy('Open clinical exam', 'Abrir examen clínico')); ?></a>
-            <?php else: ?>
-                <form method="post" action="<?php echo $activeurl->out(); ?>">
-                    <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                    <button type="submit" name="action" value="publishclinicalexam"<?php
-                        echo $clinicalexamapproved < $clinicalexamtotal ? ' disabled' : ''; ?>><?php
-                        echo s($copy('Publish Clinical Cases Exam 1', 'Publicar Examen de casos clínicos 1')); ?></button>
-                </form>
-            <?php endif; ?>
-        </div>
+                ]))->out(); ?>"><?php echo s($copy('Open combined exam', 'Abrir examen combinado')); ?></a>
+            </div>
+        <?php endif; ?>
     </section>
     <?php else: ?>
     <?php $publishedcases = block_myprogress_foundations_published_cases($directory); ?>
@@ -240,8 +265,7 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
             $approved = block_myprogress_foundations_case_questions($code, $case, $savedquestions);
             [$approvedcount, $requiredcount] = block_myprogress_foundations_case_progress($case, $approved);
             $released = isset($publishedcases[$code]);
-            $ready = $approvedcount === $requiredcount;
-            $reviewurl = new moodle_url($pageurl, ['casefilter' => $code]);
+            $reviewurl = new moodle_url($allclinicalurl, ['clinicalcase' => $code], 'foundations-clinical-exam-one');
             $inferenceurl = new moodle_url($pageurl, [
                 'case' => $code, 'caseinference' => 1,
             ] + ($aienabled ? ['panel' => 'generate'] : ['manual' => 1]), 'foundations-draft-editor');
@@ -264,12 +288,8 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                     <?php if ($released): ?>
                         <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Published', 'Publicado')); ?></span>
                     <?php else: ?>
-                        <form method="post" action="<?php echo $activeurl->out(); ?>">
-                            <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                            <input type="hidden" name="case" value="<?php echo s($code); ?>">
-                            <button type="submit" name="action" value="publishcase"<?php echo $ready ? '' : ' disabled'; ?>><?php
-                                echo s($copy('Publish clinical case', 'Publicar caso clínico')); ?></button>
-                        </form>
+                        <a href="<?php echo (new moodle_url($clinicalinventoryurl, [], "clinical-inventory-$code"))->out(); ?>"><?php
+                            echo s($copy('Case inventory and publication', 'Inventario y publicación del caso')); ?></a>
                     <?php endif; ?>
                 </div>
             </article>

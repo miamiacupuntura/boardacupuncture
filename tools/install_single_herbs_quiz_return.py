@@ -32,7 +32,7 @@ FILES = {
     'blocks/myprogress/admin-foundations-question-bank.php': b'approveclinicalquestion',
     'blocks/myprogress/foundations-clinical-lib.php': b'block_myprogress_foundations_clinical_exam_one',
     'blocks/myprogress/foundations-clinical-cases.php': b'FOUNDATIONS_CLINICAL_CASES',
-    'blocks/myprogress/foundations-clinical-admin.php': b'publishclinicalexam',
+    'blocks/myprogress/foundations-clinical-admin.php': b'publishnumberedcase',
     'blocks/myprogress/foundations-question-card.php': b'foundation-question-',
     'blocks/myprogress/foundations-exam-one.php': b'foundations-case-history',
     'blocks/menu/single-herbs-quiz-return.js': b'data-single-herbs-quiz-return',

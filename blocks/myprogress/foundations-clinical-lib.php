@@ -34,7 +34,66 @@ function block_myprogress_foundations_published_cases(string $directory): array 
             $cases[$id] = $snapshot;
         }
     }
+    uasort($cases, static fn(array $a, array $b): int => ($a['number'] ?? PHP_INT_MAX) <=> ($b['number'] ?? PHP_INT_MAX));
     return $cases;
+}
+
+/** Reserve the original two case numbers and assign numbers to earlier custom cases. */
+function block_myprogress_foundations_clinical_numbers(array $cases): array {
+    $numbers = array_combine(BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES, [1, 2]);
+    foreach (array_diff_key($cases, $numbers) as $caseid => $case) {
+        if (isset($case['number']) && !in_array($case['number'], $numbers, true)) {
+            $numbers[$caseid] = $case['number'];
+        }
+    }
+    $number = 3;
+    foreach (array_diff_key($cases, $numbers) as $caseid => $case) {
+        while (in_array($number, $numbers, true)) {
+            $number++;
+        }
+        $numbers[$caseid] = $number++;
+    }
+    asort($numbers);
+    return $numbers;
+}
+
+/** Resolve a case title in the numbered Foundations workflow. */
+function block_myprogress_foundations_clinical_title(array $case, int $number): array {
+    return [
+        'en' => "Clinical Case $number · " . $case['title']['en'],
+        'es' => "Caso clínico $number · " . $case['title']['es'],
+    ];
+}
+
+/** Read separately edited clinical versions without changing the source bank. */
+function block_myprogress_foundations_clinical_bank(array $bank, string $directory): array {
+    foreach ($bank as $id => $question) {
+        if (empty($question['caseId'])) {
+            continue;
+        }
+        $path = "$directory/clinical-edit-$id.json";
+        if (is_file($path)) {
+            $bank[$id] = json_decode((string)file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
+        }
+    }
+    return $bank;
+}
+
+/** Save a clinical-only revision while preventing changes during case publication. */
+function block_myprogress_foundations_save_clinical_edit(string $directory, string $id, array $draft, string $revision): void {
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_clinical')
+        ->get_lock(BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE, 10);
+    if (!$lock) {
+        throw new RuntimeException('clinical exam lock');
+    }
+    try {
+        if (is_file("$directory/case-" . $draft['caseId'] . '.json')) {
+            throw new DomainException('clinical case already published');
+        }
+        block_myprogress_foundations_write_draft($directory, "clinical-edit-$id", $draft, $revision);
+    } finally {
+        $lock->release();
+    }
 }
 
 /** Return the approved questions linked to this case while retaining the catalogue order. */
@@ -74,9 +133,11 @@ function block_myprogress_foundations_clinical_exam_details(string $directory, s
     foreach (['en', 'es'] as $lang) {
         $history = $context['history'][$lang];
         if ($fields['age'] !== $defaults['age'] && $fields['age'] !== null) {
-            $history = $lang === 'en'
-                ? preg_replace('/\b\d+(?=-year-old\b)/', (string)$fields['age'], $history, 1)
-                : preg_replace('/\b\d+(?= años\b)/u', (string)$fields['age'], $history, 1);
+            $pattern = $lang === 'en' ? '/\b\d+(?=-year-old\b)/' : '/\b\d+(?= años\b)/u';
+            $history = preg_replace($pattern, (string)$fields['age'], $history, 1, $replacements);
+            if (!$replacements) {
+                $history .= "\n\n" . ($lang === 'en' ? 'Patient age (years): ' : 'Edad del paciente (años): ') . $fields['age'];
+            }
         }
         if ($fields['duration'][$lang] !== $defaults['duration'][$lang]) {
             if ($caseid === 'epigastric-cold') {
@@ -99,13 +160,18 @@ function block_myprogress_foundations_clinical_exam_revision(array $question, ar
     return hash('sha256', serialize([$question, $context]));
 }
 
-/** Return the six questions for Clinical Cases Exam 1 and their current approval status. */
-function block_myprogress_foundations_clinical_exam_one(array $cases, array $bank, string $directory): array {
+/** Return the questions linked to clinical cases and their current approval status. */
+function block_myprogress_foundations_clinical_items(array $cases, array $bank, string $directory): array {
     $items = [];
-    foreach (BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES as $caseid) {
-        $case = $cases[$caseid];
+    $linked = [];
+    foreach ($bank as $id => $question) {
+        if (isset($cases[$question['caseId'] ?? ''])) {
+            $linked[$question['caseId']][$id] = $question;
+        }
+    }
+    foreach ($cases as $caseid => $case) {
         $context = block_myprogress_foundations_clinical_exam_details($directory, $caseid, $case)['context'];
-        foreach ($case['questions'] as $id => $seed) {
+        foreach ($case['questions'] + ($linked[$caseid] ?? []) as $id => $seed) {
             $question = $bank[$id] ?? null;
             $available = $question !== null && ($question['caseId'] ?? '') === $caseid;
             $revision = $available ? block_myprogress_foundations_clinical_exam_revision($question, $context) : '';
@@ -117,8 +183,8 @@ function block_myprogress_foundations_clinical_exam_one(array $cases, array $ban
                 'case' => $caseid,
                 'domain' => $question['domain'] ?? $seed['domain'],
                 'prompts' => [
-                    'en' => $question['en']['prompt'] ?? $seed['prompt'],
-                    'es' => $question['es']['prompt'] ?? $seed['translations']['es']['prompt'],
+                    'en' => $question['en']['prompt'] ?? $seed['prompt'] ?? '',
+                    'es' => $question['es']['prompt'] ?? $seed['translations']['es']['prompt'] ?? '',
                 ],
                 'context' => $context,
                 'revision' => $revision,
@@ -127,4 +193,11 @@ function block_myprogress_foundations_clinical_exam_one(array $cases, array $ban
         }
     }
     return $items;
+}
+
+/** Keep the original combined exam limited to its six designated questions. */
+function block_myprogress_foundations_clinical_exam_one(array $cases, array $bank, string $directory): array {
+    $original = array_intersect_key($cases, array_flip(BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES));
+    $required = array_merge(...array_column($original, 'questions'));
+    return array_intersect_key(block_myprogress_foundations_clinical_items($original, $bank, $directory), $required);
 }

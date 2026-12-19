@@ -139,6 +139,22 @@ if ($id !== '' && $stored === '' && !isset($candidates[$id])) {
     throw new invalid_parameter_exception('Unknown Foundations draft.');
 }
 $draft = $stored === '' ? ($candidates[$id] ?? []) : json_decode($stored, true, 32, JSON_THROW_ON_ERROR);
+$clinicalquestionlocked = false;
+if ($clinicalreview && $id !== '') {
+    $clinicalsourcecase = $draft['caseId'] ?? '';
+    if (!isset($clinicalcases[$clinicalsourcecase])) {
+        throw new invalid_parameter_exception('Unknown clinical question.');
+    }
+    $clinicalquestionlocked = is_file("$directory/case-$clinicalsourcecase.json");
+    $clinicalpath = "$directory/clinical-edit-$id.json";
+    $stored = is_file($clinicalpath) ? file_get_contents($clinicalpath) : '';
+    if ($stored !== '') {
+        $draft = json_decode($stored, true, 32, JSON_THROW_ON_ERROR);
+    } else {
+        $draft['status'] = 'draft';
+        unset($draft['examNumber'], $draft['reservedExam'], $draft['reviewExam'], $draft['mockOnly']);
+    }
+}
 $revision = $stored === '' ? '' : hash('sha256', $stored);
 $title = $copy('NCBAHM Foundations Question Bank', 'Banco de preguntas NCBAHM · Foundations');
 $quotas = block_myprogress_foundations_exam_quotas();
@@ -181,7 +197,7 @@ $methods = [
 ];
 $examurl = new moodle_url('/blocks/myprogress/foundations-exam-one.php', ['lang' => $lang] + $examparams);
 $examlisturl = new moodle_url('/course/view.php', ['id' => 30]);
-$isquestionpublished = ($draft['status'] ?? '') === 'published';
+$isquestionpublished = $clinicalquestionlocked || ($draft['status'] ?? '') === 'published';
 $canapplytheory = static fn(array $question): bool => ($question['status'] ?? '') === 'draft'
     && ($question['category'] ?? '') === 'fiveelements' && empty($question['caseId']);
 $error = '';
@@ -272,6 +288,10 @@ $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
+    if ($clinicalreview && $id !== '' && (!in_array($action, ['save', 'review', 'approveclinicalquestion'], true)
+            || $clinicalquestionlocked)) {
+        throw new invalid_parameter_exception('This action is unavailable for the clinical question.');
+    }
     if (in_array($action, ['createcase', 'publishcase'], true)) {
         $clinicalview = 'cases';
     }
@@ -799,7 +819,11 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $newcase['title'][$locale] = optional_param("casetitle_$locale", '', PARAM_RAW_TRIMMED);
         $newcase['history'][$locale] = optional_param("casehistory_$locale", '', PARAM_RAW_TRIMMED);
     }
+    $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_clinical')->get_lock('case-number', 10);
     try {
+        if (!$lock) {
+            throw new RuntimeException('clinical case number lock');
+        }
         foreach (['en', 'es'] as $locale) {
             $casetitle = $newcase['title'][$locale];
             $casehistory = $newcase['history'][$locale];
@@ -812,40 +836,51 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             throw new InvalidArgumentException('case source');
         }
         $code = bin2hex(random_bytes(12));
+        $newcase['number'] = max(block_myprogress_foundations_clinical_numbers(
+            block_myprogress_foundations_clinical_catalogue($directory))) + 1;
         block_myprogress_foundations_write_draft($directory, "clinical-draft-$code", $newcase, '');
-        redirect(new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'], "clinical-case-$code"),
-            $copy('Clinical case saved as a draft.', 'Caso clínico guardado como borrador.'),
-            null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (InvalidArgumentException $failure) {
         $error = $copy('Enter a title and case history in English and Spanish within the field limits.',
             'Completa el título y la historia clínica en inglés y español dentro de los límites de cada campo.');
     } catch (DomainException | RuntimeException $failure) {
         $error = $copy('Moodle could not save the clinical case. Try again.',
             'Moodle no pudo guardar el caso clínico. Vuelve a intentarlo.');
+    } finally {
+        if ($lock) {
+            $lock->release();
+        }
     }
-} elseif (in_array($action, ['approveclinicalquestion', 'publishclinicalexam', 'saveclinicaldetails'], true)) {
+    if ($error === '') {
+        redirect(new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'], "clinical-case-$code"),
+            $copy('Clinical case saved as a draft.', 'Caso clínico guardado como borrador.'),
+            null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+} elseif (in_array($action, ['approveclinicalquestion', 'publishclinicalexam', 'publishnumberedcase', 'saveclinicaldetails'], true)) {
     $saveclinicaldetails = $action === 'saveclinicaldetails';
+    $publishnumberedcase = $action === 'publishnumberedcase';
     $clinicalexamurl = new moodle_url($pageurl, [
-        'panel' => 'clinical', 'clinicalview' => $saveclinicaldetails ? 'inventory' : 'questions',
+        'panel' => 'clinical', 'clinicalview' => $saveclinicaldetails || $publishnumberedcase ? 'inventory' : 'questions',
     ] + $clinicalfilters, 'foundations-clinical-exam-one');
     $clinicalexamfile = "$directory/case-$clinicalexamcode.json";
     $lock = \core\lock\lock_config::get_lock_factory('block_myprogress_foundations_clinical')->get_lock($clinicalexamcode, 10);
     try {
-        if (!$lock || is_file($clinicalexamfile)) {
+        if (!$lock || ($action === 'publishclinicalexam' && is_file($clinicalexamfile))) {
             throw new DomainException('clinical exam is locked or published');
         }
-        $bank = block_myprogress_foundations_read_drafts($directory) + $candidates;
-        $clinicalitems = block_myprogress_foundations_clinical_exam_one($clinicalcases, $bank, $directory);
+        $bank = block_myprogress_foundations_clinical_bank(block_myprogress_foundations_read_drafts($directory) + $candidates, $directory);
+        $clinicalitems = block_myprogress_foundations_clinical_items($clinicalcases, $bank, $directory);
+        $clinicalcaseid = $saveclinicaldetails || $publishnumberedcase
+            ? required_param('clinicalcaseid', PARAM_ALPHANUMEXT) : ($clinicalitems[$id]['case'] ?? '');
+        if ($action !== 'publishclinicalexam'
+                && (!isset($clinicalcases[$clinicalcaseid]) || is_file("$directory/case-$clinicalcaseid.json"))) {
+            throw new DomainException('clinical case missing or already published');
+        }
         if ($saveclinicaldetails) {
-            $clinicalcaseid = required_param('clinicalcaseid', PARAM_ALPHANUMEXT);
-            if (!in_array($clinicalcaseid, BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_CASES, true)) {
-                throw new InvalidArgumentException('clinical case');
-            }
-            $age = required_param('clinicalage', PARAM_RAW_TRIMMED);
-            if (!preg_match('/\A\d{1,3}\z/D', $age) || (int)$age > 120) {
+            $age = optional_param('clinicalage', '', PARAM_RAW_TRIMMED);
+            if ($age !== '' && (!preg_match('/\A\d{1,3}\z/D', $age) || (int)$age > 120)) {
                 throw new InvalidArgumentException('clinical age');
             }
-            $details = ['age' => (int)$age];
+            $details = ['age' => $age === '' ? null : (int)$age];
             foreach (['duration' => 120, 'details' => 800] as $field => $limit) {
                 foreach (['en', 'es'] as $locale) {
                     $value = optional_param("clinical{$field}_$locale", '', PARAM_RAW_TRIMMED);
@@ -870,18 +905,31 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             $approvalrevision = is_file($approvalfile) ? hash_file('sha256', $approvalfile) : '';
             block_myprogress_foundations_write_draft($directory, "clinical-approval-$id", ['revision' => $approval], $approvalrevision);
         } else {
+            $items = $publishnumberedcase
+                ? array_filter($clinicalitems, static fn(array $item): bool => $item['case'] === $clinicalcaseid)
+                : block_myprogress_foundations_clinical_exam_one($clinicalcases, $bank, $directory);
+            if (!$items) {
+                throw new DomainException('no clinical questions');
+            }
             $questions = [];
-            foreach ($clinicalitems as $item) {
+            foreach ($items as $item) {
                 if ($item['question'] === null) {
                     throw new DomainException('pending clinical questions');
                 }
                 $questions[] = block_myprogress_foundations_validate_draft($item['question']) + $item['question'];
             }
-            block_myprogress_foundations_write_draft($directory, "case-$clinicalexamcode", [
+            $snapshot = [
                 'title' => BLOCK_MYPROGRESS_FOUNDATIONS_CLINICAL_EXAM_ONE_TITLE,
                 'published' => time(),
                 'questions' => $questions,
-            ], '');
+            ];
+            if ($publishnumberedcase) {
+                $number = block_myprogress_foundations_clinical_numbers($clinicalcases)[$clinicalcaseid];
+                $snapshot['title'] = block_myprogress_foundations_clinical_title($clinicalcases[$clinicalcaseid], $number);
+                $snapshot['number'] = $number;
+            }
+            $snapshotid = $publishnumberedcase ? $clinicalcaseid : $clinicalexamcode;
+            block_myprogress_foundations_write_draft($directory, "case-$snapshotid", $snapshot, '');
         }
     } catch (DomainException | InvalidArgumentException | RuntimeException $failure) {
         $error = match ($action) {
@@ -890,6 +938,8 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 'No se pudieron guardar los datos. Usa una edad entre 0 y 120, completa ambos idiomas y recarga si el caso cambió.'),
             'approveclinicalquestion' => $copy('The question could not be approved. Check both languages and reload if it changed.',
                 'No se pudo aprobar la pregunta. Comprueba ambos idiomas y recarga si cambió.'),
+            'publishnumberedcase' => $copy('Add and approve the questions before publishing this case.',
+                'Agrega y aprueba las preguntas antes de publicar este caso.'),
             default => $copy('The exam could not be published. Make sure all six current questions are approved and the exam is still pending.',
                 'No se pudo publicar el examen. Comprueba que las seis preguntas vigentes estén aprobadas y que el examen siga pendiente.'),
         };
@@ -902,6 +952,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         $message = match ($action) {
             'saveclinicaldetails' => $copy('Case details saved.', 'Datos del caso guardados.'),
             'approveclinicalquestion' => $copy('Question approved for the clinical exam.', 'Pregunta aprobada para el examen de casos clínicos.'),
+            'publishnumberedcase' => $copy('The numbered clinical case is available to students.', 'El caso clínico numerado está disponible para estudiantes.'),
             default => $copy('Clinical Cases Exam 1 is available to students.', 'El Examen de casos clínicos 1 está disponible para estudiantes.'),
         };
         redirect($clinicalexamurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
@@ -926,10 +977,13 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
                 throw new DomainException('case history does not match approved question');
             }
         }
-        block_myprogress_foundations_write_draft($directory, "case-$releaseid", $contextdata + [
+        $number = block_myprogress_foundations_clinical_numbers($clinicalcases)[$releaseid];
+        block_myprogress_foundations_write_draft($directory, "case-$releaseid", array_replace($contextdata, [
+            'title' => block_myprogress_foundations_clinical_title($case, $number),
+            'number' => $number,
             'published' => time(),
             'questions' => array_values($approved),
-        ], '');
+        ]), '');
         redirect(new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'], "clinical-case-$releaseid"),
             $copy('Clinical case published.', 'Caso clínico publicado.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
@@ -1418,16 +1472,23 @@ Return strict JSON with the correct letter and this structure. Both inference st
 {"correctLabel":"A","en":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}},"es":{"prompt":"...","inference":"...","inference2":"...","reasons":{"A":"...","B":"...","C":"...","D":"..."}}}
 PROMPT;
         }
+        $clinicalassessment = $clinicalreview && $domain === 'assessment';
+        if ($clinicalassessment) {
+            $prompt = str_replace('Both inference steps are required in each language.',
+                'For a direct assessment item, a second inference step is optional.', $prompt);
+        }
         $data = json_encode([
             'domain' => $domainsforai[$applytheory ? 'differentiation' : $domain] ?? $domain,
             'topic' => $topic,
             'instructions' => $instructions,
-            'caseHistory' => $clinicalcases[$caseid]['history'] ?? null,
+            'caseHistory' => $clinicalreview
+                ? block_myprogress_foundations_clinical_exam_details($directory, $caseid, $clinicalcases[$caseid])['context']['history']
+                : ($clinicalcases[$caseid]['history'] ?? null),
             'question' => array_intersect_key($draft, array_flip(['correctLabel', 'en', 'es'])),
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $reviewed = block_myprogress_foundations_ai_json(
             $context->id, $USER->id, $prompt . "\n\n" . $data,
-            static function (array $revisioncontent) use ($draft, $applytheory): array {
+            static function (array $revisioncontent) use ($draft, $applytheory, $clinicalassessment): array {
                 if (($revisioncontent['correctLabel'] ?? ($applytheory ? '' : $draft['correctLabel'])) !== $draft['correctLabel']) {
                     throw new InvalidArgumentException('answer key');
                 }
@@ -1449,7 +1510,9 @@ PROMPT;
                     ];
                 }
                 $reviewed = block_myprogress_foundations_validate_draft($proposal) + $draft;
-                block_myprogress_foundations_require_mock_feedback($reviewed);
+                if (!$clinicalassessment) {
+                    block_myprogress_foundations_require_mock_feedback($reviewed);
+                }
                 return $reviewed;
             }
         );
@@ -1462,7 +1525,11 @@ PROMPT;
         }
         $reviewed['updated'] = time();
         $reviewed['updatedBy'] = (int)$USER->id;
-        block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
+        if ($clinicalreview) {
+            block_myprogress_foundations_save_clinical_edit($directory, $id, $reviewed, $revision);
+        } else {
+            block_myprogress_foundations_write_draft($directory, $id, $reviewed, $revision);
+        }
         redirect(new moodle_url($pageurl, ['draft' => $id] + $quizdraftparams + $listparams, 'foundations-preview'),
             $applytheory ? $copy('Application question saved as a draft.', 'Pregunta de aplicación guardada como borrador.')
                 : $copy('Automatic review saved as a draft.', 'Revisión automática guardada como borrador.'),
@@ -1654,7 +1721,11 @@ PROMPT;
         } else {
             $content += array_intersect_key($draft, array_flip(['quizSourceId', 'quizFingerprint', 'copiedFromQuestionId',
                 'copiedFromExam', 'copiedFromQuizSourceId', 'copiedFromQuizFingerprint']));
-            block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
+            if ($clinicalreview) {
+                block_myprogress_foundations_save_clinical_edit($directory, $saveid, $content, $revision);
+            } else {
+                block_myprogress_foundations_write_draft($directory, $saveid, $content, $revision);
+            }
         }
         redirect(
             new moodle_url($pageurl, ['draft' => $saveid] + $quizdraftparams + $listparams),
@@ -1744,7 +1815,11 @@ if ($exampublished || $canpublishexam || $examnumber > BLOCK_MYPROGRESS_FOUNDATI
     }
 }
 $allquestions = $savedquestions + $candidates;
-$clinicalexamitems = block_myprogress_foundations_clinical_exam_one($clinicalcases, $allquestions, $directory);
+$clinicalbank = block_myprogress_foundations_clinical_bank($allquestions, $directory);
+$allclinicalitems = block_myprogress_foundations_clinical_items($clinicalcases, $clinicalbank, $directory);
+$clinicalexamitems = block_myprogress_foundations_clinical_exam_one($clinicalcases, $clinicalbank, $directory);
+$clinicalnumbers = block_myprogress_foundations_clinical_numbers($clinicalcases);
+$clinicalpublished = block_myprogress_foundations_published_cases($directory);
 $clinicalexamapproved = count(array_filter(array_column($clinicalexamitems, 'question')));
 $clinicalexamtotal = count($clinicalexamitems);
 $clinicalexamreleased = is_file("$directory/case-$clinicalexamcode.json");
@@ -1752,6 +1827,8 @@ if ($clinicalexamreleased) {
     $clinicalexamapproved = $clinicalexamtotal;
 }
 $clinicalexamurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'questions'] + $clinicalfilters,
+    'foundations-clinical-exam-one');
+$allclinicalurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'questions'],
     'foundations-clinical-exam-one');
 $clinicalinventoryurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'inventory'],
     'foundations-clinical-exam-one');
@@ -1761,7 +1838,7 @@ $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam'
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
 $showclinical = $id === '' && ($panel === 'clinical'
-    || in_array($action, ['createcase', 'publishcase', 'publishclinicalexam', 'saveclinicaldetails'], true));
+    || in_array($action, ['createcase', 'publishcase', 'publishclinicalexam', 'publishnumberedcase', 'saveclinicaldetails'], true));
 $showguideline = $id === '' && $panel === 'guideline';
 $showquizbrowser = $id === '' && $panel === 'quizbank';
 $showcreate = $id === '' && !$showguideline && !$showexam && !$showclinical && !$showquizbrowser
@@ -2352,8 +2429,8 @@ echo $OUTPUT->header();
                     echo s($clinicalexamreleased ? $copy('Published', 'Publicado') : $copy('In preparation', 'En preparación')); ?></span>
                 <div class="fom-bank__card-actions">
                     <a href="<?php echo $clinicalinventoryurl->out(); ?>"><?php echo s($copy('Inventory', 'Inventario')); ?></a>
-                    <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('Questions', 'Preguntas')); ?>
-                        (<?php echo $clinicalexamtotal; ?>)</a>
+                    <a href="<?php echo $allclinicalurl->out(); ?>"><?php echo s($copy('All questions', 'Todas las preguntas')); ?>
+                        (<?php echo count($allclinicalitems); ?>)</a>
                 </div>
             </article>
             <?php foreach ($examsummaries as $number => $summary): ?>
@@ -2755,17 +2832,30 @@ echo $OUTPUT->header();
         <?php endif; ?>
     </section>
     <?php endif; ?>
-    <?php if (!empty($clinicalexamitems[$id]['revision'])): ?>
+    <?php if (!empty($allclinicalitems[$id]['revision'])): ?>
+        <?php
+        $questioncase = $allclinicalitems[$id]['case'];
+        $questioncasetitle = block_myprogress_foundations_clinical_title($clinicalcases[$questioncase], $clinicalnumbers[$questioncase]);
+        ?>
         <section class="fom-bank__panel" aria-labelledby="foundations-clinical-exam-question">
-            <h3 id="foundations-clinical-exam-question"><?php echo s($clinicalexamtitle); ?></h3>
+            <h3 id="foundations-clinical-exam-question"><?php echo s($questioncasetitle[$lang]); ?></h3>
             <div class="fom-bank__card-actions">
-                <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('← Back to clinical exam', '← Volver al examen clínico')); ?></a>
-                <?php if ($clinicalexamreleased || $clinicalexamitems[$id]['question'] !== null): ?>
-                    <span class="fom-bank__badge fom-bank__badge--published"><?php echo s($copy('Approved', 'Aprobada')); ?></span>
+                <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($copy('← Back to clinical questions', '← Volver a las preguntas clínicas')); ?></a>
+                <?php if ($clinicalreview && !$isquestionpublished): ?>
+                    <a href="<?php echo (new moodle_url($activeurl, ['edit' => 1], 'foundations-draft-editor'))->out(); ?>"><?php
+                        echo s($copy('Edit question', 'Editar pregunta')); ?></a>
+                    <?php if ($aienabled): ?>
+                        <a href="<?php echo (new moodle_url($activeurl, ['autoreview' => 1], 'foundations-ai-review'))->out(); ?>"><?php
+                            echo s($copy('Edit with AI', 'Editar con IA')); ?></a>
+                    <?php endif; ?>
+                <?php endif; ?>
+                <?php if (isset($clinicalpublished[$questioncase]) || $allclinicalitems[$id]['question'] !== null): ?>
+                    <span class="fom-bank__badge fom-bank__badge--published"><?php echo s(isset($clinicalpublished[$questioncase])
+                        ? $copy('Published case', 'Caso publicado') : $copy('Approved', 'Aprobada')); ?></span>
                 <?php else: ?>
                     <form method="post" action="<?php echo $activeurl->out(); ?>">
                         <input type="hidden" name="sesskey" value="<?php echo s(sesskey()); ?>">
-                        <input type="hidden" name="clinicalrevision" value="<?php echo s($clinicalexamitems[$id]['revision']); ?>">
+                        <input type="hidden" name="clinicalrevision" value="<?php echo s($allclinicalitems[$id]['revision']); ?>">
                         <button type="submit" name="action" value="approveclinicalquestion"><?php
                             echo s($copy('Approve for clinical exam', 'Aprobar para el examen clínico')); ?></button>
                     </form>

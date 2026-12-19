@@ -35,8 +35,8 @@ $cardheading = 'foundation-question-' . $cardid;
 $locale = $card[$lang];
 $key = $card['correctLabel'];
 $vignette = $card['caseContext'] ?? ($clinicalcases[$card['caseId'] ?? ''] ?? null);
-if (!empty($clinicalreview) && isset($clinicalexamitems[$cardid])) {
-    $vignette = $clinicalexamitems[$cardid]['context'];
+if (!empty($clinicalreview) && isset($allclinicalitems[$cardid])) {
+    $vignette = $allclinicalitems[$cardid]['context'];
 }
 ?>
 <article class="fom-bank__question" id="<?php echo $cardincollection ? s($cardid) : 'foundations-preview'; ?>"
@@ -83,6 +83,7 @@ if (!empty($clinicalreview) && isset($clinicalexamitems[$cardid])) {
     <?php if (!$cardincollection && $action === 'review' && $error !== ''): ?>
         <p class="alert alert-danger" role="alert"><?php echo s($error); ?></p>
     <?php endif; ?>
+    <?php if (empty($clinicalreview)): ?>
     <div class="fom-bank__card-actions">
         <?php if (!$cardincollection && $quizdraftparams): ?>
             <a href="<?php echo (new moodle_url($pageurl, $quizbrowsestate, 'foundations-quiz-results'))->out(); ?>"><?php
@@ -204,6 +205,7 @@ if (!empty($clinicalreview) && isset($clinicalexamitems[$cardid])) {
                 && is_file("$directory/exam-$publishedin.json")); ?>
         <?php endif; ?>
     </div>
+    <?php endif; ?>
     <?php if ($showoriginalquestion): ?>
         <?php
         require_once(__DIR__ . '/foundations-quiz-review.php');
@@ -223,7 +225,7 @@ if (!empty($clinicalreview) && isset($clinicalexamitems[$cardid])) {
             <?php endif; ?>
         </section>
     <?php endif; ?>
-    <?php if ($cardstatus !== 'published' && $classifiedcard): ?>
+    <?php if (empty($clinicalreview) && $cardstatus !== 'published' && $classifiedcard): ?>
         <?php
         $cardpublicationexams = $quizdraftparams && in_array($examnumber, $publicationexams, true)
             ? array_unique([$examnumber, ...$publicationexams]) : $publicationexams;
