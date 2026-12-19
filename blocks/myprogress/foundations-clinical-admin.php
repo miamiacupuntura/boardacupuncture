@@ -3,16 +3,24 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$publishedcases = block_myprogress_foundations_published_cases($directory);
 $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
     'area' => 'foundations', 'view' => 'exams', 'mode' => 'clinical', 'lang' => $lang,
 ]);
 ?>
 <section class="fom-bank__panel fom-bank__builder" aria-labelledby="foundations-clinical-admin">
     <div class="fom-bank__section-heading">
-        <h3 id="foundations-clinical-admin"><?php echo s($copy('Clinical Cases exam', 'Examen de casos clínicos')); ?></h3>
-        <a href="<?php echo $studentcasesurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a>
+        <h3 id="foundations-clinical-admin"><?php echo s($clinicalview === 'cases'
+            ? $copy('Individual clinical cases', 'Casos clínicos individuales') : $copy('Clinical Cases', 'Casos clínicos')); ?></h3>
+        <div class="fom-bank__card-actions">
+            <?php if ($clinicalview === 'cases'): ?>
+                <a href="<?php echo $clinicalexamurl->out(); ?>"><?php echo s($clinicalexamtitle); ?></a>
+            <?php else: ?>
+                <a href="<?php echo $clinicalindividualurl->out(); ?>"><?php echo s($copy('Individual cases', 'Casos individuales')); ?></a>
+            <?php endif; ?>
+            <a href="<?php echo $studentcasesurl->out(); ?>"><?php echo s($copy('Student view', 'Vista del estudiante')); ?></a>
+        </div>
     </div>
+    <?php if ($clinicalview !== 'cases'): ?>
     <section class="fom-bank__question mb-3" id="foundations-clinical-exam-one" aria-labelledby="foundations-clinical-exam-one-title">
         <h4 id="foundations-clinical-exam-one-title"><?php echo s($clinicalexamtitle); ?></h4>
         <p><strong><?php echo "$clinicalexamapproved / $clinicalexamtotal"; ?></strong>
@@ -32,6 +40,9 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 <?php
                 $clinicalcase = $clinicalcases[$clinicalcasecode];
                 $profile = block_myprogress_foundations_clinical_exam_details($directory, $clinicalcasecode, $clinicalcase);
+                $caseitems = array_filter($clinicalexamitems, static fn(array $item): bool => $item['case'] === $clinicalcasecode);
+                $casecount = count($caseitems);
+                $caseapproved = $clinicalexamreleased ? $casecount : count(array_filter(array_column($caseitems, 'question')));
                 $casequestionsurl = new moodle_url($pageurl, [
                     'panel' => 'clinical', 'clinicalview' => 'questions', 'clinicalcase' => $clinicalcasecode,
                 ], 'foundations-clinical-exam-one');
@@ -39,8 +50,11 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
                 <section class="fom-bank__exam-card mb-3" aria-labelledby="clinical-inventory-<?php echo s($clinicalcasecode); ?>">
                     <div class="fom-bank__section-heading">
                         <h5 id="clinical-inventory-<?php echo s($clinicalcasecode); ?>"><?php echo s($clinicalcase['title'][$lang]); ?></h5>
-                        <a href="<?php echo $casequestionsurl->out(); ?>"><?php echo s($copy('Case questions', 'Preguntas del caso')); ?></a>
+                        <a href="<?php echo $casequestionsurl->out(); ?>"><?php echo s($copy('Case questions', 'Preguntas del caso')); ?>
+                            (<?php echo $casecount; ?>)</a>
                     </div>
+                    <p><?php echo s($copy('Approved questions', 'Preguntas aprobadas')); ?>
+                        <strong><?php echo "$caseapproved / $casecount"; ?></strong></p>
                     <details class="mb-2">
                         <summary><?php echo s($copy('Preview case history', 'Ver historia clínica')); ?></summary>
                         <div class="fom-bank__columns">
@@ -183,6 +197,8 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
             <?php endif; ?>
         </div>
     </section>
+    <?php else: ?>
+    <?php $publishedcases = block_myprogress_foundations_published_cases($directory); ?>
     <p><?php echo s($copy(
         'Review and approve the required questions, then publish the complete case when it is ready for students.',
         'Revisa y aprueba las preguntas requeridas. Después publica el caso completo cuando esté listo para los estudiantes.'
@@ -259,4 +275,5 @@ $studentcasesurl = new moodle_url('/blocks/myprogress/study-guide.php', [
             </article>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 </section>

@@ -80,7 +80,10 @@ $filtermethod = optional_param('methodfilter', '', PARAM_ALPHA);
 $filterchapter = optional_param('chapterfilter', '', PARAM_ALPHANUM);
 $filterstatus = optional_param('statusfilter', '', PARAM_ALPHA);
 $filtercase = optional_param('casefilter', '', PARAM_ALPHANUMEXT);
-$clinicalview = optional_param('clinicalview', '', PARAM_ALPHA) === 'inventory' ? 'inventory' : 'questions';
+$clinicalview = optional_param('clinicalview', 'questions', PARAM_ALPHA);
+if (!in_array($clinicalview, ['inventory', 'questions', 'cases'], true)) {
+    $clinicalview = 'questions';
+}
 $clinicalfilters = array_filter([
     'clinicalcase' => optional_param('clinicalcase', '', PARAM_ALPHANUMEXT),
     'clinicaldomain' => optional_param('clinicaldomain', '', PARAM_ALPHA),
@@ -269,6 +272,9 @@ $action = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $action = required_param('action', PARAM_ALPHA);
+    if (in_array($action, ['createcase', 'publishcase'], true)) {
+        $clinicalview = 'cases';
+    }
 }
 if ($action === 'copylaterdrafts') {
     $selectedsource = optional_param('copyquestion', '', PARAM_ALPHANUMEXT);
@@ -807,7 +813,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
         }
         $code = bin2hex(random_bytes(12));
         block_myprogress_foundations_write_draft($directory, "clinical-draft-$code", $newcase, '');
-        redirect(new moodle_url($pageurl, ['panel' => 'clinical'], "clinical-case-$code"),
+        redirect(new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'], "clinical-case-$code"),
             $copy('Clinical case saved as a draft.', 'Caso clínico guardado como borrador.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (InvalidArgumentException $failure) {
@@ -924,7 +930,7 @@ if ($action === 'reservequizsource' || $action === 'releasequizsource') {
             'published' => time(),
             'questions' => array_values($approved),
         ], '');
-        redirect(new moodle_url($pageurl, ['panel' => 'clinical']),
+        redirect(new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'], "clinical-case-$releaseid"),
             $copy('Clinical case published.', 'Caso clínico publicado.'),
             null, \core\output\notification::NOTIFY_SUCCESS);
     } catch (DomainException | RuntimeException $failure) {
@@ -1749,6 +1755,8 @@ $clinicalexamurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalvie
     'foundations-clinical-exam-one');
 $clinicalinventoryurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'inventory'],
     'foundations-clinical-exam-one');
+$clinicalindividualurl = new moodle_url($pageurl, ['panel' => 'clinical', 'clinicalview' => 'cases'],
+    'foundations-clinical-admin');
 $showexam = $id === '' && ($panel === 'exam' || in_array($action, ['publishexam', 'moveoverflow'], true));
 $manual = $id !== '' || optional_param('manual', false, PARAM_BOOL)
     || ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'save');
@@ -2796,7 +2804,7 @@ echo $OUTPUT->header();
                     : ($manual ? $copy('Write a question', 'Redactar pregunta') : $copy('Generate a draft', 'Generar borrador'))); ?></h3>
         <?php endif; ?>
         <?php if ($caseinference): ?>
-            <p><a href="<?php echo (new moodle_url($pageurl, ['panel' => 'clinical']))->out(); ?>"><?php
+            <p><a href="<?php echo $clinicalindividualurl->out(); ?>"><?php
                 echo s($copy('← Back to Clinical Cases', '← Volver a casos clínicos')); ?></a></p>
             <details open>
                 <summary><?php echo s($clinicalcases[$caseid]['title'][$lang]); ?></summary>
